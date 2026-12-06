@@ -717,6 +717,37 @@ class AgendaViewModel(
     fun markDone(fileName: String, lineIndex: Int, title: String) = toggleDone(fileName, lineIndex, title)
 
     /**
+     * State-list "Doing" action: the second configured active keyword
+     * (`IN-PROGRESS` by default), or the first when the vault defines only one.
+     */
+    fun markDoing(fileName: String, lineIndex: Int, title: String) {
+        viewModelScope.launch {
+            val vault = vaultFlow.value ?: return@launch
+            vault.withWriteLock {
+                val doc = vault.open(fileName) ?: return@launch
+                val headline = rowHeadline(fileName, doc, lineIndex, title) ?: return@launch
+                val doingKeyword = doc.keywords.active.getOrNull(1)
+                    ?: doc.keywords.active.firstOrNull()
+                    ?: return@launch
+                if (headline.keyword == doingKeyword) return@launch
+                val newText = withContext(dispatchers.default) {
+                    OrgMutations.changeKeyword(
+                        doc,
+                        headline,
+                        doingKeyword,
+                        doc.keywords,
+                        LocalDateTime.now(),
+                    )
+                }
+                undoSnapshot = listOf(UndoFile(fileName, doc.text, newText))
+                vault.save(fileName, newText)
+                sync.requestReindex(fileName, newText, "task doing")
+                showSnack(UiText.res(R.string.tasks_snack_doing))
+            }
+        }
+    }
+
+    /**
      * The row checkbox. Marks an open heading done, and reopens a done one,
      * reachable whenever the "Everything" filter is showing completed rows.
      */

@@ -64,7 +64,7 @@ object WritePathRegistry {
             tests = listOf("AppViewModelIntegrationTest"),
         ),
         WriteSite(
-            "ui/agenda/AgendaViewModel.kt", calls = 7,
+            "ui/agenda/AgendaViewModel.kt", calls = 8,
             harness = listOf("state: next keyword", "state: mark done", "repeater: advance planning"),
             tests = listOf("AgendaViewModelIntegrationTest"),
         ),

@@ -24,6 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,13 +85,19 @@ fun TasksHomeScreen(
                     )
                 }
             } else {
+                var expandedKey by remember { mutableStateOf<String?>(null) }
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(
                         state.rows,
                         key = { task -> "${task.meta.fileName}@${task.meta.lineIndex}" },
                     ) { task ->
+                        val key = "${task.meta.fileName}@${task.meta.lineIndex}"
                         StatusTaskRow(
                             task = task,
+                            expanded = expandedKey == key,
+                            onToggleExpanded = {
+                                expandedKey = if (expandedKey == key) null else key
+                            },
                             onToggleDone = {
                                 viewModel.toggleDone(
                                     task.meta.fileName,
@@ -96,7 +105,16 @@ fun TasksHomeScreen(
                                     task.meta.title,
                                 )
                             },
-                            onOpen = {
+                            onDoing = {
+                                expandedKey = null
+                                viewModel.markDoing(
+                                    task.meta.fileName,
+                                    task.meta.lineIndex,
+                                    task.meta.title,
+                                )
+                            },
+                            onEdit = {
+                                expandedKey = null
                                 onOpenTask(
                                     NoteRef(
                                         task.meta.fileName,
@@ -177,16 +195,20 @@ private fun TaskStatusTabs(
 @Composable
 private fun StatusTaskRow(
     task: StatusTask,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
     onToggleDone: () -> Unit,
-    onOpen: () -> Unit,
+    onDoing: () -> Unit,
+    onEdit: () -> Unit,
 ) {
     val c = MaterialTheme.grove
     val meta = task.meta
     val done = task.status == TaskStatusTab.DONE
+    Column(Modifier.fillMaxWidth()) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onOpen)
+            .clickable(onClick = onToggleExpanded)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -256,4 +278,34 @@ private fun StatusTaskRow(
             )
         }
     }
+    if (expanded) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 52.dp, end = 14.dp, bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TaskAction(stringResource(R.string.tasks_action_doing), onDoing)
+            TaskAction(stringResource(R.string.tasks_action_done), onToggleDone)
+            TaskAction(stringResource(R.string.tasks_action_edit), onEdit)
+        }
+    }
+    }
+}
+
+@Composable
+private fun TaskAction(label: String, onClick: () -> Unit) {
+    val c = MaterialTheme.grove
+    Text(
+        label,
+        fontFamily = PlexSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 12.sp,
+        color = c.accent,
+        modifier = Modifier
+            .clip(RoundedCornerShape(9.dp))
+            .background(c.surface2)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+    )
 }

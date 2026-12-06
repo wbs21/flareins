@@ -25,6 +25,10 @@
     <string name="tasks_tab_all">ALL</string>
     <string name="tasks_empty">No tasks here</string>
     <string name="tasks_empty_hint">Add one with the bar below.</string>
+    <string name="tasks_action_doing">Doing</string>
+    <string name="tasks_action_done">Done</string>
+    <string name="tasks_action_edit">Edit</string>
+    <string name="tasks_snack_doing">Moved to Doing</string>
     <string name="agenda_tab_today">Today</string>
     <string name="agenda_tab_upcoming">Upcoming</string>
 
