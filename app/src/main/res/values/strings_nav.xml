@@ -99,6 +99,7 @@
     <string name="scanner_title">Scan pairing QR</string>
     <string name="scanner_inside_hint">Place the QR inside this window</string>
     <string name="scanner_help">Keep the code inside the frame. The connection is local only.</string>
+    <string name="scanner_back">Back</string>
     <string name="scanner_cancel">Cancel</string>
     <string name="settings_backup_title">Backup &amp; export</string>
     <string name="settings_backup_vault">Vault backup</string>
