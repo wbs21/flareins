@@ -1,8 +1,5 @@
 package com.rrajath.grove.ui.settings
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -97,7 +94,6 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
             app.settingsRepository.setOnboardingDone(true, BuildConfig.VERSION_CODE)
             working = false
             onDone()
-            context.findActivity()?.recreate()
         }
     }
 
@@ -234,10 +230,4 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
             )
         }
     }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

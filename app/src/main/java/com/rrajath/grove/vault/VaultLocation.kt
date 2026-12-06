@@ -38,13 +38,13 @@ object VaultLocation {
             .putString(KEY_ROOT, roots.root.toString())
             .putString(KEY_TASKS, roots.tasksDocId)
             .putString(KEY_NOTES, roots.notesDocId)
-            .apply()
+            .commit()
     }
 
     fun clear(context: Context) {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .clear()
-            .apply()
+            .commit()
     }
 }

@@ -46,6 +46,7 @@ import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
+import com.rrajath.grove.ui.util.closeApp
 import com.rrajath.grove.vault.SafVault
 import com.rrajath.grove.vault.SafVaultRoots
 import com.rrajath.grove.vault.VaultLocation
@@ -277,12 +278,12 @@ fun FlareInsSettingsScreen(
 
     if (restartRequired) {
         AlertDialog(
-            onDismissRequest = { restartRequired = false },
+            onDismissRequest = {},
             title = { Text(stringResource(R.string.settings_vault_restart_title)) },
             text = { Text(stringResource(R.string.settings_vault_restart_message)) },
             confirmButton = {
-                TextButton(onClick = { restartRequired = false }) {
-                    Text(stringResource(android.R.string.ok))
+                TextButton(onClick = { context.closeApp() }) {
+                    Text(stringResource(R.string.settings_vault_restart_button))
                 }
             },
         )

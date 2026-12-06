@@ -70,7 +70,8 @@
     <string name="settings_vault_app_storage">App storage</string>
     <string name="settings_vault_reset">Use app storage</string>
     <string name="settings_vault_restart_title">Restart required</string>
-    <string name="settings_vault_restart_message">Close and reopen FlareIns to use the new vault folder.</string>
+    <string name="settings_vault_restart_message">FlareIns must close and reopen to use the new vault folder.</string>
+    <string name="settings_vault_restart_button">Close FlareIns</string>
     <string name="settings_vault_failed">Could not use that folder. Choose a writable folder on this device.</string>
     <string name="settings_vault_working">Preparing folder…</string>
     <string name="settings_storage_notes">Notes folder</string>
