@@ -116,6 +116,15 @@ object WritePathRegistry {
             tests = listOf("AutoArchiveTest"),
         ),
         WriteSite(
+            "vault/VaultBackup.kt", calls = 2,
+            tests = listOf("VaultBackupTest"),
+            exempt = "backup restore writes whole task files through FileStore, not the Org editor",
+        ),
+        WriteSite(
+            "vault/SafNoteVaultBackend.kt", calls = 3,
+            exempt = "SAF-backed notes engine backend; engine calls are serialized by the engine lock",
+        ),
+        WriteSite(
             "vault/UndoRestore.kt", calls = 1,
             tests = listOf("UndoRestoreTest"),
         ),

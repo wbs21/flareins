@@ -43,7 +43,7 @@ class ShareIntakeConsumeShareTest {
     private fun deps(
         settings: GroveSettings,
         title: String? = "Fetched title",
-        vault: Vault = Vault(store),
+        vault: Vault? = Vault(store),
     ) = ShareIntake.Deps(
         settings = FakeSettingsRepository(settings),
         vault = MutableStateFlow(vault),
@@ -63,7 +63,10 @@ class ShareIntakeConsumeShareTest {
 
     @Test
     fun `without a vault nothing is written and the user is told to pick a folder`() = runTest {
-        ShareIntake.consumeShare(deps(GroveSettings(vaultTreeUri = null)), SharedPayload(text = "Hi"))
+        ShareIntake.consumeShare(
+            deps(GroveSettings(vaultTreeUri = null), vault = null),
+            SharedPayload(text = "Hi"),
+        )
 
         assertEquals(
             listOf(context.getString(R.string.share_no_vault, context.getString(R.string.app_name))),

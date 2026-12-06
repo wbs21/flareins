@@ -1,6 +1,8 @@
 package com.flareins.app.lan
 
 import android.content.Context
+import com.flareins.app.data.ConflictCopyStore
+import com.flareins.app.data.SyncStateDirs
 import com.flareins.engine.Engine
 import java.io.File
 import java.net.URLConnection
@@ -13,7 +15,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-/** File-system side of LAN sync: manifests, verified copies, hashes and conflict names. */
+/** Vault access for LAN sync: manifests, safety copies, hashes and conflict names. */
 class LanFileOps(
     context: Context,
     private val engineProvider: () -> Engine,
@@ -29,47 +31,44 @@ class LanFileOps(
     private val appContext = context.applicationContext
     private val engine: Engine get() = engineProvider()
 
-    fun manifest(root: File): Map<String, Entry> {
+    fun stateRoot(): File = SyncStateDirs.root(engine, appContext.filesDir)
+
+    fun manifest(): Map<String, Entry> {
         val result = mutableMapOf<String, Entry>()
-        if (!root.exists()) return result
-        root.walkTopDown()
-            .onEnter { it == root || !it.name.startsWith(".") }
-            .filter { file ->
-                if (!file.isFile || file.name.startsWith(".")) return@filter false
-                val relative = file.toRelativeString(root).replace(File.separatorChar, '/')
-                relative.endsWith(".md") ||
-                    (syncAttachments() && relative.startsWith("attachments/") &&
-                        !com.flareins.app.data.ConflictCopyStore.isConflictJson(relative) {
-                            runCatching { engine.vault.read(it) }.getOrNull()
-                        })
-            }
-            .forEach { file ->
-                val relative = file.toRelativeString(root).replace(File.separatorChar, '/')
-                try {
-                    engine.vault.resolver.rejectSymlinks(relative)
-                } catch (_: Exception) {
-                    return@forEach
+        for (file in engine.vault.listFiles()) {
+            val relative = file.path
+            val isNote = relative.endsWith(".md", ignoreCase = true)
+            val isAttachment = syncAttachments() && relative.startsWith("attachments/") &&
+                !ConflictCopyStore.isConflictJson(relative) {
+                    runCatching { engine.vault.read(it) }.getOrNull()
                 }
-                result[relative] = Entry(
-                    path = relative,
-                    hash = sha256Hex(file),
-                    mtime = file.lastModified(),
-                    binary = !relative.endsWith(".md"),
-                )
-            }
+            if (!isNote && !isAttachment) continue
+            val bytes = runCatching { engine.vault.readBytes(relative) }.getOrNull() ?: continue
+            result[relative] = Entry(
+                path = relative,
+                hash = sha256Hex(bytes),
+                mtime = file.lastModified,
+                binary = !isNote,
+            )
+        }
         return result
     }
 
     fun snapshot(paths: List<String>) {
         if (paths.isEmpty()) return
-        val directory = File(engine.vault.root, ".flareins/sync-snapshots/${stamp()}")
+        val directory = File(stateRoot(), "sync-snapshots/${stamp()}")
         try {
             if (!directory.mkdirs() && !directory.isDirectory) {
                 throw IllegalStateException("cannot create sync safety snapshot")
             }
             paths.forEach { path ->
-                val source = engine.vault.resolver.resolve(path)
-                if (source.isFile) copyVerified(source, File(directory, path))
+                val bytes = runCatching { engine.vault.readBytes(path) }.getOrNull() ?: return@forEach
+                val destination = File(directory, path)
+                destination.parentFile?.mkdirs()
+                destination.writeBytes(bytes)
+                if (sha256Hex(bytes) != sha256Hex(destination)) {
+                    throw IllegalStateException("snapshot verification failed: $path")
+                }
             }
         } catch (error: Exception) {
             directory.deleteRecursively()
@@ -85,17 +84,29 @@ class LanFileOps(
             ?.forEach { it.deleteRecursively() }
     }
 
+    /** Copies a note/attachment into the sync trash before a remote delete removes it. */
+    fun trash(path: String): Boolean {
+        val bytes = runCatching { engine.vault.readBytes(path) }.getOrNull() ?: return false
+        val directory = File(stateRoot(), "sync-trash/${stamp()}")
+        val destination = File(directory, path)
+        return runCatching {
+            destination.parentFile?.mkdirs()
+            destination.writeBytes(bytes)
+            sha256Hex(bytes) == sha256Hex(destination)
+        }.getOrDefault(false)
+    }
+
     fun conflictPath(path: String, createdAt: Long = System.currentTimeMillis()): String =
-        com.flareins.app.data.ConflictCopyStore.pathFor(path, engine.vault::exists, createdAt)
+        ConflictCopyStore.pathFor(path, engine.vault::exists, createdAt)
 
     fun mimeType(path: String): String =
         URLConnection.guessContentTypeFromName(path) ?: "application/octet-stream"
 
     fun cacheAttachment(path: String, name: String, hash: String?) {
-        val source = engine.vault.resolver.resolve(path)
+        val bytes = engine.vault.readBytes(path)
         val cacheDir = File(appContext.filesDir, "AttachmentCache").apply { mkdirs() }
         val prefix = hash?.take(16) ?: "attachment"
-        source.copyTo(File(cacheDir, "$prefix-$name"), overwrite = true)
+        File(cacheDir, "$prefix-$name").writeBytes(bytes)
     }
 
     fun sha256Hex(bytes: ByteArray): String =

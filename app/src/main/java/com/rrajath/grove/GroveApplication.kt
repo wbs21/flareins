@@ -2,6 +2,7 @@ package com.rrajath.grove
 
 import android.app.Application
 import android.content.res.Configuration
+import android.net.Uri
 import android.text.format.DateFormat
 import androidx.core.net.toUri
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -48,11 +49,14 @@ import com.rrajath.grove.ui.util.resolve
 import com.rrajath.grove.sync.SyncManager
 import com.rrajath.grove.vault.FileStore
 import com.rrajath.grove.vault.IgnorePatterns
-import com.rrajath.grove.widget.CaptureNotification
 import com.rrajath.grove.vault.JvmFileStore
 import com.rrajath.grove.vault.LineEndingFileStore
+import com.rrajath.grove.vault.SafFileStore
+import com.rrajath.grove.vault.SafNoteVaultBackend
 import com.rrajath.grove.vault.TestVaultHook
 import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.vault.VaultLocation
+import com.rrajath.grove.widget.CaptureNotification
 import com.rrajath.grove.widget.ClockWidget
 import com.rrajath.grove.widget.LedgerWidget
 import androidx.glance.appwidget.updateAll
@@ -117,16 +121,32 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
     val tasksRoot: File by lazy { File(vaultRoot, "tasks").apply { mkdirs() } }
     val notesRoot: File by lazy { File(vaultRoot, "notes").apply { mkdirs() } }
 
+    /** The user-picked SAF vault, or null for the app-private default. */
+    val vaultLocation: VaultLocation.Stored by lazy { VaultLocation.load(this) }
+
     /**
      * Markdown note engine. The index lives outside the vault, as in FlareIns:
      * it is a rebuildable cache, never the source of truth. Created lazily on
      * first use so app startup stays on the task/agenda path.
      */
     val notesEngine: Engine by lazy {
+        val location = vaultLocation
+        val safRoot = location.root
+        val safNotesDoc = location.notesDocId
         Engine(
             vaultRoot = notesRoot,
             indexFile = File(filesDir, "flareins/index/notes.sqlite"),
             deviceName = getString(R.string.app_name),
+            backend = if (safRoot != null && safNotesDoc != null) {
+                SafNoteVaultBackend(this, safRoot, safNotesDoc)
+            } else {
+                null
+            },
+            recoveryRoot = if (safRoot != null && safNotesDoc != null) {
+                File(filesDir, "flareins/recovery")
+            } else {
+                null
+            },
         )
     }
 
@@ -332,9 +352,10 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
     }
 
     /**
-     * The task file store. FlareIns no longer opens a user-picked SAF tree for
-     * tasks: the task library is local-only and always lives under `tasks/`.
-     * [TestVaultHook.root] still overrides it for Maestro / macrobenchmark.
+     * The task file store. With a user-picked SAF vault it reads/writes only
+     * that vault's `tasks/` subtree; otherwise the task library lives under the
+     * app-private `tasks/` directory. [TestVaultHook.root] still overrides both
+     * for Maestro / macrobenchmark.
      */
     val fileStore: StateFlow<FileStore?> by lazy {
         combine(
@@ -347,9 +368,19 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
         ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
             val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it) }
+            val location = vaultLocation
+            val safRoot = location.root
+            val safTasksDoc = location.tasksDocId
             when {
                 attachRoots == null -> null
                 testRoot != null -> JvmFileStore(testRoot, ignore, attachRoots = attachRoots)
+                safRoot != null && safTasksDoc != null -> SafFileStore(
+                    context = this,
+                    treeUri = safRoot,
+                    ignore = ignore,
+                    attachRoots = attachRoots,
+                    rootDocIdOverride = safTasksDoc,
+                )
                 else -> JvmFileStore(tasksRoot, ignore, attachRoots = attachRoots)
             }?.let(::LineEndingFileStore)
         }.stateIn(appScope, SharingStarted.Eagerly, null)

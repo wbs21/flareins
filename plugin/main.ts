@@ -1,0 +1,651 @@
+import { App, Modal, Notice, Plugin, Setting } from "obsidian";
+import QRCode from "qrcode/lib/browser";
+import { randomBytes } from "node:crypto";
+import { LanServer } from "./src/lanServer.js";
+import type { PairingRequest } from "./src/lanServer.js";
+import {
+  DEFAULT_SETTINGS,
+  FlareInsSettingTab,
+  isSyncCodeExpired,
+  type FlareInsSettings,
+} from "./src/settings.js";
+import { validateSyncCode } from "./src/syncCode.js";
+import { codeTag } from "./src/protocol.js";
+import { resolvedDeviceName } from "./src/deviceName.js";
+import { selectLanAddress } from "./src/lanAddress.js";
+import { ExcalidrawPreviewGenerator, isExcalidrawPath } from "./src/excalidrawPreview.js";
+import { VaultSync } from "./src/vaultSync.js";
+
+const AUTO_PORT = 0;
+const PAIRING_TTL_MS = 2 * 60 * 1000;
+
+function generatePairingCode(): string {
+  return `qr-${randomBytes(18).toString("base64url")}`;
+}
+
+function createPairingUrl(host: string, port: number, name: string, code: string): string {
+  const query = new URLSearchParams({
+    v: "1",
+    host,
+    port: String(port),
+    name,
+    code,
+  });
+  return `flareins://pair?${query.toString()}`;
+}
+
+class PairingApprovalModal extends Modal {
+  private settled = false;
+
+  constructor(
+    app: App,
+    private readonly request: PairingRequest,
+    private readonly onDecision: (approved: boolean) => void
+  ) {
+    super(app);
+  }
+
+  onOpen(): void {
+    this.titleEl.setText("Confirm FlareIns device");
+    this.contentEl.createEl("p", {
+      text: `${this.request.deviceName} (${this.request.host}) wants to sync this vault.`,
+    });
+    this.contentEl.createEl("p", {
+      text: "Only approve if you started this connection from your own device.",
+    });
+    new Setting(this.contentEl)
+      .addButton((button) =>
+        button.setButtonText("Deny").onClick(() => this.finish(false))
+      )
+      .addButton((button) =>
+        button
+          .setButtonText("Approve device")
+          .setCta()
+          .onClick(() => this.finish(true))
+      );
+  }
+
+  onClose(): void {
+    if (!this.settled) this.onDecision(false);
+    this.contentEl.empty();
+  }
+
+  private finish(approved: boolean): void {
+    if (this.settled) return;
+    this.settled = true;
+    this.onDecision(approved);
+    this.close();
+  }
+}
+
+/** QR-only pairing: the desktop shows a short-lived address + temporary code. */
+class PairingQrModal extends Modal {
+  private closed = false;
+
+  constructor(
+    app: App,
+    private readonly url: string,
+    private readonly host: string,
+    private readonly port: number,
+    private readonly device: string,
+    private readonly onClosed: () => void
+  ) {
+    super(app);
+  }
+
+  onOpen(): void {
+    void this.render();
+  }
+
+  private async render(): Promise<void> {
+    const { contentEl } = this;
+    contentEl.empty();
+    contentEl.createEl("h2", { text: "Pair a phone" });
+    contentEl.createEl("p", {
+      text: "Open FlareIns → Notes sync → Scan QR. This code expires in 2 minutes.",
+    });
+    let svg = "";
+    try {
+      svg = await QRCode.toString(this.url, {
+        type: "svg",
+        width: 320,
+        margin: 2,
+        errorCorrectionLevel: "M",
+      });
+    } catch (error) {
+      contentEl.createEl("p", { text: `Could not render the QR code: ${String(error)}` });
+      return;
+    }
+    const image = contentEl.createDiv();
+    image.innerHTML = svg;
+    contentEl.createEl("p", { text: `${this.host}:${this.port} · ${this.device}` });
+    new Setting(contentEl).addButton((button) =>
+      button.setButtonText("Copy pairing link").onClick(async () => {
+        await navigator.clipboard.writeText(this.url);
+        new Notice("Pairing link copied");
+      })
+    );
+  }
+
+  onClose(): void {
+    if (!this.closed) {
+      this.closed = true;
+      this.onClosed();
+    }
+    this.contentEl.empty();
+  }
+}
+
+/** Encrypted, file-level LAN synchronization for FlareIns and Obsidian. */
+export default class FlareInsPlugin extends Plugin {
+  declare settings: FlareInsSettings;
+  private lan: LanServer | null = null;
+  private previewGenerator: ExcalidrawPreviewGenerator | null = null;
+  private previewQueue: Promise<void> = Promise.resolve();
+  private readonly previewTimers = new Map<string, number>();
+  private lifecycle: Promise<void> = Promise.resolve();
+  private settingsSaveTimer: number | undefined;
+  private pendingLanRestart = false;
+  private settingsPersistQueue: Promise<void> = Promise.resolve();
+  private pairingQueue: Promise<boolean> = Promise.resolve(false);
+  private activePairingModal: PairingApprovalModal | null = null;
+  private activePairingSignal: AbortSignal | null = null;
+  private pairingGeneration = 0;
+  private stopping = false;
+  private disposed = false;
+  private status = "Idle";
+  private pairingQrModal: PairingQrModal | null = null;
+  private pairingCodeTimer: number | undefined;
+  private readonly statusListeners = new Set<(status: string) => void>();
+  private readonly pairing = {
+    isTrusted: (clientId: string): boolean =>
+      !this.settings.blockedDevices.includes(clientId) &&
+      this.settings.pairedDevices.some(
+        (device) => device.clientId === clientId &&
+          (!!device.permanentKey ||
+            !device.approvedAt ||
+            !isSyncCodeExpired({ ...this.settings, syncCodeExpiresAt: device.approvedAt + 2 * 60 * 60 * 1000 })),
+      ),
+    requestApproval: (request: PairingRequest, signal?: AbortSignal): Promise<boolean> =>
+      this.requestDeviceApproval(request, signal),
+  };
+
+  async onload(): Promise<void> {
+    this.disposed = false;
+    await this.loadSettings();
+    this.addSettingTab(new FlareInsSettingTab(this));
+
+    this.addCommand({
+      id: "start-lan",
+      name: "Start FlareIns LAN companion",
+      callback: () => void this.start().catch((error) => this.reportError("start LAN server", error)),
+    });
+    this.addCommand({
+      id: "show-pairing-qr",
+      name: "Show pairing QR code",
+      callback: () => void this.openPairingQr(),
+    });
+    this.addCommand({
+      id: "stop-lan",
+      name: "Stop FlareIns LAN companion",
+      callback: () => this.stop(),
+    });
+    this.addCommand({
+      id: "generate-excalidraw-previews",
+      name: "Generate Excalidraw SVG previews",
+      callback: () => void this.refreshExcalidrawPreviews(),
+    });
+
+    const vaultRoot = this.vaultRoot();
+    if (vaultRoot) {
+      this.previewGenerator = new ExcalidrawPreviewGenerator(vaultRoot);
+      new VaultSync(vaultRoot).migrateConflictCopies();
+      this.registerEvent(this.app.vault.on("create", (file) => this.schedulePreview(file.path, true)));
+      this.registerEvent(this.app.vault.on("modify", (file) => this.schedulePreview(file.path)));
+      this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
+        this.lan?.broadcastRename(oldPath, file.path);
+        this.previewGenerator?.delete(oldPath);
+        this.schedulePreview(file.path, true);
+      }));
+      this.registerEvent(this.app.vault.on("delete", (file) => {
+        this.previewGenerator?.delete(file.path);
+        // Record a causal tombstone now; relying only on the next file-list
+        // request loses deletions that happen between two syncs.
+        this.lan?.recordLocalDelete(file.path);
+      }));
+      if (this.settings.generateExcalidrawPreviews) void this.refreshExcalidrawPreviews();
+    }
+
+    if (this.settings.autoStart && (this.settings.syncCode || this.settings.pairedDevices.some((d) => !!d.permanentKey))) {
+      this.updateStatus("Waiting for workspace");
+      this.app.workspace.onLayoutReady(() => {
+        if (this.disposed) return;
+        void this.start().catch((error) => this.reportError("auto-start LAN server", error));
+      });
+    }
+  }
+
+  onunload(): void {
+    this.disposed = true;
+    if (this.settingsSaveTimer !== undefined) window.clearTimeout(this.settingsSaveTimer);
+    this.settingsSaveTimer = undefined;
+    if (this.pairingCodeTimer !== undefined) {
+      window.clearTimeout(this.pairingCodeTimer);
+      this.pairingCodeTimer = undefined;
+    }
+    this.pendingLanRestart = false;
+    void this.persistSettings().catch((error) => {
+      console.warn("FlareIns: failed to flush settings during unload", error);
+    });
+    for (const timer of this.previewTimers.values()) window.clearTimeout(timer);
+    this.previewTimers.clear();
+    this.statusListeners.clear();
+    void this.stop();
+  }
+
+  lanStatus(): string {
+    return this.status;
+  }
+
+  onStatusChange(listener: (status: string) => void): () => void {
+    this.statusListeners.add(listener);
+    listener(this.status);
+    return () => this.statusListeners.delete(listener);
+  }
+
+  /** Desktop side of QR-only pairing: show a 2-minute address + temporary code. */
+  async openPairingQr(): Promise<void> {
+    const host = selectLanAddress();
+    if (!host) {
+      new Notice("FlareIns: no private LAN address found. Check Wi-Fi or Ethernet.");
+      return;
+    }
+    this.clearPairingCode(true);
+    const code = generatePairingCode();
+    this.settings.syncCode = code;
+    this.settings.syncCodeIssuedAt = Date.now();
+    this.settings.syncCodeExpiresAt = Date.now() + PAIRING_TTL_MS;
+    await this.saveSettings();
+    try {
+      if (!this.lan) await this.start();
+    } catch (error) {
+      this.clearPairingCode(true);
+      this.reportError("start LAN server for QR pairing", error);
+      return;
+    }
+    const port = this.lan?.port ?? 0;
+    if (!port) {
+      this.clearPairingCode(true);
+      new Notice("FlareIns: LAN server is not listening");
+      return;
+    }
+    const device = resolvedDeviceName(this.settings.deviceName);
+    const url = createPairingUrl(host, port, device, code);
+    let modal: PairingQrModal;
+    modal = new PairingQrModal(this.app, url, host, port, device, () => {
+      if (this.pairingQrModal === modal) {
+        this.pairingQrModal = null;
+        this.clearPairingCode(false);
+      }
+    });
+    this.pairingQrModal = modal;
+    modal.open();
+    this.pairingCodeTimer = window.setTimeout(() => {
+      this.clearPairingCode(true);
+      new Notice("FlareIns: pairing code expired");
+    }, PAIRING_TTL_MS);
+  }
+
+  private clearPairingCode(closeModal: boolean): void {
+    if (this.pairingCodeTimer !== undefined) {
+      window.clearTimeout(this.pairingCodeTimer);
+      this.pairingCodeTimer = undefined;
+    }
+    this.settings.syncCode = "";
+    this.settings.syncCodeIssuedAt = 0;
+    this.settings.syncCodeExpiresAt = Date.now();
+    void this.saveSettings();
+    if (closeModal && this.pairingQrModal) {
+      const modal = this.pairingQrModal;
+      this.pairingQrModal = null;
+      modal.close();
+    }
+  }
+
+  private start(): Promise<void> {
+    return this.enqueueLifecycle(async () => {
+      if (this.lan) return;
+      const codeError = validateSyncCode(this.settings.syncCode);
+      const hasPairedKeys = this.settings.pairedDevices.some((device) => !!device.permanentKey);
+      if (isSyncCodeExpired(this.settings) && !hasPairedKeys) {
+        new Notice("FlareIns: pairing code expired — show a new QR");
+        return;
+      }
+      if (codeError && !hasPairedKeys) {
+        new Notice("FlareIns: use Show pairing QR to pair a phone");
+        return;
+      }
+      const vaultRoot = this.vaultRoot();
+      if (!vaultRoot) {
+        new Notice("FlareIns: cannot resolve vault path");
+        return;
+      }
+
+      const preferredPort = this.settings.lanPort > 0 ? this.settings.lanPort : AUTO_PORT;
+      const ports = preferredPort === AUTO_PORT ? [AUTO_PORT] : [preferredPort, AUTO_PORT];
+      let lastError: unknown;
+      for (const port of ports) {
+        const lan = new LanServer({
+          port,
+          syncCode: this.settings.syncCode,
+          currentSyncCode: () => this.settings.syncCode,
+          codeExpired: () => isSyncCodeExpired(this.settings),
+          permanentSecrets: () => this.settings.pairedDevices
+            .filter((device) => !!device.permanentKey && !this.settings.blockedDevices.includes(device.clientId))
+            .map((device) => ({ clientId: device.clientId, secret: device.permanentKey as string })),
+          onPermanentKey: (clientId: string, secret: string) => {
+            const device = this.settings.pairedDevices.find((item) => item.clientId === clientId);
+            if (device) {
+              device.permanentKey = secret;
+            } else {
+              this.settings.pairedDevices.push({
+                clientId,
+                deviceName: "",
+                host: "",
+                approvedAt: Date.now(),
+                permanentKey: secret,
+              });
+            }
+            // Paired vaults no longer need the short-lived QR code.
+            this.clearPairingCode(true);
+          },
+          discoveryTags: () => [
+            ...(this.settings.syncCode && !isSyncCodeExpired(this.settings)
+              ? [codeTag(this.settings.syncCode)]
+              : []),
+            ...this.settings.pairedDevices
+              .filter((device) => !!device.permanentKey && !this.settings.blockedDevices.includes(device.clientId))
+              .map((device) => codeTag(device.permanentKey as string)),
+          ],
+          blockedDeviceIds: new Set(this.settings.blockedDevices),
+          deviceName: this.settings.deviceName,
+          vaultRoot,
+          syncRecoveryHistory: this.settings.syncRecoveryHistory,
+          pairing: this.pairing,
+          onChange: (s) => this.updateStatus(s),
+        });
+        this.lan = lan;
+        try {
+          await lan.start();
+          // Keep the port stable across restarts so a paired phone can
+          // reconnect from its cached address even if mDNS is filtered.
+          if (this.settings.lanPort !== lan.port) {
+            this.settings.lanPort = lan.port;
+            void this.saveSettings();
+          }
+          new Notice(`FlareIns LAN listening on ${lan.port}`);
+          return;
+        } catch (error) {
+          lastError = error;
+          this.lan = null;
+          try {
+            await lan.stop();
+          } catch {
+            // Nothing was listening; fall through to the next port.
+          }
+        }
+      }
+      throw lastError ?? new Error("LAN server failed to start");
+    });
+  }
+
+  private stop(): Promise<void> {
+    this.stopping = true;
+    this.cancelPairingApprovals();
+    return this.enqueueLifecycle(async () => {
+      try {
+        const lan = this.lan;
+        this.lan = null;
+        if (lan) await lan.stop();
+        this.updateStatus("Stopped");
+      } finally {
+        this.stopping = false;
+      }
+    });
+  }
+
+  private updateStatus(s: string): void {
+    this.status = s;
+    for (const listener of this.statusListeners) {
+      try {
+        listener(s);
+      } catch (error) {
+        console.warn("FlareIns: status listener failed", error);
+      }
+    }
+  }
+
+  private reportError(action: string, error: unknown): void {
+    const message = String((error as Error).message ?? error);
+    this.updateStatus(`Stopped: ${message}`);
+    new Notice(`FlareIns: failed to ${action}: ${message}`);
+    console.warn(`FlareIns: failed to ${action}`, error);
+  }
+
+  private vaultRoot(): string | undefined {
+    return (this.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.();
+  }
+
+  async refreshExcalidrawPreviews(): Promise<void> {
+    if (!this.settings.generateExcalidrawPreviews || !this.previewGenerator) return;
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      if (isExcalidrawPath(file.path)) this.queuePreview(file.path);
+    }
+  }
+
+  private schedulePreview(filePath: string, immediate = false): void {
+    if (!this.settings.generateExcalidrawPreviews || !isExcalidrawPath(filePath)) return;
+    const existing = this.previewTimers.get(filePath);
+    if (existing !== undefined) window.clearTimeout(existing);
+    if (immediate) {
+      this.previewTimers.delete(filePath);
+      this.queuePreview(filePath);
+      return;
+    }
+    this.previewTimers.set(filePath, window.setTimeout(() => {
+      this.previewTimers.delete(filePath);
+      this.queuePreview(filePath);
+    }, 500));
+  }
+
+  private queuePreview(filePath: string): void {
+    const generator = this.previewGenerator;
+    if (!generator || !this.settings.generateExcalidrawPreviews) return;
+    this.previewQueue = this.previewQueue
+      .then(async () => {
+        if (this.disposed || !this.settings.generateExcalidrawPreviews) return;
+        const content = await this.app.vault.adapter.read(filePath);
+        if (this.disposed || !this.settings.generateExcalidrawPreviews) return;
+        await generator.generate(filePath, content);
+      })
+      .catch((error) => {
+        console.warn(`FlareIns: failed to generate Excalidraw preview for ${filePath}`, error);
+      });
+  }
+
+  private requestDeviceApproval(request: PairingRequest, signal?: AbortSignal): Promise<boolean> {
+    if (this.disposed || this.stopping || signal?.aborted) return Promise.resolve(false);
+    if (this.pairing.isTrusted(request.clientId)) return Promise.resolve(true);
+    const generation = this.pairingGeneration;
+    const next = this.pairingQueue.then(
+      () => this.showPairingApproval(request, generation, signal),
+      () => this.showPairingApproval(request, generation, signal)
+    );
+    this.pairingQueue = next.catch(() => false);
+    return next;
+  }
+
+  private showPairingApproval(
+    request: PairingRequest,
+    generation: number,
+    signal?: AbortSignal
+  ): Promise<boolean> {
+    if (
+      this.disposed ||
+      this.stopping ||
+      signal?.aborted ||
+      generation !== this.pairingGeneration
+    ) {
+      return Promise.resolve(false);
+    }
+    return new Promise((resolve) => {
+      let modal: PairingApprovalModal;
+      const abort = () => {
+        if (this.activePairingModal === modal) {
+          this.activePairingModal = null;
+          this.activePairingSignal = null;
+        }
+        try { modal.close(); } catch {}
+        resolve(false);
+      };
+      modal = new PairingApprovalModal(this.app, request, async (approved) => {
+        signal?.removeEventListener("abort", abort);
+        if (this.activePairingModal === modal) this.activePairingModal = null;
+        if (this.activePairingSignal === signal) this.activePairingSignal = null;
+        const accepted = approved &&
+          !this.disposed &&
+          !this.stopping &&
+          !signal?.aborted &&
+          generation === this.pairingGeneration;
+        if (accepted) {
+          const previousDevices = this.settings.pairedDevices;
+          this.settings.pairedDevices = [
+            ...this.settings.pairedDevices.filter((device) => device.clientId !== request.clientId),
+            {
+              clientId: request.clientId,
+              deviceName: request.deviceName,
+              host: request.host,
+              approvedAt: Date.now(),
+            },
+          ];
+          try {
+            await this.persistSettings();
+            new Notice("FlareIns device approved");
+          } catch (error) {
+            this.settings.pairedDevices = previousDevices;
+            this.reportError("save paired device", error);
+            resolve(false);
+            return;
+          }
+        }
+        resolve(accepted);
+      });
+      this.activePairingModal = modal;
+      this.activePairingSignal = signal ?? null;
+      signal?.addEventListener("abort", abort, { once: true });
+      modal.open();
+    });
+  }
+
+  private cancelPairingApprovals(): void {
+    this.pairingGeneration++;
+    const modal = this.activePairingModal;
+    this.activePairingModal = null;
+    this.activePairingSignal = null;
+    if (!modal) return;
+    try { modal.close(); } catch {}
+  }
+
+  private enqueueLifecycle(operation: () => Promise<void>): Promise<void> {
+    const next = this.lifecycle.then(operation, operation);
+    this.lifecycle = next.catch(() => undefined);
+    return next;
+  }
+
+  async loadSettings(): Promise<void> {
+    const { port: _legacyPort, ...loaded } =
+      (await this.loadData() ?? {}) as Partial<FlareInsSettings> & { port?: unknown };
+    const settings = { ...DEFAULT_SETTINGS, ...loaded };
+    settings.deviceName = typeof settings.deviceName === "string" ? settings.deviceName : "";
+    settings.syncCode = typeof settings.syncCode === "string" ? settings.syncCode : "";
+    settings.autoStart = settings.autoStart === true;
+    settings.syncRecoveryHistory = settings.syncRecoveryHistory === true;
+    settings.generateExcalidrawPreviews = settings.generateExcalidrawPreviews !== false;
+    settings.pairedDevices = Array.isArray(settings.pairedDevices)
+      ? settings.pairedDevices.filter((device) =>
+        typeof device?.clientId === "string" && device.clientId.length > 0 && device.clientId.length <= 256 &&
+        typeof device.deviceName === "string" && device.deviceName.length <= 256 &&
+        typeof device.host === "string" && device.host.length <= 256 &&
+        Number.isFinite(device.approvedAt) && device.approvedAt >= 0
+      )
+      : [];
+    // Once a device is paired, the companion must be listening when Obsidian opens.
+    if (settings.pairedDevices.some((device) => !!device.permanentKey)) settings.autoStart = true;
+    settings.syncCodeIssuedAt = Number.isFinite(settings.syncCodeIssuedAt) ? settings.syncCodeIssuedAt : 0;
+    settings.syncCodeExpiresAt = Number.isFinite(settings.syncCodeExpiresAt) ? settings.syncCodeExpiresAt : 0;
+    settings.lanPort = Number.isInteger(settings.lanPort) && settings.lanPort > 0 && settings.lanPort <= 65535
+      ? settings.lanPort
+      : 0;
+    settings.blockedDevices = Array.isArray(settings.blockedDevices)
+      ? settings.blockedDevices.filter((id): id is string => typeof id === "string" && id.length > 0)
+      : [];
+    this.settings = settings;
+  }
+
+  scheduleSettingsSave(restartLan = false): void {
+    this.pendingLanRestart = this.pendingLanRestart || restartLan;
+    if (this.settingsSaveTimer !== undefined) window.clearTimeout(this.settingsSaveTimer);
+    this.settingsSaveTimer = window.setTimeout(() => {
+      this.settingsSaveTimer = undefined;
+      const shouldRestart = this.pendingLanRestart;
+      this.pendingLanRestart = false;
+      void this.saveSettings(shouldRestart).catch((error) => this.reportSettingsError(error));
+    }, 500);
+  }
+
+  async saveSettings(restartLan = false): Promise<void> {
+    if (restartLan && this.settingsSaveTimer !== undefined) {
+      window.clearTimeout(this.settingsSaveTimer);
+      this.settingsSaveTimer = undefined;
+      this.pendingLanRestart = false;
+    }
+    await this.persistSettings();
+    if (!restartLan) return;
+    await this.restartLanForSettings();
+  }
+
+  private persistSettings(): Promise<void> {
+    const snapshot: FlareInsSettings = {
+      ...this.settings,
+      pairedDevices: this.settings.pairedDevices.map((device) => ({ ...device })),
+      blockedDevices: [...this.settings.blockedDevices],
+    };
+    const save = this.settingsPersistQueue.then(
+      () => this.saveData(snapshot),
+      () => this.saveData(snapshot)
+    );
+    this.settingsPersistQueue = save.catch(() => undefined);
+    return save;
+  }
+
+  private async restartLanForSettings(): Promise<void> {
+    if (!this.lan) return;
+    const hasPairedKeys = this.settings.pairedDevices.some((device) => !!device.permanentKey);
+    if (!hasPairedKeys && validateSyncCode(this.settings.syncCode)) {
+      this.updateStatus("Pairing is idle; show a pairing QR to connect a phone");
+      return;
+    }
+    await this.stop();
+    try {
+      await this.start();
+    } catch (error) {
+      this.updateStatus(`Stopped: ${String((error as Error).message ?? error)}`);
+      new Notice(`FlareIns: ${String((error as Error).message ?? error)}`);
+    }
+  }
+
+  private reportSettingsError(error: unknown): void {
+    console.warn("FlareIns: failed to save settings", error);
+    new Notice(`FlareIns: failed to save settings: ${String((error as Error).message ?? error)}`);
+  }
+}

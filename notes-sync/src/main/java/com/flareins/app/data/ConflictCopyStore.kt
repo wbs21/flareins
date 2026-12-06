@@ -3,7 +3,6 @@ package com.flareins.app.data
 import com.flareins.app.lan.LanSyncState
 import com.flareins.engine.Engine
 import org.json.JSONObject
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Base64
 import java.util.Date
@@ -127,8 +126,8 @@ object ConflictCopyStore {
             val source = legacySource(path, markdown) ?: continue
             runCatching {
                 val createdAt = runCatching {
-                    engine.vault.resolver.resolve(path).lastModified()
-                }.getOrDefault(System.currentTimeMillis())
+                    engine.vault.signature(path)?.mtimeMs
+                }.getOrNull() ?: System.currentTimeMillis()
                 val side = if (path.contains("-remote-")) "remote" else "local"
                 val legacyStamp = MOBILE_COPY.find(path)?.groupValues?.get(1)
                     ?: DESKTOP_COPY.find(path)?.groupValues?.get(1)
@@ -179,13 +178,13 @@ object ConflictCopyStore {
         return null
     }
 
-    fun listCopies(engine: Engine): List<File> = engine.vault.root
-        .walkTopDown()
-        .onEnter { it == engine.vault.root || !it.name.startsWith(".") }
-        .filter { it.isFile && it.extension.equals("json", ignoreCase = true) }
-        .filter { file ->
+    fun listCopies(engine: Engine): List<String> = engine.vault.listFiles()
+        .asSequence()
+        .map { it.path }
+        .filter { it.endsWith(".json", ignoreCase = true) }
+        .filter { path ->
             runCatching {
-                JSONObject(file.readText(Charsets.UTF_8)).optString("type") == TYPE
+                JSONObject(engine.vault.read(path)).optString("type") == TYPE
             }.getOrDefault(false)
         }
         .toList()

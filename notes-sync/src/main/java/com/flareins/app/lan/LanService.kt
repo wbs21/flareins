@@ -25,7 +25,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
-import java.io.File
 import java.util.Base64
 import java.util.UUID
 
@@ -494,7 +493,7 @@ class LanService(
             val now = System.currentTimeMillis()
             list.knowledge?.let { metaStore.setPeerKnowledge("peer", it) }
 
-            val localEntries = files.manifest(engine.vault.root)
+            val localEntries = files.manifest()
             val localMetas = mutableMapOf<String, FileMeta>()
             val remoteEntries = list.entries.associateBy { it.path }
             val remoteTombstones = list.tombstones.associateBy { it.path }
@@ -525,7 +524,7 @@ class LanService(
                 val result = reconcileLocalMeta(
                     path = path,
                     hash = entry.hash,
-                    size = File(engine.vault.root, path).length(),
+                    size = engine.vault.signature(path)?.size ?: 0L,
                     existing = stored.metas[path],
                     node = node,
                     now = now,
@@ -540,7 +539,7 @@ class LanService(
                 state = entry.state ?: FileState.LIVE,
                 vc = entry.vc ?: VectorClock(),
                 hash = entry.hash,
-                size = File(engine.vault.root, entry.path).let { if (it.exists()) it.length() else 0L },
+                size = engine.vault.signature(entry.path)?.size ?: 0L,
                 updatedBy = entry.updatedBy ?: "peer",
                 updatedAt = entry.mtime,
             )
@@ -631,7 +630,7 @@ class LanService(
                             download(conn, remote)
                             metaStore.set(
                                 theirs.copy(
-                                    size = File(engine.vault.root, path).length(),
+                                    size = engine.vault.signature(path)?.size ?: 0L,
                                 ),
                             )
                             audit(path, "put", source = "peer", vc = theirs.vc, hash = theirs.hash)
@@ -670,11 +669,11 @@ class LanService(
                             val copy = files.conflictPath(path)
                             runCatching {
                                 preserveLocalConflict(entry, copy)
-                                val copied = engine.vault.resolver.resolve(copy)
+                                val copied = engine.vault.readBytes(copy)
                                 val localMeta = reconcileLocalMeta(
                                     path = copy,
                                     hash = files.sha256Hex(copied),
-                                    size = copied.length(),
+                                    size = copied.size.toLong(),
                                     existing = metaStore.meta(copy),
                                     node = node,
                                     now = now,
@@ -719,19 +718,20 @@ class LanService(
                 if (meta.isTombstone) {
                     deleteRemote(conn, meta.path, "", base = state.loadBase().toMutableMap())
                 } else {
-                    val file = File(engine.vault.root, meta.path)
-                    if (file.isFile) {
+                    val signature = engine.vault.signature(meta.path)
+                    if (signature != null) {
+                        val bytes = engine.vault.readBytes(meta.path)
                         val content = if (meta.path.endsWith(".md", true)) {
-                            file.readText(Charsets.UTF_8)
+                            String(bytes, Charsets.UTF_8)
                         } else {
-                            Base64.getEncoder().encodeToString(file.readBytes())
+                            Base64.getEncoder().encodeToString(bytes)
                         }
                         conn.request(
                             Message.FileUpload(
                                 path = meta.path,
                                 content = content,
                                 hash = meta.hash,
-                                mtime = file.lastModified(),
+                                mtime = signature.mtimeMs,
                                 encoding = if (meta.path.endsWith(".md", true)) "utf8" else "base64",
                                 vc = meta.vc,
                                 author = settings.lanClientId,
@@ -749,8 +749,7 @@ class LanService(
         baseHash: String?,
         vc: VectorClock? = null,
     ): SyncConflictRecord? {
-        val file = File(engine.vault.root, entry.path)
-        val bytes = file.readBytes()
+        val bytes = engine.vault.readBytes(entry.path)
         if (bytes.size <= CHUNK_THRESHOLD ||
             !conn.serverCapabilities.contains(LanProtocol.CAPABILITY_CHUNKS)
         ) {
@@ -762,7 +761,8 @@ class LanService(
         conn.request(
             Message.FileChunkStart(
                 path = entry.path, transferId = transferId, size = bytes.size.toLong(),
-                total = total, hash = hash, baseHash = baseHash, mtime = file.lastModified(),
+                total = total, hash = hash, baseHash = baseHash,
+                mtime = engine.vault.signature(entry.path)?.mtimeMs ?: System.currentTimeMillis(),
                 encoding = if (entry.binary) "base64" else "utf8", vc = vc,
             ),
         )
@@ -792,9 +792,9 @@ class LanService(
             runCatching {
                 operationMutex.withLock {
                     val clock = metaStore.nextClock(settings.lanClientId)
-                    val target = engine.vault.resolver.resolve(to)
-                    if (target.isFile) {
-                        val hash = files.sha256Hex(target)
+                    val signature = engine.vault.signature(to)
+                    if (signature != null) {
+                        val hash = files.sha256Hex(engine.vault.readBytes(to))
                         metaStore.tombstone(from, clock, settings.lanClientId, System.currentTimeMillis())
                         metaStore.set(
                             FileMeta(
@@ -802,7 +802,7 @@ class LanService(
                                 state = FileState.LIVE,
                                 vc = clock,
                                 hash = hash,
-                                size = target.length(),
+                                size = signature.size,
                                 updatedBy = settings.lanClientId,
                                 updatedAt = System.currentTimeMillis(),
                                 renamedFrom = from,
@@ -895,7 +895,7 @@ class LanService(
         conn: LanConnection,
         remoteEntries: List<FileEntry>,
     ): SyncSummary {
-        val local = files.manifest(engine.vault.root)
+        val local = files.manifest()
         val remote = remoteEntries
             .filter { settings.syncAttachmentsEnabled || !it.binary }
             .associateBy { it.path }
@@ -1031,7 +1031,7 @@ class LanService(
         conn: LanConnection,
         remoteEntries: List<FileEntry>,
     ): SyncSummary {
-        val local = files.manifest(engine.vault.root)
+        val local = files.manifest()
         val base = state.loadBase()
         var downloaded = 0
         for (entry in remoteEntries.filter { settings.syncAttachmentsEnabled || !it.binary }) {
@@ -1054,11 +1054,10 @@ class LanService(
         base: MutableMap<String, String>,
         vc: VectorClock? = null,
     ): SyncConflictRecord? {
-        val file = engine.vault.resolver.resolve(entry.path)
         val content = if (entry.binary) {
-            Base64.getEncoder().encodeToString(file.readBytes())
+            Base64.getEncoder().encodeToString(engine.vault.readBytes(entry.path))
         } else {
-            file.readText(Charsets.UTF_8)
+            engine.vault.read(entry.path)
         }
         val response = conn.request(
             Message.FileUpload(
@@ -1146,7 +1145,7 @@ class LanService(
                         path = entry.path,
                         conflictPath = conflictPath,
                         kind = "pull-overwrite",
-                        localHash = files.sha256Hex(engine.vault.resolver.resolve(entry.path).readBytes()),
+                        localHash = files.sha256Hex(engine.vault.readBytes(entry.path)),
                         remoteHash = entry.hash,
                         createdAt = System.currentTimeMillis(),
                     ),
@@ -1213,9 +1212,7 @@ class LanService(
     private fun deleteLocal(path: String, base: MutableMap<String, String>) {
         if (engine.vault.exists(path)) {
             metaStore.tombstone(path, metaStore.nextClock(settings.lanClientId), settings.lanClientId, System.currentTimeMillis())
-            val source = engine.vault.resolver.resolve(path)
-            val destination = File(engine.vault.root, ".flareins/sync-trash/${files.stamp()}/$path")
-            files.copyVerified(source, destination)
+            files.trash(path)
             if (path.endsWith(".md")) {
                 engine.purgeNote(path)
             } else {
@@ -1229,23 +1226,21 @@ class LanService(
     }
 
     private fun preserveLocalConflict(entry: LocalEntry, conflictPath: String) {
-        val source = engine.vault.resolver.resolve(entry.path)
         com.flareins.app.data.ConflictCopyStore.write(
             engine = engine,
             sourcePath = entry.path,
             targetPath = conflictPath,
-            content = source.readBytes(),
+            content = engine.vault.readBytes(entry.path),
             encoding = if (entry.binary) "base64" else "utf8",
         )
     }
 
     private fun preserveCurrentFile(path: String, conflictPath: String) {
-        val source = engine.vault.resolver.resolve(path)
         com.flareins.app.data.ConflictCopyStore.write(
             engine = engine,
             sourcePath = path,
             targetPath = conflictPath,
-            content = source.readBytes(),
+            content = engine.vault.readBytes(path),
             encoding = if (path.endsWith(".md", ignoreCase = true)) "utf8" else "base64",
         )
     }
@@ -1282,11 +1277,11 @@ class LanService(
         val copy = files.conflictPath(path)
         return runCatching {
             preserveLocalConflict(entry, copy)
-            val preserved = engine.vault.resolver.resolve(copy)
+            val preserved = engine.vault.readBytes(copy)
             val meta = reconcileLocalMeta(
                 path = copy,
                 hash = files.sha256Hex(preserved),
-                size = preserved.length(),
+                size = preserved.size.toLong(),
                 existing = metaStore.meta(copy),
                 node = settings.lanClientId,
                 now = now,

@@ -39,12 +39,14 @@ class SafFileStore(
     attachRoots: AttachSkipRoots = AttachSkipRoots.DataOnly,
     /** Monotonic millis, for how long a raw file id counts as just verified. */
     private val now: () -> Long = android.os.SystemClock::elapsedRealtime,
+    /** Start at this document inside [treeUri] instead of the tree root. */
+    private val rootDocIdOverride: String? = null,
 ) : FileStore {
 
     private val skipRoots = attachRoots.takeIf { skipAttachShards }
 
     private val resolver get() = context.contentResolver
-    private val rootDocId get() = DocumentsContract.getTreeDocumentId(treeUri)
+    private val rootDocId get() = rootDocIdOverride ?: DocumentsContract.getTreeDocumentId(treeUri)
 
     /**
      * Shared storage and SD cards (FAT/exFAT) match names case-insensitively:

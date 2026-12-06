@@ -1,5 +1,10 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,8 +16,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,22 +31,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.flareins.app.data.NotesSyncSettings
 import com.flareins.app.data.RecoveryManager
 import com.flareins.app.lan.ConflictChoice
+import com.flareins.app.lan.LanDiscovery
 import com.flareins.app.lan.LanService
-import com.flareins.app.lan.SyncCodePolicy
 import com.flareins.app.lan.SyncConflictRecord
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.rrajath.grove.R
 import com.rrajath.grove.notes.NotesSyncScheduler
 import com.rrajath.grove.ui.components.GroveTopBar
@@ -66,7 +69,7 @@ import kotlinx.coroutines.launch
  * the task vault.
  */
 @Composable
-fun NotesSyncScreen(
+fun NotesSyncSettingsScreen(
     service: LanService,
     settings: NotesSyncSettings,
     conflicts: RecoveryManager,
@@ -77,16 +80,75 @@ fun NotesSyncScreen(
     val scope = rememberCoroutineScope()
     val status by service.status.collectAsStateWithLifecycle()
     val connected by service.connected.collectAsStateWithLifecycle()
-    val peers by service.peers.collectAsStateWithLifecycle()
     val conflictRecords by service.conflicts.collectAsStateWithLifecycle()
     val summary by service.lastSummary.collectAsStateWithLifecycle()
 
-    var code by remember { mutableStateOf(settings.syncCode) }
     var busy by remember { mutableStateOf(false) }
     var autoConnect by remember { mutableStateOf(settings.autoConnectEnabled) }
     var background by remember { mutableStateOf(settings.lanBackgroundSyncEnabled) }
     var attachments by remember { mutableStateOf(settings.syncAttachmentsEnabled) }
     var history by remember { mutableStateOf(settings.historySyncEnabled) }
+    val scanPrompt = stringResource(R.string.note_sync_scan_prompt)
+    val scanOptions = remember(scanPrompt) {
+        ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt(scanPrompt)
+            setBeepEnabled(false)
+            setOrientationLocked(false)
+        }
+    }
+
+    val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
+        val payload = result.contents?.let(::parseQrPairPayload)
+        if (payload == null) {
+            if (result.contents != null) {
+                Toast.makeText(context, R.string.note_sync_scan_invalid, Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            settings.syncCode = payload.code
+            scope.launch {
+                busy = true
+                val ok = runCatching {
+                    service.connectAndSync(
+                        LanDiscovery.Peer(payload.name, payload.host, payload.port),
+                    )
+                }.isSuccess
+                busy = false
+                if (ok) {
+                    // Pairing enables auto reconnect in the service.
+                    autoConnect = settings.autoConnectEnabled
+                } else {
+                    Toast.makeText(context, R.string.note_sync_scan_failed, Toast.LENGTH_SHORT).show()
+                }
+                val paired = !settings.permanentKeyFor(payload.name).isNullOrBlank()
+                // Keep the temporary code only when a legacy server paired
+                // successfully without issuing a permanent key.
+                if (paired || !ok) {
+                    settings.syncCode = ""
+                }
+            }
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            scanLauncher.launch(scanOptions)
+        } else {
+            Toast.makeText(context, R.string.note_sync_camera_denied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun startScan() {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            scanLauncher.launch(scanOptions)
+        } else {
+            permissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
 
     LaunchedEffect(Unit) { service.startDiscovery() }
     DisposableEffect(Unit) {
@@ -111,7 +173,7 @@ fun NotesSyncScreen(
             leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
             title = {
                 Text(
-                    stringResource(R.string.note_sync),
+                    stringResource(R.string.settings_notes_sync_options),
                     style = MaterialTheme.typography.titleLarge,
                     color = c.ink,
                     modifier = Modifier.padding(start = 4.dp),
@@ -178,109 +240,52 @@ fun NotesSyncScreen(
                 }
             }
 
-            SectionLabel(stringResource(R.string.note_sync_code))
+            SectionLabel(stringResource(R.string.note_sync_pair_device))
             SettingsGroup {
-                Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(c.surface2)
-                                .padding(horizontal = 10.dp, vertical = 9.dp),
-                        ) {
-                            BasicTextField(
-                                value = code,
-                                onValueChange = { code = it },
-                                singleLine = true,
-                                textStyle = TextStyle(
-                                    fontFamily = PlexMono,
-                                    fontSize = 13.sp,
-                                    color = c.ink,
-                                ),
-                                cursorBrush = SolidColor(c.accent),
-                                decorationBox = { inner ->
-                                    if (code.isEmpty()) {
-                                        Text(
-                                            stringResource(R.string.note_sync_code_hint),
-                                            fontFamily = PlexSans,
-                                            fontSize = 12.sp,
-                                            color = c.ink3,
-                                        )
-                                    }
-                                    inner()
-                                },
-                            )
-                        }
-                        TextButton(
-                            onClick = {
-                                settings.syncCode = code.trim()
-                                service.stopDiscovery()
-                                service.startDiscovery()
-                            },
-                            enabled = code.isBlank() || SyncCodePolicy.validate(code) == null,
-                        ) {
-                            Text(stringResource(R.string.note_sync_save_code), color = c.accent)
-                        }
-                    }
-                    val error = if (code.isBlank()) null else SyncCodePolicy.validate(code)
-                    Text(
-                        error ?: stringResource(R.string.note_sync_code_hint),
-                        fontFamily = PlexSans,
-                        fontSize = 11.5.sp,
-                        color = if (error != null) c.red else c.ink3,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                }
+                SettingsRow(
+                    label = stringResource(R.string.note_sync_scan_qr),
+                    description = stringResource(R.string.note_sync_scan_desc),
+                    onClick = ::startScan,
+                    trailing = {
+                        Text(
+                            stringResource(R.string.note_sync_scan),
+                            fontFamily = PlexSans,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp,
+                            color = c.accent,
+                        )
+                    },
+                )
             }
 
             SectionLabel(stringResource(R.string.note_sync_devices))
             SettingsGroup {
-                if (peers.isEmpty()) {
+                val pairedDevices = settings.lanPermanentKeys.keys
+                if (pairedDevices.isEmpty()) {
                     SettingsRow(
-                        label = stringResource(R.string.note_sync_searching),
-                        trailing = {
-                            CircularProgressIndicator(
-                                color = c.accent,
-                                strokeWidth = 2.dp,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        },
+                        label = stringResource(R.string.note_sync_no_devices),
+                        description = stringResource(R.string.note_sync_no_devices_desc),
+                        trailing = {},
                     )
                 } else {
-                    peers.forEach { peer ->
+                    pairedDevices.forEachIndexed { index, name ->
+                        if (index > 0) RowDivider()
                         SettingsRow(
-                            label = peer.name,
-                            description = "${peer.host}:${peer.port}",
-                            onClick = { run { service.connectAndSync(peer) } },
+                            label = name,
+                            description = stringResource(R.string.note_sync_paired),
                             trailing = {
-                                Text(
-                                    stringResource(R.string.note_sync_connect),
-                                    fontFamily = PlexSans,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 12.sp,
-                                    color = c.accent,
-                                )
+                                TextButton(onClick = { run { service.forgetOneDevice(name) } }) {
+                                    Text(
+                                        stringResource(R.string.note_sync_forget),
+                                        fontFamily = PlexSans,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 12.sp,
+                                        color = c.red,
+                                    )
+                                }
                             },
                         )
                     }
-                }
-                settings.lanPermanentKeys.keys.forEach { name ->
-                    RowDivider()
-                    SettingsRow(
-                        label = name,
-                        description = stringResource(R.string.note_sync_paired),
-                        onClick = { run { service.forgetOneDevice(name) } },
-                        trailing = {
-                            Text(
-                                stringResource(R.string.note_sync_forget),
-                                fontFamily = PlexSans,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 12.sp,
-                                color = c.red,
-                            )
-                        },
-                    )
                 }
             }
 

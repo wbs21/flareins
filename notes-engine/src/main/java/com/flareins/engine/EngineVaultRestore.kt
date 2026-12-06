@@ -10,6 +10,9 @@ internal class EngineVaultRestore(private val engine: Engine) {
     private val vault get() = engine.vault
 
     fun replaceVaultContents(sourceRoot: File) {
+        if (!vault.isLocal) {
+            throw EngineError(EngineError.Code.IO_FAILED, "whole-vault restore requires local storage")
+        }
         if (!sourceRoot.isDirectory) throw EngineError(EngineError.Code.IO_FAILED, "backup is not a directory")
         engine.withEngineLock {
             val source = sourceRoot.canonicalFile
@@ -49,9 +52,7 @@ internal class EngineVaultRestore(private val engine: Engine) {
         engine.withEngineLock {
             sourceRoot.walkTopDown().filter { it.isFile }.forEach { file ->
                 val relative = file.toRelativeString(sourceRoot).replace(File.separatorChar, '/')
-                val target = vault.resolver.resolve(relative)
-                target.parentFile?.mkdirs()
-                Files.copy(file.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                file.inputStream().use { input -> vault.writeBytes(input, relative) }
             }
             engine.rebuild(Scope.FULL)
         }

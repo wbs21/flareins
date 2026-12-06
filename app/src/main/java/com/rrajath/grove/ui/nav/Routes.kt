@@ -53,11 +53,14 @@ object Routes {
     const val CAPTURE = "capture"
     const val CAPTURE_TEMPLATE = "capture/{templateId}"
     const val SEARCH = "search?q={q}&notebook={notebook}"
+    /** FlareIns Markdown note search, separate from Bloom's Org task search. */
+    const val NOTES_SEARCH = "notes-search?q={q}"
     const val AGENDA = "agenda"
     const val CONFLICT = "conflict/{notebookId}"
     const val SETTINGS = "settings"
     /** Notes-only LAN sync: pairing, transfer, conflicts and recovery. */
-    const val NOTES_SYNC = "notes-sync"
+    const val SETTINGS_NOTES_SYNC = "settings/notes-sync"
+    const val SETTINGS_VAULT_BACKUP = "settings/vault-backup"
     const val SETTINGS_APPEARANCE = "settings/appearance"
     const val SETTINGS_NOTEBOOKS = "settings/notebooks"
     const val SETTINGS_CAPTURE_TEMPLATES = "settings/templates"
@@ -159,6 +162,8 @@ object Routes {
     fun search(query: String? = null, notebook: String? = null) =
         "search?q=" + (if (query.isNullOrBlank()) "" else encode(query)) +
                 (if (notebook.isNullOrBlank()) "" else "&notebook=${encode(notebook)}")
+    fun notesSearch(query: String? = null) =
+        "notes-search?q=" + (if (query.isNullOrBlank()) "" else encode(query))
     fun reminder(fileName: String, headingPath: String, level: Int) =
         "reminder/${encode(fileName)}?headingPath=${encode(headingPath)}&level=$level"
     fun attachmentViewer(path: String, title: String) =

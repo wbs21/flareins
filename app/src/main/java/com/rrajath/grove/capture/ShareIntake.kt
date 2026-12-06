@@ -9,12 +9,12 @@ import com.rrajath.grove.org.OrgMutations
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.settings.SettingsSource
 import com.rrajath.grove.sync.SyncTrigger
-import com.rrajath.grove.vault.TestVaultHook
 import com.rrajath.grove.vault.Vault
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 
@@ -93,12 +93,13 @@ object ShareIntake {
     suspend fun consumeShare(deps: Deps, payload: SharedPayload) {
         val context = deps.context
         val settings = deps.settings.current()
-        if (settings.vaultTreeUri == null && TestVaultHook.root.value == null) {
+        // On a cold start the vault may still be initializing; await it. If it
+        // never comes up, keep the old "set a folder" message rather than hang.
+        val vault = withTimeoutOrNull(2_000) { deps.vault.filterNotNull().first() }
+        if (vault == null) {
             deps.notify(context.getString(R.string.share_no_vault, context.getString(R.string.app_name)))
             return
         }
-        // On a cold start the vault may still be initializing; await it.
-        val vault = deps.vault.filterNotNull().first()
         // Off → no network at all. composeNote then describes the link with whatever
         // text the sharing app sent (often the page title, via EXTRA_SUBJECT), else the URL.
         val resolvedTitle = if (payload.url.isNotEmpty() && settings.fetchSharedLinkTitles) {

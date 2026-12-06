@@ -125,16 +125,14 @@ class CaptureViewModelIntegrationTest {
     }
 
     @Test
-    fun `save with no vault folder configured fails and never fires a sync`() = runTest {
+    fun `save works with the app-private vault even without a sync URI`() = runTest {
         val vm = capture(FakeSettingsRepository(GroveSettings(vaultTreeUri = null)))
-        val before = store.snapshot()
 
-        vm.save(quickNote, "* Should not be saved", context)
+        vm.save(quickNote, "* Saved locally", context)
         advanceUntilIdle()
 
-        assertEquals(SaveState.Failed(UiText.raw("No sync folder configured")), vm.saveState.value)
-        assertEquals("the vault must be untouched", before, store.snapshot())
-        assertTrue("no sync may be requested on a failed save", sync.syncRequests.isEmpty())
+        assertEquals(SaveState.Saved("inbox.org"), vm.saveState.value)
+        assertTrue(store.read("inbox.org").contains("Saved locally"))
     }
 
     @Test

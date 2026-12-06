@@ -21,6 +21,8 @@ class RecoveryStore(
     private val deviceName: String? = null,
 ) {
     private val root = File(vaultRoot, ".flareins/recovery")
+    /** Actual on-disk directory holding this store's snapshots. */
+    val directory: File get() = root
     private var lastPurgeMs = 0L
 
     fun snapshot(path: String, content: String, now: Date = Date()) {

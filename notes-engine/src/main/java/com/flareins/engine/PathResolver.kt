@@ -6,23 +6,28 @@ import java.io.File
 class PathResolver(val root: File) {
 
     /** Normalizes a relative vault path and guarantees it stays inside the vault root. */
-    fun normalize(relative: String): String {
-        require(relative.isNotEmpty()) { throw EngineError(EngineError.Code.INVALID_PATH, "empty path") }
-        if (relative.startsWith("/")) throw EngineError(EngineError.Code.ABSOLUTE_PATH, relative)
+    fun normalize(relative: String): String = normalizePath(relative)
 
-        val parts = mutableListOf<String>()
-        for (component in relative.split("/").filter { it.isNotEmpty() }) {
-            when (component) {
-                "." -> continue
-                ".." -> {
-                    if (parts.isEmpty()) throw EngineError(EngineError.Code.PATH_ESCAPES_VAULT, relative)
-                    parts.removeAt(parts.lastIndex)
+    companion object {
+        /** Pure path normalization, usable by vaults backed by SAF where no File exists. */
+        fun normalizePath(relative: String): String {
+            require(relative.isNotEmpty()) { throw EngineError(EngineError.Code.INVALID_PATH, "empty path") }
+            if (relative.startsWith("/")) throw EngineError(EngineError.Code.ABSOLUTE_PATH, relative)
+
+            val parts = mutableListOf<String>()
+            for (component in relative.split("/").filter { it.isNotEmpty() }) {
+                when (component) {
+                    "." -> continue
+                    ".." -> {
+                        if (parts.isEmpty()) throw EngineError(EngineError.Code.PATH_ESCAPES_VAULT, relative)
+                        parts.removeAt(parts.lastIndex)
+                    }
+                    else -> parts.add(component)
                 }
-                else -> parts.add(component)
             }
+            if (parts.isEmpty()) throw EngineError(EngineError.Code.INVALID_PATH, relative)
+            return parts.joinToString("/")
         }
-        if (parts.isEmpty()) throw EngineError(EngineError.Code.INVALID_PATH, relative)
-        return parts.joinToString("/")
     }
 
     /** Resolves a relative path to an absolute File inside the vault. */

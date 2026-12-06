@@ -184,3 +184,39 @@ private fun rewriteWikiLinks(
     }
     match.groupValues[1] + "[[" + replacement + heading + alias + "]]"
 }
+
+/** Resolves an Obsidian image/file embed target relative to the note that contains it. */
+fun resolveAttachmentPath(engine: Engine, rawTarget: String, fromPath: String = ""): String? {
+    val target = rawTarget.trim()
+        .substringBefore('|')
+        .substringBefore('#')
+        .trim()
+        .removePrefix("![[")
+        .removeSuffix("]]")
+        .removePrefix("[[")
+        .removeSuffix("]]")
+    if (target.isEmpty()) return null
+    val clean = target.removePrefix("./").trimStart('/')
+    val directory = fromPath.substringBeforeLast('/', "")
+    val candidates = buildList {
+        add(clean)
+        add("attachments/$clean")
+        if (directory.isNotEmpty()) add("$directory/$clean")
+        if (directory.isNotEmpty()) add("$directory/attachments/$clean")
+        add("attachments/${clean.substringAfterLast('/')}")
+    }.distinct()
+    return candidates.firstOrNull { engine.vault.exists(it) }
+}
+
+/** Opens or creates the Markdown note for [day], named `yyyy-MM-dd.md`. */
+fun openOrCreateDailyNote(
+    engine: Engine,
+    day: java.time.LocalDate = java.time.LocalDate.now(),
+): String {
+    val path = "$day.md"
+    if (!engine.vault.exists(path)) {
+        val content = "---\ntitle: $day\ncreated: $day\n---\n\n# $day\n\n"
+        engine.createNote(path, content)
+    }
+    return path
+}

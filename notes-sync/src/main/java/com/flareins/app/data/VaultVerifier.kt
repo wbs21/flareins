@@ -31,32 +31,23 @@ class VaultVerifier(private val engineProvider: () -> Engine) {
         }
         disk.forEach { path ->
             val meta = metas[path]
-            val file = runCatching { engine.vault.resolver.resolve(path) }.getOrNull()
-                ?: run { issues += VaultIssue(path, "unresolvable"); return@forEach }
-            if (!file.isFile) return@forEach
+            val bytes = runCatching { engine.vault.readBytes(path) }.getOrNull()
+                ?: run {
+                    issues += VaultIssue(path, "unresolvable")
+                    return@forEach
+                }
             if (meta == null) {
                 issues += VaultIssue(path, "untracked", "File has no causal metadata")
                 return@forEach
             }
             if (meta.isTombstone) return@forEach
-            val hash = sha256(file)
-            if (hash != meta.hash || file.length() != meta.size) {
+            if (sha256(bytes) != meta.hash || bytes.size.toLong() != meta.size) {
                 issues += VaultIssue(path, "content-mismatch", "Hash or size differs from metadata")
             }
         }
         return issues
     }
 
-    private fun sha256(file: java.io.File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            while (true) {
-                val read = input.read(buffer)
-                if (read <= 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 }

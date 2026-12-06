@@ -36,7 +36,7 @@ class NotesSyncScopeTest {
         File(app.notesRoot, "sync-test.md").writeText("# Sync test\n")
 
         val ops = LanFileOps(app, { app.notesEngine }, { true })
-        val manifest = ops.manifest(app.notesRoot)
+        val manifest = ops.manifest()
 
         assertTrue(manifest.containsKey("sync-test.md"))
         assertFalse(manifest.keys.any { it.startsWith("tasks/") || it.endsWith(".org") })

@@ -1,6 +1,10 @@
 package com.rrajath.grove.ui.notes
 
+import android.provider.OpenableColumns
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -14,6 +18,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -33,7 +38,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,6 +54,7 @@ import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
+import java.io.ByteArrayInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
@@ -70,8 +78,47 @@ fun NoteEditorScreen(
     onRename: (String) -> Unit,
 ) {
     val c = MaterialTheme.grove
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val textState = rememberTextFieldState()
+    val attachPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val imported = withContext(Dispatchers.IO) {
+                runCatching {
+                    val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { cursor ->
+                            if (cursor.moveToFirst()) cursor.getString(0) else null
+                        }
+                        ?: "image"
+                    val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "-")
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: error("Cannot read image")
+                    val assetPath = "attachments/${System.currentTimeMillis()}-$safe"
+                    engine.importAsset(
+                        input = ByteArrayInputStream(bytes),
+                        path = assetPath,
+                        name = safe,
+                        mime = context.contentResolver.getType(uri),
+                        linkedFrom = path,
+                    )
+                    assetPath
+                }.getOrNull()
+            }
+            if (imported == null) {
+                Toast.makeText(context, R.string.note_attach_failed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val cursor = textState.selection.start.coerceIn(0, textState.text.length)
+            val prefix = if (cursor == 0 || textState.text[cursor - 1] == '\n') "" else "\n"
+            val suffix = if (cursor == textState.text.length || textState.text[cursor] == '\n') "" else "\n"
+            val snippet = "$prefix![[$imported]]$suffix"
+            textState.edit {
+                replace(cursor, cursor, snippet)
+                selection = TextRange(cursor + snippet.length)
+            }
+        }
+    }
     val focus = remember { FocusRequester() }
     val scroll = rememberScrollState()
     var loaded by remember(path) { mutableStateOf(false) }
@@ -136,6 +183,20 @@ fun NoteEditorScreen(
                 )
             },
             actions = {
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { attachPicker.launch(arrayOf("image/*")) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.Image,
+                        contentDescription = stringResource(R.string.note_attach_image),
+                        tint = c.ink2,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
                 Box(
                     Modifier
                         .size(44.dp)

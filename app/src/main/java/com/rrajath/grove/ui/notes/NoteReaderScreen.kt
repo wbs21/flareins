@@ -1,6 +1,7 @@
 package com.rrajath.grove.ui.notes
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,17 +10,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.flareins.engine.Engine
+import com.flareins.engine.BacklinkContext
 import com.flareins.engine.Frontmatter
 import com.flareins.engine.MarkdownParser
 import com.rrajath.grove.R
@@ -45,6 +51,7 @@ import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.PlexSerif
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,7 +72,11 @@ fun NoteReaderScreen(
     var text by remember(path) { mutableStateOf<String?>(null) }
     var outLinks by remember(path) { mutableIntStateOf(0) }
     var backLinks by remember(path) { mutableIntStateOf(0) }
+    var backlinkItems by remember(path) { mutableStateOf<List<BacklinkContext>>(emptyList()) }
     var renameOpen by remember(path) { mutableStateOf(false) }
+    var tocOpen by remember(path) { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    val headingAnchors = remember(path) { mutableStateListOf<HeadingAnchor>() }
 
     LaunchedEffect(path) {
         val loaded = withContext(Dispatchers.IO) {
@@ -79,6 +90,9 @@ fun NoteReaderScreen(
             }
             outLinks = counts.first
             backLinks = counts.second
+            backlinkItems = withContext(Dispatchers.IO) {
+                runCatching { engine.backlinkContexts(path) }.getOrDefault(emptyList())
+            }
         }
     }
 
@@ -94,6 +108,8 @@ fun NoteReaderScreen(
     val properties = parsed?.frontmatter?.lines
         ?.mapNotNull { it.substringBefore(':').trim().takeIf { key -> key.isNotEmpty() } }
         .orEmpty()
+
+    LaunchedEffect(path, body) { headingAnchors.clear() }
 
     Column(
         Modifier
@@ -114,6 +130,9 @@ fun NoteReaderScreen(
                 )
             },
             actions = {
+                if (headingAnchors.isNotEmpty()) {
+                    IconGlyph("☰", onClick = { tocOpen = true })
+                }
                 ReadEditToggle(isEditing = false, onToggle = onEdit)
                 IconGlyph("⋯", onClick = { renameOpen = true })
             },
@@ -128,7 +147,7 @@ fun NoteReaderScreen(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(horizontal = 20.dp),
             ) {
                 if (properties.isNotEmpty()) {
@@ -182,6 +201,23 @@ fun NoteReaderScreen(
                                 }
                             }
                         },
+                        imageLoader = { target ->
+                            withContext(Dispatchers.IO) {
+                                val resolved = runCatching {
+                                    resolveAttachmentPath(engine, target, path)
+                                }.getOrNull()
+                                resolved?.let { runCatching { engine.vault.readBytes(it) }.getOrNull() }
+                            }
+                        },
+                        onHeadingLayout = { headingTitle, level, offset ->
+                            if (headingAnchors.none {
+                                    it.title == headingTitle && abs(it.offset - offset) < 0.5f
+                                }
+                            ) {
+                                headingAnchors.add(HeadingAnchor(headingTitle, level, offset))
+                                headingAnchors.sortBy { it.offset }
+                            }
+                        },
                     )
                 } else {
                     Text(
@@ -190,6 +226,53 @@ fun NoteReaderScreen(
                         fontSize = 13.sp,
                         color = c.ink3,
                     )
+                }
+                if (backlinkItems.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.note_backlinks),
+                        fontFamily = PlexSans,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = c.ink2,
+                        modifier = Modifier.padding(top = 26.dp, bottom = 6.dp),
+                    )
+                    backlinkItems.take(20).forEach { backlink ->
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenNote(backlink.ref.sourcePath) }
+                                .padding(vertical = 7.dp),
+                        ) {
+                            Text(
+                                backlink.ref.sourcePath.substringAfterLast('/').removeSuffix(".md"),
+                                fontFamily = PlexSans,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.5.sp,
+                                color = c.accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                backlink.ref.sourcePath,
+                                fontFamily = PlexMono,
+                                fontSize = 10.sp,
+                                color = c.ink3,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (backlink.snippet.isNotBlank()) {
+                                Text(
+                                    backlink.snippet,
+                                    fontFamily = PlexSerif,
+                                    fontSize = 12.5.sp,
+                                    color = c.ink2,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(top = 2.dp),
+                                )
+                            }
+                        }
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -208,6 +291,38 @@ fun NoteReaderScreen(
                 )
             }
         }
+    }
+
+    if (tocOpen) {
+        AlertDialog(
+            onDismissRequest = { tocOpen = false },
+            title = { Text(stringResource(R.string.note_toc)) },
+            text = {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                    headingAnchors.forEach { heading ->
+                        Text(
+                            heading.title,
+                            fontFamily = PlexSans,
+                            fontWeight = if (heading.level <= 2) FontWeight.SemiBold else FontWeight.Normal,
+                            fontSize = (16 - heading.level).coerceAtLeast(12).sp,
+                            color = c.ink,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    tocOpen = false
+                                    scope.launch { scroll.animateScrollTo(heading.offset.toInt()) }
+                                }
+                                .padding(start = ((heading.level - 1) * 14).dp, top = 8.dp, bottom = 8.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { tocOpen = false }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+        )
     }
 
     if (renameOpen) {

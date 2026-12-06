@@ -19,10 +19,10 @@ class LanHistorySync(
         val remotePathsResponse = conn.request(Message.RequestHistoryPaths, timeoutMs = 15_000)
         if (remotePathsResponse !is Message.HistoryPaths) throw LanError.HandshakeFailed
         val remotePaths = remotePathsResponse.paths.mapNotNull { path ->
-            runCatching { engine.vault.resolver.normalize(path) }.getOrNull()
+            runCatching { engine.vault.normalize(path) }.getOrNull()
         }
         val localPaths = engine.recoverablePaths().mapNotNull { path ->
-            runCatching { engine.vault.resolver.normalize(path) }.getOrNull()
+            runCatching { engine.vault.normalize(path) }.getOrNull()
         }
         val allPaths = (localPaths + remotePaths).distinct().sorted()
         val cursor = if (allPaths.isEmpty()) 0 else settings.lanHistoryCursor % allPaths.size

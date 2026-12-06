@@ -411,6 +411,7 @@ dependencies {
     implementation(libs.coil.gif)
     implementation(libs.telephoto.zoomable.image.coil3)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.zxing.android.embedded)
 
     // Producer of the baseline profile packaged above (see the androidx.baselineprofile
     // plugin). `./gradlew :app:generateBaselineProfile` runs the generator on a

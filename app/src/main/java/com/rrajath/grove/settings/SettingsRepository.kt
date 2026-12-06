@@ -1016,6 +1016,10 @@ class SettingsRepository(
         editSettings { it[Keys.vaultTreeUri] = uri }
     }
 
+    suspend fun clearVaultTreeUri() {
+        editSettings { it.remove(Keys.vaultTreeUri) }
+    }
+
     suspend fun setAutoBackupEnabled(enabled: Boolean) {
         editSettings { it[Keys.autoBackupEnabled] = enabled }
     }

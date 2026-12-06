@@ -1,0 +1,582 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import dgram from "node:dgram";
+import fs from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import {
+  CAPABILITY_AAD,
+  CAPABILITY_ATTACHMENTS,
+  CAPABILITY_BIDIRECTIONAL,
+  CAPABILITY_CHUNKS,
+  CAPABILITY_CLOCKS,
+  CAPABILITY_DEVICE_CONFIRMATION,
+  CAPABILITY_HISTORY,
+  CAPABILITY_KEY_ID,
+  CAPABILITY_PAIR_KEY,
+  CAPABILITY_RENAME,
+  challengeResponse,
+  codeTag,
+  frameContext,
+  FrameDecoder,
+  keyId,
+  sealFrame,
+  sessionKey,
+  type Message,
+} from "../src/protocol.js";
+import { LanServer } from "../src/lanServer.js";
+import { AuthRateLimiter } from "../src/rateLimiter.js";
+import { validateSyncCode } from "../src/syncCode.js";
+import { MAX_TRANSFER_FILE_BYTES, VaultSync } from "../src/vaultSync.js";
+
+const syncCode = "binary-e2e-code";
+const port = Number(process.env.FLAREINS_E2E_PORT ?? 18185);
+const discoveryPort = Number(process.env.FLAREINS_E2E_DISCOVERY_PORT ?? 18186);
+const vault = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-binary-e2e-"));
+const contract = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), "..", "contract", "lan-protocol-vectors.json"), "utf8"),
+) as {
+  protocolVersion: number;
+  code: string;
+  sessionKeyBase64: string;
+  codeTag: string;
+  challenge: string;
+  challengeResponse: string;
+  permanentKey: string;
+  keyId: string;
+  frameContext: string;
+  capabilities: string[];
+};
+assert.equal(contract.protocolVersion, 1);
+assert.equal(sessionKey(contract.code).toString("base64"), contract.sessionKeyBase64);
+assert.equal(codeTag(contract.code), contract.codeTag);
+assert.equal(challengeResponse(contract.challenge, contract.code), contract.challengeResponse);
+assert.equal(keyId(contract.permanentKey), contract.keyId);
+assert.equal(frameContext(), contract.frameContext);
+assert.deepEqual(contract.capabilities, [
+  CAPABILITY_ATTACHMENTS,
+  CAPABILITY_BIDIRECTIONAL,
+  CAPABILITY_DEVICE_CONFIRMATION,
+  CAPABILITY_HISTORY,
+  CAPABILITY_CLOCKS,
+  CAPABILITY_AAD,
+  CAPABILITY_RENAME,
+  CAPABILITY_CHUNKS,
+  CAPABILITY_PAIR_KEY,
+  CAPABILITY_KEY_ID,
+]);
+const attachmentBytes = Buffer.from([0, 1, 2, 127, 128, 255]);
+assert.ok(validateSyncCode("12345678"));
+assert.ok(validateSyncCode("aaaaaaaa"));
+assert.equal(validateSyncCode("orchid-lan-4826"), null);
+let now = 0;
+const limiter = new AuthRateLimiter(3, 1_000, 500, () => now);
+assert.equal(limiter.recordFailure("peer"), false);
+assert.equal(limiter.recordFailure("peer"), false);
+assert.equal(limiter.recordFailure("peer"), true);
+assert.equal(limiter.isBlocked("peer"), true);
+now = 501;
+assert.equal(limiter.isBlocked("peer"), false);
+assert.throws(
+  () => new FrameDecoder(sessionKey(syncCode)).push(Buffer.from([0, 0, 0, 1])),
+  /invalid encrypted frame length/
+);
+assert.throws(
+  () => new FrameDecoder(sessionKey(syncCode)).push(Buffer.from([0xff, 0xff, 0xff, 0xff])),
+  /invalid encrypted frame length/
+);
+const oversizedHandshake = sealFrame({
+  type: "hello",
+  version: 1,
+  challenge: "x".repeat(70_000),
+  capabilities: [],
+}, sessionKey(syncCode));
+assert.throws(
+  () => new FrameDecoder(sessionKey(syncCode), 64 * 1024).push(oversizedHandshake),
+  /invalid encrypted frame length/
+);
+const splitDecoder = new FrameDecoder(sessionKey(syncCode));
+const pingFrame = sealFrame({ type: "ping" }, sessionKey(syncCode));
+const splitMessages: Message[] = [];
+for (const byte of pingFrame) {
+  splitMessages.push(...splitDecoder.push(Buffer.from([byte])) as Message[]);
+}
+assert.deepEqual(splitMessages, [{ type: "ping" }]);
+assert.deepEqual(
+  new FrameDecoder(sessionKey(syncCode)).push(Buffer.concat([pingFrame, pingFrame])),
+  [{ type: "ping" }, { type: "ping" }]
+);
+const largeDetail = "x".repeat(2 * 1024 * 1024);
+const largeFrame = sealFrame({ type: "error", detail: largeDetail }, sessionKey(syncCode));
+const largeDecoder = new FrameDecoder(sessionKey(syncCode));
+const largeMessages: Message[] = [];
+for (let offset = 0; offset < largeFrame.length; offset += 4096) {
+  largeMessages.push(...largeDecoder.push(largeFrame.subarray(offset, offset + 4096)) as Message[]);
+}
+assert.equal(largeMessages.length, 1);
+assert.ok(largeMessages[0]?.type === "error" && largeMessages[0].detail.length === largeDetail.length);
+fs.mkdirSync(path.join(vault, "attachments"), { recursive: true });
+fs.mkdirSync(path.join(vault, "journals"), { recursive: true });
+fs.writeFileSync(path.join(vault, "journals/2026-11-29.md"), "- hello ^abc123\n");
+fs.writeFileSync(path.join(vault, "attachments/sample.bin"), attachmentBytes);
+const outside = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-outside-"));
+fs.writeFileSync(path.join(outside, "secret.md"), "outside secret");
+let symlinkCreated = false;
+try {
+  fs.symlinkSync(path.join(outside, "secret.md"), path.join(vault, "attachments/secret-link.md"));
+  symlinkCreated = true;
+} catch {
+  // Windows may require elevated privileges for symlink creation.
+}
+let internalSymlinkCreated = false;
+const unsafeVault = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-internal-symlink-"));
+const unsafeStorage = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-internal-storage-"));
+try {
+  fs.mkdirSync(path.join(unsafeVault, "attachments"), { recursive: true });
+  const unsafeFile = path.join(unsafeVault, "attachments", "delete-me.md");
+  fs.writeFileSync(unsafeFile, "keep me");
+  fs.symlinkSync(unsafeStorage, path.join(unsafeVault, ".flareins"), "dir");
+  internalSymlinkCreated = true;
+} catch {
+  // Windows may require elevated privileges for symlink creation.
+}
+if (internalSymlinkCreated) {
+  const unsafeFile = path.join(unsafeVault, "attachments", "delete-me.md");
+  const unsafeSync = new VaultSync(unsafeVault);
+  assert.throws(() => unsafeSync.deleteWithBackup("attachments/delete-me.md"), /symbolic link/);
+  assert.equal(fs.readFileSync(unsafeFile, "utf8"), "keep me");
+}
+
+const server = new LanServer({
+  port,
+  discoveryPort,
+  syncCode,
+  vaultRoot: vault,
+  deviceName: "E2E Studio",
+  pairing: {
+    isTrusted: () => true,
+    requestApproval: async () => true,
+  },
+});
+await server.start();
+
+const discovered = await new Promise<{ name: string; port: number }>((resolve, reject) => {
+  const socket = dgram.createSocket("udp4");
+  const timer = setTimeout(() => {
+    socket.close();
+    reject(new Error("discovery timeout"));
+  }, 2000);
+  socket.on("message", (message) => {
+    const payload = JSON.parse(message.toString("utf8")) as { name?: string };
+    if (payload.name !== "FlareIns on E2E Studio") return;
+    clearTimeout(timer);
+    socket.close();
+    resolve(payload as { name: string; port: number });
+  });
+  const probe = Buffer.from(JSON.stringify({
+    app: "flareins",
+    type: "discover",
+    version: 1,
+  }));
+  socket.send(probe, discoveryPort, "127.0.0.1");
+});
+assert.equal(discovered.name, "FlareIns on E2E Studio");
+assert.equal(discovered.port, port);
+
+async function openClient(capabilities: string[]) {
+  const key = sessionKey(syncCode);
+  const socket = net.createConnection({ host: "127.0.0.1", port });
+  const decoder = new FrameDecoder(key);
+  const queue: Message[] = [];
+  const waiters: Array<(message: Message) => void> = [];
+  socket.on("data", (chunk) => {
+    for (const raw of decoder.push(chunk as Buffer)) {
+      const message = raw as Message;
+      const waiter = waiters.shift();
+      if (waiter) waiter(message);
+      else queue.push(message);
+    }
+  });
+  await new Promise<void>((resolve) => socket.once("connect", resolve));
+  const request = async (message: Message): Promise<Message> => {
+    const response = queue.length > 0
+      ? Promise.resolve(queue.shift()!)
+      : new Promise<Message>((resolve) => waiters.push(resolve));
+    socket.write(sealFrame(message, key));
+    return response;
+  };
+  const hello = await request({
+    type: "hello",
+    version: 1,
+    challenge: "binary-e2e",
+    capabilities,
+  });
+  assert.equal(hello.type, "helloResponse");
+  assert.ok(hello.type === "helloResponse" && hello.capabilities?.includes("bidirectional-v1"));
+  if (capabilities.includes("device-confirmation-v1")) {
+    const pairing = await request({
+      type: "pairRequest",
+      clientId: "e2e-client",
+      deviceName: "E2E Phone",
+    });
+    assert.equal(pairing.type, "pairResult");
+    assert.ok(pairing.type === "pairResult" && pairing.approved);
+  }
+  const pong = await request({ type: "ping" });
+  assert.equal(pong.type, "pong");
+  return { request, close: () => socket.destroy() };
+}
+
+try {
+  await new Promise<void>((resolve, reject) => {
+    const socket = net.createConnection({ host: "127.0.0.1", port });
+    const timer = setTimeout(() => {
+      socket.destroy();
+      reject(new Error("wrong-code connection was not closed"));
+    }, 2000);
+    socket.on("error", () => {});
+    socket.on("close", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    socket.on("connect", () => {
+      socket.write(sealFrame({
+        type: "hello",
+        version: 1,
+        challenge: "wrong-code",
+        capabilities: [],
+      }, sessionKey("incorrect-code")));
+    });
+  });
+
+  const modern = await openClient([
+    "attachments-v1",
+    "bidirectional-v1",
+    "device-confirmation-v1",
+  ]);
+  const list = await modern.request({ type: "requestFileList" });
+  assert.equal(list.type, "fileList");
+  if (list.type !== "fileList") throw new Error("missing file list");
+  const attachment = list.entries.find((entry) => entry.path === "attachments/sample.bin");
+  assert.ok(attachment);
+  assert.equal(attachment.binary, true);
+  if (symlinkCreated) {
+    assert.equal(
+      list.entries.some((entry) => entry.path === "attachments/secret-link.md"),
+      false
+    );
+  }
+  const localCausalPath = "journals/desktop-local-causal.md";
+  fs.writeFileSync(path.join(vault, localCausalPath), "- desktop first\n");
+  const localFirstList = await modern.request({ type: "requestFileList" });
+  assert.equal(localFirstList.type, "fileList");
+  if (localFirstList.type !== "fileList") throw new Error("missing local causal list");
+  const localFirstVc = localFirstList.entries.find((entry) => entry.path === localCausalPath)?.vc;
+  assert.ok(localFirstVc && (localFirstVc.desktop ?? 0) > 0);
+  fs.writeFileSync(path.join(vault, localCausalPath), "- desktop second\n");
+  const localSecondList = await modern.request({ type: "requestFileList" });
+  assert.equal(localSecondList.type, "fileList");
+  if (localSecondList.type !== "fileList") throw new Error("missing local updated causal list");
+  const localSecondVc = localSecondList.entries.find((entry) => entry.path === localCausalPath)?.vc;
+  assert.ok(localSecondVc);
+  assert.ok((localSecondVc.desktop ?? 0) > (localFirstVc.desktop ?? 0));
+  fs.unlinkSync(path.join(vault, localCausalPath));
+  const localDeletedList = await modern.request({ type: "requestFileList" });
+  assert.equal(localDeletedList.type, "fileList");
+  if (localDeletedList.type !== "fileList") throw new Error("missing local deleted causal list");
+  const localDeletedVc = localDeletedList.tombstones?.find((entry) => entry.path === localCausalPath)?.vc;
+  assert.ok(localDeletedVc);
+  assert.ok((localDeletedVc.desktop ?? 0) > (localSecondVc.desktop ?? 0));
+  const oversizedPath = path.join(vault, "attachments/oversized.bin");
+  fs.writeFileSync(oversizedPath, Buffer.alloc(0));
+  fs.truncateSync(oversizedPath, MAX_TRANSFER_FILE_BYTES + 1);
+  assert.throws(
+    () => new VaultSync(vault).readForTransfer("attachments/oversized.bin", true),
+    /exceeds transfer limit/
+  );
+  fs.unlinkSync(oversizedPath);
+
+  const uploadedText = "- uploaded from mobile\n";
+  const uploadedHash = createHash("sha256").update(uploadedText).digest("hex");
+  const upload = await modern.request({
+    type: "fileUpload",
+    path: "journals/from-mobile.md",
+    content: uploadedText,
+    hash: uploadedHash,
+    mtime: Date.now(),
+  });
+  assert.equal(upload.type, "fileUploadResult");
+  if (upload.type !== "fileUploadResult") throw new Error("missing upload result");
+  assert.equal(upload.accepted, true);
+
+  const replacementText = "- replaced from mobile\n";
+  const replacementHash = createHash("sha256").update(replacementText).digest("hex");
+  const replacement = await modern.request({
+    type: "fileUpload",
+    path: "journals/from-mobile.md",
+    content: replacementText,
+    hash: replacementHash,
+    mtime: Date.now(),
+    baseHash: uploadedHash,
+  });
+  assert.equal(replacement.type, "fileUploadResult");
+  if (replacement.type !== "fileUploadResult") throw new Error("missing replacement result");
+  assert.equal(replacement.accepted, true);
+  assert.equal(fs.readFileSync(path.join(vault, "journals/from-mobile.md"), "utf8"), replacementText);
+  const updatedList = await modern.request({ type: "requestFileList" });
+  assert.equal(updatedList.type, "fileList");
+  if (updatedList.type !== "fileList") throw new Error("missing updated file list");
+  assert.equal(
+    updatedList.entries.find((entry) => entry.path === "journals/from-mobile.md")?.hash,
+    replacementHash
+  );
+
+  const conflictingText = "- conflicting mobile edit\n";
+  const conflictingHash = createHash("sha256").update(conflictingText).digest("hex");
+  const conflict = await modern.request({
+    type: "fileUpload",
+    path: "journals/from-mobile.md",
+    content: conflictingText,
+    hash: conflictingHash,
+    mtime: Date.now(),
+    baseHash: uploadedHash,
+  });
+  assert.equal(conflict.type, "fileUploadResult");
+  if (conflict.type !== "fileUploadResult") throw new Error("missing conflict result");
+  assert.equal(conflict.accepted, false);
+  assert.ok(conflict.conflictPath);
+  assert.match(conflict.conflictPath!, /^journals\/from-mobile-conflict-\d{8}-\d{6}\.json$/);
+  assert.equal(fs.readFileSync(path.join(vault, "journals/from-mobile.md"), "utf8"), replacementText);
+  const conflictCopy = JSON.parse(fs.readFileSync(path.join(vault, conflict.conflictPath!), "utf8"));
+  assert.equal(conflictCopy.type, "flareins-conflict");
+  assert.equal(conflictCopy.sourcePath, "journals/from-mobile.md");
+  assert.equal(conflictCopy.encoding, "utf8");
+  assert.equal(conflictCopy.content, conflictingText);
+
+  const causal = await openClient([
+    "attachments-v1",
+    "bidirectional-v1",
+    "device-confirmation-v1",
+    "clocks-v1",
+    "chunks-v1",
+  ]);
+  const causalPath = "journals/causal.md";
+  const causalInitial = "- causal initial\n";
+  const causalInitialHash = createHash("sha256").update(causalInitial).digest("hex");
+  const causalCreate = await causal.request({
+    type: "fileUpload",
+    path: causalPath,
+    content: causalInitial,
+    hash: causalInitialHash,
+    mtime: Date.now(),
+    vc: { phone: 1 },
+  });
+  assert.equal(causalCreate.type, "fileUploadResult");
+  assert.ok(causalCreate.type === "fileUploadResult" && causalCreate.accepted);
+
+  const causalUpdate = "- causal update\n";
+  const causalUpdateHash = createHash("sha256").update(causalUpdate).digest("hex");
+  const causalSaved = await causal.request({
+    type: "fileUpload",
+    path: causalPath,
+    content: causalUpdate,
+    hash: causalUpdateHash,
+    mtime: Date.now(),
+    vc: { phone: 2 },
+  });
+  assert.equal(causalSaved.type, "fileUploadResult");
+  assert.ok(causalSaved.type === "fileUploadResult" && causalSaved.accepted);
+  assert.equal(fs.readFileSync(path.join(vault, causalPath), "utf8"), causalUpdate);
+
+  const staleUpload = await causal.request({
+    type: "fileUpload",
+    path: causalPath,
+    content: "- stale\n",
+    hash: createHash("sha256").update("- stale\n").digest("hex"),
+    mtime: Date.now(),
+    vc: { phone: 1 },
+  });
+  assert.equal(staleUpload.type, "fileUploadResult");
+  assert.ok(staleUpload.type === "fileUploadResult" && !staleUpload.accepted);
+  assert.equal(staleUpload.conflictPath, undefined);
+  assert.equal(fs.readFileSync(path.join(vault, causalPath), "utf8"), causalUpdate);
+
+  const concurrentUpload = await causal.request({
+    type: "fileUpload",
+    path: causalPath,
+    content: "- concurrent\n",
+    hash: createHash("sha256").update("- concurrent\n").digest("hex"),
+    mtime: Date.now(),
+    vc: { laptop: 1 },
+  });
+  assert.equal(concurrentUpload.type, "fileUploadResult");
+  assert.ok(concurrentUpload.type === "fileUploadResult" && !concurrentUpload.accepted);
+  assert.ok(concurrentUpload.conflictPath);
+
+  const staleDelete = await causal.request({
+    type: "fileDelete",
+    path: causalPath,
+    baseHash: "",
+    vc: { phone: 1 },
+  });
+  assert.equal(staleDelete.type, "fileDeleteResult");
+  assert.ok(staleDelete.type === "fileDeleteResult" && !staleDelete.deleted);
+
+  const causalDelete = await causal.request({
+    type: "fileDelete",
+    path: causalPath,
+    baseHash: "",
+    vc: { phone: 3 },
+  });
+  assert.equal(causalDelete.type, "fileDeleteResult");
+  assert.ok(causalDelete.type === "fileDeleteResult" && causalDelete.deleted);
+  assert.equal(fs.existsSync(path.join(vault, causalPath)), false);
+
+  const chunkedText = "chunked causal upload\n";
+  const chunkedBytes = Buffer.from(chunkedText, "utf8");
+  const chunkedHash = createHash("sha256").update(chunkedBytes).digest("hex");
+  const chunkedPath = "journals/chunked-causal.md";
+  const transferId = "causal-chunk-1";
+  await causal.request({
+    type: "fileChunkStart",
+    path: chunkedPath,
+    transferId,
+    size: chunkedBytes.length,
+    total: 2,
+    hash: chunkedHash,
+    mtime: Date.now(),
+    encoding: "utf8",
+    vc: { phone: 10 },
+  });
+  for (let index = 0; index < 2; index++) {
+    const start = Math.floor(chunkedBytes.length * index / 2);
+    const end = Math.floor(chunkedBytes.length * (index + 1) / 2);
+    const ack = await causal.request({
+      type: "fileChunk",
+      transferId,
+      index,
+      data: chunkedBytes.subarray(start, end).toString("base64"),
+    });
+    assert.equal(ack.type, "fileChunkAck");
+    assert.ok(ack.type === "fileChunkAck" && ack.accepted);
+  }
+  const chunkEnd = await causal.request({ type: "fileChunkEnd", transferId });
+  assert.equal(chunkEnd.type, "fileUploadResult");
+  assert.ok(chunkEnd.type === "fileUploadResult" && chunkEnd.accepted);
+  assert.equal(fs.readFileSync(path.join(vault, chunkedPath), "utf8"), chunkedText);
+  causal.close();
+
+  const deletion = await modern.request({
+    type: "fileDelete",
+    path: "journals/from-mobile.md",
+    baseHash: replacementHash,
+  });
+  assert.equal(deletion.type, "fileDeleteResult");
+  if (deletion.type !== "fileDeleteResult") throw new Error("missing delete result");
+  assert.equal(deletion.deleted, true);
+  assert.equal(fs.existsSync(path.join(vault, "journals/from-mobile.md")), false);
+
+  const unsupportedQuery = await modern.request({
+    type: "query",
+    text: "remote search is deferred",
+  } as unknown as Message);
+  assert.equal(unsupportedQuery.type, "error");
+  assert.ok(
+    unsupportedQuery.type === "error" && unsupportedQuery.detail.includes("search disabled")
+  );
+
+  const content = await modern.request({ type: "fileRequest", path: attachment.path });
+  assert.equal(content.type, "fileContent");
+  if (content.type !== "fileContent") throw new Error("missing file content");
+  assert.equal(content.encoding, "base64");
+  assert.deepEqual(Buffer.from(content.content, "base64"), attachmentBytes);
+  modern.close();
+
+  const legacy = await openClient([]);
+  const legacyList = await legacy.request({ type: "requestFileList" });
+  assert.equal(legacyList.type, "fileList");
+  if (legacyList.type !== "fileList") throw new Error("missing legacy file list");
+  assert.equal(
+    legacyList.entries.some((entry) => entry.path === "attachments/sample.bin"),
+    false
+  );
+  const legacyDelete = await legacy.request({
+    type: "fileDelete",
+    path: "attachments/sample.bin",
+    baseHash: attachment.hash,
+  });
+  assert.equal(legacyDelete.type, "error");
+  assert.equal(fs.existsSync(path.join(vault, "attachments/sample.bin")), true);
+  const legacyAttachmentBytes = Buffer.from("legacy attachment upload");
+  const legacyAttachmentHash = createHash("sha256").update(legacyAttachmentBytes).digest("hex");
+  const legacyUpload = await legacy.request({
+    type: "fileUpload",
+    path: "attachments/from-legacy.bin",
+    content: legacyAttachmentBytes.toString("base64"),
+    hash: legacyAttachmentHash,
+    mtime: Date.now(),
+    encoding: "base64",
+  });
+  assert.equal(legacyUpload.type, "error");
+  assert.equal(fs.existsSync(path.join(vault, "attachments/from-legacy.bin")), false);
+  legacy.close();
+
+  const serverInternals = server as unknown as {
+    rateLimiter: AuthRateLimiter;
+    sockets: Set<net.Socket>;
+  };
+  for (let i = 0; i < 5; i++) serverInternals.rateLimiter.recordFailure("127.0.0.1");
+  for (let i = 0; i < 3; i++) {
+    const blocked = net.createConnection({ host: "127.0.0.1", port });
+    blocked.on("error", () => {});
+    await new Promise<void>((resolve) => blocked.once("close", resolve));
+  }
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(serverInternals.sockets.size, 0);
+
+  const lingering = net.createConnection({ host: "127.0.0.1", port });
+  await new Promise<void>((resolve, reject) => {
+    lingering.once("connect", resolve);
+    lingering.once("error", reject);
+  });
+  const closed = new Promise<void>((resolve) => lingering.once("close", () => resolve()));
+  await server.stop();
+  let stopTimer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      closed,
+      new Promise<never>((_, reject) => {
+        stopTimer = setTimeout(() => reject(new Error("server stop left a socket open")), 2000);
+      }),
+    ]);
+  } finally {
+    if (stopTimer !== undefined) clearTimeout(stopTimer);
+  }
+
+  const dynamicServer = new LanServer({
+    port: 0,
+    discoveryPort: 0,
+    syncCode,
+    vaultRoot: vault,
+    deviceName: "Dynamic Port E2E",
+    pairing: {
+      isTrusted: () => true,
+      requestApproval: async () => true,
+    },
+  });
+  try {
+    await dynamicServer.start();
+    assert.ok(dynamicServer.port >= 1024 && dynamicServer.port <= 65535);
+  } finally {
+    await dynamicServer.stop();
+  }
+  console.log("binary sync e2e: OK");
+} finally {
+  await server.stop();
+  fs.rmSync(vault, { recursive: true, force: true });
+  fs.rmSync(outside, { recursive: true, force: true });
+  if (internalSymlinkCreated) fs.unlinkSync(path.join(unsafeVault, ".flareins"));
+  fs.rmSync(unsafeVault, { recursive: true, force: true });
+  fs.rmSync(unsafeStorage, { recursive: true, force: true });
+}

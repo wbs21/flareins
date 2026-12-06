@@ -27,12 +27,17 @@ class Engine(
     scopes: List<Scope> = listOf(Scope.FULL),
     config: VaultConfig = VaultConfig.DEFAULT,
     deviceName: String? = null,
+    backend: VaultBackend? = null,
+    recoveryRoot: File? = null,
 ) : Closeable {
-    val vault = Vault(vaultRoot, config)
+    val vault = if (backend == null) Vault(vaultRoot, config) else Vault(vaultRoot, config, backend)
     private val index: IndexDatabase
     private val lock = ReentrantLock()
     private val registeredScopes: List<Scope>
-    private val recovery = RecoveryStore(vault.root, deviceName = deviceName)
+    private val recoveryBase = recoveryRoot ?: vaultRoot
+    val recoveryRoot: File get() = recoveryBase
+    val recoveryDirectory: File get() = recovery.directory
+    private val recovery = RecoveryStore(recoveryBase, deviceName = deviceName)
     private val relations by lazy { EngineRelations(this) }
     private val queries by lazy { EngineQueries(this) }
     private val vaultRestore by lazy { EngineVaultRestore(this) }
@@ -951,7 +956,7 @@ class Engine(
     ): AssetRecord {
         authorizeWrite(path, scope)
         linkedFrom?.let { authorizeRead(it, scope) }
-        val normalized = vault.resolver.normalize(path)
+        val normalized = vault.normalize(path)
 
         return lock.withLock {
             val digest = MessageDigest.getInstance("SHA-256")
@@ -979,7 +984,7 @@ class Engine(
         queries.assets(linkedFrom, scope)
 
     fun removeAsset(path: String, scope: Scope = Scope.FULL) {
-        val normalized = vault.resolver.normalize(path)
+        val normalized = vault.normalize(path)
         authorizeWrite(normalized, scope)
         lock.withLock {
             if (vault.exists(normalized)) vault.remove(normalized)
@@ -996,7 +1001,7 @@ class Engine(
         scope: Scope = Scope.FULL,
     ): List<RecoveryVersion> {
         authorizeRead(path, scope)
-        val normalized = vault.resolver.normalize(path)
+        val normalized = vault.normalize(path)
         return lock.withLock { recovery.list(normalized, limit) }
     }
 
@@ -1010,13 +1015,13 @@ class Engine(
         scope: Scope = Scope.FULL,
     ): List<RecoveryVersion> {
         authorizeRead(path, scope)
-        return lock.withLock { recovery.list(vault.resolver.normalize(path), limit) }
+        return lock.withLock { recovery.list(vault.normalize(path), limit) }
     }
 
     /** Reads one snapshot without changing the live note or creating another snapshot. */
     fun readRecoveryVersion(path: String, id: String, scope: Scope = Scope.FULL): String {
         authorizeRead(path, scope)
-        return lock.withLock { recovery.read(vault.resolver.normalize(path), id) }
+        return lock.withLock { recovery.read(vault.normalize(path), id) }
     }
 
     /** Stores a snapshot from another device without modifying the live note. */
@@ -1029,7 +1034,7 @@ class Engine(
         scope: Scope = Scope.FULL,
     ): RecoveryVersion {
         authorizeWrite(path, scope)
-        val normalized = vault.resolver.normalize(path)
+        val normalized = vault.normalize(path)
         return lock.withLock { recovery.import(normalized, content, createdAt, remoteDevice, sourceId) }
     }
 
@@ -1050,7 +1055,7 @@ class Engine(
     ): String {
         authorizeRead(path, scope)
         authorizeWrite(path, scope)
-        val normalized = vault.resolver.normalize(path)
+        val normalized = vault.normalize(path)
         return vaultRestore.restoreRecovery(normalized, revisionId)
     }
 
@@ -1109,14 +1114,14 @@ class Engine(
         writePageUnlocked(path, content)
 
     private fun authorizeRead(path: String, scope: Scope) {
-        val normalized = vault.resolver.normalize(path)
+        val normalized = vault.normalize(path)
         if (!scope.canRead(normalized)) {
             throw EngineError(EngineError.Code.PATH_OUTSIDE_READ_SCOPE, "${scope.label}: $normalized")
         }
     }
 
     private fun authorizeWrite(path: String, scope: Scope) {
-        val normalized = vault.resolver.normalize(path)
+        val normalized = vault.normalize(path)
         if (!scope.canWrite(normalized)) {
             throw EngineError(EngineError.Code.PATH_OUTSIDE_WRITE_SCOPE, "${scope.label}: $normalized")
         }

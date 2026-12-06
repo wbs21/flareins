@@ -1,5 +1,7 @@
 package com.rrajath.grove.ui.notes
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,10 +21,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -41,6 +51,8 @@ import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.PlexSerif
 import com.rrajath.grove.ui.theme.grove
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * A deliberately small Markdown reader for the FlareIns notes tab: headings,
@@ -54,6 +66,8 @@ fun MarkdownBody(
     markdown: String,
     modifier: Modifier = Modifier,
     onWikiClick: (String) -> Unit = {},
+    imageLoader: suspend (String) -> ByteArray? = { null },
+    onHeadingLayout: ((title: String, level: Int, offset: Float) -> Unit)? = null,
 ) {
     val c = MaterialTheme.grove
     val body = remember(markdown) { Frontmatter.split(markdown).second }
@@ -99,27 +113,43 @@ fun MarkdownBody(
                     Callout(label, (listOf(first) + rest).filter { it.isNotBlank() }.joinToString("\n"), onWikiClick)
                 }
 
+                trimmed.startsWith("![[") && trimmed.endsWith("]]") -> {
+                    NoteImage(trimmed.removePrefix("![[").removeSuffix("]]"), imageLoader)
+                    i++
+                }
+
+                IMAGE_MD.matches(trimmed) -> {
+                    NoteImage(IMAGE_MD.matchEntire(trimmed)!!.groupValues[1], imageLoader)
+                    i++
+                }
+
                 trimmed.startsWith("#") -> {
                     val level = trimmed.takeWhile { it == '#' }.length.coerceIn(1, 4)
                     val text = trimmed.drop(level).trim()
-                    InlineText(
-                        text = text,
-                        c = c,
-                        style = TextStyle(
-                            fontFamily = PlexSans,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = when (level) {
-                                1 -> 24.sp
-                                2 -> 20.sp
-                                3 -> 17.sp
-                                else -> 15.sp
-                            },
-                            lineHeight = 1.35.em,
-                            color = c.ink,
-                        ),
-                        onWikiClick = onWikiClick,
-                        modifier = Modifier.padding(top = if (level == 1) 2.dp else 10.dp, bottom = 4.dp),
-                    )
+                    Box(
+                        Modifier.onGloballyPositioned { coords ->
+                            onHeadingLayout?.invoke(text, level, coords.positionInParent().y)
+                        },
+                    ) {
+                        InlineText(
+                            text = text,
+                            c = c,
+                            style = TextStyle(
+                                fontFamily = PlexSans,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = when (level) {
+                                    1 -> 24.sp
+                                    2 -> 20.sp
+                                    3 -> 17.sp
+                                    else -> 15.sp
+                                },
+                                lineHeight = 1.35.em,
+                                color = c.ink,
+                            ),
+                            onWikiClick = onWikiClick,
+                            modifier = Modifier.padding(top = if (level == 1) 2.dp else 10.dp, bottom = 4.dp),
+                        )
+                    }
                     i++
                 }
 
@@ -169,7 +199,10 @@ fun MarkdownBody(
     }
 }
 
+data class HeadingAnchor(val title: String, val level: Int, val offset: Float)
+
 private val TASK_LINE = Regex("^- \\[([ xX])]\\s+(.*)$")
+private val IMAGE_MD = Regex("^!\\[[^]]*]\\((\\S+)\\)$")
 
 private fun isBlockStart(trimmed: String): Boolean =
     trimmed.startsWith("#") ||
@@ -415,5 +448,34 @@ private fun inline(text: String, c: GroveColors): AnnotatedString = buildAnnotat
                 i++
             }
         }
+    }
+}
+
+@Composable
+private fun NoteImage(target: String, load: suspend (String) -> ByteArray?) {
+    var bytes by remember(target) { mutableStateOf<ByteArray?>(null) }
+    var loaded by remember(target) { mutableStateOf(false) }
+    LaunchedEffect(target) {
+        bytes = runCatching { withContext(Dispatchers.IO) { load(target) } }.getOrNull()
+        loaded = true
+    }
+    val bitmap = remember(bytes) {
+        bytes?.let { raw -> runCatching { BitmapFactory.decodeByteArray(raw, 0, raw.size) }.getOrNull() }
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = target,
+            contentScale = ContentScale.FillWidth,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        )
+    } else if (loaded) {
+        Text(
+            stringResource(R.string.note_image_missing, target),
+            fontFamily = PlexMono,
+            fontSize = 11.sp,
+            color = MaterialTheme.grove.ink3,
+            modifier = Modifier.padding(vertical = 6.dp),
+        )
     }
 }

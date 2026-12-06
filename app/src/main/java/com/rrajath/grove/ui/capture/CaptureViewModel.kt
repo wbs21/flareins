@@ -47,7 +47,6 @@ import com.rrajath.grove.ui.editor.autoLinkIndex
 import com.rrajath.grove.ui.util.UiText
 import com.rrajath.grove.ui.vault.NotebookItem
 import com.rrajath.grove.ui.vault.allFolderDirs
-import com.rrajath.grove.vault.TestVaultHook
 import com.rrajath.grove.vault.Vault
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.Job
@@ -57,6 +56,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -472,22 +472,11 @@ class CaptureViewModel(
         context: CaptureContext,
         bodyOnly: Boolean,
     ): Pair<String, String> {
-        val currentSettings = settings.settings.first()
-        // Throw rather than set state + return: the caller ([save]) continues
-        // running after this returns, and would otherwise overwrite the failure
-        // with SaveState.Saved and fire a spurious sync. [save]'s catch turns
-        // this back into SaveState.Failed; [autosave] swallows it.
-        //
-        // TestVaultHook.root is the debug/benchmark direct-directory vault
-        // (Maestro, :macrobenchmark): it feeds GroveApplication.fileStore
-        // without ever writing vaultTreeUri, so treat it as a configured vault
-        // here too. Always null in release (R8 strips the path).
-        if (currentSettings.vaultTreeUri == null && TestVaultHook.root.value == null) {
-            error("No sync folder configured")
-        }
-        // On a cold start (e.g. launched via app shortcut) the vault may
-        // still be initializing even though a folder is configured; await it.
-        val vault = vaultFlow.filterNotNull().first()
+        // The FlareIns task store always exists (app-private or SAF), so there
+        // is no "pick a sync folder first" gate. On a cold start the vault may
+        // still be initializing; await it with a bounded wait.
+        val vault = withTimeoutOrNull(2_000) { vaultFlow.filterNotNull().first() }
+            ?: error("Vault is not ready")
         // Parsing the target file and splicing the entry into it are pure CPU
         // over the whole document. The idle autosave fires while the user is
         // still typing, so this stays off the main thread: a parse stall there
@@ -609,11 +598,8 @@ class CaptureViewModel(
         fullDraftText: String,
         context: CaptureContext,
     ): Pair<String, String> {
-        val currentSettings = settings.settings.first()
-        if (currentSettings.vaultTreeUri == null && TestVaultHook.root.value == null) {
-            error("No sync folder configured")
-        }
-        val vault = vaultFlow.filterNotNull().first()
+        val vault = withTimeoutOrNull(2_000) { vaultFlow.filterNotNull().first() }
+            ?: error("Vault is not ready")
         val prev = roamDraft
         val result = vault.withWriteLock { withContext(dispatchers.default) {
             if (prev != null && prev.path == resolvedPath && prev.ownedNewFile) {

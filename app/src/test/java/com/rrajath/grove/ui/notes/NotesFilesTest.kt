@@ -48,6 +48,28 @@ class NotesFilesTest {
     }
 
     @Test
+    fun `daily note opens the same date and creates it once`() {
+        val day = java.time.LocalDate.of(2026, 12, 6)
+        assertEquals("2026-12-06.md", openOrCreateDailyNote(engine, day))
+        val first = engine.vault.read("2026-12-06.md")
+        assertTrue(first.contains("# 2026-12-06"))
+        assertEquals("2026-12-06.md", openOrCreateDailyNote(engine, day))
+        assertEquals(first, engine.vault.read("2026-12-06.md"))
+    }
+
+    @Test
+    fun `image embeds resolve relative to the note and attachments folder`() {
+        engine.createNote("Project/Alpha.md", "# Alpha\n\n![[pic.png]]\n")
+        engine.vault.writeBytes(
+            java.io.ByteArrayInputStream(byteArrayOf(1, 2, 3)),
+            "attachments/pic.png",
+        )
+
+        assertEquals("attachments/pic.png", resolveAttachmentPath(engine, "pic.png", "Project/Alpha.md"))
+        assertEquals("attachments/pic.png", resolveAttachmentPath(engine, "![[attachments/pic.png]]", "Project/Alpha.md"))
+    }
+
+    @Test
     fun `rename updates the file name, title and every wiki reference`() {
         engine.createNote(
             "Project/Alpha.md",

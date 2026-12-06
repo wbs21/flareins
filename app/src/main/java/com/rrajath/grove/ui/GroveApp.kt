@@ -48,10 +48,14 @@ import com.rrajath.grove.ui.agenda.AgendaScreen
 import com.rrajath.grove.ui.home.HomeScreen
 import com.rrajath.grove.ui.notes.NoteEditorScreen
 import com.rrajath.grove.ui.notes.NoteReaderScreen
-import com.rrajath.grove.ui.notes.NotesSyncScreen
+import com.rrajath.grove.ui.notes.NotesSearchScreen
 import com.rrajath.grove.ui.notes.createNote
+import com.rrajath.grove.ui.notes.openOrCreateDailyNote
 import com.rrajath.grove.ui.notes.renameNote
+import com.rrajath.grove.ui.settings.FlareInsBackupScreen
 import com.rrajath.grove.ui.settings.FlareInsSettingsScreen
+import com.rrajath.grove.ui.settings.FlareInsOnboardingScreen
+import com.rrajath.grove.ui.settings.NotesSyncSettingsScreen
 import com.rrajath.grove.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.editor.EditNoteScreen
 import com.rrajath.grove.ui.editor.EditIntroScreen
@@ -82,7 +86,6 @@ import com.rrajath.grove.ui.reminders.ReminderResolveScreen
 import com.rrajath.grove.ui.screens.ConflictScreen
 import com.rrajath.grove.ui.screens.GroveDrawerContent
 import com.rrajath.grove.ui.screens.NotebooksScreen
-import com.rrajath.grove.ui.screens.OnboardingScreen
 import com.rrajath.grove.ui.screens.OutlineDisplayFlags
 import com.rrajath.grove.ui.screens.OutlineScreen
 import com.rrajath.grove.ui.screens.ReadFileScreen
@@ -436,7 +439,11 @@ private fun GroveNavigation(
     Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
-            startDestination = Routes.HOME,
+            startDestination = if (settings.onboardingDone || com.rrajath.grove.vault.TestVaultHook.skipOnboarding) {
+                Routes.HOME
+            } else {
+                Routes.ONBOARDING
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.grove.bg),
@@ -459,7 +466,6 @@ private fun GroveNavigation(
                     onAddTask = viewModel::quickAddTask,
                     onOpenNote = { path -> navController.navigate(Routes.mdNote(path)) },
                     onEditNote = { path -> navController.navigate(Routes.mdNote(path, edit = true)) },
-                    onOpenSync = { navController.navigate(Routes.NOTES_SYNC) },
                     onNewNote = {
                         scope.launch {
                             val path = withContext(Dispatchers.IO) {
@@ -470,7 +476,18 @@ private fun GroveNavigation(
                             }
                         }
                     },
-                    onOpenSearch = { navController.navigate(Routes.search()) },
+                    onOpenDailyNote = {
+                        scope.launch {
+                            val path = withContext(Dispatchers.IO) {
+                                runCatching { openOrCreateDailyNote(app.notesEngine) }.getOrNull()
+                            }
+                            if (path != null) {
+                                navController.navigate(Routes.mdNote(path, edit = true))
+                            }
+                        }
+                    },
+                    onOpenTaskSearch = { navController.navigate(Routes.search()) },
+                    onOpenNotesSearch = { navController.navigate(Routes.notesSearch()) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 )
             }
@@ -518,23 +535,30 @@ private fun GroveNavigation(
                     )
                 }
             }
-            screen(Routes.NOTES_SYNC) {
-                NotesSyncScreen(
+            screen(Routes.SETTINGS_NOTES_SYNC) {
+                NotesSyncSettingsScreen(
                     service = app.notesSync,
                     settings = app.notesSyncSettings,
                     conflicts = app.notesConflictManager,
                     onBack = { navController.popBackStack() },
                 )
             }
+            screen(Routes.NOTES_SEARCH) { entry ->
+                NotesSearchScreen(
+                    engine = app.notesEngine,
+                    initialQuery = entry.arguments?.getString("q"),
+                    onBack = { navController.popBackStack() },
+                    onOpenNote = { path -> navController.navigate(Routes.mdNote(path)) },
+                )
+            }
             screen(Routes.ONBOARDING) {
-                OnboardingScreen(
+                FlareInsOnboardingScreen(
                     onDone = {
                         viewModel.completeOnboarding()
-                        navController.navigate(Routes.NOTEBOOKS) {
+                        navController.navigate(Routes.HOME) {
                             popUpTo(Routes.ONBOARDING) { inclusive = true }
                         }
                     },
-                    onFolderPicked = viewModel::setVaultTreeUri,
                 )
             }
             screen(Routes.NOTEBOOKS) {
@@ -1123,7 +1147,8 @@ private fun GroveNavigation(
                     settings = settings,
                     notesSyncSettings = app.notesSyncSettings,
                     onBack = { navController.popBackStack() },
-                    onOpenNotesSync = { navController.navigate(Routes.NOTES_SYNC) },
+                    onOpenNotesSync = { navController.navigate(Routes.SETTINGS_NOTES_SYNC) },
+                    onOpenBackup = { navController.navigate(Routes.SETTINGS_VAULT_BACKUP) },
                     onOpenReminders = { navController.navigate(Routes.SETTINGS_REMINDERS) },
                     onOpenAppearance = { navController.navigate(Routes.SETTINGS_APPEARANCE) },
                     onSetRemindersEnabled = viewModel::setRemindersEnabled,
@@ -1352,6 +1377,9 @@ private fun GroveNavigation(
                         onKeep = viewModel::keepAttachFolder,
                     )
                 }
+            }
+            screen(Routes.SETTINGS_VAULT_BACKUP) {
+                FlareInsBackupScreen(onBack = { navController.popBackStack() })
             }
             settingsScreen(Routes.SETTINGS_BACKUP) {
                 SettingsBackupScreen(

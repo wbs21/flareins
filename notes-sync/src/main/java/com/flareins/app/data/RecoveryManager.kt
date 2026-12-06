@@ -58,11 +58,11 @@ class RecoveryManager(
     private val engine: Engine get() = engineProvider()
 
     suspend fun list(): List<RecoverySet> = withContext(Dispatchers.IO) {
-        val root = engine.vault.root
+        val root = SyncStateDirs.root(engine, filesDir)
         val result = mutableListOf<RecoverySet>()
-        listDirectories(File(root, ".flareins/sync-snapshots"), RecoverySetKind.SYNC_SNAPSHOT, result)
-        listDirectories(File(root, ".flareins/sync-trash"), RecoverySetKind.SYNC_TRASH, result)
-        File(root, ".flareins/recovery").listFiles().orEmpty()
+        listDirectories(File(root, "sync-snapshots"), RecoverySetKind.SYNC_SNAPSHOT, result)
+        listDirectories(File(root, "sync-trash"), RecoverySetKind.SYNC_TRASH, result)
+        engine.recoveryDirectory.listFiles().orEmpty()
             .filter { it.isDirectory }
             .forEach { directory ->
                 val target = runCatching {
@@ -191,10 +191,8 @@ class RecoveryManager(
                         engine.vault.writeBytes(copy.content.inputStream(), conflict.path)
                     } else {
                         // Legacy Markdown copies are still readable during migration.
-                        val source = engine.vault.resolver.resolve(sourcePath)
-                        source.inputStream().use { input ->
-                            engine.vault.writeBytes(input, conflict.path)
-                        }
+                        val bytes = engine.vault.readBytes(sourcePath)
+                        engine.vault.writeBytes(java.io.ByteArrayInputStream(bytes), conflict.path)
                     }
                     restored++
                     restoredConflicts += conflict
@@ -261,9 +259,6 @@ class RecoveryManager(
             record.conflictPath?.let { path ->
                 runCatching {
                     if (engine.vault.exists(path)) engine.vault.remove(path)
-                    val copy = File(engine.vault.root, path)
-                    val sidecar = File(copy.parentFile ?: engine.vault.root, "${copy.name}.meta.json")
-                    if (sidecar.exists()) sidecar.delete()
                 }
             }
         }
@@ -312,8 +307,8 @@ class RecoveryManager(
                 if (copy != null) {
                     engine.vault.writeBytes(copy.content.inputStream(), record.path)
                 } else {
-                    val source = engine.vault.resolver.resolve(record.conflictPath!!)
-                    source.inputStream().use { input -> engine.vault.writeBytes(input, record.path) }
+                    val bytes = engine.vault.readBytes(record.conflictPath!!)
+                    engine.vault.writeBytes(java.io.ByteArrayInputStream(bytes), record.path)
                 }
             } else if (choice == ConflictChoice.KEEP_REMOTE && remote.isTombstone) {
                 if (engine.vault.exists(record.path)) {
@@ -321,9 +316,12 @@ class RecoveryManager(
                     else engine.vault.remove(record.path)
                 }
             }
-            val live = File(engine.vault.root, record.path)
+            val signature = engine.vault.signature(record.path)
             val winning = resolutionMeta(record.path, local, remote, choice, node, now)
-                .copy(hash = if (live.isFile) sha256File(live) else "", size = if (live.isFile) live.length() else 0L)
+                .copy(
+                    hash = if (signature == null) "" else sha256(engine.vault.readBytes(record.path)),
+                    size = signature?.size ?: 0L,
+                )
             metaStore.set(winning)
             syncState.resolveConflict(record, choice, now)
             ConflictOutcome(RecoveryRestoreResult(1, 0, emptyList()), winning)
@@ -335,18 +333,9 @@ class RecoveryManager(
         }
     }
 
-    private fun sha256File(file: File): String {
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            while (true) {
-                val read = input.read(buffer)
-                if (read <= 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
+    private fun sha256(bytes: ByteArray): String =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(bytes).joinToString("") { "%02x".format(it) }
 
     private fun listDirectories(root: File, kind: RecoverySetKind, output: MutableList<RecoverySet>) {
         root.listFiles().orEmpty().filter { it.isDirectory }.forEach { directory ->

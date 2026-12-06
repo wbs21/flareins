@@ -1,6 +1,10 @@
 package com.rrajath.grove.ui.settings
 
+import android.content.Intent
 import android.text.format.DateUtils
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,16 +12,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.flareins.app.data.NotesSyncSettings
 import com.rrajath.grove.BuildConfig
+import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.ui.components.GroveTopBar
@@ -32,7 +46,12 @@ import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
+import com.rrajath.grove.vault.SafVault
+import com.rrajath.grove.vault.SafVaultRoots
+import com.rrajath.grove.vault.VaultLocation
+import com.rrajath.grove.vault.VaultMigration
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 
 /**
  * FlareIns' intentional settings surface: only the five decisions a user
@@ -45,11 +64,50 @@ fun FlareInsSettingsScreen(
     notesSyncSettings: NotesSyncSettings,
     onBack: () -> Unit,
     onOpenNotesSync: () -> Unit,
+    onOpenBackup: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenAppearance: () -> Unit,
     onSetRemindersEnabled: (Boolean) -> Unit,
 ) {
     val c = MaterialTheme.grove
+    val context = LocalContext.current
+    val app = context.applicationContext as GroveApplication
+    val scope = rememberCoroutineScope()
+    var vaultLocation by remember { mutableStateOf(VaultLocation.load(context)) }
+    var vaultWorking by remember { mutableStateOf(false) }
+    var restartRequired by remember { mutableStateOf(false) }
+
+    val folderPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val persisted = runCatching {
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        }.isSuccess
+        if (!persisted) {
+            Toast.makeText(context, R.string.settings_vault_failed, Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            vaultWorking = true
+            val roots = SafVault.prepare(context, uri)
+            val copied = roots != null &&
+                VaultMigration.privateToSaf(context, roots, app.tasksRoot, app.notesRoot)
+            vaultWorking = false
+            if (roots == null || !copied) {
+                Toast.makeText(context, R.string.settings_vault_failed, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            VaultLocation.save(context, roots)
+            app.settingsRepository.setVaultTreeUri(roots.root.toString())
+            vaultLocation = VaultLocation.load(context)
+            restartRequired = true
+        }
+    }
+
     val syncMeta = notesSyncSettings.lanSyncMeta
     val syncDescription = when {
         syncMeta.at > 0L -> {
@@ -93,22 +151,78 @@ fun FlareInsSettingsScreen(
             SectionLabel(stringResource(R.string.settings_storage))
             SettingsGroup {
                 SettingsRow(
-                    label = stringResource(R.string.settings_storage_notes),
-                    description = "notes/",
-                    trailing = {},
+                    label = stringResource(R.string.settings_vault_folder),
+                    description = stringResource(
+                        R.string.settings_vault_folder_desc,
+                        SafVault.displayName(vaultLocation.root)
+                            .ifBlank { stringResource(R.string.settings_vault_app_storage) },
+                    ),
+                    onClick = if (vaultWorking) null else ({ folderPicker.launch(null) }),
+                    trailing = {
+                        if (vaultWorking) {
+                            CircularProgressIndicator(
+                                color = c.accent,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.padding(4.dp),
+                            )
+                        } else {
+                            Chevron()
+                        }
+                    },
                 )
+                if (vaultLocation.isCustom) {
+                    RowDivider()
+                    SettingsRow(
+                        label = stringResource(R.string.settings_vault_reset),
+                        onClick = if (vaultWorking) null else ({
+                            scope.launch {
+                                vaultWorking = true
+                                val current = vaultLocation
+                                val root = current.root
+                                val tasks = current.tasksDocId
+                                val notes = current.notesDocId
+                                val copied = if (root != null && tasks != null && notes != null) {
+                                    VaultMigration.safToPrivate(
+                                        context,
+                                        SafVaultRoots(root, tasks, notes),
+                                        app.tasksRoot,
+                                        app.notesRoot,
+                                    )
+                                } else {
+                                    true
+                                }
+                                if (!copied) {
+                                    vaultWorking = false
+                                    Toast.makeText(
+                                        context,
+                                        R.string.settings_vault_failed,
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                    return@launch
+                                }
+                                VaultLocation.clear(context)
+                                app.settingsRepository.clearVaultTreeUri()
+                                vaultLocation = VaultLocation.load(context)
+                                vaultWorking = false
+                                restartRequired = true
+                            }
+                        }),
+                        trailing = {},
+                    )
+                }
                 RowDivider()
                 SettingsRow(
-                    label = stringResource(R.string.settings_storage_tasks),
-                    description = "tasks/",
-                    trailing = {},
+                    label = stringResource(R.string.settings_backup_row),
+                    description = stringResource(R.string.settings_backup_row_desc),
+                    onClick = onOpenBackup,
+                    trailing = { Chevron() },
                 )
             }
 
             SectionLabel(stringResource(R.string.settings_notes_sync))
             SettingsGroup {
                 SettingsRow(
-                    label = stringResource(R.string.settings_notes_sync),
+                    label = stringResource(R.string.settings_notes_sync_options),
                     description = syncDescription,
                     onClick = onOpenNotesSync,
                     trailing = {
@@ -159,6 +273,19 @@ fun FlareInsSettingsScreen(
                 )
             }
         }
+    }
+
+    if (restartRequired) {
+        AlertDialog(
+            onDismissRequest = { restartRequired = false },
+            title = { Text(stringResource(R.string.settings_vault_restart_title)) },
+            text = { Text(stringResource(R.string.settings_vault_restart_message)) },
+            confirmButton = {
+                TextButton(onClick = { restartRequired = false }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+        )
     }
 }
 

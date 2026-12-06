@@ -109,6 +109,13 @@ class RoutesTest {
     }
 
     @Test
+    fun `notes search route encodes the query`() {
+        assertEquals("notes-search?q=", Routes.notesSearch())
+        assertEquals("notes-search?q=hello%20world", Routes.notesSearch("hello world"))
+        assertEquals("notes-search?q=caf%C3%A9", Routes.notesSearch("café"))
+    }
+
+    @Test
     fun `drawer route carries kind and an optional owning note id`() {
         assertEquals("drawer/notes.org?kind=fileProps", Routes.drawer("notes.org", "fileProps"))
         assertEquals(
