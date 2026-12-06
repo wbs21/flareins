@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +43,7 @@ fun HomeScreen(
     onAddTask: (text: String, scheduledToday: Boolean) -> Unit,
     onOpenNote: (String) -> Unit,
     onEditNote: (String) -> Unit,
+    onOpenSync: () -> Unit,
     onNewNote: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -72,6 +75,13 @@ fun HomeScreen(
                 }
             },
             actions = {
+                if (tab == 1) {
+                    IconGlyph(
+                        Icons.Outlined.Sync,
+                        contentDescription = stringResource(R.string.note_sync),
+                        onClick = onOpenSync,
+                    )
+                }
                 IconGlyph(
                     searchIcon(),
                     contentDescription = stringResource(R.string.nav_search),

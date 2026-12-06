@@ -1,0 +1,23 @@
+{
+  "protocolVersion": 1,
+  "code": "integration-test-code",
+  "sessionKeyBase64": "QBTiYupmnN5XB6wnHYQjpx9qGKWS0OwxRLVHdbmH1K0=",
+  "codeTag": "aMvWSy559GHP6zV4QqqdQHd8ShLT3DTMLeoANstax6s=",
+  "challenge": "challenge-c7f4",
+  "challengeResponse": "65618c9e686137223cc8479930672abf7cbf04584f41c75230e3bfb263aadc10",
+  "permanentKey": "0123456789abcdef0123456789abcdef",
+  "keyId": "p:d0890064",
+  "frameContext": "flareins\u001fframe\u001f1\u001fv1",
+  "capabilities": [
+    "attachments-v1",
+    "bidirectional-v1",
+    "device-confirmation-v1",
+    "history-v1",
+    "clocks-v1",
+    "aad-v1",
+    "rename-v1",
+    "chunks-v1",
+    "pair-key-v1",
+    "key-id-v1"
+  ]
+}

@@ -35,6 +35,17 @@
 - [ ] frontmatter 属性面板（单独编辑 title/tags）。
 - [ ] 双链点击跳转与反链列表（P4）。
 
+## P4 状态（已落地）
+
+- [x] 新增 `:notes-sync` 模块，原样复用 FlareIns-and 的 LAN 协议、向量时钟、墓碑、冲突与恢复。
+- [x] 同步引擎只接收 `notesEngine`，根固定为 `notes/`；任务库不参与。
+- [x] Bloom 风格「Notes sync」页：连接码、设备发现、连接、立即同步、断开、自动重连、后台、附件、历史、冲突解决。
+- [x] 冲突保留本地 / 保留远端 / 都保留，并广播解决后的支配版本。
+- [x] 后台同步 WorkManager（默认关闭）。
+- [x] 端口 FlareIns-and 的 34 个协议/双向同步/冲突/附件测试，全部通过。
+- [x] 边界测试：同步 manifest 永不包含 `tasks/` 或 `.org`。
+- [ ] 尚未在真实 Wi-Fi 上用 Obsidian Companion 做设备配对实测（协议与同步引擎已单测覆盖）。
+
 ---
 
 ## 1. 已确认范围

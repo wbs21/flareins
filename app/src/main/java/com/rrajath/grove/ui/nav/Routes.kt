@@ -56,6 +56,8 @@ object Routes {
     const val AGENDA = "agenda"
     const val CONFLICT = "conflict/{notebookId}"
     const val SETTINGS = "settings"
+    /** Notes-only LAN sync: pairing, transfer, conflicts and recovery. */
+    const val NOTES_SYNC = "notes-sync"
     const val SETTINGS_APPEARANCE = "settings/appearance"
     const val SETTINGS_NOTEBOOKS = "settings/notebooks"
     const val SETTINGS_CAPTURE_TEMPLATES = "settings/templates"

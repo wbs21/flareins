@@ -48,6 +48,7 @@ import com.rrajath.grove.ui.agenda.AgendaScreen
 import com.rrajath.grove.ui.home.HomeScreen
 import com.rrajath.grove.ui.notes.NoteEditorScreen
 import com.rrajath.grove.ui.notes.NoteReaderScreen
+import com.rrajath.grove.ui.notes.NotesSyncScreen
 import com.rrajath.grove.ui.notes.createNote
 import com.rrajath.grove.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.editor.EditNoteScreen
@@ -456,6 +457,7 @@ private fun GroveNavigation(
                     onAddTask = viewModel::quickAddTask,
                     onOpenNote = { path -> navController.navigate(Routes.mdNote(path)) },
                     onEditNote = { path -> navController.navigate(Routes.mdNote(path, edit = true)) },
+                    onOpenSync = { navController.navigate(Routes.NOTES_SYNC) },
                     onNewNote = {
                         scope.launch {
                             val path = withContext(Dispatchers.IO) {
@@ -488,6 +490,14 @@ private fun GroveNavigation(
                         onEdit = { navController.navigate(Routes.mdNote(path, edit = true)) },
                     )
                 }
+            }
+            screen(Routes.NOTES_SYNC) {
+                NotesSyncScreen(
+                    service = app.notesSync,
+                    settings = app.notesSyncSettings,
+                    conflicts = app.notesConflictManager,
+                    onBack = { navController.popBackStack() },
+                )
             }
             screen(Routes.ONBOARDING) {
                 OnboardingScreen(

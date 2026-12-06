@@ -11,6 +11,9 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.flareins.engine.Engine
+import com.flareins.app.data.NotesSyncSettings
+import com.flareins.app.data.RecoveryManager
+import com.flareins.app.lan.LanService
 import com.rrajath.grove.attach.AttachmentImageLoader
 import com.rrajath.grove.attach.onConfigChange
 import com.rrajath.grove.capture.SharedPayload
@@ -77,6 +80,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.Mutex
 
 /**
  * Composition root for app-wide singletons (manual DI; the app is small).
@@ -123,6 +127,36 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             vaultRoot = notesRoot,
             indexFile = File(filesDir, "flareins/index/notes.sqlite"),
             deviceName = getString(R.string.app_name),
+        )
+    }
+
+    /** Notes-only LAN sync state; deliberately separate from Bloom's task settings. */
+    val notesSyncSettings: NotesSyncSettings by lazy { NotesSyncSettings(this) }
+    private val notesSyncGate = Mutex()
+
+    /**
+     * LAN synchronization over [notesRoot] only. It has no reference to the
+     * task vault, so its manifest and file operations cannot reach `tasks/`.
+     */
+    val notesSync: LanService by lazy {
+        LanService(
+            context = this,
+            engineProvider = { notesEngine },
+            settings = notesSyncSettings,
+            vaultGate = notesSyncGate,
+            persistenceScope = appScope,
+        )
+    }
+
+    /** Conflict resolution for the notes sync (keep local / remote / both). */
+    val notesConflictManager: RecoveryManager by lazy {
+        RecoveryManager(
+            context = this,
+            engineProvider = { notesEngine },
+            onConflictsChanged = { notesSync.refreshConflicts() },
+            onConflictResolved = { meta -> notesSync.broadcastResolution(meta) },
+            nodeId = { notesSyncSettings.lanClientId },
+            vaultGate = notesSyncGate,
         )
     }
 
@@ -635,6 +669,20 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
         // so a failure here must never block the task/agenda path.
         appScope.launch(Dispatchers.IO) {
             runCatching { notesEngine.reconcile() }
+        }
+
+        // Re-arm the optional notes-only background sync after app updates.
+        com.rrajath.grove.notes.NotesSyncScheduler.configure(
+            this,
+            notesSyncSettings.lanBackgroundSyncEnabled,
+        )
+
+        // If the user opted into auto reconnect, resume the last paired desktop
+        // quietly. Discovery still only starts when the sync screen opens.
+        appScope.launch(Dispatchers.IO) {
+            if (notesSyncSettings.autoConnectEnabled) {
+                runCatching { notesSync.resumeLastSession() }
+            }
         }
 
         appScope.launch {
