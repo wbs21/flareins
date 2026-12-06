@@ -40,6 +40,11 @@ export class AuthRateLimiter {
     this.attempts.delete(key);
   }
 
+  /** Forgets every failure, e.g. when the user starts a fresh pairing. */
+  reset(): void {
+    this.attempts.clear();
+  }
+
   private prune(entry: AttemptWindow): void {
     const cutoff = this.now() - this.windowMs;
     entry.failures = entry.failures.filter((at) => at > cutoff);

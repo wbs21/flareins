@@ -1,7 +1,7 @@
 {
   "id": "flareins-companion",
   "name": "FlareIns Companion",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "minAppVersion": "1.5.0",
   "description": "Encrypted LAN sync between Obsidian and FlareIns. Local only, no cloud.",
   "author": "FlareIns",

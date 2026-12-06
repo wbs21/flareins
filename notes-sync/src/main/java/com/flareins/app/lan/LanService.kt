@@ -79,6 +79,8 @@ class LanService(
     private val autoConnectScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {
+        LanLog.init(appContext)
+        LanLog.i("LanService", "service created device=$localDeviceName")
         val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (connectivity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
@@ -316,6 +318,12 @@ class LanService(
                 return syncUnlocked()
             } catch (error: Throwable) {
                 lastError = error
+                LanLog.e(
+                    "LanService",
+                    "attempt ${attempt + 1}/3 failed for ${peer.name} ${peer.host}:${peer.port}: " +
+                        "${error.javaClass.simpleName}: ${error.message}",
+                    error,
+                )
                 disconnectUnlocked()
                 if (error is LanError.HandshakeFailed) throw error
                 _status.value = "Retrying ${attempt + 1}/3"
@@ -351,6 +359,11 @@ class LanService(
         }
         var connected: LanConnection? = null
         var lastError: Throwable = LanError.HandshakeFailed
+        LanLog.i(
+            "LanService",
+            "connect ${peer.name} ${peer.host}:${peer.port} candidates=${candidates.size} " +
+                "hasDeviceKey=${!deviceKey.isNullOrBlank()} hasCode=${settings.syncCode.isNotBlank()}",
+        )
         for (candidateKey in candidates) {
             var created: LanConnection? = null
             val attempt = LanConnection(
@@ -395,6 +408,12 @@ class LanService(
             } catch (error: Exception) {
                 attempt.close()
                 lastError = error
+                LanLog.w(
+                    "LanService",
+                    "candidate failed for ${peer.name}: " +
+                        "${error.javaClass.simpleName}: ${error.message}",
+                    error,
+                )
                 if (error is LanError.PairingDenied || error is LanError.PairingTimedOut) throw error
             }
         }

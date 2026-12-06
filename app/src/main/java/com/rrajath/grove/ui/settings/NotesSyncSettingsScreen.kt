@@ -1,7 +1,6 @@
 package com.rrajath.grove.ui.settings
 
 import android.Manifest
-import android.util.Log
 import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -102,22 +101,19 @@ fun NotesSyncSettingsScreen(
     }
 
     val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
-        Log.i("FlareInsPair", "scan result=${result.contents}")
+        PairingTrace.scanned(result.contents)
         val payload = result.contents?.let(::parseQrPairPayload)
         if (payload == null) {
             if (result.contents != null) {
-                Log.w("FlareInsPair", "invalid QR payload")
+                PairingTrace.invalid()
                 Toast.makeText(context, R.string.note_sync_scan_invalid, Toast.LENGTH_SHORT).show()
             }
         } else {
-            Log.i(
-                "FlareInsPair", // i18n: diagnostic log tag
-                "parsed host=${payload.host} port=${payload.port} name=${payload.name} codeLen=${payload.code.length}", // i18n: diagnostic log
-            )
+            PairingTrace.parsed(payload)
             settings.syncCode = payload.code
             scope.launch {
                 busy = true
-                Log.i("FlareInsPair", "connecting to ${payload.name} ${payload.host}:${payload.port}")
+                PairingTrace.connecting(payload)
                 val attempt = runCatching {
                     service.connectAndSync(
                         LanDiscovery.Peer(payload.name, payload.host, payload.port),
@@ -125,18 +121,22 @@ fun NotesSyncSettingsScreen(
                 }
                 val ok = attempt.isSuccess
                 busy = false
+                val failure = attempt.exceptionOrNull()
                 if (!ok) {
-                    Log.e("FlareInsPair", "connectAndSync failed: ${service.status.value}", attempt.exceptionOrNull())
+                    PairingTrace.failed(service.status.value, failure)
                 } else {
-                    Log.i("FlareInsPair", "connectAndSync ok status=${service.status.value}")
+                    PairingTrace.connected(service.status.value)
                 }
                 if (ok) {
                     // Pairing enables auto reconnect in the service.
                     autoConnect = settings.autoConnectEnabled
                 } else {
+                    val reason = failure?.message?.takeIf { it.isNotBlank() }
+                        ?: failure?.javaClass?.simpleName
+                        ?: service.status.value
                     Toast.makeText(
                         context,
-                        context.getString(R.string.note_sync_scan_failed, service.status.value),
+                        context.getString(R.string.note_sync_scan_failed, reason),
                         Toast.LENGTH_LONG,
                     ).show()
                 }

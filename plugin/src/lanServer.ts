@@ -64,6 +64,7 @@ export interface LanServerOptions {
   /** Device ids explicitly removed by the user. */
   blockedDeviceIds?: Set<string>;
   onChange?: (status: string) => void;
+  onDebug?: (message: string) => void;
 }
 
 const MAX_PENDING_MESSAGES = 16;
@@ -210,6 +211,15 @@ export class LanServer {
     return this.actualPort;
   }
 
+  /**
+   * A pairing code is short lived, so a phone that failed a few times with an
+   * expired code must not stay blocked when the user generates a fresh QR.
+   */
+  resetAuthRateLimit(): void {
+    this.rateLimiter.reset();
+    this.options.onDebug?.("pairing rate limit cleared");
+  }
+
   private handle(socket: net.Socket): void {
     if (this.sockets.size >= MAX_CONNECTIONS) {
       socket.destroy();
@@ -223,6 +233,7 @@ export class LanServer {
     socket.on("error", () => socket.destroy());
     const remoteKey = (socket.remoteAddress ?? "unknown").replace(/^::ffff:/, "");
     if (this.rateLimiter.isBlocked(remoteKey)) {
+      this.options.onDebug?.(`blocked connection from ${remoteKey} (auth rate limit)`);
       socket.destroy();
       return;
     }
@@ -369,6 +380,7 @@ export class LanServer {
         frames = decoder.push(chunk);
       } catch {
         this.rateLimiter.recordFailure(remoteKey);
+        this.options.onDebug?.(`handshake decode failed from ${remoteKey}`);
         decoder.reset();
         socket.destroy();
         return;

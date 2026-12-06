@@ -289,6 +289,7 @@ export default class FlareInsPlugin extends Plugin {
       this.reportError("start LAN server for QR pairing", error);
       return;
     }
+    this.lan?.resetAuthRateLimit();
     const port = this.lan?.port ?? 0;
     if (!port) {
       this.clearPairingCode(true);
@@ -394,6 +395,7 @@ export default class FlareInsPlugin extends Plugin {
           this.debugLog(`server: ${s}`);
           this.updateStatus(s);
         },
+        onDebug: (message) => this.debugLog(`server: ${message}`),
         });
         this.lan = lan;
         try {

@@ -1,6 +1,5 @@
 package com.flareins.app.lan
 
-import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,9 +56,11 @@ class LanConnection(
     /** Opens the connection and performs the sync-code challenge/response handshake. */
     suspend fun open(timeoutMs: Long = 5000) = withContext(Dispatchers.IO) {
         try {
+            LanLog.i("LanConnection", "connecting to $host:$port timeout=${timeoutMs}ms")
             withTimeout(timeoutMs) {
                 socket.connect(InetSocketAddress(host, port), timeoutMs.toInt())
             }
+            LanLog.i("LanConnection", "tcp connected to $host:$port")
             startReceiving()
             withTimeout(timeoutMs) { handshake() }
             if (
@@ -67,25 +68,25 @@ class LanConnection(
                 serverCapabilities.contains(LanProtocol.CAPABILITY_DEVICE_CONFIRMATION)
             ) {
                 onPairingPending?.invoke()
-                Log.i("FlareInsLan", "requesting device confirmation from $host:$port")
+                LanLog.i("LanConnection", "requesting device confirmation from $host:$port")
                 val pairing = try {
                     withTimeout(60_000) {
                         request(Message.PairRequest(clientId, deviceName))
                     }
                 } catch (_: TimeoutCancellationException) {
-                    Log.w("FlareInsLan", "device confirmation timed out")
+                    LanLog.w("LanConnection", "device confirmation timed out")
                     throw LanError.PairingTimedOut
                 }
                 if (pairing !is Message.PairResult || !pairing.approved) {
-                    Log.w("FlareInsLan", "device confirmation denied: $pairing")
+                    LanLog.w("LanConnection", "device confirmation denied: $pairing")
                     throw LanError.PairingDenied
                 }
-                Log.i("FlareInsLan", "device confirmation approved")
+                LanLog.i("LanConnection", "device confirmation approved")
                 pairingApproved = true
             }
             startHeartbeat()
         } catch (error: Exception) {
-            Log.e("FlareInsLan", "open failed for $host:$port", error)
+            LanLog.e("LanConnection", "open failed for $host:$port", error)
             close()
             throw when (error) {
                 is LanError.NotConnected -> LanError.HandshakeFailed
@@ -168,11 +169,11 @@ class LanConnection(
         if (reply.version != LanProtocol.VERSION) throw LanError.VersionMismatch
         val handshakeSecret = permanentKey ?: syncCode
         if (reply.challengeResponse != LanProtocol.challengeResponse(challenge, handshakeSecret)) {
-            Log.w("FlareInsLan", "hello challenge mismatch for $host:$port")
+            LanLog.w("LanConnection", "hello challenge mismatch for $host:$port")
             throw LanError.HandshakeFailed
         }
         serverCapabilities = reply.capabilities.toSet()
-        Log.i("FlareInsLan", "hello ok $host:$port caps=${reply.capabilities}")
+        LanLog.i("LanConnection", "hello ok $host:$port caps=${reply.capabilities}")
         aadEnabled = serverCapabilities.contains(LanProtocol.CAPABILITY_AAD)
     }
 
