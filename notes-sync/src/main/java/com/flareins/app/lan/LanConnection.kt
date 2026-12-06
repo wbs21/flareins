@@ -147,6 +147,7 @@ class LanConnection(
                 buildList {
                     add(LanProtocol.CAPABILITY_ATTACHMENTS)
                     add(LanProtocol.CAPABILITY_BIDIRECTIONAL)
+                    add(LanProtocol.CAPABILITY_DEVICE_CONFIRMATION)
                     if (historySyncEnabled) add(LanProtocol.CAPABILITY_HISTORY)
                     add(LanProtocol.CAPABILITY_CLOCKS)
                     add(LanProtocol.CAPABILITY_AAD)
