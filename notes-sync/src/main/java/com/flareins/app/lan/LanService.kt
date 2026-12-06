@@ -1373,7 +1373,9 @@ class LanService(
     }
 
     private fun updateActiveConflictState() {
-        _conflicts.value = state.loadConflicts()
+        // Resolved records stay in the store as an audit trail but must not keep
+        // showing up as actionable conflicts in Settings.
+        _conflicts.value = state.loadConflicts().filterNot { it.resolved }
     }
 
     private fun updateBase(base: MutableMap<String, String>, path: String, hash: String?) {
