@@ -1,6 +1,7 @@
 package com.rrajath.grove.ui.settings
 
 import android.Manifest
+import android.util.Log
 import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -101,21 +102,34 @@ fun NotesSyncSettingsScreen(
     }
 
     val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
+        Log.i("FlareInsPair", "scan result=${result.contents}")
         val payload = result.contents?.let(::parseQrPairPayload)
         if (payload == null) {
             if (result.contents != null) {
+                Log.w("FlareInsPair", "invalid QR payload")
                 Toast.makeText(context, R.string.note_sync_scan_invalid, Toast.LENGTH_SHORT).show()
             }
         } else {
+            Log.i(
+                "FlareInsPair", // i18n: diagnostic log tag
+                "parsed host=${payload.host} port=${payload.port} name=${payload.name} codeLen=${payload.code.length}", // i18n: diagnostic log
+            )
             settings.syncCode = payload.code
             scope.launch {
                 busy = true
-                val ok = runCatching {
+                Log.i("FlareInsPair", "connecting to ${payload.name} ${payload.host}:${payload.port}")
+                val attempt = runCatching {
                     service.connectAndSync(
                         LanDiscovery.Peer(payload.name, payload.host, payload.port),
                     )
-                }.isSuccess
+                }
+                val ok = attempt.isSuccess
                 busy = false
+                if (!ok) {
+                    Log.e("FlareInsPair", "connectAndSync failed: ${service.status.value}", attempt.exceptionOrNull())
+                } else {
+                    Log.i("FlareInsPair", "connectAndSync ok status=${service.status.value}")
+                }
                 if (ok) {
                     // Pairing enables auto reconnect in the service.
                     autoConnect = settings.autoConnectEnabled

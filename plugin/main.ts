@@ -1,6 +1,8 @@
 import { App, Modal, Notice, Plugin, Setting } from "obsidian";
 import QRCode from "qrcode/lib/browser";
 import { randomBytes } from "node:crypto";
+import { appendFileSync } from "node:fs";
+import { join } from "node:path";
 import { LanServer } from "./src/lanServer.js";
 import type { PairingRequest } from "./src/lanServer.js";
 import {
@@ -157,6 +159,19 @@ export default class FlareInsPlugin extends Plugin {
   private pairingQrModal: PairingQrModal | null = null;
   private pairingCodeTimer: number | undefined;
   private readonly statusListeners = new Set<(status: string) => void>();
+
+  private debugLog(message: string): void {
+    const line = `${new Date().toISOString()} ${message}`;
+    console.log(`[FlareIns] ${line}`);
+    try {
+      const base = this.vaultRoot();
+      if (base) {
+        appendFileSync(join(base, ".obsidian/plugins/flareins-companion/flareins.log"), `${line}\n`);
+      }
+    } catch {
+      // Logging must never break pairing.
+    }
+  }
   private readonly pairing = {
     isTrusted: (clientId: string): boolean =>
       !this.settings.blockedDevices.includes(clientId) &&
@@ -256,6 +271,7 @@ export default class FlareInsPlugin extends Plugin {
   /** Desktop side of QR-only pairing: show a 2-minute address + temporary code. */
   async openPairingQr(): Promise<void> {
     const host = selectLanAddress();
+    this.debugLog(`openPairingQr host=${host ?? "none"}`);
     if (!host) {
       new Notice("FlareIns: no private LAN address found. Check Wi-Fi or Ethernet.");
       return;
@@ -281,6 +297,7 @@ export default class FlareInsPlugin extends Plugin {
     }
     const device = resolvedDeviceName(this.settings.deviceName);
     const url = createPairingUrl(host, port, device, code);
+    this.debugLog(`pairing QR ready host=${host} port=${port} device=${device} codeLength=${code.length}`);
     let modal: PairingQrModal;
     modal = new PairingQrModal(this.app, url, host, port, device, () => {
       if (this.pairingQrModal === modal) {
@@ -373,7 +390,10 @@ export default class FlareInsPlugin extends Plugin {
           vaultRoot,
           syncRecoveryHistory: this.settings.syncRecoveryHistory,
           pairing: this.pairing,
-          onChange: (s) => this.updateStatus(s),
+          onChange: (s) => {
+          this.debugLog(`server: ${s}`);
+          this.updateStatus(s);
+        },
         });
         this.lan = lan;
         try {
@@ -475,8 +495,18 @@ export default class FlareInsPlugin extends Plugin {
   }
 
   private requestDeviceApproval(request: PairingRequest, signal?: AbortSignal): Promise<boolean> {
+    this.debugLog(
+      `approval request client=${request.clientId} device=${request.deviceName} host=${request.host} trusted=${this.pairing.isTrusted(request.clientId)}`,
+    );
     if (this.disposed || this.stopping || signal?.aborted) return Promise.resolve(false);
     if (this.pairing.isTrusted(request.clientId)) return Promise.resolve(true);
+    // The approval modal must be visible. Obsidian keeps the QR modal on top
+    // of a second modal, which made the phone wait on a prompt the user could
+    // not see. Closing the QR window keeps the temporary code valid (the
+    // onClosed callback deliberately does not clear it) and surfaces approval.
+    const qrModal = this.pairingQrModal;
+    this.pairingQrModal = null;
+    qrModal?.close();
     const generation = this.pairingGeneration;
     const next = this.pairingQueue.then(
       () => this.showPairingApproval(request, generation, signal),
@@ -518,6 +548,7 @@ export default class FlareInsPlugin extends Plugin {
           !this.stopping &&
           !signal?.aborted &&
           generation === this.pairingGeneration;
+        this.debugLog(`approval result approved=${approved} accepted=${accepted}`);
         if (accepted) {
           const previousDevices = this.settings.pairedDevices;
           this.settings.pairedDevices = [
