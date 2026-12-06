@@ -175,6 +175,9 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             engineProvider = { notesEngine },
             onConflictsChanged = { notesSync.refreshConflicts() },
             onConflictResolved = { meta -> notesSync.broadcastResolution(meta) },
+            onConflictRemoteContent = { record ->
+                notesSync.fetchConflictContent(record.path, record.remoteHash)
+            },
             nodeId = { notesSyncSettings.lanClientId },
             vaultGate = notesSyncGate,
         )

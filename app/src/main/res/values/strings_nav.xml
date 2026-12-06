@@ -45,6 +45,7 @@
     <string name="note_sync_keep_local">Keep local</string>
     <string name="note_sync_keep_remote">Keep remote</string>
     <string name="note_sync_keep_both">Keep both</string>
+    <string name="note_sync_conflict_failed">Could not resolve this conflict. Reconnect to the desktop and try again.</string>
     <string name="note_sync_pair_device">Add device</string>
     <string name="note_sync_scan_qr">Scan QR code</string>
     <string name="note_sync_scan_desc">Show the pairing QR in Obsidian, then scan it here.</string>

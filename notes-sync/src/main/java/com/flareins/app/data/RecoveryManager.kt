@@ -51,6 +51,11 @@ class RecoveryManager(
     private val filesDir: File = context.applicationContext.filesDir,
     private val onConflictsChanged: () -> Unit = {},
     private val onConflictResolved: suspend (FileMeta) -> Unit = {},
+    /**
+     * Fetches a remote version that was not captured when the conflict was
+     * recorded (legacy conflicts). Called before the vault gate is taken.
+     */
+    private val onConflictRemoteContent: suspend (SyncConflictRecord) -> ByteArray? = { null },
     private val nodeId: () -> String = { "android" },
     private val vaultGate: Mutex? = null,
 ) {
@@ -224,12 +229,20 @@ class RecoveryManager(
         record: SyncConflictRecord,
         choice: ConflictChoice,
     ): RecoveryRestoreResult {
+        // Fetch outside the vault gate: the LAN service may already hold its
+        // operation lock while waiting for that gate during a sync.
+        val liveHash = currentHash(record.path)
+        val needsRemote = choice != ConflictChoice.KEEP_LOCAL &&
+            record.remoteState != FileState.DELETED &&
+            liveHash != record.remoteHash
+        val remoteBytes = if (needsRemote) remoteVersionBytes(record) else null
         val outcome = vaultWrite {
-            resolveConflictUnlocked(record, choice)
+            resolveConflictUnlocked(record, choice, remoteBytes)
         }
-        outcome.winningMeta?.let { winning ->
-            onConflictResolved(winning)
-            onConflictsChanged()
+        if (outcome.result.failedPaths.isEmpty() && outcome.winningMeta != null) {
+            onConflictResolved(outcome.winningMeta)
+            outcome.extraMeta?.let { onConflictResolved(it) }
+            finishConflict(record, choice)
         }
         return outcome.result
     }
@@ -244,7 +257,6 @@ class RecoveryManager(
         records.forEach { record ->
             val result = resolveConflict(record, choice)
             if (result.failedPaths.isEmpty()) {
-                finishConflict(record, choice)
                 restored++
             } else {
                 failed.addAll(result.failedPaths)
@@ -253,22 +265,72 @@ class RecoveryManager(
         RecoveryRestoreResult(restored, failed.size, failed.take(20))
     }
 
-    /** Forgets a conflict after resolution; keeps the copy only for "keep both". */
-    suspend fun finishConflict(record: SyncConflictRecord, choice: ConflictChoice) = withContext(Dispatchers.IO) {
-        if (choice != ConflictChoice.KEEP_BOTH) {
-            record.conflictPath?.let { path ->
-                runCatching {
-                    if (engine.vault.exists(path)) engine.vault.remove(path)
-                }
+    /**
+     * Forgets a conflict after resolution. Every choice now materializes the
+     * chosen version, so both hidden JSON copies can be removed.
+     */
+    suspend fun finishConflict(
+        record: SyncConflictRecord,
+        choice: ConflictChoice,
+    ) = withContext(Dispatchers.IO) {
+        val metaStore = SyncMetaStore(appContext)
+        listOfNotNull(record.conflictPath, record.remoteConflictPath).forEach { path ->
+            runCatching {
+                if (engine.vault.exists(path)) engine.vault.remove(path)
             }
+            metaStore.remove(path)
         }
         LanSyncState(appContext).removeConflicts(listOf(record))
         onConflictsChanged()
     }
 
+    private suspend fun remoteVersionBytes(record: SyncConflictRecord): ByteArray? {
+        val stored = record.remoteConflictPath
+            ?.let { ConflictCopyStore.read(engine, it)?.content }
+        if (stored != null) return stored
+        return onConflictRemoteContent(record)
+    }
+
+    private fun currentHash(path: String): String? = runCatching {
+        if (engine.vault.exists(path)) sha256(engine.vault.readBytes(path)) else null
+    }.getOrNull()
+
+    private fun writeContent(path: String, bytes: ByteArray) {
+        if (path.endsWith(".md", ignoreCase = true)) {
+            val text = String(bytes, Charsets.UTF_8)
+            if (engine.vault.exists(path)) engine.updateNote(path, text) else engine.createNote(path, text)
+        } else {
+            engine.vault.writeBytes(bytes.inputStream(), path)
+        }
+    }
+
+    private fun removeLive(path: String) {
+        if (!engine.vault.exists(path)) return
+        if (path.endsWith(".md", ignoreCase = true)) engine.purgeNote(path) else engine.vault.remove(path)
+    }
+
+    /** Visible sibling note, e.g. `foo (conflict 2026-12-06 2030).md`. */
+    private fun visibleConflictPath(path: String, at: Long): String {
+        val slash = path.lastIndexOf('/')
+        val directory = if (slash >= 0) path.substring(0, slash + 1) else ""
+        val name = path.substringAfterLast('/')
+        val dot = name.lastIndexOf('.')
+        val stem = if (dot > 0) name.substring(0, dot) else name
+        val extension = if (dot > 0) name.substring(dot) else ""
+        val stamp = SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(at))
+        var candidate = "$directory$stem (conflict $stamp)$extension"
+        var suffix = 2
+        while (engine.vault.exists(candidate)) {
+            candidate = "$directory$stem (conflict $stamp $suffix)$extension"
+            suffix++
+        }
+        return candidate
+    }
+
     private suspend fun resolveConflictUnlocked(
         record: SyncConflictRecord,
         choice: ConflictChoice,
+        remoteBytes: ByteArray?,
     ): ConflictOutcome = withContext(Dispatchers.IO) {
         val syncState = LanSyncState(appContext)
         val metaStore = SyncMetaStore(appContext)
@@ -300,36 +362,102 @@ class RecoveryManager(
             updatedBy = "peer",
             updatedAt = record.createdAt,
         )
-        var failed = 0
+        val liveHash = currentHash(record.path)
+        val liveBytes = if (liveHash != null) engine.vault.readBytes(record.path) else null
+        fun localBytes(): ByteArray? =
+            if (liveHash != null && liveHash == record.localHash) {
+                liveBytes
+            } else {
+                record.conflictPath?.let { ConflictCopyStore.read(engine, it)?.content }
+            }
+        fun remoteBytesNow(): ByteArray? =
+            if (liveHash != null && liveHash == record.remoteHash) {
+                liveBytes
+            } else {
+                remoteBytes ?: record.remoteConflictPath
+                    ?.let { ConflictCopyStore.read(engine, it)?.content }
+            }
+
+        var extraMeta: FileMeta? = null
         try {
-            if (choice == ConflictChoice.KEEP_LOCAL && record.conflictPath != null) {
-                val copy = ConflictCopyStore.read(engine, record.conflictPath!!)
-                if (copy != null) {
-                    engine.vault.writeBytes(copy.content.inputStream(), record.path)
-                } else {
-                    val bytes = engine.vault.readBytes(record.conflictPath!!)
-                    engine.vault.writeBytes(java.io.ByteArrayInputStream(bytes), record.path)
+            when (choice) {
+                ConflictChoice.KEEP_LOCAL -> {
+                    if (local.isTombstone) {
+                        removeLive(record.path)
+                    } else if (liveHash != record.localHash) {
+                        // A pull-overwrite conflict leaves the remote bytes live; put
+                        // the saved local version back.
+                        val bytes = localBytes()
+                            ?: throw IllegalStateException("local version unavailable")
+                        writeContent(record.path, bytes)
+                    }
                 }
-            } else if (choice == ConflictChoice.KEEP_REMOTE && remote.isTombstone) {
-                if (engine.vault.exists(record.path)) {
-                    if (record.path.endsWith(".md")) engine.purgeNote(record.path)
-                    else engine.vault.remove(record.path)
+                ConflictChoice.KEEP_REMOTE -> {
+                    if (remote.isTombstone) {
+                        removeLive(record.path)
+                    } else if (liveHash != record.remoteHash) {
+                        val bytes = remoteBytesNow()
+                            ?: throw IllegalStateException("remote version unavailable")
+                        writeContent(record.path, bytes)
+                    }
+                }
+                ConflictChoice.KEEP_BOTH -> {
+                    if (local.isTombstone) {
+                        // The local side was deleted; keep the surviving version.
+                        if (!remote.isTombstone && liveHash != record.remoteHash) {
+                            val bytes = remoteBytesNow()
+                                ?: throw IllegalStateException("remote version unavailable")
+                            writeContent(record.path, bytes)
+                        }
+                    } else if (!remote.isTombstone) {
+                        val other = if (liveHash != null && liveHash == record.remoteHash) {
+                            localBytes()
+                        } else {
+                            remoteBytesNow()
+                        }
+                        if (other == null) {
+                            if (liveHash != record.localHash) {
+                                throw IllegalStateException("other version unavailable")
+                            }
+                        } else {
+                            val visible = visibleConflictPath(record.path, record.createdAt)
+                            writeContent(visible, other)
+                            val copyMeta = FileMeta(
+                                path = visible,
+                                state = FileState.LIVE,
+                                vc = metaStore.nextClock(node),
+                                hash = sha256(other),
+                                size = other.size.toLong(),
+                                updatedBy = node,
+                                updatedAt = now,
+                            )
+                            metaStore.set(copyMeta)
+                            extraMeta = copyMeta
+                        }
+                    }
                 }
             }
             val signature = engine.vault.signature(record.path)
-            val winning = resolutionMeta(record.path, local, remote, choice, node, now)
-                .copy(
-                    hash = if (signature == null) "" else sha256(engine.vault.readBytes(record.path)),
-                    size = signature?.size ?: 0L,
-                )
+            val keepRemoteSide = choice == ConflictChoice.KEEP_REMOTE ||
+                (choice == ConflictChoice.KEEP_BOTH && local.isTombstone && !remote.isTombstone)
+            val winning = resolutionMeta(
+                record.path,
+                local,
+                remote,
+                if (keepRemoteSide) ConflictChoice.KEEP_REMOTE else ConflictChoice.KEEP_LOCAL,
+                node,
+                now,
+            ).copy(
+                hash = if (signature == null) "" else sha256(engine.vault.readBytes(record.path)),
+                size = signature?.size ?: 0L,
+            )
             metaStore.set(winning)
             syncState.resolveConflict(record, choice, now)
-            ConflictOutcome(RecoveryRestoreResult(1, 0, emptyList()), winning)
+            ConflictOutcome(RecoveryRestoreResult(1, 0, emptyList()), winning, extraMeta)
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            failed = 1
-            ConflictOutcome(RecoveryRestoreResult(0, 1, listOf(record.path)), null)
+            ConflictOutcome(RecoveryRestoreResult(0, 1, listOf(record.path)), null, null)
         }
     }
 
@@ -372,5 +500,6 @@ class RecoveryManager(
     private data class ConflictOutcome(
         val result: RecoveryRestoreResult,
         val winningMeta: FileMeta?,
+        val extraMeta: FileMeta?,
     )
 }

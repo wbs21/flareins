@@ -361,7 +361,18 @@ fun NotesSyncSettingsScreen(
                         if (index > 0) RowDivider()
                         ConflictRow(
                             record = record,
-                            onResolve = { choice -> run { conflicts.resolveConflict(record, choice) } },
+                            onResolve = { choice ->
+                                run {
+                                    val result = conflicts.resolveConflict(record, choice)
+                                    if (result.failedPaths.isNotEmpty()) {
+                                        Toast.makeText(
+                                            context,
+                                            R.string.note_sync_conflict_failed,
+                                            Toast.LENGTH_LONG,
+                                        ).show()
+                                    }
+                                }
+                            },
                         )
                     }
                 }

@@ -7,7 +7,13 @@ import java.io.File
 
 data class SyncConflictRecord(
     val path: String,
+    /** Hidden JSON copy of the local version. */
     val conflictPath: String?,
+    /**
+     * Hidden JSON copy of the remote version, captured while both sides were
+     * connected so keep-remote can be resolved offline.
+     */
+    val remoteConflictPath: String? = null,
     val kind: String,
     val localHash: String?,
     val remoteHash: String?,
@@ -143,6 +149,7 @@ class LanSyncState(context: Context) {
                 SyncConflictRecord(
                     path = item.getString("path"),
                     conflictPath = item.optString("conflictPath").takeIf { it.isNotEmpty() },
+                    remoteConflictPath = item.optString("remoteConflictPath").takeIf { it.isNotEmpty() },
                     kind = item.getString("kind"),
                     localHash = item.optString("localHash").takeIf { it.isNotEmpty() },
                     remoteHash = item.optString("remoteHash").takeIf { it.isNotEmpty() },
@@ -205,6 +212,7 @@ class LanSyncState(context: Context) {
             array.put(JSONObject().apply {
                 put("path", conflict.path)
                 conflict.conflictPath?.let { put("conflictPath", it) }
+                conflict.remoteConflictPath?.let { put("remoteConflictPath", it) }
                 put("kind", conflict.kind)
                 conflict.localHash?.let { put("localHash", it) }
                 conflict.remoteHash?.let { put("remoteHash", it) }

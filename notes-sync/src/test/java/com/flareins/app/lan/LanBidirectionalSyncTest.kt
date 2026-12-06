@@ -444,6 +444,61 @@ class LanBidirectionalSyncTest {
     }
 
     @Test
+    fun clockAwareConflictCapturesTheRemoteVersionForResolution() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val root = File(context.cacheDir, "conflict-capture-${System.nanoTime()}").apply { mkdirs() }
+        val engine = Engine(
+            vaultRoot = File(root, "vault"),
+            indexFile = File(root, "index/index.sqlite"),
+        )
+        val path = "pages/capture-${System.nanoTime()}.md"
+        val base = "---\ntags: []\n---\nbase"
+        engine.createNote(path, base)
+        val remote = mutableMapOf(path to base)
+        val server = TestSyncServer("capture-test-code", remote, clockAware = true)
+        server.start()
+
+        val settings = NotesSyncSettings(context)
+        settings.syncCode = "capture-test-code"
+        settings.lanFirstConnectStartedAt = 0
+        settings.lanFirstConnectDurationMs = 0
+        LanSyncState(context).clearConflicts()
+        val service = LanService(context, { engine }, settings)
+        val peer = LanDiscovery.Peer("Capture Desktop", "127.0.0.1", server.port)
+
+        try {
+            service.connectAndSync(peer)
+            server.disconnectClient()
+            Thread.sleep(100)
+
+            val localEdit = "---\ntags: []\n---\nlocal edit"
+            val remoteEdit = "---\ntags: []\n---\nremote edit"
+            engine.updateNote(path, localEdit)
+            server.putAsCausal(path, remoteEdit, server.nextClock(path, "desktop"))
+
+            val summary = service.connectAndSync(peer)
+            assertEquals(1, summary.conflicts)
+            assertEquals(localEdit, engine.vault.read(path))
+
+            val conflict = LanSyncState(context).loadConflicts().single()
+            val remoteCopy = conflict.remoteConflictPath
+            assertTrue(remoteCopy != null)
+            assertEquals(
+                remoteEdit,
+                com.flareins.app.data.ConflictCopyStore.read(engine, remoteCopy!!)?.text,
+            )
+            assertFalse(remote.containsKey(remoteCopy))
+        } finally {
+            service.disconnect()
+            service.stopDiscovery()
+            server.close()
+            LanSyncState(context).clearConflicts()
+            engine.close()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun repeatedCausalEditsConvergeWithoutConflicts() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val root = File(context.cacheDir, "causal-repeat-${System.nanoTime()}").apply { mkdirs() }

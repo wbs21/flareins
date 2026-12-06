@@ -702,10 +702,15 @@ class LanService(
                                 copy
                             }.getOrNull()
                         } else null
+                        val remoteLive = remoteEntries[path]
+                        val remoteCopy = if (remoteLive != null) {
+                            preserveRemoteConflict(conn, remoteLive, now)
+                        } else null
                         state.addConflict(
                             SyncConflictRecord(
                                 path = path,
                                 conflictPath = localCopy,
+                                remoteConflictPath = remoteCopy,
                                 kind = decision.type.raw,
                                 localHash = mine?.hash,
                                 remoteHash = theirs?.hash,
@@ -1252,6 +1257,62 @@ class LanService(
             content = engine.vault.readBytes(entry.path),
             encoding = if (entry.binary) "base64" else "utf8",
         )
+    }
+
+    /**
+     * Fetches the remote version while the peer is still connected and stores it
+     * next to the local copy. Without it "Keep remote" had no remote bytes to
+     * apply and used to push the local file back over the remote one.
+     */
+    private suspend fun preserveRemoteConflict(
+        conn: LanConnection,
+        remote: FileEntry,
+        now: Long,
+    ): String? = runCatching<String?> {
+        val response = conn.request(Message.FileRequest(remote.path), timeoutMs = 30_000)
+        if (response !is Message.FileContent ||
+            response.path != remote.path ||
+            response.hash != remote.hash
+        ) {
+            return@runCatching null
+        }
+        val encoding = if (remote.binary || response.encoding == "base64") "base64" else "utf8"
+        val bytes = if (encoding == "base64") {
+            Base64.getDecoder().decode(response.content)
+        } else {
+            response.content.toByteArray(Charsets.UTF_8)
+        }
+        val copy = files.conflictPath(remote.path, now)
+        com.flareins.app.data.ConflictCopyStore.write(
+            engine = engine,
+            sourcePath = remote.path,
+            targetPath = copy,
+            content = bytes,
+            encoding = encoding,
+            createdAt = now,
+            side = "remote",
+            kind = "remote-version",
+            remoteHash = remote.hash,
+        )
+        copy
+    }.getOrNull()
+
+    /**
+     * Fallback for conflicts recorded before remote copies were stored. Only
+     * works while the desktop is connected, and only when the hashes match.
+     */
+    suspend fun fetchConflictContent(path: String, expectedHash: String?): ByteArray? {
+        val conn = connection ?: return null
+        val response = runCatching {
+            conn.request(Message.FileRequest(path), timeoutMs = 30_000)
+        }.getOrNull() ?: return null
+        if (response !is Message.FileContent || response.path != path) return null
+        if (expectedHash != null && response.hash != expectedHash) return null
+        return if (response.encoding == "base64") {
+            Base64.getDecoder().decode(response.content)
+        } else {
+            response.content.toByteArray(Charsets.UTF_8)
+        }
     }
 
     private fun preserveCurrentFile(path: String, conflictPath: String) {
