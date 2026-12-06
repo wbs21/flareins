@@ -1,6 +1,10 @@
 package com.rrajath.grove.ui.notes
 
 import com.flareins.engine.Engine
+import com.flareins.engine.Frontmatter
+import com.flareins.engine.NoteQuery
+import com.flareins.engine.NoteSummary
+import com.flareins.engine.NoteSort
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -23,4 +27,160 @@ fun createNote(engine: Engine, now: LocalDateTime = LocalDateTime.now()): String
     val content = "---\ntitle: Untitled\ncreated: ${now.toLocalDate()}\n---\n\n# Untitled\n\n"
     engine.createNote(path, content)
     return path
+}
+
+/**
+ * Resolves an Obsidian wiki target (`[[Name]]`, `[[folder/Name]]`,
+ * `[[Name#heading]]`, `[[Name|alias]]`) to a vault-relative note path. Exact
+ * paths win, then the file name, then the H1/frontmatter title, then aliases.
+ */
+fun resolveNoteLink(engine: Engine, rawTarget: String, fromPath: String = ""): String? {
+    val target = rawTarget.trim()
+        .substringBefore('|')
+        .substringBefore('#')
+        .substringBefore('^')
+        .trim()
+    if (target.isEmpty()) return null
+
+    val notes = engine.queryNotes(NoteQuery(limit = 500, sort = NoteSort.PATH))
+    fun exact(candidate: String): String? =
+        notes.firstOrNull { it.path.equals(candidate, ignoreCase = true) }?.path
+
+    val withExtension = if (target.endsWith(".md", ignoreCase = true)) target else "$target.md"
+    exact(target)?.let { return it }
+    exact(withExtension)?.let { return it }
+
+    val fromDir = fromPath.substringBeforeLast('/', "")
+    if (fromDir.isNotEmpty()) {
+        exact("$fromDir/$withExtension")?.let { return it }
+    }
+
+    val stem = target.substringAfterLast('/').removeSuffix(".md")
+    notes.firstOrNull {
+        it.path.substringAfterLast('/').removeSuffix(".md").equals(stem, ignoreCase = true)
+    }?.let { return it.path }
+    notes.firstOrNull { note ->
+        note.title?.equals(target, ignoreCase = true) == true ||
+            note.title?.equals(stem, ignoreCase = true) == true
+    }?.let { return it.path }
+
+    // Frontmatter title/aliases are not in the index; read candidates only when
+    // the cheaper path/title pass found nothing.
+    for (note in notes) {
+        val front = runCatching {
+            Frontmatter.split(engine.vault.read(note.path)).first
+        }.getOrNull() ?: continue
+        if (front.scalarValue("title")?.equals(target, ignoreCase = true) == true) return note.path
+        if (front.aliases.any { it.equals(target, ignoreCase = true) || it.equals(stem, ignoreCase = true) }) {
+            return note.path
+        }
+    }
+    return null
+}
+
+/**
+ * Renames a note from its display title: updates frontmatter `title` and the
+ * first H1 in place, rewrites wiki links across the vault, then moves the file.
+ * Returns the new vault-relative path.
+ */
+fun renameNote(engine: Engine, oldPath: String, newTitle: String): String {
+    val title = newTitle.trim().ifEmpty {
+        oldPath.substringAfterLast('/').removeSuffix(".md")
+    }
+    val oldText = engine.vault.read(oldPath)
+    val oldTitle = noteTitleFromText(oldText, oldPath)
+    val dir = oldPath.substringBeforeLast('/', "")
+    val base = sanitizeNoteName(title)
+    var newPath = if (dir.isEmpty()) "$base.md" else "$dir/$base.md"
+    var suffix = 2
+    while (newPath != oldPath && engine.vault.exists(newPath)) {
+        val suffixed = "$base-$suffix"
+        newPath = if (dir.isEmpty()) "$suffixed.md" else "$dir/$suffixed.md"
+        suffix++
+    }
+
+    val newStem = newPath.substringAfterLast('/').removeSuffix(".md")
+    for (path in engine.vault.listMarkdownFiles()) {
+        val original = runCatching { engine.vault.read(path) }.getOrNull() ?: continue
+        val withTitle = if (path == oldPath) retitle(original, title) else original
+        val rewritten = rewriteWikiLinks(
+            text = withTitle,
+            oldPath = oldPath,
+            oldTitle = oldTitle,
+            newPath = newPath,
+            newStem = newStem,
+        )
+        if (rewritten != original) {
+            runCatching { engine.updateNote(path, rewritten) }
+        }
+    }
+
+    if (newPath != oldPath) {
+        engine.moveNote(oldPath, newPath)
+    }
+    return newPath
+}
+
+/** Display title rule used by the reader: frontmatter title, then first H1, then file stem. */
+internal fun noteTitleFromText(text: String, path: String): String {
+    val split = Frontmatter.split(text)
+    return split.first.scalarValue("title")
+        ?: Regex("(?m)^#\\s+(.+)$").find(split.second)?.groupValues?.get(1)?.trim()
+        ?: path.substringAfterLast('/').removeSuffix(".md")
+}
+
+private fun retitle(text: String, title: String): String {
+    val split = Frontmatter.split(text)
+    val front = if (split.first.lines.any { it.trim().startsWith("title:") }) {
+        split.first.withField("title", title)
+    } else {
+        split.first
+    }
+    val body = split.second.replaceFirst(Regex("(?m)^#\\s+.*$"), "# $title")
+    return front.blockText + body
+}
+
+private fun sanitizeNoteName(title: String): String {
+    val cleaned = title
+        .replace(Regex("""[\\/:*?"<>|\u0000-\u001f]"""), "-")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+        .trimEnd('.')
+        .take(80)
+        .trim()
+    // i18n: default note title written to disk, not UI copy
+    return cleaned.ifEmpty { "Untitled" }
+}
+
+private val WIKI_LINK = Regex("""(!?)\[\[([^\]]+)]]""")
+
+private fun rewriteWikiLinks(
+    text: String,
+    oldPath: String,
+    oldTitle: String,
+    newPath: String,
+    newStem: String,
+): String = WIKI_LINK.replace(text) { match ->
+    val destination = match.groupValues[2]
+    val aliasParts = destination.split("|", limit = 2)
+    val reference = aliasParts[0]
+    val alias = if (aliasParts.size == 2) "|${aliasParts[1]}" else ""
+    val referenceParts = reference.split("#", limit = 2)
+    val target = referenceParts[0].trim()
+    val heading = if (referenceParts.size == 2) "#${referenceParts[1]}" else ""
+    if (target.isEmpty()) return@replace match.value
+
+    val targetStem = target.substringAfterLast('/').removeSuffix(".md")
+    val matches = target.equals(oldPath, ignoreCase = true) ||
+        target.equals(oldPath.removeSuffix(".md"), ignoreCase = true) ||
+        targetStem.equals(oldPath.substringAfterLast('/').removeSuffix(".md"), ignoreCase = true) ||
+        targetStem.equals(oldTitle, ignoreCase = true)
+    if (!matches) return@replace match.value
+
+    val replacement = if (target.contains('/') || target.endsWith(".md", ignoreCase = true)) {
+        newPath.removeSuffix(".md") + if (target.endsWith(".md", ignoreCase = true)) ".md" else ""
+    } else {
+        newStem
+    }
+    match.groupValues[1] + "[[" + replacement + heading + alias + "]]"
 }

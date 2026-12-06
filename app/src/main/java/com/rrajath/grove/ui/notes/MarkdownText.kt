@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,7 +50,11 @@ import com.rrajath.grove.ui.theme.grove
  * shapes without rewriting a byte.
  */
 @Composable
-fun MarkdownBody(markdown: String, modifier: Modifier = Modifier) {
+fun MarkdownBody(
+    markdown: String,
+    modifier: Modifier = Modifier,
+    onWikiClick: (String) -> Unit = {},
+) {
     val c = MaterialTheme.grove
     val body = remember(markdown) { Frontmatter.split(markdown).second }
     val lines = remember(body) { body.replace("\r\n", "\n").split("\n") }
@@ -91,24 +96,28 @@ fun MarkdownBody(markdown: String, modifier: Modifier = Modifier) {
                             i++
                         }
                     }
-                    Callout(label, (listOf(first) + rest).filter { it.isNotBlank() }.joinToString("\n"))
+                    Callout(label, (listOf(first) + rest).filter { it.isNotBlank() }.joinToString("\n"), onWikiClick)
                 }
 
                 trimmed.startsWith("#") -> {
                     val level = trimmed.takeWhile { it == '#' }.length.coerceIn(1, 4)
                     val text = trimmed.drop(level).trim()
-                    Text(
-                        inline(text, c),
-                        fontFamily = PlexSans,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = when (level) {
-                            1 -> 24.sp
-                            2 -> 20.sp
-                            3 -> 17.sp
-                            else -> 15.sp
-                        },
-                        lineHeight = 1.35.em,
-                        color = c.ink,
+                    InlineText(
+                        text = text,
+                        c = c,
+                        style = TextStyle(
+                            fontFamily = PlexSans,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = when (level) {
+                                1 -> 24.sp
+                                2 -> 20.sp
+                                3 -> 17.sp
+                                else -> 15.sp
+                            },
+                            lineHeight = 1.35.em,
+                            color = c.ink,
+                        ),
+                        onWikiClick = onWikiClick,
                         modifier = Modifier.padding(top = if (level == 1) 2.dp else 10.dp, bottom = 4.dp),
                     )
                     i++
@@ -117,12 +126,12 @@ fun MarkdownBody(markdown: String, modifier: Modifier = Modifier) {
                 TASK_LINE.matches(trimmed) -> {
                     val match = TASK_LINE.matchEntire(trimmed)!!
                     val done = match.groupValues[1].equals("x", ignoreCase = true)
-                    TaskLine(done = done, text = match.groupValues[2])
+                    TaskLine(done = done, text = match.groupValues[2], onWikiClick = onWikiClick)
                     i++
                 }
 
                 trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("+ ") -> {
-                    BulletLine(trimmed.drop(2))
+                    BulletLine(trimmed.drop(2), onWikiClick)
                     i++
                 }
 
@@ -142,12 +151,16 @@ fun MarkdownBody(markdown: String, modifier: Modifier = Modifier) {
                             i++
                         }
                     }.joinToString(" ")
-                    Text(
-                        inline(paragraph, c),
-                        fontFamily = PlexSerif,
-                        fontSize = 15.5.sp,
-                        lineHeight = 1.7.em,
-                        color = c.ink,
+                    InlineText(
+                        text = paragraph,
+                        c = c,
+                        style = TextStyle(
+                            fontFamily = PlexSerif,
+                            fontSize = 15.5.sp,
+                            lineHeight = 1.7.em,
+                            color = c.ink,
+                        ),
+                        onWikiClick = onWikiClick,
                         modifier = Modifier.padding(bottom = 2.dp),
                     )
                 }
@@ -171,22 +184,26 @@ private fun isBlockStart(trimmed: String): Boolean =
         trimmed == "***"
 
 @Composable
-private fun BulletLine(text: String) {
+private fun BulletLine(text: String, onWikiClick: (String) -> Unit) {
     val c = MaterialTheme.grove
     Row(Modifier.fillMaxWidth().padding(start = 2.dp, top = 2.dp, bottom = 2.dp)) {
         Text("•", fontFamily = PlexSans, fontSize = 14.sp, color = c.green, modifier = Modifier.width(16.dp))
-        Text(
-            inline(text, c),
-            fontFamily = PlexSerif,
-            fontSize = 15.5.sp,
-            lineHeight = 1.65.em,
-            color = c.ink,
+        InlineText(
+            text = text,
+            c = c,
+            style = TextStyle(
+                fontFamily = PlexSerif,
+                fontSize = 15.5.sp,
+                lineHeight = 1.65.em,
+                color = c.ink,
+            ),
+            onWikiClick = onWikiClick,
         )
     }
 }
 
 @Composable
-private fun TaskLine(done: Boolean, text: String) {
+private fun TaskLine(done: Boolean, text: String, onWikiClick: (String) -> Unit) {
     val c = MaterialTheme.grove
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -200,13 +217,17 @@ private fun TaskLine(done: Boolean, text: String) {
             if (done) Text("✓", fontFamily = PlexSans, fontSize = 10.sp, color = c.accentInk)
         }
         Spacer(Modifier.width(8.dp))
-        Text(
-            inline(text, c),
-            fontFamily = PlexSans,
-            fontSize = 14.sp,
-            lineHeight = 1.5.em,
-            color = if (done) c.ink3 else c.ink,
-            textDecoration = if (done) TextDecoration.LineThrough else null,
+        InlineText(
+            text = text,
+            c = c,
+            style = TextStyle(
+                fontFamily = PlexSans,
+                fontSize = 14.sp,
+                lineHeight = 1.5.em,
+                color = if (done) c.ink3 else c.ink,
+                textDecoration = if (done) TextDecoration.LineThrough else null,
+            ),
+            onWikiClick = onWikiClick,
         )
     }
 }
@@ -227,7 +248,7 @@ private fun CodeBlock(code: String) {
 }
 
 @Composable
-private fun Callout(label: String, text: String) {
+private fun Callout(label: String, text: String, onWikiClick: (String) -> Unit) {
     val c = MaterialTheme.grove
     Row(
         Modifier
@@ -239,12 +260,16 @@ private fun Callout(label: String, text: String) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(c.accent))
         Column(Modifier.weight(1f).background(c.accentSoft).padding(horizontal = 10.dp, vertical = 8.dp)) {
             Text(label, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, color = c.accent)
-            Text(
-                inline(text, c),
-                fontFamily = PlexSans,
-                fontSize = 12.5.sp,
-                lineHeight = 1.55.em,
-                color = c.ink,
+            InlineText(
+                text = text,
+                c = c,
+                style = TextStyle(
+                    fontFamily = PlexSans,
+                    fontSize = 12.5.sp,
+                    lineHeight = 1.55.em,
+                    color = c.ink,
+                ),
+                onWikiClick = onWikiClick,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
@@ -252,6 +277,30 @@ private fun Callout(label: String, text: String) {
 }
 
 /** Inline spans for the small reader: bold, italic, code, wikilinks, tags and links. */
+private const val WIKI_TAG = "wiki"
+
+@Suppress("DEPRECATION")
+@Composable
+private fun InlineText(
+    text: String,
+    c: GroveColors,
+    style: TextStyle,
+    onWikiClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val annotated = remember(text, c) { inline(text, c) }
+    ClickableText(
+        text = annotated,
+        modifier = modifier,
+        style = style,
+        onClick = { offset ->
+            annotated.getStringAnnotations(WIKI_TAG, offset, offset)
+                .firstOrNull()
+                ?.let { onWikiClick(it.item) }
+        },
+    )
+}
+
 private fun inline(text: String, c: GroveColors): AnnotatedString = buildAnnotatedString {
     var i = 0
     while (i < text.length) {
@@ -289,9 +338,11 @@ private fun inline(text: String, c: GroveColors): AnnotatedString = buildAnnotat
                 val end = text.indexOf("]]", i + 2)
                 if (end > i) {
                     val target = text.substring(i + 2, end).substringBefore('|')
+                    val start = length
                     withStyle(
                         SpanStyle(color = c.blue, textDecoration = TextDecoration.Underline),
                     ) { append(target) }
+                    addStringAnnotation(WIKI_TAG, target, start, length)
                     i = end + 2
                 } else {
                     append("[[")

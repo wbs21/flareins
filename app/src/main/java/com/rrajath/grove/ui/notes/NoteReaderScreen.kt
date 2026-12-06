@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,7 @@ import com.rrajath.grove.ui.theme.PlexSerif
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Obsidian-compatible Markdown reader with Bloom's top bar, typography and link counts. */
@@ -54,11 +56,16 @@ fun NoteReaderScreen(
     path: String,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    onOpenNote: (String) -> Unit,
+    onRename: (String) -> Unit,
 ) {
     val c = MaterialTheme.grove
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
     var text by remember(path) { mutableStateOf<String?>(null) }
     var outLinks by remember(path) { mutableIntStateOf(0) }
     var backLinks by remember(path) { mutableIntStateOf(0) }
+    var renameOpen by remember(path) { mutableStateOf(false) }
 
     LaunchedEffect(path) {
         val loaded = withContext(Dispatchers.IO) {
@@ -106,7 +113,10 @@ fun NoteReaderScreen(
                     modifier = Modifier.padding(start = 4.dp),
                 )
             },
-            actions = { ReadEditToggle(isEditing = false, onToggle = onEdit) },
+            actions = {
+                ReadEditToggle(isEditing = false, onToggle = onEdit)
+                IconGlyph("⋯", onClick = { renameOpen = true })
+            },
         )
 
         if (text == null) {
@@ -155,7 +165,24 @@ fun NoteReaderScreen(
                     modifier = Modifier.padding(bottom = 14.dp),
                 )
                 if (body.isNotBlank()) {
-                    MarkdownBody(body)
+                    MarkdownBody(
+                        body,
+                        onWikiClick = { raw ->
+                            scope.launch {
+                                val resolved = withContext(Dispatchers.IO) {
+                                    runCatching { resolveNoteLink(engine, raw, path) }.getOrNull()
+                                }
+                                when {
+                                    resolved == null -> android.widget.Toast.makeText(
+                                        context,
+                                        R.string.note_link_missing,
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                    resolved != path -> onOpenNote(resolved)
+                                }
+                            }
+                        },
+                    )
                 } else {
                     Text(
                         stringResource(R.string.note_empty_body),
@@ -181,5 +208,20 @@ fun NoteReaderScreen(
                 )
             }
         }
+    }
+
+    if (renameOpen) {
+        com.rrajath.grove.ui.components.NameDialog(
+            title = stringResource(R.string.note_rename),
+            initial = title,
+            confirmLabel = stringResource(R.string.note_rename_confirm),
+            onDismiss = { renameOpen = false },
+            onConfirm = { newTitle ->
+                renameOpen = false
+                onRename(newTitle)
+            },
+            contextLabel = stringResource(R.string.note_rename_context),
+            placeholder = stringResource(R.string.note_rename_hint),
+        )
     }
 }

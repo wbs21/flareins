@@ -67,6 +67,7 @@ fun NoteEditorScreen(
     path: String,
     onBack: () -> Unit,
     onPreview: () -> Unit,
+    onRename: (String) -> Unit,
 ) {
     val c = MaterialTheme.grove
     val scope = rememberCoroutineScope()
@@ -75,6 +76,12 @@ fun NoteEditorScreen(
     val scroll = rememberScrollState()
     var loaded by remember(path) { mutableStateOf(false) }
     var savedAt by remember(path) { mutableStateOf<Long?>(null) }
+    var renameOpen by remember(path) { mutableStateOf(false) }
+    val currentTitle = if (loaded) {
+        remember(path, textState.text) { noteTitleFromText(textState.text.toString(), path) }
+    } else {
+        path.substringAfterLast('/').removeSuffix(".md")
+    }
 
     suspend fun saveNow() {
         val value = textState.text.toString()
@@ -154,6 +161,7 @@ fun NoteEditorScreen(
                         }
                     },
                 )
+                IconGlyph("⋯", onClick = { renameOpen = true })
             },
         )
 
@@ -179,5 +187,23 @@ fun NoteEditorScreen(
                     .focusRequester(focus),
             )
         }
+    }
+
+    if (renameOpen) {
+        com.rrajath.grove.ui.components.NameDialog(
+            title = stringResource(R.string.note_rename),
+            initial = currentTitle,
+            confirmLabel = stringResource(R.string.note_rename_confirm),
+            onDismiss = { renameOpen = false },
+            onConfirm = { newTitle ->
+                renameOpen = false
+                scope.launch {
+                    saveNow()
+                    onRename(newTitle)
+                }
+            },
+            contextLabel = stringResource(R.string.note_rename_context),
+            placeholder = stringResource(R.string.note_rename_hint),
+        )
     }
 }

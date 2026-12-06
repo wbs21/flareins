@@ -50,6 +50,7 @@ import com.rrajath.grove.ui.notes.NoteEditorScreen
 import com.rrajath.grove.ui.notes.NoteReaderScreen
 import com.rrajath.grove.ui.notes.NotesSyncScreen
 import com.rrajath.grove.ui.notes.createNote
+import com.rrajath.grove.ui.notes.renameNote
 import com.rrajath.grove.ui.settings.FlareInsSettingsScreen
 import com.rrajath.grove.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.editor.EditNoteScreen
@@ -482,6 +483,18 @@ private fun GroveNavigation(
                         path = path,
                         onBack = { navController.popBackStack() },
                         onPreview = { navController.navigate(Routes.mdNote(path)) },
+                        onRename = { newTitle ->
+                            scope.launch {
+                                val newPath = withContext(Dispatchers.IO) {
+                                    runCatching { renameNote(app.notesEngine, path, newTitle) }.getOrNull()
+                                }
+                                if (newPath != null) {
+                                    navController.navigate(Routes.mdNote(newPath, edit = true)) {
+                                        popUpTo(Routes.MD_NOTE) { inclusive = true }
+                                    }
+                                }
+                            }
+                        },
                     )
                 } else {
                     NoteReaderScreen(
@@ -489,6 +502,19 @@ private fun GroveNavigation(
                         path = path,
                         onBack = { navController.popBackStack() },
                         onEdit = { navController.navigate(Routes.mdNote(path, edit = true)) },
+                        onOpenNote = { target -> navController.navigate(Routes.mdNote(target)) },
+                        onRename = { newTitle ->
+                            scope.launch {
+                                val newPath = withContext(Dispatchers.IO) {
+                                    runCatching { renameNote(app.notesEngine, path, newTitle) }.getOrNull()
+                                }
+                                if (newPath != null) {
+                                    navController.navigate(Routes.mdNote(newPath)) {
+                                        popUpTo(Routes.MD_NOTE) { inclusive = true }
+                                    }
+                                }
+                            }
+                        },
                     )
                 }
             }

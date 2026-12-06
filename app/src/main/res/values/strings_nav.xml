@@ -43,6 +43,11 @@
     <string name="note_sync_keep_local">Keep local</string>
     <string name="note_sync_keep_remote">Keep remote</string>
     <string name="note_sync_keep_both">Keep both</string>
+    <string name="note_link_missing">Linked note not found</string>
+    <string name="note_rename">Rename note</string>
+    <string name="note_rename_confirm">Rename</string>
+    <string name="note_rename_context">Links to this note will be updated.</string>
+    <string name="note_rename_hint">Note title</string>
     <string name="settings_storage">Storage</string>
     <string name="settings_storage_notes">Notes folder</string>
     <string name="settings_storage_tasks">Tasks folder</string>
