@@ -237,13 +237,18 @@ export class LanServer {
       socket.destroy();
       return;
     }
+    // The session key is fixed when the connection is accepted. Pairing clears
+    // the one-time code before the pairKeyAck is sent; recomputing this.key
+    // afterwards would encrypt the ack with a different key than the client
+    // handshook with, and the phone would fail with AEADBadTagException.
+    const connectionKey = this.key;
     const keysByKid = new Map<string, KeyEntry>();
     for (const { secret } of this.options.permanentSecrets?.() ?? []) {
       const id = keyId(secret);
       keysByKid.set(id, { key: sessionKey(secret), secret, kid: id });
     }
     const decoder = new FrameDecoder(
-      this.key,
+      connectionKey,
       MAX_HANDSHAKE_FRAME_BYTES,
       undefined,
       (kid) => {
@@ -276,7 +281,7 @@ export class LanServer {
     const send = (message: Message) => {
       if (socket.destroyed) return;
       const kid = decoder.kid;
-      const key = kid ? keysByKid.get(kid)?.key ?? this.key : this.key;
+      const key = kid ? keysByKid.get(kid)?.key ?? connectionKey : connectionKey;
       socket.write(sealFrame(message, key, activeAad, kid));
     };
 
@@ -445,7 +450,7 @@ export class LanServer {
             const activeKid = decoder.kid;
             const activeKey = activeKid
               ? keysByKid.get(activeKid)?.key
-              : this.key;
+              : connectionKey;
             if (activeKey) {
               this.socketCrypto.set(socket, {
                 key: activeKey,

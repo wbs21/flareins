@@ -571,6 +571,72 @@ try {
   } finally {
     await dynamicServer.stop();
   }
+  // Regression: approving a device clears the one-time pairing code, but the
+  // already authenticated session must keep the key it handshook with. The
+  // pairKeyAck used to be sealed with sessionKey("") and the phone failed with
+  // AEADBadTagException right after "device confirmation approved".
+  let pairingCode = "pair-regression-code";
+  const pairServer = new LanServer({
+    port: 0,
+    discoveryPort: 0,
+    syncCode: pairingCode,
+    currentSyncCode: () => pairingCode,
+    vaultRoot: vault,
+    deviceName: "Pairing E2E",
+    pairing: {
+      isTrusted: () => false,
+      requestApproval: async () => true,
+    },
+    onPermanentKey: () => {
+      pairingCode = "";
+    },
+  });
+  try {
+    await pairServer.start();
+    const pairKey = sessionKey(pairingCode);
+    const pairDecoder = new FrameDecoder(pairKey);
+    const pairQueue: Message[] = [];
+    const pairWaiters: Array<(message: Message) => void> = [];
+    const pairSocket = net.createConnection({ host: "127.0.0.1", port: pairServer.port });
+    pairSocket.on("data", (chunk) => {
+      for (const raw of pairDecoder.push(chunk as Buffer)) {
+        const message = raw as Message;
+        const waiter = pairWaiters.shift();
+        if (waiter) waiter(message);
+        else pairQueue.push(message);
+      }
+    });
+    await new Promise<void>((resolve) => pairSocket.once("connect", resolve));
+    const pairRequestMessage = (message: Message): Promise<Message> => {
+      const response = pairQueue.length > 0
+        ? Promise.resolve(pairQueue.shift()!)
+        : new Promise<Message>((resolve) => pairWaiters.push(resolve));
+      pairSocket.write(sealFrame(message, pairKey));
+      return response;
+    };
+    const pairHello = await pairRequestMessage({
+      type: "hello",
+      version: 1,
+      challenge: "pair-regression",
+      capabilities: ["device-confirmation-v1", "pair-key-v1"],
+    });
+    assert.equal(pairHello.type, "helloResponse");
+    const pairApproval = await pairRequestMessage({
+      type: "pairRequest",
+      clientId: "pair-regression-client",
+      deviceName: "Pair Regression Phone",
+    });
+    assert.ok(pairApproval.type === "pairResult" && pairApproval.approved);
+    const pairAck = await pairRequestMessage({
+      type: "pairKeyOffer",
+      secret: "a".repeat(48),
+    });
+    assert.ok(pairAck.type === "pairKeyAck" && pairAck.ok);
+    assert.equal(pairingCode, "");
+    pairSocket.destroy();
+  } finally {
+    await pairServer.stop();
+  }
   console.log("binary sync e2e: OK");
 } finally {
   await server.stop();
