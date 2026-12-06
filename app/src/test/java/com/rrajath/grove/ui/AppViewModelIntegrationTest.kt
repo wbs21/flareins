@@ -180,6 +180,16 @@ class AppViewModelIntegrationTest {
     }
 
     @Test
+    fun `quickAddTask appends an undated TODO to inbox`() = runTest {
+        val vm = appVm()
+        vm.quickAddTask("Buy oat milk", scheduledToday = false)
+        advanceUntilIdle()
+
+        val text = store.read("inbox.org")
+        assertTrue(text.contains("* TODO Buy oat milk"))
+    }
+
+    @Test
     fun `importSettings with valid JSON applies the imported values`() = runTest {
         val vm = appVm()
         advanceUntilIdle()

@@ -10,6 +10,9 @@
     <string name="nav_notes">Notes</string>
     <string name="notes_empty_title">No notes yet</string>
     <string name="notes_empty_body">Markdown files in notes/ will appear here.</string>
+    <string name="task_quick_add_hint">Add a task, press enter…</string>
+    <string name="task_quick_add_send">Add task</string>
+    <string name="task_quick_add_today">Schedule for today</string>
     <string name="nav_settings">Settings</string>
     <!-- One note per day (org-roam dailies). -->
     <string name="nav_dailies">Dailies</string>

@@ -30,6 +30,11 @@
 
     <!-- Agenda section headers (shown in uppercase). -->
     <string name="agenda_section_scheduled_today">Scheduled today</string>
+    <string name="agenda_section_undated">No date</string>
+    <string name="task_detail_complete">Complete</string>
+    <string name="task_detail_reopen">Reopen</string>
+    <string name="task_detail_dates">Dates</string>
+    <string name="task_detail_open_note">Open note</string>
     <!-- Deadlines coming up within their warning period, shown on the Today tab. -->
     <string name="agenda_section_due_soon">Due soon</string>
     <!-- Today tab: open tasks whose SCHEDULED date has passed but whose deadline (if any) hasn't. -->

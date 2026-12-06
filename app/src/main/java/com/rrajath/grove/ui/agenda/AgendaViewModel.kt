@@ -196,6 +196,14 @@ data class AgendaUiState(
  * an unrelated preference write does not trigger a full agenda recompute. All
  * `equals`/`hashCode` via `data class`; used only as a `distinctUntilChangedBy` key.
  */
+/** One emission of the agenda's inputs: settings, keywords, planned rows, and the undated inbox. */
+private data class AgendaInputs(
+    val settings: GroveSettings,
+    val keywords: OrgKeywords,
+    val planned: List<NoteMeta>,
+    val undated: List<NoteMeta>,
+)
+
 private data class AgendaPrefs(
     val groupingToday: AgendaGrouping,
     val groupingUpcoming: AgendaGrouping,
@@ -266,6 +274,8 @@ class AgendaViewModel(
     val snack: StateFlow<OutlineSnack?> = _snack
 
     private var matched: List<NoteMeta> = emptyList()
+    /** Open tasks with no plan; Agenda shows them in the "No date" section (Today only). */
+    private var undated: List<NoteMeta> = emptyList()
     private var windowDays = INITIAL_WINDOW_DAYS
 
     @Volatile
@@ -306,11 +316,13 @@ class AgendaViewModel(
                 settingsRepository.settings.distinctUntilChangedBy { AgendaPrefs(it) },
                 keywordsFlow,
                 database.indexDao().plannedNotes().map { rows -> rows.map { it.toNoteMeta() } },
-            ) { settings, kw, notes -> Triple(settings, kw, notes) }
-                .collect { (settings, kw, notes) ->
-                    prefs = settings
-                    keywords = kw
-                    matched = notes
+                database.indexDao().undatedTasks().map { rows -> rows.map { it.toNoteMeta() } },
+            ) { settings, kw, notes, undatedNotes -> AgendaInputs(settings, kw, notes, undatedNotes) }
+                .collect { inputs ->
+                    prefs = inputs.settings
+                    keywords = inputs.keywords
+                    matched = inputs.planned
+                    undated = inputs.undated
                     _state.value = buildState()
                 }
         }
@@ -386,6 +398,7 @@ class AgendaViewModel(
             .takeUnless { it is AgendaStateFilter.Keyword && it.name !in active }
             ?: AgendaStateFilter.Open
         val visible = matched.filter { AgendaBuckets.keep(it, filter) }
+        val visibleUndated = undated.filter { AgendaBuckets.keep(it, filter) }
         // A SCHEDULED delay cookie keeps the plan off the agenda for now; the
         // heading's events and deadline prewarning still count.
         val plannable = visible.filterNot { AgendaBuckets.delayed(it, today) }
@@ -431,6 +444,17 @@ class AgendaViewModel(
                 .map { b ->
                     AgendaGroup(b.key, b.label, b.notes.size, b.notes.map { row(it, today, showDate, p) }.toImmutableList())
                 }
+        } + if (isTodayTab && visibleUndated.isNotEmpty()) {
+            listOf(
+                AgendaGroup(
+                    UNDATED_KEY,
+                    UiText.res(R.string.agenda_section_undated),
+                    visibleUndated.size,
+                    visibleUndated.map { row(it, today, showDate = false, p = p) }.toImmutableList(),
+                ),
+            )
+        } else {
+            emptyList()
         }
 
         return AgendaUiState(
@@ -822,6 +846,9 @@ class AgendaViewModel(
 
         /** Today's past-SCHEDULED, still-open headings, shown below the day's own rows (Date grouping only). */
         const val CARRIED_OVER_KEY = "carried-over"
+
+        /** Open tasks with no plan, shown last on Today (FlareIns' one-step inbox). */
+        const val UNDATED_KEY = "undated"
 
         private const val INITIAL_WINDOW_DAYS = 14
         private const val PAGE_SIZE = 14

@@ -448,6 +448,7 @@ private fun GroveNavigation(
                             Routes.note(ref.encode(), settings.defaultNoteOpenMode.storageKey)
                         )
                     },
+                    onAddTask = viewModel::quickAddTask,
                     onOpenSearch = { navController.navigate(Routes.search()) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 )

@@ -24,6 +24,8 @@ import com.rrajath.grove.data.FavoriteNote
 import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.data.GroveDatabase
 import com.rrajath.grove.org.NotePlacement
+import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.org.OrgTimestamp
 import com.rrajath.grove.reminders.AlarmScheduler
 import com.rrajath.grove.reminders.ExactAlarmPrompt
 import com.rrajath.grove.search.SavedSearch
@@ -71,6 +73,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import kotlinx.coroutines.withContext
 
 /** A just-saved Roam capture file, offering a "Visit file" snackbar action (~4.2s, like [com.rrajath.grove.ui.vault.OutlineSnack]). */
@@ -381,6 +384,35 @@ class AppViewModel(
 
     fun setNotebookSortAscending(ascending: Boolean) =
         viewModelScope.launch { settingsRepository.setNotebookSortAscending(ascending) }
+
+    /**
+     * FlareIns' one-step task capture: append `* TODO <title>` to
+     * `tasks/inbox.org`, index it immediately and reconcile reminders. The
+     * composer clears its field optimistically; this runs off the main thread.
+     */
+    fun quickAddTask(title: String, scheduledToday: Boolean) = viewModelScope.launch(dispatchers.io) {
+        val vault = vaultFlow.value ?: return@launch
+        val trimmed = title.trim()
+        if (trimmed.isEmpty()) return@launch
+        val entry = buildString {
+            append("* TODO ").append(trimmed)
+            if (scheduledToday) {
+                append("\n  SCHEDULED: ").append(OrgTimestamp(date = LocalDate.now()).format())
+            }
+        }
+        vault.withWriteLock {
+            val fileName = "inbox.org"
+            val existing = vault.open(fileName)?.text.orEmpty()
+            val newText = if (existing.isBlank()) {
+                "$entry\n"
+            } else {
+                existing.trimEnd() + "\n\n" + entry + "\n"
+            }
+            val parsed = OrgParser.parse(newText)
+            val written = vault.save(fileName, newText, parsed)
+            app.reindexNow(fileName, newText, parsed, written)
+        }
+    }
 
     fun completeOnboarding() = viewModelScope.launch {
         // A brand-new install has nothing "new" to report: stamp the current build as

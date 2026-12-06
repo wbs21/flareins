@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,11 +36,13 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -90,6 +92,8 @@ import com.rrajath.grove.ui.components.PlanningDatesScreen
 import com.rrajath.grove.ui.components.SwipeAction
 import com.rrajath.grove.ui.components.SwipeCommitRow
 import com.rrajath.grove.ui.components.annotateOrgInline
+import com.rrajath.grove.ui.components.GroveModalBottomSheet
+import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.components.clock.LiveClockPill
 import com.rrajath.grove.ui.components.clock.RunningClockMark
 import com.rrajath.grove.ui.components.notebookIcon
@@ -159,6 +163,7 @@ fun AgendaScreen(
     val listState = if (state.tab == AgendaTab.TODAY) todayListState else upcomingListState
     var datePickerRequest by remember { mutableStateOf<DatePickerRequest?>(null) }
     var noteDialogFor by remember { mutableStateOf<AgendaRow?>(null) }
+    var detailRow by remember { mutableStateOf<AgendaRow?>(null) }
 
     val openDatePicker: (AgendaRow, PlanningKind) -> Unit = { row, target ->
         datePickerRequest = DatePickerRequest(
@@ -177,7 +182,7 @@ fun AgendaScreen(
         // When hosted under FlareIns' top bar, the host already consumed the
         // status-bar inset. Re-applying ScaffoldDefaults would add a second
         // status bar of empty space above the agenda header.
-        contentWindowInsets = if (showBack) ScaffoldDefaults.contentWindowInsets else WindowInsets.navigationBars,
+        contentWindowInsets = if (showBack) ScaffoldDefaults.contentWindowInsets else WindowInsets(0, 0, 0, 0),
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             AgendaHeader(
@@ -237,6 +242,7 @@ fun AgendaScreen(
                     listState = listState,
                     state = state,
                     onOpenNote = onOpenNote,
+                    onOpenTask = { detailRow = it },
                     onToggleDone = { row ->
                         if (row.keyword != null) viewModel.toggleDone(row.fileName, row.lineIndex, row.title)
                         else viewModel.advanceRepeater(row)
@@ -296,6 +302,97 @@ fun AgendaScreen(
     }
 
     ClockDialogsHost(viewModel.clockActions)
+
+    detailRow?.let { row ->
+        TaskDetailSheet(
+            row = row,
+            onDismiss = { detailRow = null },
+            onToggleDone = {
+                viewModel.toggleDone(row.fileName, row.lineIndex, row.title)
+                detailRow = null
+            },
+            onEditDates = {
+                detailRow = null
+                openDatePicker(row, PlanningKind.SCHEDULED)
+            },
+            onOpenNote = {
+                detailRow = null
+                onOpenNote(NoteRef(row.fileName, row.lineIndex))
+            },
+        )
+    }
+}
+
+/**
+ * The one-tap task detail sheet: the row's title, state, planning chips and the
+ * three things a task needs on a phone (complete, change dates, open the raw
+ * note for advanced edits). No full-page navigation.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun TaskDetailSheet(
+    row: AgendaRow,
+    onDismiss: () -> Unit,
+    onToggleDone: () -> Unit,
+    onEditDates: () -> Unit,
+    onOpenNote: () -> Unit,
+) {
+    val c = MaterialTheme.grove
+    GroveModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+        ) {
+            Text(
+                annotateOrgInline(row.title, c),
+                fontFamily = PlexSans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                color = c.ink,
+            )
+            Text(
+                "${row.fileName} · ${row.lineIndex + 1}",
+                fontFamily = PlexMono,
+                fontSize = 10.sp,
+                color = c.ink3,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            FlowRow(
+                Modifier.padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                row.keyword?.let { keyword ->
+                    Pill(keyword, c.amber, c.amberSoft)
+                }
+                row.meta.forEach { meta ->
+                    Pill(meta.text.asString(), c.metaColor(meta.tone), c.surface2)
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onToggleDone) {
+                    Text(
+                        stringResource(
+                            if (row.isDone) R.string.task_detail_reopen else R.string.task_detail_complete,
+                        ),
+                        color = c.accent,
+                    )
+                }
+                TextButton(onClick = onEditDates) {
+                    Text(stringResource(R.string.task_detail_dates), color = c.accent)
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onOpenNote) {
+                    Text(stringResource(R.string.task_detail_open_note), color = c.ink2)
+                }
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------- header
@@ -521,6 +618,7 @@ private fun AgendaList(
     listState: LazyListState,
     state: AgendaUiState,
     onOpenNote: (NoteRef) -> Unit,
+    onOpenTask: ((AgendaRow) -> Unit)?,
     onToggleDone: (AgendaRow) -> Unit,
     onToggleOverdue: () -> Unit,
     onOpenDatePicker: (AgendaRow, PlanningKind) -> Unit,
@@ -625,7 +723,13 @@ private fun AgendaList(
                         if (open) openRowKey = rowKey
                         else if (openRowKey == rowKey) openRowKey = null
                     },
-                    onTap = { onOpenNote(NoteRef(row.fileName, row.lineIndex)) },
+                    onTap = {
+                        if (onOpenTask != null && row.keyword != null) {
+                            onOpenTask(row)
+                        } else {
+                            onOpenNote(NoteRef(row.fileName, row.lineIndex))
+                        }
+                    },
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     AgendaRowContent(row, onToggleDone = { onToggleDone(row) }, clockStart = clockStart)

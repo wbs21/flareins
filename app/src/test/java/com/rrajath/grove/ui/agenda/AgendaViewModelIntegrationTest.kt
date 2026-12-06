@@ -151,14 +151,17 @@ class AgendaViewModelIntegrationTest {
         assertEquals(listOf("Renew the domain"), overdueTitles)
         val carried = vm.state.value.groups.single { it.key == AgendaViewModel.CARRIED_OVER_KEY }
         assertEquals(listOf("Clean out the garage"), carried.rows.map { it.title })
-        assertEquals(AgendaViewModel.CARRIED_OVER_KEY, vm.state.value.groups.last().key)
+        assertEquals(AgendaViewModel.UNDATED_KEY, vm.state.value.groups.last().key)
         assertTrue(vm.state.value.groups.filter { it.key != AgendaViewModel.CARRIED_OVER_KEY }
             .flatMap { it.rows }.none { it.title == "Clean out the garage" })
         assertEquals(1, vm.state.value.todayCount)
-        // The undated heading is excluded by the plannedNotes SQL narrowing.
+        // FlareIns' one-step composer writes undated tasks, so the agenda shows
+        // them in their own "No date" section instead of hiding them.
+        val undated = vm.state.value.groups.single { it.key == AgendaViewModel.UNDATED_KEY }
+        assertEquals(listOf("Undated idea"), undated.rows.map { it.title })
         val everyTitle = (vm.state.value.overdue + vm.state.value.groups.flatMap { it.rows })
             .map { it.title }
-        assertTrue(everyTitle.none { it == "Undated idea" })
+        assertEquals(1, everyTitle.count { it == "Undated idea" })
     }
 
     @Test

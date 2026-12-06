@@ -538,6 +538,22 @@ abstract class IndexDao {
     )
     abstract fun plannedNotes(): Flow<List<PlannedNoteRow>>
 
+    /**
+     * Open tasks with no SCHEDULED, DEADLINE or bare active timestamp: the
+     * FlareIns "No date" inbox. Agenda's date buckets can never surface these,
+     * but the one-step composer writes them, so the task home shows them in
+     * their own section instead of hiding the user's new task.
+     */
+    @Query(
+        "SELECT fileName, lineIndex, title, keyword, priority, tags, inheritedTags, " +
+            "scheduled, deadline, closed, activeTimestamps, createdAt, isDone, lastModified, " + // i18n: SQL
+            "orgId, customId, clockedMinutes " + // i18n: SQL
+            "FROM notes WHERE keyword IS NOT NULL AND isDone = 0 " +
+            "AND scheduled IS NULL AND deadline IS NULL AND activeTimestamps IS NULL " +
+            "ORDER BY lastModified DESC, title"
+    )
+    abstract fun undatedTasks(): Flow<List<PlannedNoteRow>>
+
     /** Headings with an open clock, newest start first (see [NoteEntity.clockStart]). */
     @Query(
         "SELECT fileName, lineIndex, title, keyword, clockStart FROM notes " +

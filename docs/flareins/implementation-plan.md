@@ -12,6 +12,17 @@
 - [x] 隔离测试 `StorageSplitTest`。
 - [x] 全量 `:app:testDebugUnitTest` 通过；模拟器验证 `tasks/` 与 `notes/` 真实读写互不可见。
 
+## P2 状态（进行中）
+
+- [x] 任务页底部常驻输入框，回车/发送即保存。
+- [x] 自动追加到 `tasks/inbox.org`（不存在则创建）。
+- [x] 日历按钮一键把新任务标记为今天（写入 `SCHEDULED`）。
+- [x] 无日期任务进入议程底部 `NO DATE` 分组，不再“写进去但看不到”。
+- [x] 模拟器真实验证：输入 → 写入文件 → 议程刷新。
+- [x] 任务点击改为 Bloom 原生底部详情弹层：Complete / Dates / Open note。
+- [x] 弹层 Complete 写入 `DONE` + `CLOSED` + `LOGBOOK`，并保留 Bloom Undo。
+- [ ] Dates 仍打开 Bloom 现有的全屏 Planning Dates 页（后续可收成底部弹层）。
+
 ---
 
 ## 1. 已确认范围
