@@ -10,17 +10,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,34 +40,56 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import com.flareins.engine.Engine
 import com.rrajath.grove.R
+import com.rrajath.grove.ui.components.EditorMenuFab
+import com.rrajath.grove.ui.components.GroveDropdownMenu
 import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.ReadEditToggle
+import com.rrajath.grove.ui.components.rememberImeVisible
+import com.rrajath.grove.ui.editor.EditorToolbar
+import com.rrajath.grove.ui.editor.SuggestionSlotHeight
+import com.rrajath.grove.ui.editor.currentLineHighlight
 import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
 import java.io.ByteArrayInputStream
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private val NOTE_DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
 /**
  * Source editor for an Obsidian Markdown file. Writes bytes back through the
  * notes engine, which preserves frontmatter exactly as typed and updates the
  * search index. Auto-saves after a short pause; Back and Preview flush first.
+ *
+ * Layout mirrors Bloom's note editor: a bare top bar, the source field with
+ * Markdown syntax highlighting and a current-line band, the floating editor
+ * menu, and the formatting toolbar pinned directly above the keyboard.
  */
 @OptIn(FlowPreview::class)
 @Composable
@@ -80,7 +103,40 @@ fun NoteEditorScreen(
     val c = MaterialTheme.grove
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val keyboard = LocalSoftwareKeyboardController.current
     val textState = rememberTextFieldState()
+    fun applyEdit(edit: MarkdownEdit) {
+        textState.edit {
+            replace(0, length, edit.text)
+            selection = edit.selection
+        }
+    }
+
+    fun wrap(open: String, close: String = open, placeholder: String = "") {
+        applyEdit(
+            MarkdownEditing.wrap(textState.text.toString(), textState.selection, open, close, placeholder),
+        )
+    }
+
+    fun insert(snippet: String, selectFrom: Int = snippet.length, selectTo: Int = selectFrom) {
+        applyEdit(
+            MarkdownEditing.insert(
+                textState.text.toString(),
+                textState.selection,
+                snippet,
+                selectFrom,
+                selectTo,
+            ),
+        )
+    }
+
+    fun appendImage(assetPath: String) {
+        val cursor = textState.selection.start.coerceIn(0, textState.text.length)
+        val prefix = if (cursor == 0 || textState.text[cursor - 1] == '\n') "" else "\n"
+        val suffix = if (cursor == textState.text.length || textState.text[cursor] == '\n') "" else "\n"
+        insert("$prefix![[$assetPath]]$suffix")
+    }
+
     val attachPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
@@ -109,21 +165,18 @@ fun NoteEditorScreen(
                 Toast.makeText(context, R.string.note_attach_failed, Toast.LENGTH_SHORT).show()
                 return@launch
             }
-            val cursor = textState.selection.start.coerceIn(0, textState.text.length)
-            val prefix = if (cursor == 0 || textState.text[cursor - 1] == '\n') "" else "\n"
-            val suffix = if (cursor == textState.text.length || textState.text[cursor] == '\n') "" else "\n"
-            val snippet = "$prefix![[$imported]]$suffix"
-            textState.edit {
-                replace(cursor, cursor, snippet)
-                selection = TextRange(cursor + snippet.length)
-            }
+            appendImage(imported)
         }
     }
     val focus = remember { FocusRequester() }
     val scroll = rememberScrollState()
+    val imeVisible by rememberImeVisible()
+    val highlight = remember(c) { MarkdownSyntaxHighlight(c, trailingBlankLines = 2) }
+    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var loaded by remember(path) { mutableStateOf(false) }
-    var savedAt by remember(path) { mutableStateOf<Long?>(null) }
+    var dirty by remember(path) { mutableStateOf(false) }
     var renameOpen by remember(path) { mutableStateOf(false) }
+    var menuOpen by remember(path) { mutableStateOf(false) }
     val currentTitle = if (loaded) {
         remember(path, textState.text) { noteTitleFromText(textState.text.toString(), path) }
     } else {
@@ -135,14 +188,14 @@ fun NoteEditorScreen(
         withContext(Dispatchers.IO) {
             runCatching { engine.updateNote(path, value) }
         }
-        savedAt = System.currentTimeMillis()
+        dirty = false
     }
 
     LaunchedEffect(path) {
         val text = withContext(Dispatchers.IO) {
             runCatching { engine.vault.read(path) }.getOrDefault("")
         }
-        textState.edit { replace(0, length, text) }
+        textState.setTextAndPlaceCursorAtEnd(text)
         loaded = true
         focus.requestFocus()
     }
@@ -151,6 +204,7 @@ fun NoteEditorScreen(
         if (!loaded) return@LaunchedEffect
         snapshotFlow { textState.text.toString() }
             .drop(1)
+            .onEach { dirty = true }
             .debounce(600)
             .collectLatest { saveNow() }
     }
@@ -162,7 +216,17 @@ fun NoteEditorScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(c.bg)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(c.bg)
+            // Union, not sum: with the keyboard up the IME inset already spans the
+            // bottom edge, so adding the navigation-bar inset would leave a gap.
+            .windowInsetsPadding(
+                WindowInsets.navigationBars.union(WindowInsets.ime)
+                    .only(WindowInsetsSides.Bottom),
+            ),
+    ) {
         GroveTopBar(
             leading = {
                 IconGlyph(backArrowGlyph(), onClick = {
@@ -171,48 +235,20 @@ fun NoteEditorScreen(
                         onBack()
                     }
                 })
-            },
-            title = {
-                Text(
-                    path.substringAfterLast('/').removeSuffix(".md"),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = c.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            },
-            actions = {
-                Box(
-                    Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable { attachPicker.launch(arrayOf("image/*")) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Outlined.Image,
-                        contentDescription = stringResource(R.string.note_attach_image),
-                        tint = c.ink2,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                Box(
-                    Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable {
-                            scope.launch { saveNow() }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
+                if (dirty) {
                     Icon(
                         Icons.Outlined.Save,
                         contentDescription = stringResource(R.string.note_save),
-                        tint = if (savedAt != null) c.green else c.ink2,
-                        modifier = Modifier.size(20.dp),
+                        tint = c.green,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { scope.launch { saveNow() } }
+                            .padding(10.dp),
                     )
                 }
+            },
+            title = {},
+            actions = {
                 ReadEditToggle(
                     isEditing = true,
                     onToggle = {
@@ -222,7 +258,6 @@ fun NoteEditorScreen(
                         }
                     },
                 )
-                IconGlyph("⋯", onClick = { renameOpen = true })
             },
         )
 
@@ -231,22 +266,125 @@ fun NoteEditorScreen(
                 CircularProgressIndicator(color = c.accent, strokeWidth = 2.dp)
             }
         } else {
-            BasicTextField(
-                state = textState,
-                lineLimits = TextFieldLineLimits.MultiLine(),
-                textStyle = TextStyle(
-                    fontFamily = PlexMono,
-                    fontSize = 13.sp,
-                    lineHeight = 1.75.em,
-                    color = c.ink,
-                ),
-                cursorBrush = SolidColor(c.accent),
-                scrollState = scroll,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-                    .focusRequester(focus),
-            )
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                BasicTextField(
+                    state = textState,
+                    outputTransformation = highlight,
+                    lineLimits = TextFieldLineLimits.MultiLine(),
+                    textStyle = TextStyle(
+                        fontFamily = PlexMono,
+                        fontSize = 13.5.sp,
+                        lineHeight = 1.85.em,
+                        color = c.ink,
+                    ),
+                    cursorBrush = SolidColor(c.accent),
+                    scrollState = scroll,
+                    onTextLayout = { getResult -> textLayout = getResult() },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            start = 14.dp,
+                            end = 14.dp,
+                            top = 8.dp,
+                            bottom = if (imeVisible) SuggestionSlotHeight else 80.dp,
+                        )
+                        .currentLineHighlight(
+                            enabled = true,
+                            textState = textState,
+                            scrollState = scroll,
+                            layout = { textLayout },
+                            bleed = 14.dp,
+                        )
+                        .focusRequester(focus),
+                )
+
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = if (imeVisible) 7.dp else 16.dp),
+                ) {
+                    EditorMenuFab(
+                        onClick = { menuOpen = true },
+                        compact = imeVisible,
+                    )
+                    GroveDropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.note_save)) },
+                            onClick = {
+                                menuOpen = false
+                                scope.launch { saveNow() }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.note_attach_image)) },
+                            onClick = {
+                                menuOpen = false
+                                attachPicker.launch(arrayOf("image/*"))
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.note_rename)) },
+                            onClick = {
+                                menuOpen = false
+                                renameOpen = true
+                            },
+                        )
+                    }
+                }
+            }
+
+            if (imeVisible) {
+                EditorToolbar(
+                    onWrap = { marker ->
+                        when (marker) {
+                            '*' -> wrap("**")
+                            '/' -> wrap("*")
+                            '_' -> wrap("<u>", "</u>")
+                            '~' -> wrap("`")
+                            else -> wrap(marker.toString())
+                        }
+                    },
+                    onInsert = { snippet -> insert(snippet) },
+                    onLink = {
+                        applyEdit(
+                            MarkdownEditing.link(
+                                textState.text.toString(),
+                                textState.selection,
+                            ),
+                        )
+                    },
+                    onHeading = {
+                        applyEdit(
+                            MarkdownEditing.cycleHeading(
+                                textState.text.toString(),
+                                textState.selection.start,
+                            ),
+                        )
+                    },
+                    onIndent = { delta ->
+                        applyEdit(
+                            MarkdownEditing.indent(
+                                textState.text.toString(),
+                                textState.selection,
+                                delta,
+                            ),
+                        )
+                    },
+                    onTimestamp = {
+                        insert(LocalDateTime.now().toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE))
+                    },
+                    onTimestampLongPress = {
+                        insert(LocalDateTime.now().format(NOTE_DATE_TIME))
+                    },
+                    onAttach = {
+                        keyboard?.hide()
+                        attachPicker.launch(arrayOf("image/*"))
+                    },
+                )
+            }
         }
     }
 

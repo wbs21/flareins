@@ -71,6 +71,11 @@ fun EditorToolbar(
      */
     onTimestampLongPress: (() -> Unit)? = null,
     /**
+     * Tap on the clock button. Null keeps the org date stamp used by the org
+     * editors; the Markdown note editor supplies its own date format.
+     */
+    onTimestamp: (() -> Unit)? = null,
+    /**
      * Opens the attach sheet (experimental attachments). When null (scoped
      * region editors) there's no paperclip and the row keeps
      * its equal-width layout; when set, the row switches to fixed-width
@@ -89,7 +94,9 @@ fun EditorToolbar(
             ).format()
         )
     }
-    val insertDate = { onInsert(OrgTimestamp(LocalDateTime.now().toLocalDate(), active = false).format()) }
+    val insertDate = onTimestamp ?: {
+        onInsert(OrgTimestamp(LocalDateTime.now().toLocalDate(), active = false).format())
+    }
 
     if (onAttach != null) {
         // 1c: fixed 38x34dp buttons in a scrolling row. At typical widths the last

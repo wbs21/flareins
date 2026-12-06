@@ -338,6 +338,19 @@ private fun inline(text: String, c: GroveColors): AnnotatedString = buildAnnotat
     var i = 0
     while (i < text.length) {
         when {
+            text.startsWith("<u>", i) -> {
+                val end = text.indexOf("</u>", i + 3)
+                if (end > i) {
+                    withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
+                        append(text.substring(i + 3, end))
+                    }
+                    i = end + 4
+                } else {
+                    append('<')
+                    i++
+                }
+            }
+
             text.startsWith("**", i) -> {
                 val end = text.indexOf("**", i + 2)
                 if (end > i) {
