@@ -16,4 +16,13 @@
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:backgroundDimEnabled">false</item>
     </style>
+
+<style name="FlareInsScannerTheme" parent="android:Theme.Material.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:windowBackground">#121018</item>
+    <item name="android:colorAccent">#E8A18C</item>
+    <item name="android:statusBarColor">#121018</item>
+    <item name="android:navigationBarColor">#121018</item>
+    <item name="android:windowLightStatusBar">false</item>
+</style>
 </resources>

@@ -49,6 +49,7 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.rrajath.grove.R
 import com.rrajath.grove.notes.NotesSyncScheduler
+import com.rrajath.grove.ui.notes.CompactCaptureActivity
 import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.screens.IconGlyph
@@ -95,6 +96,7 @@ fun NotesSyncSettingsScreen(
             setPrompt(scanPrompt)
             setBeepEnabled(false)
             setOrientationLocked(false)
+            setCaptureActivity(CompactCaptureActivity::class.java)
         }
     }
 

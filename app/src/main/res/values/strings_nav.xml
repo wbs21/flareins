@@ -96,6 +96,10 @@
     <string name="settings_backup_restored">Merged %1$d task files</string>
     <string name="settings_backup_restore_failed">Could not restore that backup</string>
     <string name="settings_backup_cancel">Cancel</string>
+    <string name="scanner_title">Scan pairing QR</string>
+    <string name="scanner_inside_hint">Place the QR inside this window</string>
+    <string name="scanner_help">Keep the code inside the frame. The connection is local only.</string>
+    <string name="scanner_cancel">Cancel</string>
     <string name="settings_backup_title">Backup &amp; export</string>
     <string name="settings_backup_vault">Vault backup</string>
     <string name="settings_backup_export">Export backup</string>
