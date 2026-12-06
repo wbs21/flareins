@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -43,6 +43,7 @@ import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.components.BrandMark
+import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
@@ -123,30 +124,39 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(c.bg)
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(26.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(c.bg),
     ) {
-        Spacer(Modifier.weight(1f))
-        BrandMark(tileSize = 74.dp)
-        Spacer(Modifier.height(18.dp))
-        Text(
-            stringResource(R.string.app_name),
-            style = MaterialTheme.typography.displaySmall,
-            color = c.ink,
+        GroveTopBar(
+            title = {
+                Text(
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.ink,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+            },
         )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.flareins_onboarding_tagline),
-            fontFamily = PlexSans,
-            fontSize = 15.sp,
-            color = c.ink2,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 280.dp),
-        )
-        Spacer(Modifier.weight(1f))
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(26.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.weight(1f))
+            BrandMark(tileSize = 74.dp)
+            Spacer(Modifier.height(14.dp))
+            Text(
+                stringResource(R.string.flareins_onboarding_tagline),
+                fontFamily = PlexSans,
+                fontSize = 15.sp,
+                color = c.ink2,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 280.dp),
+            )
+            Spacer(Modifier.weight(1f))
 
         Column(
             Modifier
@@ -230,4 +240,5 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
             )
         }
     }
+}
 }
