@@ -104,7 +104,7 @@
     <string name="settings_backup_done">Saved</string>
     <string name="settings_backup_exported_count">Backup exported: %1$d files</string>
     <string name="settings_backup_failed">Could not export the backup</string>
-    <string name="settings_backup_note">The zip contains tasks/, notes/ and backup-manifest.json. Restore will be added later.</string>
+    <string name="settings_backup_note">The zip contains tasks/, notes/ and a manifest. Task restore merges into the current tasks; notes are never touched.</string>
     <string name="settings_backup_row">Backup &amp; export</string>
     <string name="settings_backup_row_desc">Save tasks and notes as a zip</string>
     <string name="settings_notes_sync">Notes sync</string>
