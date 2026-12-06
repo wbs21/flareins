@@ -17,7 +17,7 @@ import { ExcalidrawPreviewGenerator, isExcalidrawPath } from "./src/excalidrawPr
 import { VaultSync } from "./src/vaultSync.js";
 
 const AUTO_PORT = 0;
-const PAIRING_TTL_MS = 2 * 60 * 1000;
+const PAIRING_TTL_MS = 5 * 60 * 1000;
 
 function generatePairingCode(): string {
   return `qr-${randomBytes(18).toString("base64url")}`;
@@ -102,7 +102,7 @@ class PairingQrModal extends Modal {
     contentEl.empty();
     contentEl.createEl("h2", { text: "Pair a phone" });
     contentEl.createEl("p", {
-      text: "Open FlareIns → Notes sync → Scan QR. This code expires in 2 minutes.",
+      text: "Open FlareIns → Notes sync → Scan QR. This code expires in 5 minutes.",
     });
     let svg = "";
     try {
@@ -284,8 +284,9 @@ export default class FlareInsPlugin extends Plugin {
     let modal: PairingQrModal;
     modal = new PairingQrModal(this.app, url, host, port, device, () => {
       if (this.pairingQrModal === modal) {
+        // Keep the one-time code alive until its TTL even if the user closes
+        // the window; a screenshot or a slow scan must still be able to pair.
         this.pairingQrModal = null;
-        this.clearPairingCode(false);
       }
     });
     this.pairingQrModal = modal;

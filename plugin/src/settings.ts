@@ -57,7 +57,7 @@ export class FlareInsSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Pair a phone")
-      .setDesc("Show a QR code. Scan it in FlareIns → Notes sync. The code expires in 2 minutes.")
+      .setDesc("Show a QR code. Scan it in FlareIns → Notes sync. The code expires in 5 minutes.")
       .addButton((button) =>
         button
           .setButtonText("Show pairing QR")

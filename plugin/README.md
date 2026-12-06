@@ -10,7 +10,7 @@ disabled in this plugin; search remains a mobile-local responsibility.
 ## Features
 
 - Bonjour/mDNS and LocalSend-style UDP device discovery
-- QR-only pairing: the desktop shows a 2-minute code, the phone scans it
+- QR-only pairing: the desktop shows a 5-minute code, the phone scans it
 - A remembered LAN port, with an OS-assigned free port as fallback
 - Per-address authentication rate limiting and trusted-device confirmation
 - HKDF-SHA256 session keys and AES-256-GCM framed messages
@@ -34,7 +34,7 @@ disabled in this plugin; search remains a mobile-local responsibility.
    per-device permanent key and reconnects automatically on the same LAN.
 
 The QR contains `flareins://pair?v=1&host=…&port=…&name=…&code=…`. The code is
-valid for two minutes and is never the long-term credential. Devices paired
+valid for five minutes and is never the long-term credential. Devices paired
 before this change keep their permanent keys.
 
 ## Protocol
