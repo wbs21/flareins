@@ -50,6 +50,7 @@ import com.rrajath.grove.ui.notes.NoteEditorScreen
 import com.rrajath.grove.ui.notes.NoteReaderScreen
 import com.rrajath.grove.ui.notes.NotesSyncScreen
 import com.rrajath.grove.ui.notes.createNote
+import com.rrajath.grove.ui.settings.FlareInsSettingsScreen
 import com.rrajath.grove.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.editor.EditNoteScreen
 import com.rrajath.grove.ui.editor.EditIntroScreen
@@ -1092,32 +1093,14 @@ private fun GroveNavigation(
                 )
             }
             screen(Routes.SETTINGS) {
-                SettingsScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenAppearance = { navController.navigate(Routes.SETTINGS_APPEARANCE) },
-                    onOpenNotebooks = { navController.navigate(Routes.SETTINGS_NOTEBOOKS) },
-                    onOpenCaptureTemplates = { navController.navigate(Routes.SETTINGS_CAPTURE_TEMPLATES) },
-                    onOpenSync = { navController.navigate(Routes.SETTINGS_SYNC) },
-                    onOpenNotes = { navController.navigate(Routes.SETTINGS_NOTES) },
-                    onOpenAgenda = { navController.navigate(Routes.SETTINGS_AGENDA) },
-                    onOpenClocking = { navController.navigate(Routes.SETTINGS_CLOCKING) },
-                    onOpenWidget = { navController.navigate(Routes.SETTINGS_WIDGET) },
-                    onOpenReminders = { navController.navigate(Routes.SETTINGS_REMINDERS) },
-                    onOpenRoam = { navController.navigate(Routes.SETTINGS_ROAM) },
-                    onOpenAttachments = { navController.navigate(Routes.SETTINGS_ATTACHMENTS) },
-                    onOpenSharing = { navController.navigate(Routes.SETTINGS_SHARING) },
-                    onOpenBackup = { navController.navigate(Routes.SETTINGS_BACKUP) },
-                    onOpenBugReport = { navController.navigate(Routes.SETTINGS_BUG_REPORT) },
-                    onOpenTips = { navController.navigate(Routes.SETTINGS_TIPS) },
-                    onOpenWhatsNew = { navController.navigate(Routes.SETTINGS_WHATS_NEW) },
-                    onOpenDeveloper = { navController.navigate(Routes.SETTINGS_DEVELOPER) },
-                    whatsNewHasUnseen = whatsNewHasUnseen,
+                FlareInsSettingsScreen(
                     settings = settings,
-                    inlineControls = remember(viewModel) { inlineControls(viewModel) },
-                    onOpenSetting = { spec ->
-                        val highlight = spec.id.takeIf { spec.kind != SettingKind.PAGE }
-                        navController.navigate(Routes.settingsPage(spec.page.route, highlight))
-                    },
+                    notesSyncSettings = app.notesSyncSettings,
+                    onBack = { navController.popBackStack() },
+                    onOpenNotesSync = { navController.navigate(Routes.NOTES_SYNC) },
+                    onOpenReminders = { navController.navigate(Routes.SETTINGS_REMINDERS) },
+                    onOpenAppearance = { navController.navigate(Routes.SETTINGS_APPEARANCE) },
+                    onSetRemindersEnabled = viewModel::setRemindersEnabled,
                 )
             }
             settingsScreen(Routes.SETTINGS_APPEARANCE) {
