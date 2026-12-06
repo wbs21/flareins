@@ -51,7 +51,7 @@
     <string name="note_sync_scan">Scan</string>
     <string name="note_sync_scan_prompt">Scan the pairing QR shown in Obsidian</string>
     <string name="note_sync_scan_invalid">Invalid pairing QR</string>
-    <string name="note_sync_scan_failed">Pairing failed</string>
+    <string name="note_sync_scan_failed">Pairing failed: %1$s</string>
     <string name="note_sync_camera_denied">Camera permission is required to scan the pairing QR</string>
     <string name="note_link_missing">Linked note not found</string>
     <string name="note_rename">Rename note</string>

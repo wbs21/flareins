@@ -120,7 +120,11 @@ fun NotesSyncSettingsScreen(
                     // Pairing enables auto reconnect in the service.
                     autoConnect = settings.autoConnectEnabled
                 } else {
-                    Toast.makeText(context, R.string.note_sync_scan_failed, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.note_sync_scan_failed, service.status.value),
+                        Toast.LENGTH_LONG,
+                    ).show()
                 }
                 val paired = !settings.permanentKeyFor(payload.name).isNullOrBlank()
                 // Keep the temporary code only when a legacy server paired
