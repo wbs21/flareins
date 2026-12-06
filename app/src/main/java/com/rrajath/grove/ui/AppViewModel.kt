@@ -75,6 +75,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlinx.coroutines.withContext
+import com.rrajath.grove.ui.vault.NoteRef
 
 /** A just-saved Roam capture file, offering a "Visit file" snackbar action (~4.2s, like [com.rrajath.grove.ui.vault.OutlineSnack]). */
 data class CaptureSavedSnack(val filePath: String, val id: Long)
@@ -281,6 +282,17 @@ class AppViewModel(
      */
     val captureSavedSnack: StateFlow<CaptureSavedSnack?> = _captureSavedSnack
 
+    /**
+     * Set right after the quick-add composer writes a task, so the host can open
+     * that heading's editor. Consumed once by the navigation layer.
+     */
+    private val _quickAddCreated = MutableStateFlow<NoteRef?>(null)
+    val quickAddCreated: StateFlow<NoteRef?> = _quickAddCreated
+
+    fun consumeQuickAddCreated() {
+        _quickAddCreated.value = null
+    }
+
     fun showCaptureSavedSnack(filePath: String) {
         val snack = CaptureSavedSnack(filePath, ++captureSavedSnackId)
         _captureSavedSnack.value = snack
@@ -411,6 +423,9 @@ class AppViewModel(
             val parsed = OrgParser.parse(newText)
             val written = vault.save(fileName, newText, parsed)
             app.reindexNow(fileName, newText, parsed, written)
+            parsed.headlines.lastOrNull()?.let { created ->
+                _quickAddCreated.value = NoteRef(fileName, created.lineIndex)
+            }
         }
     }
 

@@ -103,6 +103,10 @@ class RoutesTest {
             Routes.note("abc-123", mode = "edit", isNew = true),
         )
         assertEquals(
+            "note/abc-123?mode=edit&isNew=false&focus=true",
+            Routes.note("abc-123", mode = "edit", focus = true),
+        )
+        assertEquals(
             "note/abc-123?mode=read&isNew=false&revealLine=7",
             Routes.note("abc-123", revealLine = 7),
         )

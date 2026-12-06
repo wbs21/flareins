@@ -27,7 +27,7 @@ object Routes {
     const val OUTLINE = "outline/{notebookId}?narrowTo={narrowTo}&auto={auto}&reveal={reveal}"
     /** [clockIn] (`true`) starts a clock-in on the heading once Read mode shows it (reminder Clock in).
      *  [revealLine] is a 0-based body line index to scroll to and briefly highlight (Search text match). */
-    const val NOTE = "note/{noteId}?mode={mode}&isNew={isNew}&clockIn={clockIn}&revealLine={revealLine}"
+    const val NOTE = "note/{noteId}?mode={mode}&isNew={isNew}&clockIn={clockIn}&revealLine={revealLine}&focus={focus}"
     /**
      * Obsidian Markdown note. [path] is vault-relative under notes/ and
      * URL-encoded; mode is `read` or `edit`. Kept separate from [NOTE], which
@@ -138,9 +138,11 @@ object Routes {
         isNew: Boolean = false,
         clockIn: Boolean = false,
         revealLine: Int? = null,
+        focus: Boolean = false,
     ) = "note/${encode(noteId)}?mode=$mode&isNew=$isNew" +
         (if (clockIn) "&clockIn=true" else "") +
-        (revealLine?.let { "&revealLine=$it" } ?: "")
+        (revealLine?.let { "&revealLine=$it" } ?: "") +
+        (if (focus) "&focus=true" else "")
     fun mdNote(path: String, edit: Boolean = false) =
         // i18n: navigation route, never translate
         "md/${encode(path)}?mode=${if (edit) "edit" else "read"}"

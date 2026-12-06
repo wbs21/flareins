@@ -298,6 +298,15 @@ private fun GroveNavigation(
         if (pendingShare != null) viewModel.consumeSharedContent()
     }
 
+    // Quick-add writes the task first, then lands on its raw org editor so dates,
+    // body text and repeaters can be filled in immediately.
+    val quickAddCreated by viewModel.quickAddCreated.collectAsStateWithLifecycle()
+    LaunchedEffect(quickAddCreated) {
+        val created = quickAddCreated ?: return@LaunchedEffect
+        viewModel.consumeQuickAddCreated()
+        navController.navigate(Routes.note(created.encode(), "edit", focus = true))
+    }
+
     // Launcher shortcuts, the capture widget, and the persistent capture
     // notification all launch bloom:// VIEW intents; NavHost doesn't consume
     // the hosting Activity's intent on its own, so route it through here on
@@ -531,9 +540,7 @@ private fun GroveNavigation(
                 HomeScreen(
                     notesEngine = { app.notesEngine },
                     onOpenTask = { ref ->
-                        navController.navigate(
-                            Routes.note(ref.encode(), settings.defaultNoteOpenMode.storageKey)
-                        )
+                        navController.navigate(Routes.note(ref.encode(), "edit", focus = true))
                     },
                     onAddTask = viewModel::quickAddTask,
                     onOpenNote = { path -> navController.navigate(Routes.mdNote(path)) },
@@ -873,6 +880,7 @@ private fun GroveNavigation(
             ) { entry ->
                 val noteId = entry.arguments?.getString("noteId").orEmpty()
                 val isNew = entry.arguments?.getString("isNew") == "true"
+                val autoFocusEditor = entry.arguments?.getString("focus") == "true"
                 val clockInOnOpen = entry.arguments?.getString("clockIn") == "true"
                 val revealLine = entry.arguments?.getString("revealLine")?.toIntOrNull()
                 val ref = NoteRef.decode(noteId)
@@ -1008,6 +1016,7 @@ private fun GroveNavigation(
                         EditNoteScreen(
                             noteRef = ref,
                             isNewNote = isNew,
+                            autoFocus = autoFocusEditor,
                             initialCursorLine = editTargetLine,
                             editModeFontSize = settings.editModeFontSize,
                             newNoteCursor = settings.newNoteCursor,

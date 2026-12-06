@@ -184,6 +184,11 @@ class AppViewModelIntegrationTest {
         val vm = appVm()
         vm.quickAddTask("Buy oat milk", scheduledToday = false)
         settleUntil { store.read("inbox.org").contains("* TODO Buy oat milk") }
+        val created = requireNotNull(vm.quickAddCreated.value)
+        assertEquals("inbox.org", created.fileName)
+        assertTrue(created.lineIndex >= 0)
+        vm.consumeQuickAddCreated()
+        assertNull(vm.quickAddCreated.value)
     }
 
     @Test

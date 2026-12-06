@@ -123,6 +123,8 @@ fun EditNoteScreen(
     onSwitchToRead: () -> Unit,
     /** True when the note was just created (e.g. via the outline + button). */
     isNewNote: Boolean = false,
+    /** Open with the keyboard up (the Tasks list's create/edit path). */
+    autoFocus: Boolean = false,
     /**
      * Absolute doc line of a subheading double-tapped in read mode, if any.
      * The cursor and scroll position land there instead of the default
@@ -353,7 +355,7 @@ fun EditNoteScreen(
                 setText(state.buffer, TextRange(cursor))
             }
             fieldLoaded = true
-            if (isNewNote && !resumedDirty) focusRequester.requestFocus()
+            if ((isNewNote || autoFocus) && !resumedDirty) focusRequester.requestFocus()
             // Scroll the tapped subheading into view. The buffer/cursor were
             // just set above, so scrollState's layout (and thus maxValue) is
             // still stale for this frame; give it two frames to catch up
