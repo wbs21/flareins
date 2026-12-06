@@ -18,6 +18,13 @@
     <!-- Group by the .org file the item is in. -->
     <string name="agenda_group_by_file">File</string>
     <!-- Agenda screen tabs. -->
+    <!-- FlareIns Tasks tab: state filters, not the date-based agenda tabs. -->
+    <string name="tasks_tab_todo">TODO</string>
+    <string name="tasks_tab_doing">DOING</string>
+    <string name="tasks_tab_done">DONE</string>
+    <string name="tasks_tab_all">ALL</string>
+    <string name="tasks_empty">No tasks here</string>
+    <string name="tasks_empty_hint">Add one with the bar below.</string>
     <string name="agenda_tab_today">Today</string>
     <string name="agenda_tab_upcoming">Upcoming</string>
 

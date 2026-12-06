@@ -49,6 +49,7 @@ import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.TemplateKind
 import com.rrajath.grove.capture.TemplateValidator
 import com.rrajath.grove.ui.components.GroveTopBar
+import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
 import com.rrajath.grove.ui.components.MonogramTile
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.components.monogramLetter
@@ -75,6 +76,7 @@ internal fun SettingsPageScaffold(
     content: @Composable (ScrollState) -> Unit,
 ) {
     val c = MaterialTheme.grove
+    val globalBar = LocalFlareInsTopBarVisible.current
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
     val reveal = rememberSettingsReveal()
@@ -82,6 +84,7 @@ internal fun SettingsPageScaffold(
     Scaffold(
         containerColor = c.bg,
         topBar = {
+            if (globalBar) return@Scaffold
             GroveTopBar(
                 // A focused field's cursor/selection handle lives in its own Popup, outside this
                 // page's exit transition — clear focus before navigating so it doesn't hang in
@@ -114,6 +117,21 @@ internal fun SettingsPageScaffold(
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 20.dp),
         ) {
+            if (globalBar) {
+                Row(
+                    Modifier.padding(start = 4.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = c.ink,
+                    )
+                    if (titleBadge != null) {
+                        Box(Modifier.padding(start = 10.dp)) { titleBadge() }
+                    }
+                }
+            }
             ProvideSettingsReveal(reveal) { content(scrollState) }
         }
     }

@@ -1,0 +1,93 @@
+package com.rrajath.grove.ui.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.rrajath.grove.R
+import com.rrajath.grove.ui.screens.IconGlyph
+import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.ui.util.backArrowGlyph
+
+/**
+ * True while the app-level [FlareInsTopBar] is on screen. Screens use it to skip
+ * their own back/title bar instead of drawing a second one underneath it.
+ */
+val LocalFlareInsTopBarVisible = staticCompositionLocalOf { false }
+
+/**
+ * The one top bar FlareIns keeps at the top of every screen: brand (or back),
+ * the Tasks/Notes switch, and the today/search/settings actions. It never
+ * leaves its slot, so switching modules or entering a note never moves it.
+ */
+@Composable
+fun FlareInsTopBar(
+    selectedTab: Int,
+    onSelectTab: (Int) -> Unit,
+    showBack: Boolean,
+    onBack: () -> Unit,
+    onToday: () -> Unit,
+    onSearch: () -> Unit,
+    onSettings: () -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
+    val c = MaterialTheme.grove
+    GroveTopBar(
+        modifier = modifier,
+        leading = {
+            if (showBack) {
+                IconGlyph(backArrowGlyph(), onClick = onBack)
+            } else {
+                Text(
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.ink,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        },
+        title = {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(R.string.nav_tasks),
+                        stringResource(R.string.nav_notes),
+                    ),
+                    selectedIndex = selectedTab,
+                    onSelect = { if (enabled) onSelectTab(it) },
+                    modifier = Modifier.width(156.dp),
+                )
+            }
+        },
+        actions = {
+            IconGlyph(
+                Icons.Outlined.Today,
+                contentDescription = stringResource(R.string.note_today),
+                onClick = { if (enabled) onToday() },
+            )
+            IconGlyph(
+                searchIcon(),
+                contentDescription = stringResource(
+                    if (selectedTab == 0) R.string.search_tasks else R.string.search_notes,
+                ),
+                onClick = { if (enabled) onSearch() },
+            )
+            IconGlyph(
+                settingsIcon(),
+                contentDescription = stringResource(R.string.nav_settings),
+                onClick = { if (enabled) onSettings() },
+            )
+        },
+    )
+}

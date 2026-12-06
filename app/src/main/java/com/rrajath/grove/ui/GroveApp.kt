@@ -2,6 +2,8 @@ package com.rrajath.grove.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -22,6 +24,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -68,8 +71,10 @@ import com.rrajath.grove.ui.editor.EmptyHeadingAlertDialog
 import com.rrajath.grove.ui.editor.UnsavedNoteDialog
 import com.rrajath.grove.ui.capture.CapturePickerSheet
 import com.rrajath.grove.ui.capture.TemplateEditScreen
+import com.rrajath.grove.ui.components.FlareInsTopBar
 import com.rrajath.grove.ui.components.GroveActionSnackbar
 import com.rrajath.grove.ui.components.GroveUndoSnackbar
+import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.theme.groveColorsFor
@@ -271,6 +276,15 @@ private fun GroveNavigation(
     val scope = rememberCoroutineScope()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    // The module switch lives above the NavHost so it survives every route.
+    var moduleTab by rememberSaveable { mutableIntStateOf(0) }
+    val notesRoute = currentRoute == Routes.MD_NOTE || currentRoute == Routes.NOTES_SEARCH
+    val effectiveTab = if (notesRoute) 1 else moduleTab
+    val onboarding = currentRoute == Routes.ONBOARDING
+    val flareInsRoute = currentRoute == Routes.HOME || onboarding || notesRoute ||
+        currentRoute?.startsWith("settings") == true
+    val showModuleBar = flareInsRoute
+    val showBarBack = showModuleBar && !onboarding && currentRoute != Routes.HOME
     // Read mode's breadcrumb "Notebooks" segment (see popToNotebooksHome).
     val openNotebooksHome: () -> Unit = { navController.popToNotebooksHome() }
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
@@ -365,6 +379,45 @@ private fun GroveNavigation(
         }
     }
 
+    // Read the destination at call time: the top bar's callbacks outlive the
+    // composition that created them, so a captured `currentRoute` goes stale
+    // after the first navigation.
+    fun routeNow(): String? = navController.currentDestination?.route
+
+    fun switchModule(tab: Int) {
+        if (routeNow() == Routes.ONBOARDING) return
+        moduleTab = tab
+        if (routeNow() != Routes.HOME) {
+            navController.navigate(Routes.HOME) {
+                popUpTo(Routes.HOME) { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    fun openTodaysNote() {
+        if (routeNow() == Routes.ONBOARDING) return
+        moduleTab = 1
+        scope.launch {
+            val path = withContext(Dispatchers.IO) {
+                runCatching { openOrCreateDailyNote(app.notesEngine) }.getOrNull()
+            }
+            if (path != null) navController.navigate(Routes.mdNote(path, edit = true))
+        }
+    }
+
+    fun openSearchForModule() {
+        val route = routeNow()
+        if (route == Routes.ONBOARDING) return
+        val tab = if (route == Routes.MD_NOTE || route == Routes.NOTES_SEARCH) 1 else moduleTab
+        if (tab == 0) navController.navigate(Routes.search()) else navController.navigate(Routes.notesSearch())
+    }
+
+    fun openSettingsFromBar() {
+        if (routeNow() == Routes.ONBOARDING) return
+        navController.navigate(Routes.SETTINGS)
+    }
+
     fun closeDrawerAnd(action: () -> Unit) {
         scope.launch { drawerState.close() }
         action()
@@ -437,15 +490,34 @@ private fun GroveNavigation(
         },
     ) {
     Box(Modifier.fillMaxSize()) {
-        NavHost(
-            navController = navController,
+        Column(Modifier.fillMaxSize()) {
+            if (showModuleBar) {
+                FlareInsTopBar(
+                    selectedTab = effectiveTab,
+                    onSelectTab = ::switchModule,
+                    showBack = showBarBack,
+                    onBack = {
+                        if (!navController.popBackStack()) {
+                            navController.navigate(Routes.HOME) { launchSingleTop = true }
+                        }
+                    },
+                    onToday = ::openTodaysNote,
+                    onSearch = ::openSearchForModule,
+                    onSettings = ::openSettingsFromBar,
+                    enabled = !onboarding,
+                )
+            }
+            CompositionLocalProvider(LocalFlareInsTopBarVisible provides showModuleBar) {
+                NavHost(
+                    navController = navController,
             startDestination = if (settings.onboardingDone || com.rrajath.grove.vault.TestVaultHook.skipOnboarding) {
                 Routes.HOME
             } else {
                 Routes.ONBOARDING
             },
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .background(MaterialTheme.grove.bg),
             // Predictive-back fade-through (see ui/nav/NavTransitions.kt). NavHost
             // seeks these with the system back gesture's progress, so the previous
@@ -476,19 +548,7 @@ private fun GroveNavigation(
                             }
                         }
                     },
-                    onOpenDailyNote = {
-                        scope.launch {
-                            val path = withContext(Dispatchers.IO) {
-                                runCatching { openOrCreateDailyNote(app.notesEngine) }.getOrNull()
-                            }
-                            if (path != null) {
-                                navController.navigate(Routes.mdNote(path, edit = true))
-                            }
-                        }
-                    },
-                    onOpenTaskSearch = { navController.navigate(Routes.search()) },
-                    onOpenNotesSearch = { navController.navigate(Routes.notesSearch()) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                    selectedTab = moduleTab,
                 )
             }
             screen(Routes.MD_NOTE) { entry ->
@@ -1422,6 +1482,8 @@ private fun GroveNavigation(
                     onBack = { navController.popBackStack() },
                     onResetNewBadges = viewModel::resetNewBadges,
                 )
+            }
+                }
             }
         }
         // Overlays whatever the capture route's onSaved popped back onto, since

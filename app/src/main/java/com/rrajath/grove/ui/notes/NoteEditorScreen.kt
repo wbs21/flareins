@@ -8,7 +8,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,7 +60,6 @@ import com.flareins.engine.Engine
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.components.EditorMenuFab
 import com.rrajath.grove.ui.components.GroveDropdownMenu
-import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.ReadEditToggle
 import com.rrajath.grove.ui.components.rememberImeVisible
 import com.rrajath.grove.ui.editor.EditorToolbar
@@ -227,39 +228,34 @@ fun NoteEditorScreen(
                     .only(WindowInsetsSides.Bottom),
             ),
     ) {
-        GroveTopBar(
-            leading = {
-                IconGlyph(backArrowGlyph(), onClick = {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (dirty) {
+                Icon(
+                    Icons.Outlined.Save,
+                    contentDescription = stringResource(R.string.note_save),
+                    tint = c.green,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { scope.launch { saveNow() } }
+                        .padding(10.dp),
+                )
+            }
+            ReadEditToggle(
+                isEditing = true,
+                onToggle = {
                     scope.launch {
                         saveNow()
-                        onBack()
+                        onPreview()
                     }
-                })
-                if (dirty) {
-                    Icon(
-                        Icons.Outlined.Save,
-                        contentDescription = stringResource(R.string.note_save),
-                        tint = c.green,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { scope.launch { saveNow() } }
-                            .padding(10.dp),
-                    )
-                }
-            },
-            title = {},
-            actions = {
-                ReadEditToggle(
-                    isEditing = true,
-                    onToggle = {
-                        scope.launch {
-                            saveNow()
-                            onPreview()
-                        }
-                    },
-                )
-            },
-        )
+                },
+            )
+        }
 
         if (!loaded) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

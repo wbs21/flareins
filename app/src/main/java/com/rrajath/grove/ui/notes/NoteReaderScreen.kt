@@ -42,7 +42,6 @@ import com.flareins.engine.BacklinkContext
 import com.flareins.engine.Frontmatter
 import com.flareins.engine.MarkdownParser
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.components.ReadEditToggle
 import com.rrajath.grove.ui.screens.IconGlyph
@@ -50,7 +49,6 @@ import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.PlexSerif
 import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.backArrowGlyph
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -117,26 +115,26 @@ fun NoteReaderScreen(
             .background(c.bg)
             .navigationBarsPadding(),
     ) {
-        GroveTopBar(
-            leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
-            title = {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = c.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            },
-            actions = {
-                if (headingAnchors.isNotEmpty()) {
-                    IconGlyph("☰", onClick = { tocOpen = true })
-                }
-                ReadEditToggle(isEditing = false, onToggle = onEdit)
-                IconGlyph("⋯", onClick = { renameOpen = true })
-            },
-        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 10.dp, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = c.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (headingAnchors.isNotEmpty()) {
+                IconGlyph("☰", onClick = { tocOpen = true })
+            }
+            ReadEditToggle(isEditing = false, onToggle = onEdit)
+            IconGlyph("⋯", onClick = { renameOpen = true })
+        }
 
         if (text == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

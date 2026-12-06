@@ -34,7 +34,6 @@ import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.screens.settings.RowDivider
@@ -130,16 +129,11 @@ fun FlareInsSettingsScreen(
             .fillMaxSize()
             .background(c.bg),
     ) {
-        GroveTopBar(
-            leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
-            title = {
-                Text(
-                    stringResource(R.string.nav_settings),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = c.ink,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            },
+        Text(
+            stringResource(R.string.nav_settings),
+            style = MaterialTheme.typography.titleLarge,
+            color = c.ink,
+            modifier = Modifier.padding(start = 14.dp, top = 6.dp),
         )
 
         Column(

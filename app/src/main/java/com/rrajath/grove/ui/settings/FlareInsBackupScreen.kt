@@ -7,10 +7,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -30,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.screens.settings.SectionLabel
@@ -156,26 +158,27 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             .background(c.bg)
             .navigationBarsPadding(),
     ) {
-        GroveTopBar(
-            leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
-            title = {
-                Text(
-                    stringResource(R.string.settings_backup_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = c.ink,
-                    modifier = Modifier.padding(start = 4.dp),
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 14.dp, top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.settings_backup_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = c.ink,
+                modifier = Modifier.weight(1f),
+            )
+            if (working) {
+                CircularProgressIndicator(
+                    color = c.accent,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp),
                 )
-            },
-            actions = {
-                if (working) {
-                    CircularProgressIndicator(
-                        color = c.accent,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.padding(10.dp),
-                    )
-                }
-            },
-        )
+            }
+        }
+
         Column(
             Modifier
                 .weight(1f)

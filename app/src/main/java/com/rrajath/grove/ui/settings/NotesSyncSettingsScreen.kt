@@ -50,7 +50,6 @@ import com.journeyapps.barcodescanner.ScanOptions
 import com.rrajath.grove.R
 import com.rrajath.grove.notes.NotesSyncScheduler
 import com.rrajath.grove.ui.notes.CompactCaptureActivity
-import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.screens.settings.RowDivider
@@ -189,26 +188,26 @@ fun NotesSyncSettingsScreen(
             .background(c.bg)
             .navigationBarsPadding(),
     ) {
-        GroveTopBar(
-            leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
-            title = {
-                Text(
-                    stringResource(R.string.settings_notes_sync_options),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = c.ink,
-                    modifier = Modifier.padding(start = 4.dp),
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 14.dp, top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.settings_notes_sync_options),
+                style = MaterialTheme.typography.titleLarge,
+                color = c.ink,
+                modifier = Modifier.weight(1f),
+            )
+            if (busy) {
+                CircularProgressIndicator(
+                    color = c.accent,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp),
                 )
-            },
-            actions = {
-                if (busy) {
-                    CircularProgressIndicator(
-                        color = c.accent,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            },
-        )
+            }
+        }
 
         Column(
             Modifier

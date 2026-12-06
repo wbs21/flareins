@@ -43,7 +43,6 @@ import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.components.BrandMark
-import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
@@ -126,16 +125,6 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
             .fillMaxSize()
             .background(c.bg),
     ) {
-        GroveTopBar(
-            title = {
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = c.ink,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            },
-        )
         Column(
             Modifier
                 .weight(1f)

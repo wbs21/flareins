@@ -45,7 +45,6 @@ import com.flareins.engine.Engine
 import com.flareins.engine.NoteQuery
 import com.flareins.engine.NoteSort
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.searchIcon
 import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.theme.PlexMono
@@ -168,16 +167,11 @@ fun NotesSearchScreen(
             .background(c.bg)
             .navigationBarsPadding(),
     ) {
-        GroveTopBar(
-            leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
-            title = {
-                Text(
-                    stringResource(R.string.notes_search_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = c.ink,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            },
+        Text(
+            stringResource(R.string.notes_search_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = c.ink,
+            modifier = Modifier.padding(start = 14.dp, top = 6.dp),
         )
 
         Row(

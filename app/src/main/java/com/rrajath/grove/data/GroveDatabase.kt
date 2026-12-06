@@ -554,6 +554,19 @@ abstract class IndexDao {
     )
     abstract fun undatedTasks(): Flow<List<PlannedNoteRow>>
 
+    /**
+     * Every heading that carries a TODO-type keyword, DONE ones included: the
+     * FlareIns Tasks tab lists by state rather than by planning date, so it
+     * needs the whole keyworded set, not just the scheduled/undated slices.
+     */
+    @Query(
+        "SELECT fileName, lineIndex, title, keyword, priority, tags, inheritedTags, " + // i18n: SQL
+            "scheduled, deadline, closed, activeTimestamps, createdAt, isDone, lastModified, " + // i18n: SQL
+            "orgId, customId, clockedMinutes " + // i18n: SQL
+            "FROM notes WHERE keyword IS NOT NULL ORDER BY lastModified DESC, title"
+    )
+    abstract fun allTasks(): Flow<List<PlannedNoteRow>>
+
     /** Headings with an open clock, newest start first (see [NoteEntity.clockStart]). */
     @Query(
         "SELECT fileName, lineIndex, title, keyword, clockStart FROM notes " +

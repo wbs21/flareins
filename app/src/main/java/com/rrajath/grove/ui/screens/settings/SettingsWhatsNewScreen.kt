@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.ui.components.GroveTopBar
+import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.theme.PlexMono
@@ -61,10 +62,11 @@ import java.util.Locale
 @Composable
 fun SettingsWhatsNewScreen(versions: List<ChangelogVersion>, onBack: () -> Unit) {
     val c = MaterialTheme.grove
+    val globalBar = LocalFlareInsTopBarVisible.current
     Scaffold(
         containerColor = c.bg,
         topBar = {
-            GroveTopBar(
+            if (!globalBar) GroveTopBar(
                 leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
                 title = {
                     Text(
@@ -85,6 +87,14 @@ fun SettingsWhatsNewScreen(versions: List<ChangelogVersion>, onBack: () -> Unit)
                 .padding(horizontal = 16.dp)
                 .padding(top = 8.dp, bottom = 40.dp),
         ) {
+            if (globalBar) {
+                Text(
+                    stringResource(R.string.settings_page_whats_new_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.ink,
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 6.dp),
+                )
+            }
             if (versions.isEmpty()) {
                 Text(
                     stringResource(R.string.settings_whats_new_empty),

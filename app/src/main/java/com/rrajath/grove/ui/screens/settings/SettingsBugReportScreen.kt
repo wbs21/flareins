@@ -79,6 +79,7 @@ import com.rrajath.grove.R
 import com.rrajath.grove.org.LineEditing
 import com.rrajath.grove.org.TextEdit
 import com.rrajath.grove.ui.components.GroveTopBar
+import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
 import com.rrajath.grove.ui.editor.insertedSoloNewlineAt
 import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.theme.PlexMono
@@ -156,6 +157,7 @@ fun SettingsBugReportScreen(onBack: () -> Unit) {
     }
 
     val canSend = description.isNotBlank() && !sending
+    val globalBar = LocalFlareInsTopBarVisible.current
     val payload = remember(includeDeviceInfo, includeErrorLog, errorLogLines, res) {
         bugPayload(res, includeDeviceInfo, includeErrorLog, errorLogLines)
     }
@@ -163,7 +165,7 @@ fun SettingsBugReportScreen(onBack: () -> Unit) {
     Scaffold(
         containerColor = c.bg,
         topBar = {
-            GroveTopBar(
+            if (!globalBar) GroveTopBar(
                 leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
                 title = {
                     Text(
@@ -243,6 +245,14 @@ fun SettingsBugReportScreen(onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
+            if (globalBar) {
+                Text(
+                    stringResource(R.string.settings_page_bug_report_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.ink,
+                    modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 4.dp),
+                )
+            }
             Text(
                 stringResource(R.string.bug_report_intro),
                 fontFamily = PlexSans, fontSize = 13.sp, lineHeight = 1.55.em, color = c.ink2,

@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.components.GroveTopBar
+import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
 import com.rrajath.grove.ui.newbadge.MarkNewFeatureSeen
 import com.rrajath.grove.ui.newbadge.NewAnchors
 import com.rrajath.grove.ui.newbadge.NewDot
@@ -121,11 +122,12 @@ fun SettingsTipsScreen(onBack: () -> Unit) {
     val allIds = remember(groups) { groups.flatMap { g -> g.tips.map { it.id } }.toSet() }
     var openIds by rememberSaveable(stateSaver = StringSetSaver) { mutableStateOf(emptySet()) }
     val allExpanded = allIds.isNotEmpty() && openIds.containsAll(allIds)
+    val globalBar = LocalFlareInsTopBarVisible.current
 
     Scaffold(
         containerColor = c.bg,
         topBar = {
-            GroveTopBar(
+            if (!globalBar) GroveTopBar(
                 leading = { IconGlyph(backArrowGlyph(), onClick = onBack) },
                 title = {
                     Text(
@@ -153,6 +155,26 @@ fun SettingsTipsScreen(onBack: () -> Unit) {
                 .padding(horizontal = 16.dp)
                 .padding(top = 4.dp, bottom = 40.dp),
         ) {
+            if (globalBar) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, top = 6.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.settings_page_tips_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = c.ink,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconGlyph(
+                        icon = if (allExpanded) Icons.Default.UnfoldLess else Icons.Default.UnfoldMore,
+                        contentDescription = stringResource(if (allExpanded) R.string.tips_collapse_all else R.string.tips_expand_all),
+                        onClick = { openIds = if (allExpanded) emptySet() else allIds },
+                    )
+                }
+            }
             Text(
                 stringResource(R.string.tips_intro),
                 fontFamily = PlexSans, fontSize = 13.sp, lineHeight = 1.55.em, color = c.ink2,

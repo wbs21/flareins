@@ -166,6 +166,19 @@ data class AgendaGroup(val key: String, val label: UiText, val count: Int, val r
 /** The Today/Upcoming segmented control. Navigational, so it is not persisted. */
 enum class AgendaTab { TODAY, UPCOMING }
 
+/** The FlareIns Tasks tab's state filter; independent of the date-based agenda. */
+enum class TaskStatusTab { TODO, DOING, DONE, ALL }
+
+@Immutable
+data class StatusTask(val meta: NoteMeta, val status: TaskStatusTab)
+
+data class TaskStatusState(
+    val tab: TaskStatusTab = TaskStatusTab.TODO,
+    val counts: Map<TaskStatusTab, Int> = emptyMap(),
+    val rows: ImmutableList<StatusTask> = persistentListOf(),
+    val loading: Boolean = true,
+)
+
 data class AgendaUiState(
     /** "Wednesday": the big header line. */
     val headerDay: String = "",
@@ -202,6 +215,7 @@ private data class AgendaInputs(
     val keywords: OrgKeywords,
     val planned: List<NoteMeta>,
     val undated: List<NoteMeta>,
+    val tasks: List<NoteMeta>,
 )
 
 private data class AgendaPrefs(
@@ -261,6 +275,9 @@ class AgendaViewModel(
     private val _state = MutableStateFlow(AgendaUiState())
     val state: StateFlow<AgendaUiState> = _state
 
+    private val _taskStatus = MutableStateFlow(TaskStatusState())
+    val taskStatus: StateFlow<TaskStatusState> = _taskStatus
+
     /** Each open clock's start, by index key: the running row's ticking badge. */
     val clockStarts: StateFlow<ImmutableMap<NoteKey, LocalDateTime>> = clockService.running
         .map { clocks -> clocks.associate { NoteKey(it.fileName, it.lineIndex) to it.start }.toImmutableMap() }
@@ -276,6 +293,9 @@ class AgendaViewModel(
     private var matched: List<NoteMeta> = emptyList()
     /** Open tasks with no plan; Agenda shows them in the "No date" section (Today only). */
     private var undated: List<NoteMeta> = emptyList()
+    /** Every keyworded heading, for the Tasks tab's state lists. */
+    private var allTasks: List<NoteMeta> = emptyList()
+    private var statusTab = TaskStatusTab.TODO
     private var windowDays = INITIAL_WINDOW_DAYS
 
     @Volatile
@@ -317,13 +337,18 @@ class AgendaViewModel(
                 keywordsFlow,
                 database.indexDao().plannedNotes().map { rows -> rows.map { it.toNoteMeta() } },
                 database.indexDao().undatedTasks().map { rows -> rows.map { it.toNoteMeta() } },
-            ) { settings, kw, notes, undatedNotes -> AgendaInputs(settings, kw, notes, undatedNotes) }
+                database.indexDao().allTasks().map { rows -> rows.map { it.toNoteMeta() } },
+            ) { settings, kw, notes, undatedNotes, taskNotes ->
+                AgendaInputs(settings, kw, notes, undatedNotes, taskNotes)
+            }
                 .collect { inputs ->
                     prefs = inputs.settings
                     keywords = inputs.keywords
                     matched = inputs.planned
                     undated = inputs.undated
+                    allTasks = inputs.tasks
                     _state.value = buildState()
+                    _taskStatus.value = buildTaskStatus()
                 }
         }
     }
@@ -333,6 +358,11 @@ class AgendaViewModel(
     fun setTab(next: AgendaTab) {
         tab = next
         recompute()
+    }
+
+    fun setTaskStatusTab(next: TaskStatusTab) {
+        statusTab = next
+        _taskStatus.value = buildTaskStatus()
     }
 
     fun toggleLevers() {
@@ -380,6 +410,46 @@ class AgendaViewModel(
     }
 
     // --- list construction ---
+
+    private fun buildTaskStatus(): TaskStatusState {
+        val firstActive = keywords.active.firstOrNull()
+        val classified = allTasks.mapNotNull { meta ->
+            val keyword = meta.keyword ?: return@mapNotNull null
+            val status = when {
+                meta.isDoneKeyword || keywords.isDone(keyword) -> TaskStatusTab.DONE
+                keyword == firstActive -> TaskStatusTab.TODO
+                else -> TaskStatusTab.DOING
+            }
+            StatusTask(meta, status)
+        }
+        val counts = TaskStatusTab.entries.associateWith { status ->
+            if (status == TaskStatusTab.ALL) classified.size
+            else classified.count { it.status == status }
+        }
+        val visible = classified.filter { statusTab == TaskStatusTab.ALL || it.status == statusTab }
+        val sorted = visible.sortedWith(
+            compareBy<StatusTask> { task -> task.status.ordinal }
+                .thenBy { task -> task.meta.scheduledDate ?: LocalDate.MAX }
+                .thenBy { task -> task.meta.deadlineDate ?: LocalDate.MAX }
+                .thenBy { task -> priorityRank(task.meta.priority) }
+                .thenByDescending { task -> task.meta.lastModified }
+                .thenBy { task -> task.meta.title.lowercase() },
+        )
+        return TaskStatusState(
+            tab = statusTab,
+            counts = counts,
+            rows = sorted.toImmutableList(),
+            loading = false,
+        )
+    }
+
+    private fun priorityRank(priority: String?): Int = when (priority?.uppercase()) {
+        "A" -> 0
+        "B" -> 1
+        "C" -> 2
+        null, "" -> 3
+        else -> 4
+    }
 
     private fun buildState(): AgendaUiState {
         val today = LocalDate.now()
