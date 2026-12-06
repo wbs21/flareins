@@ -1,0 +1,252 @@
+package com.rrajath.grove.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.rrajath.grove.org.parseOrgTable
+import com.rrajath.grove.ui.theme.PlexMono
+import com.rrajath.grove.ui.theme.grove
+
+private val CELL_PAD_H = 12.dp
+private val CELL_PAD_V = 7.dp
+private val MIN_COL_WIDTH = 40.dp
+private val MAX_COL_WIDTH = 240.dp
+private const val MAX_BODY_HEIGHT_FRACTION = 0.55f
+
+/**
+ * Renders an org table (Read mode) as a grid with a sticky, bolded header row.
+ *
+ * The whole grid shares one horizontal scroll, so a wide table pans sideways with
+ * the header tracking its columns. The body has a capped height and scrolls
+ * vertically inside that cap while the header stays pinned above it. Column widths
+ * are measured from the widest cell in each column (clamped, then the text wraps).
+ *
+ * A double-tap anywhere on the table switches to edit mode, matching every other
+ * block in the renderer. v1 keeps cells as plain text (no inline markup) and
+ * left-aligns every column.
+ */
+@Composable
+fun OrgTableView(
+    lines: List<String>,
+    onDoubleTap: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Optional 0-based index into [lines] to reveal-highlight (Search text match). */
+    highlightSourceLine: Int? = null,
+    /** Reveal wash progress in `0f..1f`, read in draw scope. */
+    highlightProgress: () -> Float = { 0f },
+    /** Reports the highlighted row's coordinates so the host can scroll it into view. */
+    onHighlightPositioned: ((LayoutCoordinates) -> Unit)? = null,
+) {
+    val c = MaterialTheme.grove
+    val model = remember(lines) { parseOrgTable(lines) }
+    if (model.isEmpty) return
+
+    val highlightHeaderIdx = remember(model, highlightSourceLine) {
+        highlightSourceLine?.let { model.headerSourceLines.indexOf(it).takeIf { i -> i >= 0 } }
+    }
+    val highlightBodyIdx = remember(model, highlightSourceLine) {
+        highlightSourceLine?.let { model.bodySourceLines.indexOf(it).takeIf { i -> i >= 0 } }
+    }
+    val bodyListState = rememberLazyListState()
+    LaunchedEffect(highlightBodyIdx) {
+        if (highlightBodyIdx != null) bodyListState.scrollToItem(highlightBodyIdx)
+    }
+
+    // A table whose first strong character is RTL mirrors as a whole: columns run
+    // right to left and the grid anchors to the right. Each cell's text still takes
+    // its own direction (Content), so a Latin name in a Persian table reads LTR.
+    val rtl = remember(lines) { orgInlineStartsRtl(lines.joinToString(" ")) }
+    val bodyStyle = TextStyle(
+        fontFamily = PlexMono, fontSize = 12.5.sp, lineHeight = 1.5.em, color = c.ink,
+        textDirection = TextDirection.Content,
+    )
+    val headerStyle = bodyStyle.copy(fontWeight = FontWeight.SemiBold)
+
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // Keyed on `density` too: ContentFontScale (the Settings § Notes font lever)
+    // swaps LocalDensity's fontScale, which changes measured text widths.
+    //
+    // The cells are monospace (PlexMono), so the longest string by character
+    // count is the widest — measure only that one per column instead of every
+    // cell of every row (`cols` layouts, not `rows × cols`).
+    val colWidths = remember(model, density) {
+        (0 until model.columnCount).map { col ->
+            val widestHeader = model.headerRows.maxOfOrNull { it[col].length } ?: 0
+            val widestBody = model.bodyRows.maxOfOrNull { it[col].length } ?: 0
+            val headerPx = model.headerRows.firstOrNull { it[col].length == widestHeader }
+                ?.let { measurer.measure(it[col], headerStyle).size.width } ?: 0
+            val bodyPx = model.bodyRows.firstOrNull { it[col].length == widestBody }
+                ?.let { measurer.measure(it[col], bodyStyle).size.width } ?: 0
+            with(density) { maxOf(headerPx, bodyPx).toDp() }
+                .coerceIn(MIN_COL_WIDTH, MAX_COL_WIDTH) + CELL_PAD_H * 2
+        }
+    }
+    // Grid content width: every column plus a 1dp separator between columns.
+    val gridWidth = colWidths.fold(0.dp) { acc, w -> acc + w } + (model.columnCount - 1).dp
+
+    val containerHeightPx = LocalWindowInfo.current.containerSize.height
+    val maxBodyHeight = with(density) { (containerHeightPx * MAX_BODY_HEIGHT_FRACTION).toDp() }
+    val hScroll = rememberScrollState()
+
+    val fallbackContainerAnchor = highlightSourceLine != null && highlightHeaderIdx == null && highlightBodyIdx == null
+    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+    Box(Modifier.fillMaxWidth()) {
+    Column(
+        modifier
+            .testTag("org_table")
+            .then(
+                if (fallbackContainerAnchor) Modifier.onGloballyPositioned { onHighlightPositioned?.invoke(it) }
+                else Modifier
+            )
+            .clip(RoundedCornerShape(10.dp))
+            .border(1.dp, c.line, RoundedCornerShape(10.dp))
+            .background(c.surface)
+            .doubleTapToEdit(layoutResult = { null }, onDoubleTap = onDoubleTap),
+    ) {
+        Column(
+            Modifier
+                .horizontalScroll(hScroll)
+                .width(gridWidth),
+        ) {
+            // Header: outside the vertical scroll, so it stays pinned.
+            model.headerRows.forEachIndexed { i, row ->
+                val isTarget = i == highlightHeaderIdx
+                TableRow(
+                    row, colWidths, headerStyle, c.surface2, c.line,
+                    divider = i < model.headerRows.lastIndex,
+                    highlightProgress = if (isTarget) highlightProgress else null,
+                    highlightColor = c.accentSoft,
+                    onHighlightPositioned = if (isTarget) onHighlightPositioned else null,
+                )
+            }
+            if (model.bodyRows.isNotEmpty()) {
+                HorizontalDivider(color = c.line2)
+                // Body: only the visible rows are composed; scrolls vertically
+                // within the height cap. Shares `hScroll` via the parent Column.
+                LazyColumn(
+                    state = bodyListState,
+                    modifier = Modifier
+                        .heightIn(max = maxBodyHeight)
+                        .width(gridWidth),
+                ) {
+                    itemsIndexed(model.bodyRows, key = { i, row -> "$i:${row.hashCode()}" }) { i, row ->
+                        val isTarget = i == highlightBodyIdx
+                        TableRow(
+                            row, colWidths, bodyStyle, Color.Transparent, c.line,
+                            divider = i < model.bodyRows.lastIndex,
+                            highlightProgress = if (isTarget) highlightProgress else null,
+                            highlightColor = c.accentSoft,
+                            onHighlightPositioned = if (isTarget) onHighlightPositioned else null,
+                        )
+                    }
+                }
+            }
+        }
+    }
+    }
+    }
+}
+
+@Composable
+private fun TableRow(
+    cells: List<String>,
+    colWidths: List<Dp>,
+    style: TextStyle,
+    background: Color,
+    dividerColor: Color,
+    divider: Boolean,
+    highlightProgress: (() -> Float)? = null,
+    highlightColor: Color = Color.Transparent,
+    onHighlightPositioned: ((LayoutCoordinates) -> Unit)? = null,
+) {
+    Row(
+        Modifier
+            .background(background)
+            .then(
+                if (highlightProgress != null) {
+                    Modifier
+                        .testTag("revealed_body_line")
+                        .onGloballyPositioned { onHighlightPositioned?.invoke(it) }
+                } else {
+                    Modifier
+                }
+            )
+            // Draws the per-cell dividers against the row's own measured height, instead of
+            // forcing an IntrinsicSize.Min pass (an extra full measurement of every cell) just
+            // so a sibling Box could fillMaxHeight to match.
+            .drawBehind {
+                if (highlightProgress != null) {
+                    val h = highlightProgress()
+                    if (h > 0f) {
+                        val wash = if (background == Color.Transparent) {
+                            highlightColor.copy(alpha = highlightColor.alpha * h)
+                        } else {
+                            lerp(background, highlightColor, h)
+                        }
+                        drawRect(wash)
+                    }
+                }
+                // Measured from the row's start edge, so mirror x in an RTL table.
+                val lineWidth = 1.dp.toPx()
+                var x = 0f
+                for (i in 1 until cells.size) {
+                    x += colWidths[i - 1].toPx()
+                    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - x - lineWidth else x
+                    drawRect(color = dividerColor, topLeft = Offset(left, 0f), size = Size(lineWidth, size.height))
+                }
+            },
+    ) {
+        cells.forEachIndexed { i, cell ->
+            Text(
+                cell,
+                style = style,
+                modifier = Modifier
+                    .width(colWidths[i])
+                    .padding(horizontal = CELL_PAD_H, vertical = CELL_PAD_V),
+            )
+        }
+    }
+    if (divider) HorizontalDivider(color = dividerColor)
+}

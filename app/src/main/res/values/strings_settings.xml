@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings > Sync, sync mode options (settings/Preferences.kt SyncMode). -->
+    <string name="settings_sync_mode_manual">Manual only</string>
+    <!-- Sync when the app is opened and when it's closed. -->
+    <string name="settings_sync_mode_on_open_close">On open / close</string>
+    <!-- Sync every few minutes in the background. -->
+    <string name="settings_sync_mode_periodic">Periodic</string>
+    <!-- Sync as soon as a file changes, with a foreground service. -->
+    <string name="settings_sync_mode_continuous">Continuous</string>
+
+    <!-- Settings > Notebooks, sort order options (NotebookSortKey). Short: two share one segmented control. -->
+    <string name="settings_notebooks_sort_alphabetical">Alphabetical</string>
+    <string name="settings_notebooks_sort_last_modified">Last modified</string>
+
+    <!-- Settings > Attachments, photo size options (AttachPhotoSize). Short: four share one segmented control. -->
+    <string name="settings_attach_photo_size_original">Original</string>
+    <string name="settings_attach_photo_size_large">Large</string>
+    <string name="settings_attach_photo_size_medium">Medium</string>
+    <string name="settings_attach_photo_size_small">Small</string>
+    <!-- Helper under the photo size control when Original is picked. HEIC and JPEG are image formats. -->
+    <string name="settings_attach_photo_size_original_helper">Full resolution. HEIC is still converted to JPEG.</string>
+    <!-- Helper under the photo size control. %1$d = pixels on the image's longer side, e.g. 1920. -->
+    <string name="settings_attach_photo_size_long_edge">Long edge %1$d px</string>
+
+    <!-- Settings > Attachments, default inline image width (AttachImageWidth). Short: two share one segmented control. -->
+    <!-- The image scales to the width of the text column. -->
+    <string name="settings_attach_image_width_fit">Fit column</string>
+    <!-- The image is shown at a set width in pixels. -->
+    <string name="settings_attach_image_width_fixed">Fixed</string>
+
+    <!-- Settings > Agenda, first day of the week (WeekStart). -->
+    <string name="settings_week_start_system">System default</string>
+    <!-- The System default option with the day the phone's region starts weeks on. %1$s = weekday name, e.g. Monday. -->
+    <string name="settings_week_start_system_with_day">System default (%1$s)</string>
+    <string name="settings_week_start_sunday">Sunday</string>
+    <string name="settings_week_start_monday">Monday</string>
+
+    <!-- Settings > Appearance theme picker (ui/components/Common.kt). The two tiles pick the
+         theme used in light mode and in dark mode. -->
+    <string name="settings_theme_tile_light">Light</string>
+    <string name="settings_theme_tile_dark">Dark</string>
+    <!-- Badge on the tile whose mode the phone is in right now. -->
+    <string name="settings_theme_in_use">In use</string>
+    <string name="settings_app_icon_restart">Restart the app for the icon change to take effect</string>
+    <!-- After "Not now" on the exact-alarm prompt. Names the screen path in Settings. -->
+    <string name="settings_exact_alarm_later_hint">You can turn this on later in Settings › Reminders › Exact timing.</string>
+
+    <!-- Settings > Backup, export and import results. -->
+    <string name="settings_backup_exported">Settings exported</string>
+    <string name="settings_backup_write_failed">Couldn\'t write settings file</string>
+    <string name="settings_backup_read_failed">Couldn\'t read settings file</string>
+    <!-- %1$s = the app name. -->
+    <string name="settings_backup_invalid_file">Not a valid %1$s settings file</string>
+    <string name="settings_backup_settings_imported">Settings imported</string>
+    <string name="settings_backup_imported">Backup imported</string>
+
+    <!-- Location pickers opened from Settings: header and confirm buttons. -->
+    <string name="settings_archive_picker_title">Set archive location</string>
+    <string name="settings_archive_picker_confirm">Set as archive location</string>
+    <string name="settings_quick_add_picker_title">Set quick add target</string>
+    <string name="settings_quick_add_picker_confirm_heading">Add tasks under this heading</string>
+    <string name="settings_quick_add_picker_confirm_file">Add tasks to this file</string>
+    <string name="settings_share_picker_title">Set shared content target</string>
+    <string name="settings_share_picker_confirm_heading">Share under this heading</string>
+    <string name="settings_share_picker_confirm_file">Share to this file</string>
+    <!-- Settings hub: one row per settings page (title + one-line summary). Each title is also that page's top bar title. -->
+    <string name="settings_page_appearance_title">Look and Feel</string>
+    <string name="settings_page_appearance_summary">Theme, app icon, text size, date language</string>
+    <string name="settings_page_notebooks_title">Notebooks</string>
+    <string name="settings_page_notebooks_summary">File icons, folder flattening, display names, sort order</string>
+    <string name="settings_page_capture_templates_title">Capture Templates</string>
+    <string name="settings_page_capture_templates_summary">Quick-capture targets and shortcuts</string>
+    <string name="settings_page_sync_title">Sync</string>
+    <string name="settings_page_sync_summary">Folder, auto-sync, sync log</string>
+    <string name="settings_page_notes_title">Notes</string>
+    <!-- TODO is an org-mode keyword; keep it as is. -->
+    <string name="settings_page_notes_summary">TODO keywords, priorities, note display</string>
+    <string name="settings_page_agenda_title">Agenda</string>
+    <string name="settings_page_agenda_summary">Swipe actions, deadline warnings, start of week</string>
+    <!-- Org clocking (time tracking, Emacs' org-clock). -->
+    <string name="settings_page_clocking_title">Clocking</string>
+    <string name="settings_page_clocking_summary">Clock states, notification, Notebooks banner</string>
+    <string name="settings_page_widget_title">Widget</string>
+    <string name="settings_page_widget_summary">Home-screen Agenda widget: content, transparency, size</string>
+    <string name="settings_page_reminders_title">Reminders</string>
+    <!-- SCHEDULED and DEADLINE are org-mode keywords; keep them as is. -->
+    <string name="settings_page_reminders_summary">Notifications for SCHEDULED/DEADLINE</string>
+    <!-- Org-roam style features. -->
+    <string name="settings_page_roam_title">Roam Features</string>
+    <string name="settings_page_roam_summary">Backlinks and link suggestions while typing</string>
+    <string name="settings_page_attachments_title">Attachments</string>
+    <string name="settings_page_attachments_summary">Photo size, default image width</string>
+    <string name="settings_page_sharing_title">Sharing</string>
+    <string name="settings_page_sharing_summary">Where shared content lands, link titles</string>
+    <string name="settings_page_backup_title">Backup</string>
+    <string name="settings_page_backup_summary">Export/import your preferences</string>
+    <string name="settings_page_bug_report_title">Report a bug</string>
+    <string name="settings_page_bug_report_summary">Send an email or create an issue on GitHub</string>
+    <string name="settings_page_tips_title">Tips &amp; Tricks</string>
+    <string name="settings_page_tips_summary">Shortcuts and gestures hiding in the app</string>
+    <string name="settings_page_whats_new_title">What\'s New</string>
+    <string name="settings_page_whats_new_summary">Changes in this and earlier releases</string>
+    <string name="settings_page_developer_title">Developer tools</string>
+    <!-- "New badges" are the dots marking features the user hasn't seen yet. -->
+    <string name="settings_page_developer_summary">Reset New badges and other debug actions</string>
+    <!-- Pill next to a settings page that may still change a lot. -->
+    <string name="settings_badge_experimental">Experimental</string>
+    <!-- Pill next to a settings page whose feature is an early preview. -->
+    <string name="settings_badge_preview">Preview</string>
+    <!-- Note at the top of a settings page whose feature is an early preview. -->
+    <string name="settings_preview_note">Early preview. Expect changes as this feature develops.</string>
+    <!-- Settings search: placeholder in the search field at the top of the Settings hub. -->
+    <string name="settings_search_placeholder">Search settings</string>
+    <!-- Settings search: shown when nothing matches. %1$s = what the user typed. -->
+    <string name="settings_search_no_results">No settings match “%1$s”</string>
+    <!-- Settings search: the result for the Backup page's Export and Import buttons. -->
+    <string name="settings_search_backup_label">Export or import settings</string>
+    <!-- Section headers on the Settings hub. Shown in capitals; write them in normal case. -->
+    <string name="settings_section_help">Help</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_section_developer">Developer</string>
+    <!-- About row. %1$s = version name, e.g. 1.16.0. -->
+    <string name="settings_about_version">Version %1$s</string>
+
+    <!-- Font size options (FontSizePreference), used for app, editor and widget text. Short: three share one segmented control. -->
+    <string name="settings_font_size_small">Small</string>
+    <string name="settings_font_size_medium">Medium</string>
+    <string name="settings_font_size_large">Large</string>
+
+    <!-- Settings > Look and Feel. -->
+    <string name="settings_appearance_theme">Theme</string>
+    <!-- Theme mode options. Short: three share one segmented control. -->
+    <string name="settings_appearance_mode_light">Light</string>
+    <string name="settings_appearance_mode_dark">Dark</string>
+    <!-- Follow the phone's light/dark setting. -->
+    <string name="settings_appearance_mode_system">System</string>
+    <!-- %1$s = the app name. -->
+    <string name="settings_appearance_system_hint">%1$s switches between these when your phone changes between light and dark mode.</string>
+    <string name="settings_appearance_sync_icon">Sync App Icon with Theme</string>
+    <!-- %1$s = the app name. -->
+    <string name="settings_appearance_sync_icon_hint">Matches the theme in use. The icon changes the next time you leave %1$s.</string>
+    <string name="settings_appearance_text_size">Text size</string>
+    <string name="settings_appearance_text_size_hint">Applies across the whole app. Read and edit mode scale on top of this.</string>
+    <!-- Date language options (DateLocalePreference), shared by Settings > Look and Feel and Settings > Notes. -->
+    <string name="settings_date_locale_system">Phone\'s locale</string>
+    <string name="settings_date_locale_english">English</string>
+    <string name="settings_appearance_date_language">Date language</string>
+    <string name="settings_appearance_date_language_hint">Language for dates shown in the app, such as Agenda headers, calendars, and read mode.</string>
+
+    <!-- Settings > Notebooks. -->
+    <string name="settings_notebooks_file_icons">Show file icons in notebooks</string>
+    <string name="settings_notebooks_file_icons_hint">Display the icon tile on each row of the notebooks list</string>
+    <string name="settings_notebooks_flatten">Flatten folders</string>
+    <string name="settings_notebooks_flatten_hint">Hide folders and list every note as one flat list, each showing its folder path</string>
+    <string name="settings_notebooks_display_name">Notebook display name</string>
+    <string name="settings_notebooks_display_name_filename_hint">Notebooks are displayed by their filenames</string>
+    <string name="settings_notebooks_display_name_title_hint">Notebooks are displayed by their titles, falling back to filename</string>
+    <!-- Display name options. Short: two share one segmented control. -->
+    <string name="settings_notebooks_display_name_filename">Filename</string>
+    <string name="settings_notebooks_display_name_title">Title</string>
+    <string name="settings_notebooks_sort">Notebooks sort order</string>
+    <string name="settings_notebooks_sort_hint">Pinned notebooks and folders are excluded from sorting; they keep their pinned order</string>
+    <!-- Sort direction row label. -->
+    <string name="settings_notebooks_order">Order</string>
+    <string name="settings_notebooks_order_a_to_z">A to Z</string>
+    <string name="settings_notebooks_order_z_to_a">Z to A</string>
+    <string name="settings_notebooks_order_oldest_first">Oldest edited first</string>
+    <string name="settings_notebooks_order_newest_first">Most recently edited first</string>
+    <!-- Sort direction options. Short: two share one segmented control. -->
+    <string name="settings_notebooks_order_ascending">Ascending</string>
+    <string name="settings_notebooks_order_descending">Descending</string>
+    <string name="settings_notebooks_ignore_list">Ignore list</string>
+    <string name="settings_notebooks_ignore_list_hint">Files, folders, and patterns listed below are skipped during indexing. One per line.</string>
+    <!-- .orgzlyignore is a file name; keep it as is. -->
+    <string name="settings_notebooks_ignore_imported">Imported from .orgzlyignore.</string>
+    <string name="settings_notebooks_ignore_legacy_empty">Found a .orgzlyignore file and it\'s empty.</string>
+    <string name="settings_notebooks_ignore_no_file">No .orgzlyignore file found.</string>
+    <!-- .git, .stversions and .stfolder are folder names; keep them as is. -->
+    <string name="settings_notebooks_ignore_dot_folders">Dot-prefixed folders (e.g. .git, .stversions, .stfolder) are always skipped automatically, no need to add them here.</string>
+
+    <!-- Settings > Notes. Section headers are shown in capitals; write them in normal case. -->
+    <string name="settings_notes_section_tasks">Tasks</string>
+    <string name="settings_notes_section_display">Display</string>
+    <string name="settings_notes_section_new_notes">New notes &amp; editing</string>
+    <string name="settings_notes_section_archiving">Archiving</string>
+    <!-- TODO is an org-mode keyword; keep it as is. -->
+    <string name="settings_notes_todo_keywords">TODO keywords</string>
+    <!-- "|" is the literal separator character typed in the field. -->
+    <string name="settings_notes_todo_keywords_hint">Keywords after | are done-type</string>
+    <!-- Button: saves the keywords and rebuilds the search index. -->
+    <string name="settings_notes_todo_keywords_apply">Apply (re-indexes all notebooks)</string>
+    <string name="settings_notes_default_priority">Default priority</string>
+    <!-- "p." is the search operator for priority; keep it as is. -->
+    <string name="settings_notes_default_priority_hint">Search\'s p. counts headings with no priority as this one</string>
+    <!-- Priority option meaning no priority. Short: shares a segmented control with A, B, C. -->
+    <string name="settings_notes_priority_none">None</string>
+    <!-- SCHEDULED and DEADLINE are org-mode keywords; keep them as is. -->
+    <string name="settings_notes_date_language">Timestamp date language</string>
+    <string name="settings_notes_date_language_hint">Language for day and month names written into .org files, such as SCHEDULED, DEADLINE, and active timestamps.</string>
+    <string name="settings_notes_default_mode">Default note mode</string>
+    <string name="settings_notes_default_mode_read_hint">Notes open in read mode</string>
+    <string name="settings_notes_default_mode_edit_hint">Notes open in edit mode</string>
+    <string name="settings_notes_font_size">Font size</string>
+    <string name="settings_notes_font_size_hint">Read and edit mode scale independently. The rest of the app is unaffected.</string>
+    <string name="settings_notes_font_size_read">Read mode</string>
+    <string name="settings_notes_font_size_edit">Edit mode</string>
+    <!-- The preface is the file-level #+KEY: lines at the top of an org file. -->
+    <string name="settings_notes_show_preface">Show preface</string>
+    <string name="settings_notes_show_preface_hint">Display file-level #+ keywords in org files</string>
+    <string name="settings_notes_show_drawers">Show property drawers</string>
+    <!-- :PROPERTIES: is org-mode syntax; keep it as is. -->
+    <string name="settings_notes_show_drawers_hint">Display :PROPERTIES: drawers in org files</string>
+    <!-- ID is an org-mode property name; keep it as is. -->
+    <string name="settings_notes_add_id">Add ID to new notes</string>
+    <string name="settings_notes_add_id_hint">Adds an ID property while creating new notes</string>
+    <!-- CREATED is an org-mode property name; keep it as is. -->
+    <string name="settings_notes_add_created">Add CREATED timestamp</string>
+    <string name="settings_notes_add_created_hint">Adds a CREATED property with the current timestamp when creating new notes</string>
+    <string name="settings_notes_new_note_cursor">New note cursor</string>
+    <string name="settings_notes_new_note_cursor_hint">Where the cursor lands in a note you just created</string>
+    <!-- Cursor options: on the heading line or in the body below it. Short: two share one segmented control. -->
+    <string name="settings_notes_new_note_cursor_heading">Heading</string>
+    <string name="settings_notes_new_note_cursor_body">Body</string>
+    <string name="settings_notes_auto_save">Auto-save notes</string>
+    <string name="settings_notes_auto_save_hint">Saves an open editor 5 seconds after you stop typing. Off means a note is written only when you tap the save icon, so read mode shows your unsaved edits until then</string>
+    <string name="settings_notes_capitalize">Auto-capitalize headings</string>
+    <string name="settings_notes_capitalize_hint">Capitalizes the first letter typed into a heading. Off leaves capitalization to your keyboard</string>
+    <string name="settings_notes_highlight_line">Highlight current line</string>
+    <string name="settings_notes_highlight_line_hint">Shades the whole line you\'re typing on, including where it wraps, so you can tell a long wrapped line from separate lines</string>
+    <string name="settings_notes_line_numbers">Show line numbers</string>
+    <string name="settings_notes_line_numbers_hint">Shows each line\'s number in the file beside the editor. Tap a number to select its line, or drag across numbers to select several</string>
+    <string name="settings_notes_auto_archive">Auto-archive done items?</string>
+    <!-- ARCHIVE is an org-mode property and keyword name; keep it as is. -->
+    <string name="settings_notes_auto_archive_hint">Refiles a task the moment it\'s marked done, to its ARCHIVE property/keyword if it has one, otherwise the location below</string>
+    <string name="settings_notes_archive_location">Archive location</string>
+    <string name="settings_notes_archive_location_hint">Fallback when a task has no ARCHIVE property/keyword of its own</string>
+    <!-- Shown instead of a location when none is picked yet. -->
+    <string name="settings_location_not_set">Not set</string>
+
+    <!-- Settings > Widget (home-screen Agenda widget). -->
+    <!-- Slider for how see-through the widget background is. -->
+    <string name="settings_widget_transparency">Transparency</string>
+    <string name="settings_widget_transparency_hint">Home-screen Agenda widget background</string>
+    <!-- %1$d = percentage, 0 to 100. -->
+    <string name="settings_widget_percent">%1$d%%</string>
+    <string name="settings_widget_days_ahead">Days ahead</string>
+    <string name="settings_widget_days_ahead_hint">How far into the future the widget shows</string>
+    <!-- Toggle: show each item's file name. -->
+    <string name="settings_widget_show_filename">Filename</string>
+    <!-- W/P/notes.org is an example path; keep it as is. -->
+    <string name="settings_widget_show_filename_hint">Nested folders are contracted to initials, e.g. W/P/notes.org</string>
+    <!-- Toggle: show each item's tags. -->
+    <string name="settings_widget_show_tags">Tags</string>
+    <string name="settings_widget_show_tags_hint">Own and inherited tags on each item</string>
+    <!-- Toggle: show each item's priority. -->
+    <string name="settings_widget_show_priority">Priority</string>
+    <string name="settings_widget_show_priority_hint">The A/B/C priority badge on each item</string>
+    <string name="settings_widget_quick_add_target">Quick add target</string>
+    <!-- "+" is the widget's add button. -->
+    <string name="settings_widget_quick_add_target_default_hint">Where the widget\'s + saves tasks. Follows the share target until you pick one</string>
+    <string name="settings_widget_quick_add_target_hint">Where the widget\'s + saves tasks: a file, or a heading in one</string>
+    <string name="settings_widget_font_size">Font size</string>
+    <string name="settings_widget_preview_hint">Live preview. Updates as you change the settings above.</string>
+
+    <!-- Capture template row in Settings > Capture Templates: delete confirmation. %1$s = template name. -->
+    <string name="settings_template_delete_title">Delete “%1$s”?</string>
+    <string name="settings_template_delete_body">This removes the capture template. Notes you already captured with it are not affected.</string>
+    <!-- Settings > Attachments. -->
+    <!-- Section headers are shown in capitals; write them in normal case. -->
+    <string name="settings_attach_section_attachments">Attachments</string>
+    <!-- org-attach is the Emacs package name; keep it as is. -->
+    <string name="settings_attach_section_org_attach">Org-attach compatibility</string>
+    <string name="settings_attach_photo_size">Photo size</string>
+    <string name="settings_attach_photo_size_hint">Camera and Photos only. Files are copied as-is.</string>
+    <string name="settings_attach_image_width">Default image width</string>
+    <!-- %1$s = the org syntax "#+ATTR_ORG: :width", drawn in monospace. -->
+    <string name="settings_attach_image_width_hint">%1$s overrides this per image.</string>
+    <!-- Label next to the width stepper. -->
+    <string name="settings_attach_width">Width</string>
+    <!-- Accessibility labels of the width stepper's minus and plus buttons. -->
+    <string name="settings_attach_width_narrower">Narrower</string>
+    <string name="settings_attach_width_wider">Wider</string>
+    <!-- %1$d = width in pixels. -->
+    <string name="settings_attach_width_px">%1$d px</string>
+    <string name="settings_attach_folder">Attachment folder</string>
+    <!-- %1$s = the Emacs variable name org-attach-id-dir, drawn in monospace. -->
+    <string name="settings_attach_folder_hint">Matches %1$s in Emacs.</string>
+    <!-- %1$s = attach/, %2$s = /attach/, %3$s = data/, all drawn in monospace. Without a leading / the folder sits next to each note; with one it is a single folder at the top of the vault. data/ is the old default folder. -->
+    <string name="settings_attach_folder_helper">%1$s goes next to each note. %2$s is one folder at the vault root. Files already in %3$s keep opening.</string>
+    <string name="settings_attach_tag">Attachment tag</string>
+    <!-- %1$s = the Emacs variable name org-attach-auto-tag, drawn in monospace. -->
+    <string name="settings_attach_tag_none_hint">No tag is added to headings you attach files to. Matches %1$s in Emacs.</string>
+    <!-- %1$s = the tag with colons, e.g. :ATTACH:; %2$s = the Emacs variable name org-attach-auto-tag. Both drawn in monospace. -->
+    <string name="settings_attach_tag_hint">Headings you attach files to get %1$s. Matches %2$s in Emacs.</string>
+    <string name="settings_attach_tag_helper">Without colons. Leave empty to add no tag.</string>
+    <!-- Shown as the attachment tag when none is set. -->
+    <string name="settings_attach_tag_value_none">None</string>
+    <!-- Attachment folder validation errors. "/" and "\\" are path separators, ".." and "." the parent and current folder, "~" the home folder. -->
+    <string name="settings_attach_folder_error_empty">Enter a folder.</string>
+    <string name="settings_attach_folder_error_tilde">~ isn\'t supported.</string>
+    <string name="settings_attach_folder_error_backslash">Use / between folders.</string>
+    <string name="settings_attach_folder_error_parent">Use a folder inside the vault; .. isn\'t supported.</string>
+    <string name="settings_attach_folder_error_dot">Use folder names, not \".\".</string>
+    <string name="settings_attach_folder_error_space">Folder names can\'t start or end with a space.</string>
+    <!-- Sheet shown after the attachment folder changes from one next to each note (attach/) to one at the vault root (/attach/), when attachment folders next to notes were found. -->
+    <string name="settings_attach_move_title">Move existing attachments?</string>
+    <!-- %1$s = old folder (e.g. attach/), %2$s = new folder (e.g. /attach/), %3$s = "3 folders · 12 files · 4.1 MB". Flip the arrow for right-to-left languages. -->
+    <string name="settings_attach_move_subline">%1$s → %2$s · %3$s</string>
+    <!-- %1$s = the new vault-root folder, e.g. /attach/, drawn in monospace. -->
+    <string name="settings_attach_move_body">Attachment folders were found next to your notes. Move them into %1$s so their links keep working? A file whose name is already taken there by a different file stays where it is.</string>
+    <string name="settings_attach_move_keep">Keep where they are</string>
+    <string name="settings_attach_move_confirm">Move</string>
+    <!-- Toast after the move. %1$s = the new vault-root folder, e.g. /attach/. -->
+    <string name="settings_attach_move_done">Attachments moved to %1$s.</string>
+    <!-- Toast after the move when some files couldn't go. %1$d = files left behind, %2$s = the new vault-root folder. -->
+    <plurals name="settings_attach_move_partial">
+        <item quantity="one">Attachments moved to %2$s. %1$d file stayed in its old folder.</item>
+        <item quantity="other">Attachments moved to %2$s. %1$d files stayed in their old folders.</item>
+    </plurals>
+    <string name="settings_attach_move_failed">Couldn\'t move the attachments. They\'re still in their old folders.</string>
+
+    <!-- Settings > Roam Features. -->
+    <string name="settings_roam_experimental_note">These are experimental features and are subject to change.</string>
+    <string name="settings_roam_enable_hint">Adds backlinks (a Backlinks bar showing notes that reference this one) and auto suggestions for files or headings as you type.</string>
+    <string name="settings_roam_backlinks">Show backlinks</string>
+    <!-- ID is an org-mode property name; keep it as is. -->
+    <string name="settings_roam_backlinks_hint">Show the Backlinks bar on roam files (file-level ID) in the Outline and the whole-file Read and Edit views.</string>
+    <string name="settings_roam_suggestions">Show suggestions while typing</string>
+    <string name="settings_roam_suggestions_hint">Suggest matching files or headings to link to as you type in Edit mode.</string>
+    <string name="settings_roam_whole_file">Open roam files directly in read mode</string>
+    <!-- %1$d = line limit, e.g. 1000. :ID: is org-mode syntax; keep it as is. -->
+    <string name="settings_roam_whole_file_hint">For org-roam files (ones with a file-level :ID:) of up to %1$d lines, opening the notebook skips the outline and shows the whole file in your default note mode, like a single note. Larger and non-roam files still open in the outline. Turning this off opens roam files in the outline too, regardless of size.</string>
+    <!-- Section header, shown in capitals; write it in normal case. -->
+    <string name="settings_roam_section_dailies">Dailies</string>
+    <string name="settings_roam_dailies_location">Dailies location</string>
+    <string name="settings_roam_dailies_location_hint">Where daily notes are created; blank = vault root.</string>
+    <string name="settings_roam_dailies_pattern">File name pattern</string>
+    <!-- FilenamePattern is the name of the token syntax; %<%Y-%m-%d>.org is an example pattern. Keep both as is. -->
+    <string name="settings_roam_dailies_pattern_hint">FilenamePattern tokens, e.g. %1$s.</string>
+    <string name="settings_roam_dailies_header">Header template</string>
+    <!-- %1$s = the cursor placeholder %?. -->
+    <string name="settings_roam_dailies_header_hint">Expanded into a new day\'s file. %1$s marks the cursor.</string>
+
+    <!-- Settings > Backup. -->
+    <string name="settings_backup_intro">Import or export your preferences, capture templates, favorites and saved searches as a JSON file. The sync folder isn\'t included; it stays on this device.</string>
+    <string name="settings_backup_import_title">Import backup</string>
+    <!-- Settings > Backup section headers. Shown in capitals; write them in normal case. -->
+    <string name="settings_backup_section_auto">Automatic backup</string>
+    <string name="settings_backup_section_manual">Manual</string>
+    <string name="settings_auto_backup_toggle">Back up automatically</string>
+    <string name="settings_auto_backup_toggle_hint">Keeps a JSON copy up to date whenever settings, templates, favorites or saved searches change.</string>
+    <string name="settings_auto_backup_folder">Backup folder</string>
+    <!-- Trailing value of the Backup folder row before a folder is picked. -->
+    <string name="settings_auto_backup_folder_none">tap to choose</string>
+    <!-- %1$s = relative time from the system, e.g. "2 minutes ago" or "yesterday". -->
+    <string name="settings_auto_backup_last">Last backed up %1$s</string>
+    <string name="settings_auto_backup_last_just_now">Last backed up just now</string>
+    <string name="settings_auto_backup_never">Not backed up yet</string>
+    <!-- Tapping this line opens the folder picker. %1$s = app name. -->
+    <string name="settings_auto_backup_error">%1$s can\'t write to this folder. Choose it again.</string>
+    <string name="settings_auto_backup_restore">Restore from automatic backup</string>
+    <!-- Backup folder row while automatic backup is off and no folder was ever picked (the row can't be tapped). -->
+    <string name="settings_auto_backup_folder_off">None</string>
+    <!-- Toast: the folder picker returned a folder, but Android refused to keep access to it. -->
+    <string name="settings_auto_backup_grant_failed">Couldn\'t keep access to that folder. Choose it again.</string>
+    <!-- Dialog when the picked backup folder already holds a backup that differs from this device. -->
+    <string name="settings_auto_backup_exists_title">A backup is already here</string>
+    <!-- %1$s = app name. -->
+    <string name="settings_auto_backup_exists_body">This folder has a %1$s settings backup that doesn\'t match this device. Restore it here, or replace it with this device\'s settings?</string>
+    <!-- Dialog button: import the existing backup onto this device. -->
+    <string name="settings_auto_backup_exists_restore">Restore</string>
+    <!-- Dialog button: overwrite the existing backup file with this device's settings. -->
+    <string name="settings_auto_backup_exists_replace">Replace</string>
+    <string name="settings_backup_import_body">Each checked item replaces what\'s on this device.</string>
+    <!-- Import dialog: one checkbox per part of the backup file. -->
+    <string name="settings_backup_section_settings">Settings</string>
+    <string name="settings_backup_section_settings_detail">Look and feel, notes, sync, agenda and other preferences</string>
+    <string name="settings_backup_section_templates">Capture templates</string>
+    <string name="settings_backup_section_favorites">Favorites</string>
+    <string name="settings_backup_section_searches">Saved searches &amp; Quick Start cards</string>
+    <plurals name="settings_backup_count_templates">
+        <item quantity="one">%1$d template</item>
+        <item quantity="other">%1$d templates</item>
+    </plurals>
+    <plurals name="settings_backup_count_favorites">
+        <item quantity="one">%1$d favorite</item>
+        <item quantity="other">%1$d favorites</item>
+    </plurals>
+    <plurals name="settings_backup_count_searches">
+        <item quantity="one">%1$d saved search</item>
+        <item quantity="other">%1$d saved searches</item>
+    </plurals>
+    <plurals name="settings_backup_count_cards">
+        <item quantity="one">%1$d customized Quick Start card</item>
+        <item quantity="other">%1$d customized Quick Start cards</item>
+    </plurals>
+    <!-- %1$s = saved search count, %2$s = Quick Start card count, e.g. "3 saved searches, 1 customized Quick Start card". -->
+    <string name="settings_backup_searches_and_cards">%1$s, %2$s</string>
+
+    <!-- Settings > Sync. -->
+    <!-- The vault folder row. -->
+    <string name="settings_sync_folder">Folder</string>
+    <!-- Shown instead of a folder name when none is picked yet. -->
+    <string name="settings_sync_folder_none">tap to choose</string>
+    <string name="settings_sync_auto">Auto-sync</string>
+    <string name="settings_sync_interval">Interval</string>
+    <!-- Interval options. %1$d = minutes. Very short: three share one segmented control. -->
+    <string name="settings_sync_interval_minutes">%1$dm</string>
+    <string name="settings_sync_view_log">View sync log</string>
+
+    <!-- Settings > Sharing. -->
+    <string name="settings_share_target">Shared content target</string>
+    <!-- %1$s = the app name. -->
+    <string name="settings_share_target_hint">The file or heading that receives links and text shared into %1$s</string>
+    <string name="settings_share_placement">Add shared items at</string>
+    <!-- Placement options. Short: two share one segmented control. -->
+    <string name="settings_share_placement_top">Top</string>
+    <string name="settings_share_placement_bottom">Bottom</string>
+    <!-- Placement description when the target is a file. %1$s = target file, e.g. inbox. -->
+    <string name="settings_share_placement_file_top">Shared items are added as a new heading at the top of %1$s</string>
+    <string name="settings_share_placement_file_bottom">Shared items are added as a new heading at the bottom of %1$s</string>
+    <!-- Placement description when the target is a heading. %1$s = target path, e.g. inbox › Projects; %2$s = settings_share_placement_first or _last, drawn in bold. -->
+    <string name="settings_share_placement_heading">Shared items are added as the %2$s subheading of %1$s</string>
+    <string name="settings_share_placement_first">first</string>
+    <string name="settings_share_placement_last">last</string>
+    <string name="settings_share_fetch_titles">Fetch link titles</string>
+    <string name="settings_share_fetch_titles_hint">Looks up a shared link\'s page title online. Off makes no network request; the link uses any title the sharing app sent, or the URL</string>
+
+    <!-- Settings > Reminders. SCHEDULED and DEADLINE are org-mode keywords; keep them as is. -->
+    <string name="settings_reminders_enable">Enable reminders</string>
+    <!-- <2026-10-30 Thu 09:00> is an example org timestamp; keep it as is. -->
+    <string name="settings_reminders_enable_hint">Notify at SCHEDULED and DEADLINE times, and at any active timestamp like %1$s</string>
+    <string name="settings_reminders_notify_me">Notify me</string>
+    <string name="settings_reminders_notify_me_hint">When a task with a specific time is due</string>
+    <string name="settings_reminders_untimed">Notify for tasks without a time</string>
+    <string name="settings_reminders_untimed_hint">A separate notification for each SCHEDULED, DEADLINE, or active timestamp on a day with no time of day</string>
+    <!-- Name of the daily summary notification. -->
+    <string name="settings_reminders_morning_brief">Morning Brief</string>
+    <string name="settings_reminders_morning_brief_hint">Organize your day</string>
+    <string name="settings_reminders_send_at">Send reminder at</string>
+    <string name="settings_reminders_send_at_hint">Time of day for the Morning Brief and any timeless SCHEDULED, DEADLINE, or active stamp</string>
+    <!-- Rows shown while a permission reminders need is off. -->
+    <string name="settings_reminders_access_notifications">Notifications</string>
+    <string name="settings_reminders_access_notifications_hint">Required for any reminder to appear</string>
+    <string name="settings_reminders_access_exact">Exact timing</string>
+    <string name="settings_reminders_access_exact_hint">Lets reminders fire at the exact minute. Without it, Android may delay them by up to an hour.</string>
+    <!-- Button: grants the permission. -->
+    <string name="settings_reminders_access_allow">Allow</string>
+
+    <!-- Settings > Agenda. -->
+    <string name="settings_agenda_swipe_left">Swipe left</string>
+    <string name="settings_agenda_swipe_right">Swipe right</string>
+    <string name="settings_agenda_swipe_left_scheduled">Swiping an agenda item left will open the scheduled-date picker</string>
+    <string name="settings_agenda_swipe_left_deadline">Swiping an agenda item left will open the deadline picker</string>
+    <string name="settings_agenda_swipe_left_done">Swiping an agenda item left will mark it done</string>
+    <string name="settings_agenda_swipe_right_scheduled">Swiping an agenda item right will open the scheduled-date picker</string>
+    <string name="settings_agenda_swipe_right_deadline">Swiping an agenda item right will open the deadline picker</string>
+    <string name="settings_agenda_swipe_right_done">Swiping an agenda item right will mark it done</string>
+    <string name="settings_agenda_swipe_left_clock">Swiping an agenda item left will clock in on it, or out when its clock is running</string>
+    <string name="settings_agenda_swipe_right_clock">Swiping an agenda item right will clock in on it, or out when its clock is running</string>
+    <string name="settings_agenda_deadline_warning">Deadline warning</string>
+    <!-- "Due soon" and "Today" name Agenda sections; -3d is org syntax, keep it as is. -->
+    <string name="settings_agenda_deadline_warning_hint">Days before a deadline that it shows under Due soon on Today. A warning on the deadline itself, like -3d, wins. 0 turns this off.</string>
+    <string name="settings_agenda_week_start">Start of week</string>
+    <string name="settings_agenda_week_start_hint">The first column of every calendar. System default follows your device\'s region.</string>
+
+    <!-- Settings > What's New. -->
+    <string name="settings_whats_new_empty">Release notes will appear here.</string>
+    <!-- Pill on the release that is installed on this phone. -->
+    <string name="settings_whats_new_installed">installed</string>
+
+    <!-- Settings > Capture Templates. -->
+    <string name="settings_templates_new">＋ New template</string>
+    <string name="settings_templates_notification">Capture from notification</string>
+
+    <!-- Settings > Widget live preview: sample task titles. -->
+    <string name="settings_widget_sample_passport">Renew passport</string>
+    <string name="settings_widget_sample_expenses">File expense report</string>
+    <string name="settings_widget_sample_standup">Team standup</string>
+    <string name="settings_widget_sample_report">Draft quarterly report</string>
+    <!-- Sync log screen (ui/screens/SyncLogScreen.kt). -->
+    <string name="sync_log_title">Sync log</string>
+    <!-- Button at the end of the sync log. %1$d is how many older entries aren't shown yet. -->
+    <plurals name="sync_log_load_more">
+        <item quantity="one">Load more (%1$d older)</item>
+        <item quantity="other">Load more (%1$d older)</item>
+    </plurals>
+    <!-- What's New dialog (ui/screens/WhatsNewDialog.kt): heading for changes not yet in a release.
+         The dialog title reuses settings_page_whats_new_title. -->
+    <string name="whats_new_latest_changes">Latest changes</string>
+
+    <!-- Settings › Clocking. Section headers are shown in capitals; write them in normal case. -->
+    <string name="settings_clocking_section_states">Clocking in and out</string>
+    <string name="settings_clocking_section_running">Running clock</string>
+    <!-- Settings › Clocking. The two state pickers list the TODO keywords set in
+         Settings › Notes; those keywords are org syntax and never translated. -->
+    <string name="settings_clock_in_state">State while clocked in</string>
+    <string name="settings_clock_in_state_desc">A heading switches to this state when you clock in on it</string>
+    <string name="settings_clock_out_state">State after clocking out</string>
+    <string name="settings_clock_out_state_desc">A heading switches to this state when you clock out of it</string>
+    <!-- First choice in both state pickers: leave the heading's state as it is. -->
+    <string name="settings_clock_state_unchanged">Unchanged</string>
+    <string name="settings_clock_out_when_done">Clock out when marked done</string>
+    <string name="settings_clock_out_when_done_desc">Marking a heading done stops a clock running on it</string>
+    <!-- "0:00" is a clock duration in hours:minutes. -->
+    <string name="settings_discard_zero_clocks">Discard 0:00 clocks</string>
+    <string name="settings_discard_zero_clocks_desc">A clock stopped in the same minute it started is deleted instead of logged</string>
+    <string name="settings_clock_notification">Clock notification</string>
+    <string name="settings_clock_notification_desc">Shows the running clock, with Clock out and Cancel, in the notification shade</string>
+    <!-- "Notebooks" is the app's main screen listing the user's .org files. -->
+    <!-- Settings › Clocking dropdown: where the running clock's card shows. -->
+    <string name="settings_clock_card_placement">Show running clock</string>
+    <string name="settings_clock_card_placement_desc">A card with the running clock, on Notebooks, in the sidebar, or both</string>
+    <!-- Settings › Clocking row, Android 16+ only. "Live Updates" is Android's name for promoted notifications (status-bar chip). -->
+    <string name="settings_clock_live_updates">Live Updates</string>
+    <string name="settings_clock_live_updates_desc">Shows the running clock as a timer in the status bar</string>
+    <string name="settings_clock_live_updates_off">Off. Turn on to show the running clock as a timer in the status bar</string>
+    <!-- Trailing status on the Live Updates row while they're on; tapping still opens the system page. -->
+    <string name="settings_clock_live_updates_on">On</string>
+    <string name="settings_clock_live_updates_turn_on">Turn on</string>
+    <!-- Choice of settings_clock_card_placement: the card shows nowhere. -->
+    <string name="settings_clock_card_placement_none">None</string>
+    <!-- Choice of settings_clock_card_placement: a banner at the top of Notebooks only. -->
+    <string name="settings_clock_card_placement_notebooks">Notebooks</string>
+    <!-- Choice of settings_clock_card_placement: the navigation drawer's card only. -->
+    <string name="settings_clock_card_placement_sidebar">Sidebar</string>
+    <!-- Choice of settings_clock_card_placement: Notebooks banner and sidebar card. -->
+    <string name="settings_clock_card_placement_both">Both</string>
+</resources>

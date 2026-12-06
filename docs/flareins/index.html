@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlareIns · UI 设计集</title>
+<style>
+  @font-face { font-family: 'IBM Plex Sans'; src: url('fonts/ibm_plex_sans_regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Sans'; src: url('fonts/ibm_plex_sans_semibold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Mono'; src: url('fonts/ibm_plex_mono_regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+
+  :root {
+    --bg: #F3EDE1; --surface: #FBF8F1; --surface2: #ECE4D5;
+    --ink: #2A251F; --ink2: #6C6356; --ink3: #9C9384;
+    --line: #E3DBCB; --accent: #8A5A2B; --accent-ink: #FFFAF2;
+    --green: #4F7A3A; --red: #A5462F; --blue: #3F6F86;
+    --page-bg: #12110E; --page-ink: #F0EBE1; --page-muted: #A99F8F; --page-line: #302A22;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 44px 24px 80px; background: var(--page-bg); color: var(--page-ink);
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: .16em; color: var(--page-muted); text-transform: uppercase; }
+  h1 { font-size: 32px; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 8px; }
+  .lead { color: var(--page-muted); font-size: 14px; line-height: 1.7; max-width: 720px; margin: 0 0 10px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .meta span { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--page-muted); border: 1px solid var(--page-line); border-radius: 6px; padding: 5px 8px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 34px; }
+  .card {
+    display: block; text-decoration: none; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: relative; overflow: hidden;
+    transition: transform .16s ease, border-color .16s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .card .tag { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .card h2 { font-size: 20px; font-weight: 600; margin: 10px 0 7px; color: var(--ink); letter-spacing: -.01em; }
+  .card p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+  .card .go { margin-top: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--accent); }
+  .preview {
+    height: 132px; border-radius: 11px; margin: 16px 0 0; background: var(--bg);
+    border: 1px solid var(--line); position: relative; overflow: hidden;
+  }
+  .preview .bar { height: 30px; display: flex; align-items: center; padding: 0 10px; gap: 5px; color: var(--ink3); font-size: 9px; }
+  .preview .pill { height: 8px; border-radius: 4px; background: var(--surface2); }
+  .preview .row { height: 17px; margin: 0 12px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 6px; }
+  .preview .box { width: 9px; height: 9px; border: 1px solid var(--ink3); border-radius: 2px; }
+  .preview .line { height: 4px; border-radius: 2px; background: var(--surface2); }
+  .preview .line.short { width: 40%; }
+  .preview .line.mid { width: 62%; }
+  .preview .accent { background: var(--accent); opacity: .85; }
+  .preview.reader { padding: 16px; }
+  .preview.reader .t { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+  .preview.reader .p { font-family: Georgia, serif; font-size: 9px; line-height: 1.8; color: var(--ink2); }
+  .preview.reader .hl { color: var(--blue); }
+  .preview.editor { padding: 0; display: flex; }
+  .preview.editor .g { width: 22px; border-right: 1px solid var(--line); background: var(--surface2); }
+  .preview.editor .c { flex: 1; padding: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 8px; line-height: 1.9; color: var(--ink2); }
+  .preview.editor .c b { color: var(--accent); font-weight: 600; }
+  .preview.editor .c i { color: var(--blue); font-style: normal; }
+  .spec { margin-top: 34px; border-top: 1px solid var(--page-line); padding-top: 22px; }
+  .spec h3 { font-size: 13px; font-weight: 600; margin: 0 0 12px; }
+  .spec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .spec-item { border: 1px solid var(--page-line); border-radius: 9px; padding: 11px 12px; }
+  .spec-item b { display: block; font-size: 18px; color: var(--page-ink); margin-bottom: 3px; }
+  .spec-item span { font-size: 11px; line-height: 1.5; color: var(--page-muted); }
+  footer { margin-top: 34px; color: var(--page-muted); font-size: 11.5px; line-height: 1.7; }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .spec-grid { grid-template-columns: repeat(2, 1fr); } body { padding: 28px 16px 60px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">FLAREINS · UI SPEC SET</div>
+  <h1>FlareIns UI 设计集</h1>
+  <p class="lead">Bloom 原生视觉，任务与笔记完全分离。所有页面使用 Bloom Light/Dark 设计令牌与 IBM Plex 字体；核心操作一键触达，笔记同步只覆盖 notes/。</p>
+  <div class="meta">
+    <span>任务：本地 org</span>
+    <span>笔记：Obsidian 兼容 md</span>
+    <span>同步：仅 notes</span>
+    <span>导航：顶部任务 / 笔记</span>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="ui-demo.html">
+      <div class="tag">INTERACTIVE</div>
+      <h2>交互演示</h2>
+      <p>可点击原型：添加任务、勾选完成、任务详情弹层、笔记列表、阅读/编辑、搜索、设置、同步演示。</p>
+      <div class="preview">
+        <div class="bar"><span class="pill" style="width:34px"></span><span class="pill" style="width:44px;background:var(--accent)"></span><span class="pill" style="width:34px"></span></div>
+        <div class="row"><span class="box"></span><span class="line mid"></span></div>
+        <div class="row"><span class="box"></span><span class="line short"></span></div>
+        <div class="row"><span class="box"></span><span class="line mid"></span></div>
+      </div>
+      <div class="go">打开演示 →</div>
+    </a>
+
+    <a class="card" href="ui-mockups.html">
+      <div class="tag">STATIC SPEC</div>
+      <h2>静态设计稿</h2>
+      <p>8 张完整界面规范：任务首页、任务详情、笔记列表、阅读、编辑、搜索、设置、笔记同步。</p>
+      <div class="preview reader">
+        <div class="t">FlareIns 架构</div>
+        <div class="p">任务与笔记完全分离：任务是 <span class="hl">tasks/*.org</span>，笔记是 <span class="hl">notes/*.md</span>。<br>同步只覆盖笔记。任务永远本地。</div>
+      </div>
+      <div class="go">查看设计稿 →</div>
+    </a>
+  </div>
+
+  <section class="spec">
+    <h3>一键触达标准</h3>
+    <div class="spec-grid">
+      <div class="spec-item"><b>0</b><span>启动即达今天任务</span></div>
+      <div class="spec-item"><b>1</b><span>添加任务 / 新建笔记</span></div>
+      <div class="spec-item"><b>1</b><span>打开笔记 / 切模块</span></div>
+      <div class="spec-item"><b>1</b><span>搜索 / 设置 / 完成</span></div>
+    </div>
+  </section>
+
+  <footer>
+    文件：<code>ui-demo.html</code> · <code>ui-mockups.html</code> · <code>fonts/</code><br>
+    设计约束：不引入新设计系统；复用 Bloom 顶栏、分段控件、列表行、底部弹层、主题与字体。
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+/*
+  Bloom design tokens: single source of truth for both the custom landing
+  page and the Starlight docs reskin. The palette follows the app's Bloom
+  Light / Bloom Dark themes (GroveBloomLightColors / GroveBloomDarkColors in
+  app/src/main/java/com/rrajath/grove/ui/theme/Color.kt). Light-mode text
+  colors (--ink2, --ink3, --accent, --green, --red, --blue, --violet) are
+  darkened along the same hue so they clear WCAG AA on --bg2; --ink4 is the
+  one deliberate exception (see DESIGN.md's Ghost Drawer Rule). Soft tints
+  are the app's alpha tints flattened onto --bg.
+  Light is the default theme; [data-theme="dark"] overrides.
+*/
+
+:root {
+  --bg: #f8f3ee;
+  --bg2: #f0e9e3;
+  --bg3: #e6ddd6;
+  --ink: #4a4466;
+  --ink2: #625b7a;
+  --ink3: #6b647e;
+  --ink4: #9893ab;
+  --line: #ebe2db;
+  --accent: #98555d;
+  --accent-soft: #f1e1dd;
+  --green: #387078;
+  --green-soft: #e0e5e2;
+  --red: #96536a;
+  --red-soft: #efe0df;
+  --blue: #396d8e;
+  --blue-soft: #e0e4e4;
+  --violet: #725f87;
+  --shadow: 0 1px 2px rgba(74, 68, 102, 0.05), 0 12px 32px -12px rgba(74, 68, 102, 0.16);
+
+  --font-serif: 'Source Serif 4', serif;
+  --font-sans: 'Public Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme='dark'] {
+  --bg: #25223a;
+  --bg2: #2b2842;
+  --bg3: #3b3756;
+  --ink: #e2dff2;
+  --ink2: #a9a4c4;
+  --ink3: #9c97b3;
+  --ink4: #736e8f;
+  --line: #34304c;
+  --accent: #eba8a2;
+  --accent-soft: #45374b;
+  --green: #9fcfc4;
+  --green-soft: #393e50;
+  --red: #e57d99;
+  --red-soft: #443149;
+  --blue: #a3d0da;
+  --blue-soft: #393e54;
+  --violet: #c4a9e7;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -14px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes bloom-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}

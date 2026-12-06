@@ -1,0 +1,604 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16+: lets the running-clock notification show as a Live Update
+         (status-bar chip, pinned at the top of the shade). Normal permission. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- Fetch the page title for shared URLs so notes read better than a bare link. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- SCHEDULED/DEADLINE reminder notifications (see the `reminders` package). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- API 30+ package visibility: lets "Open with" tell whether any app can
+         view an attachment before launching the chooser. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <!-- Attach sheet: enables the Camera source only when a camera app exists. -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".GroveApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="33"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Grove">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Grove"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|touchscreen|locale|layoutDirection|colorMode|fontWeightAdjustment|mcc|mnc">
+            <!-- bloom:// deep links (widget, notification, note shortcuts). grove:// is
+                 the pre-rename scheme, kept so old pinned shortcuts and automations
+                 keep working (ui/nav/DeepLinks.kt). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bloom" />
+                <data android:scheme="grove" />
+            </intent-filter>
+            <!--
+              Open .org files: register Grove so it can be set as the default
+              handler. Org has no registered MIME type, so this is split into two
+              filters rather than one: Android ANDs every <data> constraint inside
+              a single intent-filter together, so a filter combining mimeType with
+              pathPattern only matches senders that satisfy both at once. Most
+              callers don't: a file manager typically sends
+              application/octet-stream (or no type at all) for an unrecognized
+              extension, while a cloud provider's content:// URI often has an
+              opaque path that doesn't literally end in ".org". Splitting lets
+              either kind of match resolve to Grove on its own.
+            -->
+            <!-- Path-based: matches by filename extension, any (or no) MIME type. -->
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <!-- Repeated pathPatterns work around Android's greedy `.*` not
+                     spanning earlier dots in a file name (e.g. "notes.2026.org"). -->
+                <data android:pathPattern=".*\\.org" />
+                <data android:pathPattern=".*\\..*\\.org" />
+                <data android:pathPattern=".*\\..*\\..*\\.org" />
+            </intent-filter>
+            <!-- MIME-type-based: matches providers that correctly tag org content,
+                 regardless of what its content:// URI path looks like. -->
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="text/org" />
+                <data android:mimeType="text/x-org" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Share sheet target: text and URLs route into capture (PRD §10),
+          silently, without bringing Grove's UI to the foreground. Theme.NoDisplay
+          means this window is never actually shown, which requires finishing
+          before the activity would need to draw — see ShareReceiverActivity.
+        -->
+        <activity
+            android:name=".capture.ShareReceiverActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          A reminder notification's "Reschedule" action. Its own empty
+          taskAffinity puts it in a task separate from MainActivity's, so
+          confirming a new date finishes it and returns the user to whatever app
+          they pulled the notification shade down from; Grove's own task is
+          neither launched nor disturbed. Excluded from recents for the same
+          reason: it is a one-shot errand, not somewhere to come back to.
+        -->
+        <activity
+            android:name=".ui.reminders.RescheduleActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Transparent"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Launcher icon aliases for "Sync App Icon with Theme" (Settings > Appearance).
+             Exactly one of these is enabled at a time via AppIconManager. -->
+        <activity-alias
+            android:name=".IconDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconLight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light"
+            android:roundIcon="@mipmap/ic_launcher_light_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconDark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_dark"
+            android:roundIcon="@mipmap/ic_launcher_dark_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconTokyoNight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_tokyonight"
+            android:roundIcon="@mipmap/ic_launcher_tokyonight_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconTokyoDay"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_tokyoday"
+            android:roundIcon="@mipmap/ic_launcher_tokyoday_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconCatppuccin"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_catppuccin"
+            android:roundIcon="@mipmap/ic_launcher_catppuccin_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconCatppuccinLatte"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_catppuccinlatte"
+            android:roundIcon="@mipmap/ic_launcher_catppuccinlatte_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconRosePineDawn"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_rosepinedawn"
+            android:roundIcon="@mipmap/ic_launcher_rosepinedawn_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconRosePineMoon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_rosepinemoon"
+            android:roundIcon="@mipmap/ic_launcher_rosepinemoon_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconChalk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_chalk"
+            android:roundIcon="@mipmap/ic_launcher_chalk_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconCobalt"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cobalt"
+            android:roundIcon="@mipmap/ic_launcher_cobalt_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconDelft"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_delft"
+            android:roundIcon="@mipmap/ic_launcher_delft_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconSage"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_sage"
+            android:roundIcon="@mipmap/ic_launcher_sage_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconAshRose"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ashrose"
+            android:roundIcon="@mipmap/ic_launcher_ashrose_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconObsidian"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_obsidian"
+            android:roundIcon="@mipmap/ic_launcher_obsidian_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconLantern"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_lantern"
+            android:roundIcon="@mipmap/ic_launcher_lantern_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconLighthouse"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_lighthouse"
+            android:roundIcon="@mipmap/ic_launcher_lighthouse_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconMoss"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_moss"
+            android:roundIcon="@mipmap/ic_launcher_moss_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconWisteria"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_wisteria"
+            android:roundIcon="@mipmap/ic_launcher_wisteria_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconBloomLight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_bloomlight"
+            android:roundIcon="@mipmap/ic_launcher_bloomlight_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconBloomDark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_bloomdark"
+            android:roundIcon="@mipmap/ic_launcher_bloomdark_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconModusOperandi"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_modusoperandi"
+            android:roundIcon="@mipmap/ic_launcher_modusoperandi_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconModusOperandiTinted"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_modusoperanditinted"
+            android:roundIcon="@mipmap/ic_launcher_modusoperanditinted_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconModusVivendi"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_modusvivendi"
+            android:roundIcon="@mipmap/ic_launcher_modusvivendi_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconModusVivendiTinted"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_modusvivenditinted"
+            android:roundIcon="@mipmap/ic_launcher_modusvivenditinted_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <receiver
+            android:name=".widget.CaptureWidgetReceiver"
+            android:exported="true"
+            android:label="Capture">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/capture_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.ClockWidgetReceiver"
+            android:exported="true"
+            android:label="@string/clock_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/clock_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.LedgerWidgetReceiver"
+            android:exported="true"
+            android:label="Agenda">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ledger_widget_info" />
+        </receiver>
+
+        <!--
+          The Ledger widget's "+" button: same one-shot-errand pattern as
+          RescheduleActivity below (empty taskAffinity, transparent window,
+          excluded from recents) so the small composer overlays whatever app
+          the user was in and finishing it never touches Grove's own task.
+        -->
+        <activity
+            android:name=".widget.WidgetQuickAddActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Transparent"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!--
+          The Agenda widget's view picker (tap the widget title): same one-shot
+          overlay pattern and flags as WidgetQuickAddActivity above.
+        -->
+        <activity
+            android:name=".widget.WidgetViewPickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Transparent" />
+
+        <!-- SCHEDULED/DEADLINE reminder notifications. -->
+        <receiver android:name=".reminders.ReminderAlarmReceiver" android:exported="false" />
+        <receiver android:name=".reminders.ReminderDigestReceiver" android:exported="false" />
+        <receiver
+            android:name=".reminders.ReminderActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.rrajath.grove.action.REMINDER_COMPLETE" />
+                <action android:name="com.rrajath.grove.action.REMINDER_CLOCK_IN" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".clock.ClockActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.rrajath.grove.action.CLOCK_OUT" />
+                <action android:name="com.rrajath.grove.action.CLOCK_CANCEL" />
+                <action android:name="com.rrajath.grove.action.CLOCK_REPOST" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".clock.ClockBootReceiver"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".reminders.ReminderBootReceiver"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <!-- API 31+: exact-alarm access granted; re-arm alarms as exact. -->
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Attachments: camera captures land in cacheDir/attach-camera/ and are
+             handed to the camera app through this provider. No CAMERA permission:
+             ACTION_IMAGE_CAPTURE doesn't need one when it isn't declared. -->
+        <provider
+            android:name=".attach.AttachmentFileProvider"
+            android:authorities="${applicationId}.attachments"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/attachment_paths" />
+        </provider>
+
+</application>
+
+</manifest>

@@ -1,0 +1,131 @@
+---
+title: Edit Mode
+description: A raw org-syntax text editor with live syntax highlighting, a formatting toolbar, autosave, and conflict-safe saving.
+---
+
+import ThemeShot from '../../../components/ThemeShot.astro';
+import rawEditorLight from '../assets/light/raw-editor.png';
+import rawEditorDark from '../assets/dark/raw-editor.png';
+
+Edit mode shows the note's subtree as plain org-mode text: stars, TODO keywords, timestamps, tags, drawers, all visible and directly editable, with live syntax highlighting layered on top for readability.
+
+<ThemeShot
+  light={rawEditorLight}
+  dark={rawEditorDark}
+  alt='Edit mode showing raw org syntax for "Japan: Spring 2027" with colored highlighting for heading stars, TODO/DONE keywords, a :PROPERTIES: drawer, SCHEDULED timestamp, a link, and inline highlighted text'
+  widths={[340, 680]}
+  sizes="340px"
+/>
+
+## Syntax highlighting
+
+Bloom tokenizes each line and applies color per syntax element as you type:
+
+- Heading stars (`*`, `**`, `***`): colored by nesting depth, cycling through the same star-color sequence used in Outline View
+- TODO/DONE keywords
+- Timestamps (`<...>`, `[...]`)
+- Tags (`:work:planning:`)
+- Property-drawer keys and `:LOGBOOK:` contents
+
+This is implemented with a custom `VisualTransformation` over a `BasicTextField`; there's no separate preview pane, the highlighting applies directly to the text you're editing.
+
+## Right-to-left text
+
+Each line in the editor reads in its own direction, taken from its first letter: a Persian, Arabic or Hebrew line lays out right-to-left, an English line left-to-right. A heading follows its title, so `* TODO [#A] خرید` shows its stars and keyword on the right even though they come first in the file. The file itself is never changed.
+
+## Formatting toolbar
+
+A toolbar pinned above the keyboard gives one-tap access to common org markup:
+
+| Icon | Inserts |
+|---|---|
+| **B** | `*bold*` |
+| *I* | `/italic/` |
+| U | `_underline_` |
+| `</>` | `=code=` |
+| ☑ | `- [ ]` checkbox item |
+| 📎 | opens the attach sheet to add photos and files; see [Attachments](/features/attachments) |
+| `[[ ]]` | link at the cursor (tap); **long-press** for the file/heading picker, below |
+| 🕐 | timestamp: tap for a date, long-press to open a date/time picker |
+| `*` | subheading of the current heading; tap again to step it up a level (wraps back to the subheading) |
+| `«` `»` | list indent/outdent |
+
+### Inserting a link
+
+**Tapping** `[[ ]]`:
+
+- with **text selected**, inserts `[[https://][<your text>]]` with the cursor right after `https://`, ready to type or paste the address. If you paste a URL that already starts with `https://` or `http://`, the duplicate scheme is folded away.
+- with **nothing selected**, inserts `[[link][description]]` with `link` selected, ready to type over.
+
+**Long-pressing** `[[ ]]` opens a full-height picker, search box focused and keyboard up, to link to a file or heading anywhere in the vault. It always starts at the notebook list, never the file you're editing.
+
+- Typing filters live across every file and heading in the vault; a file icon marks a file, the five-spoke asterisk marks a heading, and each heading result shows its breadcrumb path.
+- Without typing, tap a notebook to drill into its headings, then its sub-headings. Tapping a heading with no sub-headings links it immediately; only a heading with sub-headings drills in further.
+- At a notebook's top level, **Link to this file** writes `[[file:other.org]]` (just `[[file:name.org]]` for a link into the note you're editing). **Link to this heading** writes `[[*Heading]]` for a heading in the note you're editing, or `[[file:other.org::*Heading]]` for one in another file.
+- If the picked file has a file-level `ID`, or the picked heading has an `ID` or `CUSTOM_ID`, Bloom asks whether to use that instead — an id link keeps working after the target is renamed or moved.
+
+Text you have selected when you long-press is kept as the link's description. With nothing selected, the link is named after its target — the heading title, or the file's `#+TITLE:` (falling back to its file name).
+
+### Inserting a timestamp
+
+**Tapping** 🕐 inserts an inactive date-only stamp (`[2026-01-15 Thu]`) at the cursor.
+
+**Long-pressing** 🕐 opens a single-day date/time picker, pre-selected to right now: a calendar plus Today/Tomorrow/This weekend/Next week chips and an optional time. **Apply date** inserts the resulting inactive stamp (`[2026-01-15 Thu 14:30]`) at the cursor; a plain logged moment, not a SCHEDULED/DEADLINE/ACTIVE planning line, so it never shows up on the agenda.
+
+### Inserting a block or drawer
+
+Type a shorthand at the start of a line or after a space, and a chip appears above the keyboard. Shorthands are case-insensitive (`<Q` works like `<q`, `:pro` like `:PRO`):
+
+| Type | Chip | Inserts |
+|---|---|---|
+| `<q` | Insert quote? | `#+BEGIN_QUOTE` … `#+END_QUOTE` |
+| `<e` | Insert example? | `#+BEGIN_EXAMPLE` … `#+END_EXAMPLE` |
+| `<s` | Insert src? | `#+BEGIN_SRC` … `#+END_SRC` |
+| `:PRO` | Insert properties drawer? | `:PROPERTIES:` … `:END:` |
+| `:LOG` | Insert logbook drawer? | `:LOGBOOK:` … `:END:` |
+
+The drawer chips keep showing as you type more of the keyword, up to the full `:PROPERTIES:` or `:LOGBOOK:`.
+
+Tapping the chip replaces the shorthand with the block or drawer. The cursor lands on the empty line inside it; for src it lands after `#+BEGIN_SRC ` so you can type the language first. If the line already has other text, that text stays where it is and the snippet starts on the next line. The snippet matches the line's indentation, so one typed in a list item stays in that item. Keep typing something else and the chip goes away.
+
+The chips work in the note editor, the capture editor, Dailies, and the intro and whole-file editors. Block chips never show in a file's preface (its `#+KEY:` lines); drawer chips show anywhere.
+
+### Property key suggestions
+
+Inside a `:PROPERTIES:` drawer, type `:` at the start of a line and chips appear above the keyboard with property keys you can pick from. Keep typing to narrow them down: `:c` or `:C` both show `:CUSTOM_ID:`, `:CREATED:`, `:CATEGORY:` and any other key starting with C.
+
+- Keys come from every property drawer in your vault, plus common org keys like `ID`, `CUSTOM_ID`, `CREATED`, `CATEGORY` and `EFFORT`, and any keys you've typed in the open note but not saved yet.
+- The keys your vault uses most come first.
+- A key that's already set in the drawer you're typing in isn't offered again.
+
+Tapping a chip replaces what you typed with the full key (for example `:CUSTOM_ID: `), followed by a space so you can type the value straight away. The keyboard stays up.
+
+The chips work in every editor, including the property drawer editors you open from Read mode. Inside a drawer, `:PRO` suggests property keys rather than a new drawer.
+
+## Instant Read ↔ Edit switching
+
+The **Read / Edit** toggle at the top swaps modes in place: no navigation transition, no extra back-stack entry. Tap anywhere on the toggle to switch. **Switching to Read mode never saves**: Read mode shows your unsaved text, marked by a green save icon (tap it to save). Leaving the note with unsaved changes asks whether to save or discard them.
+
+## Autosave
+
+Edit mode saves automatically:
+
+- After roughly 5 seconds of idle typing
+- Immediately when you switch to Read mode
+- When the app goes to the background, even with **Auto-save notes** off, so Android closing the app can't lose your edits. **Discard** still undoes it.
+- The save indicator (a floppy-disk icon) shows **green** for unsaved changes (tap it to save immediately) and **grey** once saved; tapping the grey icon shows a "last saved at" toast
+
+## Stale-file protection
+
+Before saving, Bloom checks the file's on-disk revision. If something else changed the file since you opened it (another device via sync, an external editor), you're prompted to **Overwrite** or **Reload** rather than silently clobbering the other change.
+
+## Discarding a blank note
+
+If you open a brand-new, still-empty note and try to leave without adding content, Bloom asks for confirmation before discarding it, so an accidental capture doesn't quietly vanish, but an accidental tap also doesn't leave an empty heading behind.
+
+## Related
+
+- [Notes Behavior → Font size](/features/notes-behavior#font-size): scale the editor text (Small / Medium / Large) independently of read mode
+- [Read Mode](/features/read-mode): the rendered counterpart
+- [Metadata Sheet](/features/metadata-sheet): editing state/priority/tags/dates without touching raw text
+- [Capture](/features/capture): this same editor, formatting toolbar included, used for quick capture

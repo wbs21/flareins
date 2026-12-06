@@ -1,0 +1,71 @@
+---
+title: Settings Overview
+description: The Settings hub and its sub-pages, at a glance.
+---
+
+import ThemeShot from '../../../components/ThemeShot.astro';
+import settingsLight from '../assets/light/settings.png';
+import settingsDark from '../assets/dark/settings.png';
+
+Settings is reachable from the navigation drawer. It's a single hub screen linking out to focused sub-pages, each documented in its own page linked below.
+
+<ThemeShot
+  light={settingsLight}
+  dark={settingsDark}
+  alt="Settings hub listing Look and Feel, Notebooks, Capture Templates, Sync, Notes, Agenda, Widget, Reminders, Roam Features (Experimental), Attachments (Preview), and Sharing"
+  widths={[340, 680]}
+  sizes="340px"
+/>
+
+## Pages
+
+| Section | Covers | Docs |
+|---|---|---|
+| **Look and Feel** | Theme, launcher-icon sync, app-wide text size | [Themes & Appearance](/features/themes-appearance) |
+| **Notebooks** | File icons, folder flattening, display names, sort order, ignore list | [Notebooks](/features/notebooks#settings) |
+| **Capture Templates** | Template list, notification toggle | [Capture Templates](/features/capture-templates) |
+| **Sync** | Folder picker, auto-sync mode, sync log | [Sync](/features/sync) |
+| **Notes** | TODO keywords, priority, default note mode, read/edit-mode font size, read-mode display toggles, IDs, auto-archive | [Notes Behavior](/features/notes-behavior) |
+| **Agenda** | Swipe-left/swipe-right action bindings | [Agenda](/features/agenda) |
+| **Clocking** *(Preview)* | States while clocked in and after clocking out, clock out when done, discard 0:00 clocks, clock notification, Notebooks banner | [Clocking](/features/clocking#settings) |
+| **Widget** | Home-screen Agenda widget: transparency, days ahead, per-row Filename/Tags/Priority, font size, live preview | [Agenda](/features/agenda#home-screen-widget-appearance) |
+| **Reminders** | Enable toggle, lead time, notify for tasks without a time, daily digest, default reminder time | [Reminders](/features/reminders) |
+| **Attachments** | Photo size, default inline image width, attachment folder | [Attachments](/features/attachments#settings) |
+| **Sharing** | Target file or heading for shared content, top or bottom placement, link-title fetching | [Share Intake](/features/share-intake) |
+| **Roam Features** *(Experimental)* | Master toggle plus backlinks / typing-suggestions / open-roam-files-in-read-mode sub-toggles | See below |
+| **Backup** | Export/import all preferences as JSON | [Backup](/features/backup-export-import) |
+
+The app version is shown at the bottom of the hub screen.
+
+## Searching settings
+
+A **Search settings** field sits at the top of the hub. As you type, the page list is replaced by every setting whose name, description or page name contains what you typed (case doesn't matter), each captioned with the page it lives on, with the matching text highlighted. Typing a page name, such as `widget`, lists all of that page's settings.
+
+- **Tap a result** to open its page, scrolled to that setting, which briefly flashes so you can spot it. If the setting is hidden until another one is turned on (for example **Archive location** under **Auto-archive**), the setting that reveals it flashes instead.
+- **Switches and segmented controls work right in the results**, so you can change them without leaving the hub. They behave exactly as they do on their page.
+- Settings that need more than a tap (text and number fields, sliders, pickers, permission prompts, and everything on the Reminders page) show a `›` and open their page instead.
+- **Report a bug**, **Tips & Tricks** and **What's New** show up too, matched on their titles.
+
+Your search stays in place when you open a result and come back, so you can change several settings in a row. Clear it with the `×` in the field.
+
+## Roam Features (experimental)
+
+Roam Features are currently available only in debug builds. Release builds hide this page and treat every Roam feature as off: Dailies, Backlinks, link suggestions, and roam node templates.
+
+An opt-in page, badged **Experimental** in the hub, for features that are still settling: the Backlinks bar, inline auto-link suggestions while typing, and **Open roam files directly in read mode**. A master toggle enables the feature area; the sub-toggles then choose which of them are active, each also requiring the master toggle to be on. Backlinks and typing-suggestions default off; **Open roam files directly in read mode** defaults on.
+
+Turning a feature off also stops its background work, not just its UI: with backlinks off, Bloom never scans the vault for references when you open a note, and with typing suggestions off, editors don't load the file and heading list used for suggestions. The search index is unaffected, since search, the agenda, and link following use it too.
+
+Suggestion strips only appear while the keyboard is up; lowering the keyboard hides them. Neither roam link nor roam node suggestions trigger while the cursor is in a file's preface (its leading `#+KEY:` lines).
+
+**Show suggestions while typing** also governs a second, selection-based suggestion: in a roam file, selecting a run of text offers to turn it into a link to a new or existing roam node — see [Roam node templates](/features/capture-templates#roam-node-templates-experimental).
+
+The master toggle also gates the capture-template editor's **New node file** type — see [Roam node templates](/features/capture-templates#roam-node-templates-experimental).
+
+The Backlinks bar only ever appears for an org-roam file (one with a file-level `:ID:`) — in its outline, its whole-file Read and Edit views, and Dailies — and only when **Show backlinks** is on. It never appears for a file without a file-level `:ID:`. It also doesn't appear on a single heading opened from the outline.
+
+**Open roam files directly in read mode** is a separate lever: it only decides whether opening a notebook lands on the outline or skips straight to the whole file. It's for org-roam style vaults, where most files are short and have few or no headings. With it on, opening an org-roam notebook of up to 1,000 lines (from the Notebooks list, a `[[file:]]` link or a search file match) skips the outline and lands on the whole file as a single Read/Edit note, in your default note mode. Larger notebooks, and non-roam notebooks, keep opening in the outline, where the same whole-file view is available from the `⋮` menu's **View file** (see [Outline View](/features/outline-view#viewing-the-whole-file)). Turning it off sends roam files back through the outline too, regardless of size.
+
+## Keeping settings in sync with backup
+
+Whenever a setting is added anywhere in the app, the [Backup](/features/backup-export-import) export/import logic is expected to cover it too, so a full preference backup never silently misses a newer setting.

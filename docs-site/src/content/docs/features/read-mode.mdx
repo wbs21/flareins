@@ -1,0 +1,87 @@
+---
+title: Read Mode
+description: "A formatted, rendered view of a note's subtree: bold, links, checklists, and metadata chips, with no editing chrome."
+---
+
+import ThemeShot from '../../../components/ThemeShot.astro';
+import readModeLight from '../assets/light/read-mode.png';
+import readModeDark from '../assets/dark/read-mode.png';
+
+Read mode is the default view when you open a note from [Outline View](/features/outline-view), a clean, formatted rendering of a heading's subtree, built for reading rather than editing.
+
+<ThemeShot
+  light={readModeLight}
+  dark={readModeDark}
+  alt='Read mode showing a note titled "Japan: Spring 2027" tagged trip, with a collapsed PROPERTIES drawer, a TODO item "Book Kyoto ryokan", and a "Kyoto: Day 2" itinerary with a bullet list and day-part headings'
+  widths={[340, 680]}
+  sizes="340px"
+/>
+
+## What's rendered
+
+Bloom parses the note's org markup and renders it through a custom `AnnotatedString`-based renderer; there is no WebView involved. Supported inline styles:
+
+- **Bold**, *italic*, underline, `code`
+- Links (`[[target][description]]`)
+- Checklists (`- [ ]` / `- [-]` / `- [X]`)
+- Planning-date chips: SCHEDULED shown with a calendar icon, DEADLINE with a flag icon, and a violet `●` chip for each bare active `<date>` event on the heading, and a muted check chip for the CLOSED date of a done heading
+- Tag pills (wrapping onto more lines when there are many), TODO/keyword chip, and priority tag at the top
+- Collapsible drawers (`:LOGBOOK:`, `:PROPERTIES:`), preface, and `#+BEGIN_…` blocks: tap to expand. Quote and comment blocks wrap text; code, other blocks, drawers, and keyword sections scroll horizontally.
+
+## Right-to-left text
+
+Notes in Persian, Arabic, Hebrew and other right-to-left languages read naturally. Each line takes its direction from its first letter, so a Persian line sits on the right while an English line in the same note stays on the left. List items and headings follow their text too: a right-to-left item puts its bullet or checkbox on the right, and a right-to-left heading puts its TODO keyword and priority beside the title's first word. Tables whose first cell text is right-to-left run their columns from the right, and quote blocks align each line to its own direction. Source and example blocks always stay left-to-right.
+
+## Checklists
+
+Checklist boxes are interactive in Read mode:
+
+- **Tap** a box to toggle it done. An empty or in-progress box becomes `[X]`; a done box goes back to `[ ]`.
+- **Tap and hold** a box (with a short haptic buzz) to mark it in-progress `[-]`. Hold again to clear it back to `[ ]`.
+
+Toggling a box also refreshes its parent's statistics cookie (`[1/3]`, `[50%]`) and, when the parent is itself a checkbox, checks or unchecks it to match whether all its children are done. The file on disk is updated and synced on each change.
+
+## Following links
+
+Tap a `[[target][description]]` link to jump to what it points at:
+
+- A heading link (`[[id:...]]`, `[[#custom-id]]`, `[[*Heading]]`, `[[file:other.org::*Heading]]`) opens that heading in Read mode.
+- A whole-file link opens that file's [Outline View](/features/outline-view). This includes an `[[id:...]]` link whose id matches a file-level `:ID:` (one in the property drawer above the first heading), not a heading.
+- An external link (`https:`, `mailto:`, `tel:`, ...) is handed to the system.
+- A [Denote](https://protesilaos.com/emacs/denote) link (`[[denote:20240101T120000]]`) opens the outline of the file whose name carries that identifier, wherever it is in the vault. Add `::*Heading` or `::#custom-id` to open a heading inside it.
+
+Id and custom-id links resolve across the whole vault from the rebuildable index, so they keep working after the target file is renamed or moved. If nothing matches, Bloom shows a brief "Couldn't find" message instead of navigating.
+
+## Breadcrumbs
+
+Above the title, a breadcrumb trail (`Notebooks › tasks › Finish Q3 roadmap deck`) shows the notebook and heading path. Every segment is tappable:
+
+- **Notebooks** goes straight back to the Notebooks screen, however deep you are, skipping everything in between. If the note has unsaved changes, you're asked to save or discard first, the same as with Back.
+- The **notebook name** opens Outline View for the whole file.
+- A **parent heading** opens Outline View narrowed to that heading.
+
+## Top bar
+
+- **← Back**: returns to Outline View
+- **Read / Edit** segmented toggle: switches instantly between Read and Edit mode with no navigation transition or backstack entry
+
+A floating **☰** button at the bottom-right opens the [Metadata bottom sheet](/features/metadata-sheet).
+
+## The whole file as one note
+
+Read mode normally shows one heading and its subtree. The Outline's **View file** (and, for an org-roam file with the "Open roam files directly in read mode" setting on, opening a small notebook at all) shows the entire file instead: the preface, the intro and every heading in one scroll, rendered exactly like a note, with headings foldable and the same Read/Edit toggle. The header shows the file name as a breadcrumb, led by **Notebooks** like the notebook/heading trail above. Tap the file name for the outline, or **Notebooks** to go home, and there is no ☰ button, since its actions belong to a single heading. A file nested two or more folders deep shows each folder's first letter only (`work/ideas/app.org` → `w/i/app.org`), and a long name wraps onto a second line rather than getting cut off. Edit mode there is the whole file in one editor, with the same wrapping, folder-compacted file name below the top bar. Switching back to Read, with the toggle or Back, never saves: Read shows your unsaved text until you tap the green save icon, and leaving the file asks whether to save or discard. For an org-roam file, the Backlinks bar (see [Settings](/features/settings-overview#roam-features-experimental)) shows at the bottom of both. See [Outline View](/features/outline-view#viewing-the-whole-file) for the line limit that keeps this off for very large files.
+
+## Favoriting
+
+Tap the star in the metadata area (or use the swipe action from Outline View) to favorite a note. Favorited notes appear in the navigation drawer for one-tap access.
+
+If the heading has no `ID` or `CUSTOM_ID` yet, favoriting adds an `ID` property so the favorite keeps pointing at the right heading after edits move it.
+
+Favorites also follow their file. Renaming or moving a notebook, or renaming the folder it sits in, updates its favorites right away. If the file is renamed or moved outside Bloom (in Emacs, say, then synced), the favorite finds its heading again by `ID` after the next sync.
+
+## Related
+
+- [Notes Behavior → Font size](/features/notes-behavior#font-size): scale the rendered note (Small / Medium / Large) without touching the rest of the app
+- [Edit Mode](/features/edit-mode): the raw-text editing counterpart, one tap away
+- [Metadata Sheet](/features/metadata-sheet): state, priority, tags, and scheduling from the ☰ button
+- [Outline View](/features/outline-view): where you arrive from

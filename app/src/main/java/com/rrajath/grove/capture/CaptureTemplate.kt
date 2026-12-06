@@ -1,0 +1,246 @@
+package com.rrajath.grove.capture
+
+import android.content.Context
+import com.rrajath.grove.R
+import com.rrajath.grove.ui.util.UiText
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+
+/** Where a capture template inserts its entry (PRD §7.4). */
+@Serializable
+sealed class TargetLocation {
+    @Serializable
+    @SerialName("top")
+    data object TopOfFile : TargetLocation()
+
+    @Serializable
+    @SerialName("bottom")
+    data object BottomOfFile : TargetLocation()
+
+    /**
+     * Insert as child of a heading, found by [id] first (robust to renames),
+     * then by outline [path] (titles, outermost first, like org's `file+olp`),
+     * then by exact [title]. [id] matches a heading's `:ID:` first, then its
+     * `:CUSTOM_ID:`. [customId] is the legacy field older templates saved;
+     * it's still honored (via [headingKey]) but the editor now writes [id].
+     * [title] is likewise only written by older editors; the heading picker
+     * writes [path] (plus [id] when the heading has one).
+     * [appendLast] = insert after the last existing child.
+     */
+    @Serializable
+    @SerialName("under_heading")
+    data class UnderHeading(
+        val title: String? = null,
+        val customId: String? = null,
+        val appendLast: Boolean = true,
+        val id: String? = null,
+        val path: List<String> = emptyList(),
+    ) : TargetLocation() {
+        /** The id to resolve the heading by: [id], else the legacy [customId]. */
+        val headingKey: String? get() = id ?: customId
+
+        /** The heading's name for labels: its title, else `#id`; null when nothing is set. */
+        val headingLabel: String? get() = path.lastOrNull() ?: title ?: headingKey?.let { "#$it" }
+    }
+
+    /**
+     * A date tree (Year → Month → Day by default; see [DatetreeType]), with the
+     * entry under its last node. The tree sits at the file's top level, or
+     * inside the heading found by [id] then [path] (org's `file+olp+datetree`).
+     * Keeps the serial name of the old "Datetree (datetime)" location so
+     * existing templates and older builds read it unchanged; the retired
+     * "datetree_date" location is migrated in [TemplateSerializer.decode].
+     */
+    @Serializable
+    @SerialName("datetree_datetime")
+    data class Datetree(
+        val id: String? = null,
+        val path: List<String> = emptyList(),
+        val treeType: DatetreeType = DatetreeType.DAY,
+    ) : TargetLocation() {
+        /** True when the tree goes inside a heading rather than at the top level. */
+        val hasHeading: Boolean get() = id != null || path.isNotEmpty()
+    }
+
+    val isDatetree: Boolean get() = this is Datetree
+
+    /** Short "where it goes" label for template lists, e.g. "under Projects". */
+    fun describe(): UiText = when (this) {
+        is TopOfFile -> UiText.res(R.string.capture_location_top)
+        is BottomOfFile -> UiText.res(R.string.capture_location_bottom)
+        is UnderHeading -> headingLabel?.let { UiText.res(R.string.capture_location_under, it) }
+            ?: UiText.res(R.string.capture_location_under_heading)
+        is Datetree -> path.lastOrNull()?.let { UiText.res(R.string.capture_location_datetree_in, it) }
+            ?: UiText.res(R.string.capture_location_datetree)
+    }
+}
+
+/** How a [TargetLocation.Datetree] groups entries: org's `:tree-type`. */
+@Serializable
+enum class DatetreeType {
+    /** Year → Month → Day (org's default). */
+    @SerialName("day") DAY,
+    /** Year → ISO week → Day. */
+    @SerialName("week") WEEK,
+    /** Year → Month. */
+    @SerialName("month") MONTH,
+}
+
+/** Dash-separated form of a template name for its bloom://capture/{slug} deep link. */
+fun templateSlug(name: String): String =
+    name.trim().lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+
+/** What a capture template produces: an insert into an existing file, or a Roam node. */
+@Serializable
+enum class TemplateKind { PLAIN, ROAM_NODE }
+
+@Serializable
+data class CaptureTemplate(
+    val id: String,
+    val name: String,
+    /**
+     * Monogram palette key ("green", "blue", …) for the template's icon tile; null
+     * derives one from the id. The glyph itself is the first letter of [name].
+     */
+    val color: String? = null,
+    val targetFile: String,
+    val location: TargetLocation,
+    val template: String,
+    val kind: TemplateKind = TemplateKind.PLAIN,
+    /** Vault-relative directory for a Roam node's computed filename; "" = vault root. */
+    val roamDirectory: String = "",
+    /** Stem-only pattern (no `.org`) for a Roam node's computed filename. */
+    val filenamePattern: String = "%<%Y%m%d%H%M%S>-%(slug)",
+    /**
+     * Expanded as a new file's contents on the first capture to a resolved filename.
+     * The file-level `:ID:` drawer is added automatically ([RoamFileId]), not written here.
+     */
+    val newFileTemplate: String = "#+title: %?",
+)
+
+/**
+ * How many vault-unique org IDs one capture with this template needs: one per
+ * `%id` / `%(id)` in the body it expands, and always at least one for a Roam node
+ * (its file `:ID:`). Zero means the capture editor can open without querying the
+ * index for IDs.
+ */
+fun CaptureTemplate.captureIdCount(): Int =
+    if (kind == TemplateKind.ROAM_NODE) maxOf(1, PlaceholderExpander.idCount(newFileTemplate))
+    else PlaceholderExpander.idCount(template)
+
+object TemplateSerializer {
+    private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
+
+    fun encode(templates: List<CaptureTemplate>): String =
+        json.encodeToString(TemplateListSurrogate(templates))
+
+    fun decode(text: String): List<CaptureTemplate> =
+        runCatching {
+            json.decodeFromJsonElement<TemplateListSurrogate>(migrate(json.parseToJsonElement(text))).templates
+        }.getOrDefault(emptyList())
+
+    /** The bare template array, for the settings backup file (see [com.rrajath.grove.settings.SettingsExport]). */
+    fun toJsonArray(templates: List<CaptureTemplate>): JsonArray =
+        json.encodeToJsonElement(TemplateListSurrogate(templates)).jsonObject.getValue("templates").jsonArray
+
+    /**
+     * Inverse of [toJsonArray], running the same legacy migrations as [decode]. Unlike
+     * [decode] it throws on a malformed array, so a bad backup is rejected instead of
+     * silently importing as no templates.
+     */
+    fun fromJsonArray(array: JsonArray): List<CaptureTemplate> =
+        json.decodeFromJsonElement<TemplateListSurrogate>(migrate(JsonObject(mapOf("templates" to array)))).templates
+
+    /**
+     * Rewrites templates saved with the retired "Datetree (date)" location
+     * (`datetree_date`) to [TargetLocation.Datetree]. That location expanded
+     * `%T`/`%U` without a time, so their bodies swap to `%t`/`%u` to keep
+     * every capture identical. Must run before decoding: an unknown location
+     * type would fail the whole list, and decode falls back to no templates.
+     */
+    private fun migrate(root: JsonElement): JsonElement {
+        val obj = root as? JsonObject ?: return root
+        val templates = obj["templates"] as? JsonArray ?: return root
+        val migrated = templates.map { t ->
+            val template = t as? JsonObject ?: return@map t
+            val location = template["location"] as? JsonObject ?: return@map t
+            if ((location["type"] as? JsonPrimitive)?.contentOrNull != LEGACY_DATETREE_DATE) return@map t
+            JsonObject(
+                template.mapValues { (key, value) ->
+                    when (key) {
+                        "location" -> JsonObject(location + ("type" to JsonPrimitive(DATETREE_SERIAL_NAME)))
+                        "template", "newFileTemplate" ->
+                            (value as? JsonPrimitive)?.contentOrNull
+                                ?.let { JsonPrimitive(PlaceholderExpander.dateOnlyStamps(it)) }
+                                ?: value
+                        else -> value
+                    }
+                }
+            )
+        }
+        return JsonObject(obj + ("templates" to JsonArray(migrated)))
+    }
+
+    private const val LEGACY_DATETREE_DATE = "datetree_date"
+    private const val DATETREE_SERIAL_NAME = "datetree_datetime"
+
+    @Serializable
+    private data class TemplateListSurrogate(val templates: List<CaptureTemplate>)
+}
+
+/**
+ * Built-in defaults (PRD §7.5); editable/deletable like any other template.
+ * [all] carries the English names; the app shows [localized], which names them in the
+ * UI language until the first save writes the list (with those names) to disk.
+ */
+object DefaultTemplates {
+    // i18n-begin: English fallback names; localized() is what users see
+    val all: List<CaptureTemplate> = listOf(
+        CaptureTemplate(
+            id = "builtin-journal",
+            name = "Journal Entry",
+            targetFile = "journal.org",
+            location = TargetLocation.Datetree(),
+            // First line of the entry is its heading; the cursor lands right
+            // after the stamp, on the heading, ready for input.
+            template = "%U %cursor",
+        ),
+        CaptureTemplate(
+            id = "builtin-quick-note",
+            name = "Quick Note",
+            targetFile = "inbox.org",
+            location = TargetLocation.BottomOfFile,
+            // Bare heading marker; the cursor lands right after it so the
+            // heading text is the first thing typed.
+            template = "* %cursor",
+        ),
+        CaptureTemplate(
+            id = "builtin-todo",
+            name = "TODO",
+            targetFile = "tasks.org",
+            location = TargetLocation.BottomOfFile,
+            template = "* TODO %^{Title}\n%cursor",
+        ),
+    )
+    // i18n-end
+
+    private val NAME_RES = mapOf(
+        "builtin-journal" to R.string.capture_default_journal,
+        "builtin-quick-note" to R.string.capture_default_quick_note,
+    )
+
+    /** [all] with names in [context]'s language. The TODO template keeps its keyword name. */
+    fun localized(context: Context): List<CaptureTemplate> =
+        all.map { t -> NAME_RES[t.id]?.let { t.copy(name = context.getString(it)) } ?: t }
+}

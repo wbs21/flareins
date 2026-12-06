@@ -1,0 +1,148 @@
+# Journey 7: auto-archive a task the moment it's marked done.
+#
+# Seeded vault -> Settings > Notes -> turn on "Auto-archive done items?" -> set
+# the archive location to reading-list.org (top level) -> open projects.org ->
+# swipe a TODO row to State -> DONE -> the row disappears from projects.org and
+# the undo snack confirms the refile -> reading-list.org now contains it.
+#
+# UNVERIFIED ON-DEVICE: this flow was written from source (AutoArchive.kt,
+# SettingsNotesScreen.kt, RefileSheet.kt, StatePickerSheet.kt, OutlineScreen.kt)
+# but has not yet been run against a real emulator/device the way flows 02-05
+# were. The element-anchored `swipe` step is confirmed working (see flow 08).
+#
+# Fixed 2026-09-15: a freshly opened outline starts fully collapsed, so
+# "Tag the release" (nested under "Ship v2 release") needs that parent
+# expanded first; and notebook rows on the Notebooks screen now show the
+# full filename (reading-list.org), not the bare name RefileSheet uses.
+appId: ${APP_ID || 'com.rrajath.grove.debug'}
+tags:
+  - e2e
+---
+- runFlow: ../subflows/launch-seeded.yaml
+
+# Notebooks -> drawer -> Settings -> Notes.
+- tapOn:
+    text: "☰"
+- extendedWaitUntil:
+    visible:
+      text: "Settings"
+    timeout: 10000
+- tapOn:
+    text: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Notes"
+    direction: DOWN
+- tapOn:
+    text: "Notes"
+
+# Turn on auto-archive; this reveals the "Archive location" row.
+- scrollUntilVisible:
+    element:
+      text: 'Auto-archive done items\?'
+    direction: DOWN
+- tapOn:
+    text: 'Auto-archive done items\?'
+- scrollUntilVisible:
+    element:
+      text: "Archive location"
+    direction: DOWN
+- tapOn:
+    text: "Archive location"
+
+# "Set archive location" picker (a repurposed RefileSheet) -> filter via the
+# search field (always visible above any soft keyboard on both API 24 and API 36,
+# avoiding hideKeyboard which sends BACK and dismisses the sheet when no keyboard
+# is open) -> pick Inbox at its top level.
+- extendedWaitUntil:
+    visible:
+      text: "Set archive location"
+    timeout: 5000
+- tapOn:
+    text: "Search files and headings"
+- inputText: "inbo"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: "Inbox"
+    timeout: 5000
+- tapOn:
+    text: "Inbox"
+- extendedWaitUntil:
+    visible:
+      text: ".*inbox ›.*"
+    timeout: 5000
+- tapOn:
+    text: "Set as archive location"
+- extendedWaitUntil:
+    notVisible:
+      text: "Set archive location"
+    timeout: 5000
+
+# Back out of Settings to the Notebooks screen, then into projects.org.
+# Tap the top-bar back arrow instead of hardware back so an auto-focused field
+# on API 24 cannot swallow the first back press to close the keyboard.
+- tapOn:
+    text: "←"
+- extendedWaitUntil:
+    visible:
+      text: "Settings"
+    timeout: 5000
+- tapOn:
+    text: "←"
+- runFlow: ../subflows/open-outline-projects.yaml
+
+# Mark "Tag the release" (a leaf TODO, no children) as DONE via the outline's
+# right-swipe panel (State / Schedule / Note / Fav). A freshly opened outline
+# starts fully collapsed, and "Tag the release" is nested under the top-level
+# "Ship v2 release", so expand that first (index 0, the first foldable
+# top-level heading).
+- extendedWaitUntil:
+    visible:
+      text: "Ship v2 release"
+    timeout: 10000
+- tapOn:
+    id: "outline_toggle"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      text: "Tag the release"
+    timeout: 10000
+- swipe:
+    direction: RIGHT
+    from:
+      text: "Tag the release"
+- tapOn:
+    text: "State"
+- extendedWaitUntil:
+    visible:
+      text: "DONE"
+    timeout: 5000
+- tapOn:
+    text: "DONE"
+
+# Auto-archive fires: the undo snack names the destination, and the row leaves
+# this outline.
+- extendedWaitUntil:
+    visible:
+      text: "Marked done. Refiled to inbox"
+    timeout: 8000
+- assertNotVisible:
+    text: "Tag the release"
+
+# Confirm it landed in reading-list.org.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "notebooks_capture"
+    timeout: 10000
+- tapOn:
+    text: "inbox.org"
+- extendedWaitUntil:
+    visible:
+      id: "outline_list"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      text: "Tag the release"
+    timeout: 15000

@@ -1,0 +1,71 @@
+# Journey 2: capture a note through a template and confirm it persisted.
+#
+# Seeded vault -> dock "+ Capture" -> pick the "Quick Note" template (appends
+# "* <text>" to the bottom of inbox.org) -> type a heading -> Save -> the editor
+# closes -> the new heading is findable in Search -> after a relaunch it is
+# in inbox.org's Outline (read from the file).
+appId: ${APP_ID || 'com.rrajath.grove.debug'}
+tags:
+  - e2e
+  - smoke
+---
+- runFlow: ../subflows/launch-seeded.yaml
+
+- tapOn:
+    id: "notebooks_capture"
+# With >1 template the picker sheet shows; "Quick Note" is the simplest target
+# (no datetree, no %^{prompt}). A single-template vault would skip straight to
+# the editor, so the tap is optional.
+- tapOn:
+    text: "Quick Note"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "capture_body_field"
+    timeout: 10000
+# A fixed string is fine: every run starts from a freshly re-seeded vault
+# (clearState + grove_test_seed), so nothing from a prior run lingers.
+- tapOn:
+    id: "capture_body_field"
+- inputText: "Maestro capture note"
+# Drop the IME so the Save button isn't behind it and a later `back` navigates
+# the screen instead of first dismissing the keyboard.
+- hideKeyboard
+- tapOn:
+    id: "capture_save"
+
+# Editor dismisses on save.
+- extendedWaitUntil:
+    notVisible:
+      id: "capture_body_field"
+    timeout: 10000
+
+# The captured heading is now in the index. The index is updated from the
+# captured text in memory, so this alone does not prove the file was written.
+- runFlow: ../subflows/open-search.yaml
+- tapOn:
+    id: "search_field"
+- inputText: "Maestro capture"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: ".*Maestro capture.*"
+    timeout: 15000
+
+# Prove it reached the file: kill the process (drops the Vault's in-memory
+# cache), relaunch on the same vault without reseeding, and open inbox.org's
+# Outline, which parses the file from disk. A release build whose R8 rules
+# strip the write fails here even though Search above passed.
+- stopApp
+- runFlow: ../subflows/launch-direct-vault.yaml
+- tapOn:
+    text: "inbox.org"
+- extendedWaitUntil:
+    visible:
+      id: "outline_list"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: ".*Maestro capture note.*"
+    direction: DOWN
+    timeout: 15000

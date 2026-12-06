@@ -1,0 +1,58 @@
+---
+title: Planning Dates
+description: "The unified SCHEDULED / DEADLINE / ACTIVE editor: tabbed date entry, shorthand text, a calendar with drag-to-range, repeaters, and a live org-syntax preview."
+---
+
+Planning Dates is Bloom's full-screen editor for a heading's dates: its SCHEDULED and DEADLINE planning timestamps and its bare active `<date>` event timestamps. It opens from the Dates pill in the [Metadata Sheet](/features/metadata-sheet), from Outline View's Schedule swipe action, from Search's swipe action, and from reminder notifications' Reschedule action.
+
+![Planning Dates screen showing a shorthand entry field, quick-token chips, a month calendar, preset buttons, Time/Repeat toggles, and an org-syntax preview footer](../assets/planning-dates.png)
+
+## Three tabs, one calendar
+
+A segmented control picks which kind the one calendar is editing:
+
+- **SCHEDULED** (`◷`, blue): the day you plan to act. Holds one day.
+- **DEADLINE** (`⚑`, red): the day it is due. Holds one day.
+- **ACTIVE** (`●`, violet): a plain `<date>` event on the heading. Holds any number of separate event timestamps, plus one date range. Events show on the [Agenda](/features/agenda) on their exact day and never go overdue.
+
+Tapping a day on SCHEDULED or DEADLINE sets that date; tapping it again clears it; tapping a different day moves it. On ACTIVE, each tap toggles a separate event on or off, and a **long-press and drag** sweeps a range (`<2026-09-15 Tue>--<2026-09-18 Fri>` on disk), shown on the calendar as one connected pill. A live `MMM d → MMM d` pill appears by the month header while you drag.
+
+Dates this heading already has on the two tabs you are not editing stay on the calendar as an outlined cell in that kind's colour (blue scheduled, red deadline, violet active), so nothing you set this session disappears when you switch tabs. Days that *other* notes have something on show a small dot (violet), as does today. There is no month swipe: the `‹` / `›` arrows are the only way to change months.
+
+The calendar's first column follows Settings → Agenda → Start of week: System default (your device's region), Sunday or Monday. It only changes the layout; repeaters, week datetrees and "next week" are unaffected.
+
+## Shorthand entry
+
+The text field at the top accepts compact shorthand instead of tapping the calendar:
+
+- `s:` targets SCHEDULED, `d:` targets DEADLINE, `a:` targets ACTIVE (it defaults to the current tab)
+- Relative tokens like `+2w`, `++1w`, `fri`, `aug 3`, `10-11am`: tapping a quick-token chip inserts it
+- **Set** applies the parsed value immediately
+
+## Presets
+
+One-tap presets for the most common targets: **Today**, **Tomorrow**, **This weekend**, **Next week**, each labeled with the resolved date. They show on every tab, including before a date is set: with nothing set they appear under the calendar hint, and once a date exists they sit below it in the stamp editor.
+
+## Time and Repeat
+
+- **Time** toggle switches between all-day and a specific time range. A timed active timestamp fires its own [reminder](/features/reminders); a date-only one is folded into the daily digest.
+- **Repeat** toggle exposes the org repeater cookie editor (`+1w`, `++1m`, `.+3d`) for recurring SCHEDULED / DEADLINE tasks. When you mark a recurring task done in [Read Mode](/features/read-mode), the date that moved to its next occurrence briefly flashes so you can see it changed.
+
+## Delay and Warn before
+
+The SCHEDULED tab has a **Delay** toggle and the DEADLINE tab a **Warn before** toggle; each edits that stamp's org cookie. Turn it on, then use the stepper and the **h / d / w / m / y** control to set the amount and unit.
+
+- **Delay** (`SCHEDULED: <… -2d>`) holds a scheduled task back: it stays off the Agenda until the delay passes, and its [reminder](/features/reminders) fires that much later. On a repeating date, **Only the first occurrence** writes a double-dash cookie (`--2d`) that delays just the date written in the file, not later repeats.
+- **Warn before** (`DEADLINE: <… -3d>`) sends a "Deadline in 3 days" reminder that far ahead, and a warning of a day or more also lists the deadline under the Agenda's Due soon from then.
+
+The ACTIVE tab has neither: org ignores these cookies on plain timestamps.
+
+## Preview footer
+
+A raw org-syntax preview sits above the action button, so you see exactly what will be written before committing. **Confirm** applies all three kinds at once; the ACTIVE line is written as the heading's first body line.
+
+## Related
+
+- [Metadata Sheet](/features/metadata-sheet): where the pill that opens this screen lives
+- [Agenda](/features/agenda): how SCHEDULED, DEADLINE, and event dates surface in the daily view
+- [Reminders](/features/reminders): notifications fired from these dates, and rescheduling directly from a notification

@@ -1,0 +1,186 @@
+# FlareIns 实现清单
+
+基于已确认的 Bloom 原生 UI 交互稿。目标：**不改视觉体系，只简化操作逻辑**；任务与笔记彻底分离，LAN 同步只覆盖 `notes/`。
+
+---
+
+## 1. 已确认范围
+
+| 项 | 决定 |
+|---|---|
+| UI | Bloom 原生：`GroveTopBar`、`SegmentedControl`、`AgendaScreen`、列表行、底部弹层、20 套主题、IBM Plex |
+| 任务 | 本地 `.org`，只扫描 `tasks/`；议程、提醒、完成、日期、归档 |
+| 笔记 | Obsidian 兼容 `.md` + frontmatter，只扫描 `notes/` |
+| 同步 | 采用 FlareIns-and 的 LAN 方案，仅同步 `notes/`；`tasks/` 永不进入 manifest |
+| 导航 | 顶部「任务 / 笔记」，启动落在任务议程 |
+| 一键触达 | 添加任务、新建笔记、打开笔记、切模块、搜索、设置均 1 次点击 |
+| 旧 UI | 先隐藏入口，稳定后删除代码 |
+
+---
+
+## 2. 技术基线
+
+- 以 Bloom `:app` 为底座。
+- 引入 FlareIns-and 的 `:notes-engine`（Markdown / frontmatter / 双链 / 索引）。
+- 引入 FlareIns-and 的 LAN 同步实现，限定 notes 根。
+- 任务继续用 Bloom `org/` 引擎。
+- 两份数据根：
+
+```
+filesDir/flareins/vault/
+├── tasks/        ← Bloom Vault + JvmFileStore
+└── notes/        ← FlareIns notes Engine
+```
+
+任务 vault 根直接指向 `tasks/`，因此 Bloom 现有 `Vault`、`OrgDocument`、`AgendaBuckets`、`Reminders` 看到的只有任务文件。
+
+---
+
+## 3. 模块与依赖
+
+```
+:app
+├── 任务：Bloom org / vault / data / reminders / agenda（现有）
+├── 笔记 UI：notes list / reader / editor（新增，使用 Bloom 组件）
+├── 同步 UI：notes sync / conflicts（新增，Bloom 样式）
+├── :notes-engine   ← 从 FlareIns-and 复制
+└── :notes-sync     ← 从 FlareIns-and 复制（仅 notes）
+```
+
+依赖约束：
+
+- `:notes-engine` 不依赖 `:app`。
+- `:notes-sync` 依赖 `:notes-engine`，不依赖任务包。
+- 任务包不 import notes 包；notes 包不 import `com.rrajath.grove.org` / `ui/agenda`。
+- 加一个架构单测扫描 import，防止跨界。
+
+---
+
+## 4. 第一批（P1）：骨架 + 分库 + 顶部导航
+
+### 4.1 文件级改动
+
+| 文件 | 改动 |
+|---|---|
+| `settings.gradle.kts` | 增加 `include(":notes-engine")` |
+| `app/build.gradle.kts` | 增加 `implementation(project(":notes-engine"))` |
+| `notes-engine/` | 从 FlareIns-and `engine/` 复制，改包名/构建脚本 |
+| `GroveApplication.kt` | 任务 `fileStore` 改为 `JvmFileStore(File(filesDir, "flareins/vault/tasks"))`；新增 notes engine 容器 |
+| `ui/nav/Routes.kt` | 新增 `HOME` / `NOTES` 路由；保留旧路由但不再作为入口 |
+| `ui/GroveApp.kt` | `startDestination` 改为 `HOME`；`HOME` 内切换任务/笔记 |
+| `ui/flareins/HomeScreen.kt` | 新增：`GroveTopBar` + `SegmentedControl` + 两个 tab |
+| `ui/agenda/AgendaScreen.kt` | 增加 `embedded`/`topBar = false` 参数，嵌入 HOME 任务 tab |
+| `ui/flareins/notes/NotesListScreen.kt` | 新增：扁平列表占位，先接 notes engine |
+| `settings/SettingsRepository.kt` | 增加 notes 根/同步设置；暂不改旧字段 |
+| `sync/SyncManager.kt` | 任务侧禁用周期同步，仅保留本地 reindex |
+
+### 4.2 验收
+
+- 启动直接进入任务议程。
+- 顶部切换任务/笔记，1 次点击。
+- 任务只读写 `tasks/`，不遍历 `notes/`。
+- 旧 Notebooks/Outline 入口不可达。
+- `./gradlew :app:compileDebugKotlin` 通过。
+- 新增隔离测试：任务 store 访问路径不包含 `notes/`；notes engine 不访问 `tasks/`。
+
+---
+
+## 5. 第二批（P2）：任务一步化
+
+| 能力 | 实现 |
+|---|---|
+| 底部输入 | `TaskComposer`，固定在任务 tab 底部 |
+| 回车保存 | `* TODO <text>` 追加到 `tasks/inbox.org`（不存在则创建） |
+| 日期可选 | 点日历按钮，给新任务加 `SCHEDULED`；不弹全屏 |
+| 完成任务 | 复用 `OrgMutations.markDone`；重复任务推进 |
+| 详情弹层 | 复用 Bloom 底部弹层与 chip 样式；标题、日期、优先级、标签、备注 |
+| 提醒 | 复用 `Reminders`；保存后重新调度 |
+| 归档 | 手动 + 可选自动；目标 `tasks/archive.org` |
+
+验收：
+
+- 添加任务 1 次点击 + 回车。
+- 完成任务 1 次点击。
+- 任务文件仍是合法 Org，Emacs 可读。
+
+---
+
+## 6. 第三批（P3）：笔记核心
+
+| 界面 | 实现 |
+|---|---|
+| 笔记列表 | `LazyColumn` + Bloom 列表行；今天/昨天/本周/更早分组；顶部筛选 |
+| 阅读 | Bloom `GroveTopBar` + `ReadEditToggle`；内容用 Markdown 渲染 |
+| 编辑 | Bloom 编辑器外壳：顶栏、工具栏、自动保存、行号、当前行高亮 |
+| 新建 | `＋` 直接进编辑器；默认 `notes/` 根；frontmatter 写 `title` + `created` |
+| 属性 | frontmatter 折叠面板；未知字段原样保留 |
+| 双链 | 解析 `[[...]]`、`![[...]]`；阅读页可点击 |
+| 标签 | frontmatter + inline `#tag`；列表筛选 |
+
+实现要点：
+
+- 复用 FlareIns-and `Engine` 的 Markdown/frontmatter/索引/关系 API。
+- 不把 `DocumentViewModel` 改造成通用模型；新建 `NotesViewModel`。
+- UI 只用 Bloom 组件，不引入 FlareIns-and 的 Material3 默认页面。
+
+验收：
+
+- 新建/编辑/阅读 1 次点击可达。
+- Obsidian 打开文件内容不变；frontmatter 字节级保留。
+- 外部改动后列表与打开的笔记能重载。
+
+---
+
+## 7. 第四批（P4）：仅笔记 LAN 同步
+
+| 项 | 实现 |
+|---|---|
+| 协议 | 复制 FlareIns-and `lan/`：mDNS/UDP、HKDF、AES-GCM、pair-key、capability |
+| 冲突 | 向量时钟 + 墓碑 + `.json` 冲突副本 + 恢复/历史 |
+| 范围 | 同步根 = `notes/`；manifest 只含 `.md` + `attachments/` |
+| 设置 | 「笔记同步」页：设备、连接码、自动/后台、附件、冲突 |
+| 状态 | 笔记 tab 顶部同步图标；任务 tab 无同步 UI |
+| 后台 | WorkManager 周期任务，默认关闭 |
+
+验收：
+
+- 两个 FlareIns 设备或 Obsidian Companion 可双向同步 notes。
+- 同步日志/清单中不出现 `tasks/`。
+- 删除/批量删除保护、冲突保留、恢复可用。
+
+---
+
+## 8. 第五批（P5）：清理
+
+- 移除旧入口：Notebooks、Outline、Capture Picker、Dailies、Clocking、Roam、附件管理、同步日志、What's New。
+- 精简设置页。
+- 删除不再使用的路由、ViewModel、Drawer、字符串。
+- 保留 Bloom 主题、字体、组件、提醒、Widget（仅今日任务）。
+- 全量单测 + 手工回归 + Roborazzi 快照对比。
+
+---
+
+## 9. 测试清单
+
+| 类型 | 内容 |
+|---|---|
+| 隔离 | 任务 store 不访问 notes；notes engine 不访问 tasks；源码 import 架构测试 |
+| 任务 | 快速添加写入 inbox.org；议程只含 tasks；提醒调度；完成/重复/归档 |
+| 笔记 | frontmatter 往返；标题解析；双链/反链；标签；外部改动重载 |
+| 同步 | manifest 仅 notes；冲突/墓碑；任务目录不出现 |
+| UI | 一键路径：启动→任务；添加任务；新建笔记；打开笔记；切模块；搜索；设置 |
+| 回归 | `:app:compileDebugKotlin`、`:app:testDebugUnitTest`、notes engine 测试 |
+
+---
+
+## 10. 开工前还需确认
+
+| # | 决策 | 推荐 |
+|---|---|---|
+| 1 | 存储位置 | 应用私有目录（`filesDir/flareins/vault`），同步零适配；任务通过导出备份 |
+| 2 | applicationId | `com.flareins.app`；Kotlin 包名暂保留 `com.rrajath.grove`，后置机械重命名 |
+| 3 | 旧 UI 处理 | P1 先隐藏入口，P5 再删除代码 |
+| 4 | 笔记引擎来源 | 直接复制 FlareIns-and `:engine`，不重写 |
+| 5 | 同步引擎来源 | 直接复制 FlareIns-and `lan/`，限定 notes 根 |
+
+确认后从 **P1** 开始，第一批只做“骨架 + 分库 + 顶部导航”，保持可编译、可回滚。
