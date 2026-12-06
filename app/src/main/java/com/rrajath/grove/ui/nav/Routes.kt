@@ -29,6 +29,12 @@ object Routes {
      *  [revealLine] is a 0-based body line index to scroll to and briefly highlight (Search text match). */
     const val NOTE = "note/{noteId}?mode={mode}&isNew={isNew}&clockIn={clockIn}&revealLine={revealLine}"
     /**
+     * Obsidian Markdown note. [path] is vault-relative under notes/ and
+     * URL-encoded; mode is `read` or `edit`. Kept separate from [NOTE], which
+     * addresses Bloom's Org task documents.
+     */
+    const val MD_NOTE = "md/{path}?mode={mode}"
+    /**
      * The whole `.org` file as one note: preface, intro and every heading in one
      * Read scroll, or the entire buffer in one editor. Gated on the file's line
      * count (`WHOLE_FILE_LINE_LIMIT`) so a huge file can't freeze the editor.
@@ -130,6 +136,9 @@ object Routes {
     ) = "note/${encode(noteId)}?mode=$mode&isNew=$isNew" +
         (if (clockIn) "&clockIn=true" else "") +
         (revealLine?.let { "&revealLine=$it" } ?: "")
+    fun mdNote(path: String, edit: Boolean = false) =
+        // i18n: navigation route, never translate
+        "md/${encode(path)}?mode=${if (edit) "edit" else "read"}"
     fun file(fileName: String, mode: String = "read") = "file/${encode(fileName)}?mode=$mode"
     fun preface(fileName: String) = "preface/${encode(fileName)}"
     fun drawer(fileName: String, kind: String, noteId: String? = null) =

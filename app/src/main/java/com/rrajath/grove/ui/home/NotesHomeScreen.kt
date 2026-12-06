@@ -2,6 +2,7 @@ package com.rrajath.grove.ui.home
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +56,9 @@ import kotlinx.coroutines.withContext
 @Composable
 fun NotesHomeScreen(
     engine: () -> Engine,
+    onOpenNote: (String) -> Unit,
+    onEditNote: (String) -> Unit,
+    onNewNote: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.grove
@@ -80,16 +88,37 @@ fun NotesHomeScreen(
             notes.isEmpty() -> EmptyNotes()
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 items(notes, key = { it.path }) { note ->
-                    NoteRow(note)
+                    NoteRow(
+                        note,
+                        onClick = { onOpenNote(note.path) },
+                        onEdit = { onEditNote(note.path) },
+                    )
                     Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
                 }
             }
+        }
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 18.dp, bottom = 24.dp)
+                .size(56.dp)
+                .clip(RoundedCornerShape(19.dp))
+                .background(c.accent)
+                .clickable(onClick = onNewNote),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.note_new),
+                tint = c.accentInk,
+                modifier = Modifier.size(24.dp),
+            )
         }
     }
 }
 
 @Composable
-private fun NoteRow(note: NoteSummary) {
+private fun NoteRow(note: NoteSummary, onClick: () -> Unit, onEdit: () -> Unit) {
     val c = MaterialTheme.grove
     val title = note.title?.takeIf { it.isNotBlank() }
         ?: note.path.substringAfterLast('/').removeSuffix(".md")
@@ -111,58 +140,72 @@ private fun NoteRow(note: NoteSummary) {
             .joinToString("\n")
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(
-            title,
-            fontFamily = PlexSans,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.5.sp,
-            color = c.ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (preview.isNotBlank()) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 13.dp, end = 6.dp)) {
             Text(
-                preview,
+                title,
                 fontFamily = PlexSans,
-                fontSize = 13.sp,
-                color = c.ink2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 3.dp),
-            )
-        }
-        Row(
-            Modifier.padding(top = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
-        ) {
-            Text(
-                note.path,
-                fontFamily = PlexMono,
-                fontSize = 10.sp,
-                color = c.ink3,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.5.sp,
+                color = c.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (note.tags.isNotEmpty()) {
+            if (preview.isNotBlank()) {
                 Text(
-                    "#${note.tags.first()}",
+                    preview,
                     fontFamily = PlexSans,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 10.sp,
-                    color = c.accent,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(c.accentSoft)
-                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                    fontSize = 13.sp,
+                    color = c.ink2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 3.dp),
                 )
             }
-            Spacer(Modifier.weight(1f))
-            if (updated.isNotEmpty()) {
-                Text(updated, fontFamily = PlexMono, fontSize = 10.sp, color = c.ink3)
+            Row(
+                Modifier.padding(top = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                Text(
+                    note.path,
+                    fontFamily = PlexMono,
+                    fontSize = 10.sp,
+                    color = c.ink3,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (note.tags.isNotEmpty()) {
+                    Text(
+                        "#${note.tags.first()}",
+                        fontFamily = PlexSans,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 10.sp,
+                        color = c.accent,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(c.accentSoft)
+                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (updated.isNotEmpty()) {
+                    Text(updated, fontFamily = PlexMono, fontSize = 10.sp, color = c.ink3)
+                }
             }
         }
+        Icon(
+            Icons.Outlined.Edit,
+            contentDescription = stringResource(R.string.note_edit),
+            tint = c.ink3,
+            modifier = Modifier
+                .padding(top = 12.dp, end = 12.dp)
+                .size(18.dp)
+                .clickable(onClick = onEdit),
+        )
     }
 }
 

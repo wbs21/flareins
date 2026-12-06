@@ -39,6 +39,9 @@ fun HomeScreen(
     notesEngine: () -> Engine,
     onOpenTask: (NoteRef) -> Unit,
     onAddTask: (text: String, scheduledToday: Boolean) -> Unit,
+    onOpenNote: (String) -> Unit,
+    onEditNote: (String) -> Unit,
+    onNewNote: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -89,7 +92,12 @@ fun HomeScreen(
                     onOpenNote = onOpenTask,
                     showBack = false,
                 )
-                else -> NotesHomeScreen(engine = notesEngine)
+                else -> NotesHomeScreen(
+                    engine = notesEngine,
+                    onOpenNote = onOpenNote,
+                    onEditNote = onEditNote,
+                    onNewNote = onNewNote,
+                )
             }
         }
         if (tab == 0) {

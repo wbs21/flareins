@@ -46,6 +46,9 @@ import com.rrajath.grove.icon.AppIconManager
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.ui.agenda.AgendaScreen
 import com.rrajath.grove.ui.home.HomeScreen
+import com.rrajath.grove.ui.notes.NoteEditorScreen
+import com.rrajath.grove.ui.notes.NoteReaderScreen
+import com.rrajath.grove.ui.notes.createNote
 import com.rrajath.grove.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.editor.EditNoteScreen
 import com.rrajath.grove.ui.editor.EditIntroScreen
@@ -119,7 +122,9 @@ import com.rrajath.grove.org.LocalDates
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.rrajath.grove.ui.nav.popToNotebooksHome
 
 @Composable
@@ -449,9 +454,40 @@ private fun GroveNavigation(
                         )
                     },
                     onAddTask = viewModel::quickAddTask,
+                    onOpenNote = { path -> navController.navigate(Routes.mdNote(path)) },
+                    onEditNote = { path -> navController.navigate(Routes.mdNote(path, edit = true)) },
+                    onNewNote = {
+                        scope.launch {
+                            val path = withContext(Dispatchers.IO) {
+                                runCatching { createNote(app.notesEngine) }.getOrNull()
+                            }
+                            if (path != null) {
+                                navController.navigate(Routes.mdNote(path, edit = true))
+                            }
+                        }
+                    },
                     onOpenSearch = { navController.navigate(Routes.search()) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 )
+            }
+            screen(Routes.MD_NOTE) { entry ->
+                val path = entry.arguments?.getString("path").orEmpty()
+                val editing = entry.arguments?.getString("mode") == "edit"
+                if (editing) {
+                    NoteEditorScreen(
+                        engine = app.notesEngine,
+                        path = path,
+                        onBack = { navController.popBackStack() },
+                        onPreview = { navController.navigate(Routes.mdNote(path)) },
+                    )
+                } else {
+                    NoteReaderScreen(
+                        engine = app.notesEngine,
+                        path = path,
+                        onBack = { navController.popBackStack() },
+                        onEdit = { navController.navigate(Routes.mdNote(path, edit = true)) },
+                    )
+                }
             }
             screen(Routes.ONBOARDING) {
                 OnboardingScreen(

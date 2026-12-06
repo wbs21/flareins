@@ -10,6 +10,14 @@
     <string name="nav_notes">Notes</string>
     <string name="notes_empty_title">No notes yet</string>
     <string name="notes_empty_body">Markdown files in notes/ will appear here.</string>
+    <string name="note_properties">Properties</string>
+    <string name="note_refs">%1$d links · %2$d backlinks</string>
+    <string name="note_empty_body">This note is empty.</string>
+    <string name="note_save">Save note</string>
+    <string name="note_new">New note</string>
+    <string name="note_edit">Edit note</string>
+    <string name="note_callout_note">Note</string>
+    <string name="note_callout_warning">Warning</string>
     <string name="task_quick_add_hint">Add a task, press enter…</string>
     <string name="task_quick_add_send">Add task</string>
     <string name="task_quick_add_today">Schedule for today</string>

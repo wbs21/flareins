@@ -23,6 +23,18 @@
 - [x] 弹层 Complete 写入 `DONE` + `CLOSED` + `LOGBOOK`，并保留 Bloom Undo。
 - [ ] Dates 仍打开 Bloom 现有的全屏 Planning Dates 页（后续可收成底部弹层）。
 
+## P3 状态（进行中）
+
+- [x] 笔记列表点击进入 Bloom 风格阅读页。
+- [x] Markdown 渲染：标题、段落、粗体/斜体、行内代码、列表、任务框、代码块、Callout、`[[双链]]`、`#标签`。
+- [x] frontmatter 以属性 chip 展示，文件字节不被改写。
+- [x] 阅读/编辑双态切换，源码编辑器自动保存（600ms 防抖）。
+- [x] 笔记页 `＋` 一键创建 `notes/yyyy-MM-dd-HHmm.md` 并进入编辑器。
+- [x] 出链/反链计数。
+- [ ] 新笔记标题变化后自动重命名文件。
+- [ ] frontmatter 属性面板（单独编辑 title/tags）。
+- [ ] 双链点击跳转与反链列表（P4）。
+
 ---
 
 ## 1. 已确认范围
