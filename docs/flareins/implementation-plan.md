@@ -2,6 +2,16 @@
 
 基于已确认的 Bloom 原生 UI 交互稿。目标：**不改视觉体系，只简化操作逻辑**；任务与笔记彻底分离，LAN 同步只覆盖 `notes/`。
 
+## P1 状态（已落地）
+
+- [x] 新增 `:notes-engine` 模块（FlareIns-and Markdown/frontmatter/索引引擎）。
+- [x] 任务库根切到应用私有 `tasks/`；笔记库独立 `notes/`。
+- [x] 启动页改为 `HomeScreen`：顶部 Tasks / Notes 切换，任务 tab 直接嵌入 Bloom 议程。
+- [x] 笔记 tab 读取 `notes/*.md` 扁平列表。
+- [x] 应用名 / applicationId 改为 FlareIns。
+- [x] 隔离测试 `StorageSplitTest`。
+- [x] 全量 `:app:testDebugUnitTest` 通过；模拟器验证 `tasks/` 与 `notes/` 真实读写互不可见。
+
 ---
 
 ## 1. 已确认范围

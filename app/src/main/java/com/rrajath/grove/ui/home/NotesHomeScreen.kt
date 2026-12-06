@@ -1,0 +1,192 @@
+package com.rrajath.grove.ui.home
+
+import android.text.format.DateUtils
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.flareins.engine.Engine
+import com.flareins.engine.NoteQuery
+import com.flareins.engine.NoteSort
+import com.flareins.engine.NoteSummary
+import com.rrajath.grove.R
+import com.rrajath.grove.ui.theme.PlexMono
+import com.rrajath.grove.ui.theme.PlexSans
+import com.rrajath.grove.ui.theme.grove
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * P1 notes surface: a mobile-first flat list over the Markdown engine. Reading
+ * and editing are wired in the next step; this screen proves the storage split
+ * and gives the top-bar tab something real to render.
+ */
+@Composable
+fun NotesHomeScreen(
+    engine: () -> Engine,
+    modifier: Modifier = Modifier,
+) {
+    val c = MaterialTheme.grove
+    var notes by remember { mutableStateOf<List<NoteSummary>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        val loaded = withContext(Dispatchers.IO) {
+            runCatching {
+                val e = engine()
+                e.reconcile()
+                e.queryNotes(NoteQuery(limit = 200, sort = NoteSort.UPDATED))
+            }.getOrDefault(emptyList())
+        }
+        notes = loaded
+        loading = false
+    }
+
+    Box(modifier.fillMaxSize()) {
+        when {
+            loading -> {
+                CircularProgressIndicator(
+                    color = c.accent,
+                    modifier = Modifier.align(Alignment.Center).size(24.dp),
+                )
+            }
+            notes.isEmpty() -> EmptyNotes()
+            else -> LazyColumn(Modifier.fillMaxSize()) {
+                items(notes, key = { it.path }) { note ->
+                    NoteRow(note)
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoteRow(note: NoteSummary) {
+    val c = MaterialTheme.grove
+    val title = note.title?.takeIf { it.isNotBlank() }
+        ?: note.path.substringAfterLast('/').removeSuffix(".md")
+    val updated = remember(note.updatedAt) {
+        if (note.updatedAt <= 0L) "" else DateUtils.getRelativeTimeSpanString(
+            note.updatedAt,
+            System.currentTimeMillis(),
+            DateUtils.MINUTE_IN_MILLIS,
+        ).toString()
+    }
+    // The engine's preview is the first two readable body lines, which includes
+    // the H1 we already render as the title. Drop that line so the row doesn't
+    // repeat itself.
+    val preview = remember(note.preview, title) {
+        note.preview.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it != title }
+            .take(2)
+            .joinToString("\n")
+    }
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(
+            title,
+            fontFamily = PlexSans,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.5.sp,
+            color = c.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (preview.isNotBlank()) {
+            Text(
+                preview,
+                fontFamily = PlexSans,
+                fontSize = 13.sp,
+                color = c.ink2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+        }
+        Row(
+            Modifier.padding(top = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Text(
+                note.path,
+                fontFamily = PlexMono,
+                fontSize = 10.sp,
+                color = c.ink3,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (note.tags.isNotEmpty()) {
+                Text(
+                    "#${note.tags.first()}",
+                    fontFamily = PlexSans,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 10.sp,
+                    color = c.accent,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(c.accentSoft)
+                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            if (updated.isNotEmpty()) {
+                Text(updated, fontFamily = PlexMono, fontSize = 10.sp, color = c.ink3)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyNotes() {
+    val c = MaterialTheme.grove
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.notes_empty_title),
+            fontFamily = PlexSans,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 17.sp,
+            color = c.ink,
+        )
+        Text(
+            stringResource(R.string.notes_empty_body),
+            fontFamily = PlexSans,
+            fontSize = 13.sp,
+            color = c.ink2,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}

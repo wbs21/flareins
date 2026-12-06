@@ -10,6 +10,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import com.flareins.engine.Engine
 import com.rrajath.grove.attach.AttachmentImageLoader
 import com.rrajath.grove.attach.onConfigChange
 import com.rrajath.grove.capture.SharedPayload
@@ -47,12 +48,12 @@ import com.rrajath.grove.vault.IgnorePatterns
 import com.rrajath.grove.widget.CaptureNotification
 import com.rrajath.grove.vault.JvmFileStore
 import com.rrajath.grove.vault.LineEndingFileStore
-import com.rrajath.grove.vault.SafFileStore
 import com.rrajath.grove.vault.TestVaultHook
 import com.rrajath.grove.vault.Vault
 import com.rrajath.grove.widget.ClockWidget
 import com.rrajath.grove.widget.LedgerWidget
 import androidx.glance.appwidget.updateAll
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -98,6 +99,32 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
     override fun newImageLoader(context: PlatformContext): ImageLoader = AttachmentImageLoader.build(context)
 
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * FlareIns keeps the two libraries physically separate under one vault root:
+     *
+     *   vault/tasks/  → Bloom's Org engine (local only)
+     *   vault/notes/  → FlareIns Markdown engine (LAN-synced)
+     *
+     * The task store is rooted at `tasks/`, so every existing Bloom task reader
+     * sees a vault containing only task files and can never walk `notes/`.
+     */
+    val vaultRoot: File by lazy { File(filesDir, "flareins/vault").apply { mkdirs() } }
+    val tasksRoot: File by lazy { File(vaultRoot, "tasks").apply { mkdirs() } }
+    val notesRoot: File by lazy { File(vaultRoot, "notes").apply { mkdirs() } }
+
+    /**
+     * Markdown note engine. The index lives outside the vault, as in FlareIns:
+     * it is a rebuildable cache, never the source of truth. Created lazily on
+     * first use so app startup stays on the task/agenda path.
+     */
+    val notesEngine: Engine by lazy {
+        Engine(
+            vaultRoot = notesRoot,
+            indexFile = File(filesDir, "flareins/index/notes.sqlite"),
+            deviceName = getString(R.string.app_name),
+        )
+    }
 
     /**
      * Whether the phone is in dark mode, for app-scope code that resolves the
@@ -271,28 +298,25 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
     }
 
     /**
-     * The active vault file store, swapping whenever the configured tree URI
-     * changes. [TestVaultHook.root] is a test-only override (null in any
-     * `release` build — the path is R8-stripped) that forces a plain-directory
-     * store for Maestro / the macrobenchmark module; see `debug.DebugTestVault`.
+     * The task file store. FlareIns no longer opens a user-picked SAF tree for
+     * tasks: the task library is local-only and always lives under `tasks/`.
+     * [TestVaultHook.root] still overrides it for Maestro / macrobenchmark.
      */
     val fileStore: StateFlow<FileStore?> by lazy {
         combine(
-            settingsRepository.settings.map { it.vaultTreeUri }.distinctUntilChanged(),
             settingsRepository.settings.map { it.ignoreList }.distinctUntilChanged(),
             TestVaultHook.root,
             // Like the ignore list, a new config builds a new store: fresh listing caches, and
             // SyncManager.attach requests the sync that reindexes under the new shard skip.
             // Null until settings load, so a store never exists under a stand-in config.
             attachConfigSource.config,
-        ) { uriString, ignoreListText, testRoot, attachConfig ->
+        ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
             val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it) }
             when {
                 attachRoots == null -> null
                 testRoot != null -> JvmFileStore(testRoot, ignore, attachRoots = attachRoots)
-                uriString != null -> SafFileStore(this, uriString.toUri(), ignore, attachRoots = attachRoots)
-                else -> null
+                else -> JvmFileStore(tasksRoot, ignore, attachRoots = attachRoots)
             }?.let(::LineEndingFileStore)
         }.stateIn(appScope, SharingStarted.Eagerly, null)
     }
@@ -589,7 +613,15 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
         notificationMarkColor
 
         // Reader-facing dates follow the device locale's word order (or English when chosen).
-        LocalDates.bestPattern = { locale, skeleton -> DateFormat.getBestDateTimePattern(locale, skeleton) }
+        // Robolectric runs `onCreate` for tests that need the real Application type.
+        // Its ICU best-pattern resolver abbreviates weekdays/months differently from
+        // the JVM fallback the date tests assert, and [LocalDates.bestPattern] is
+        // process-wide, so setting it there leaks into later plain-JVM test classes.
+        // Real devices (any non-Robolectric fingerprint) still get CLDR word order.
+        // i18n: JVM name, not UI
+        if (System.getProperty("java.vm.name") == "Dalvik") {
+            LocalDates.bestPattern = { locale, skeleton -> DateFormat.getBestDateTimePattern(locale, skeleton) }
+        }
         appScope.launch {
             settingsRepository.settings.collect { s ->
                 DateLocales.orgOverride = s.orgDateLocale.toLocaleOverride()
@@ -598,6 +630,12 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
         }
 
         appScope.launch { collectWidgetRefreshRequests() }
+
+        // Build the notes index off the main thread. It is a rebuildable cache,
+        // so a failure here must never block the task/agenda path.
+        appScope.launch(Dispatchers.IO) {
+            runCatching { notesEngine.reconcile() }
+        }
 
         appScope.launch {
             // .orgzlyignore is superseded by the ignoreList setting (see

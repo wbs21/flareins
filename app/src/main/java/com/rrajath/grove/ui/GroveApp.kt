@@ -45,6 +45,7 @@ import com.rrajath.grove.capture.ShortcutSyncer
 import com.rrajath.grove.icon.AppIconManager
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.ui.agenda.AgendaScreen
+import com.rrajath.grove.ui.home.HomeScreen
 import com.rrajath.grove.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.editor.EditNoteScreen
 import com.rrajath.grove.ui.editor.EditIntroScreen
@@ -113,7 +114,6 @@ import com.rrajath.grove.ui.theme.GroveTheme
 import com.rrajath.grove.ui.theme.resolveForSystem
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.vault.Notebook
-import com.rrajath.grove.vault.TestVaultHook
 import com.rrajath.grove.vault.matchOpenedFileToNotebook
 import com.rrajath.grove.org.LocalDates
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -428,11 +428,7 @@ private fun GroveNavigation(
     Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
-            startDestination = if (settings.onboardingDone || TestVaultHook.skipOnboarding) {
-                Routes.NOTEBOOKS
-            } else {
-                Routes.ONBOARDING
-            },
+            startDestination = Routes.HOME,
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.grove.bg),
@@ -444,6 +440,18 @@ private fun GroveNavigation(
             popEnterTransition = navPopEnterTransition,
             popExitTransition = navPopExitTransition,
         ) {
+            screen(Routes.HOME) {
+                HomeScreen(
+                    notesEngine = { app.notesEngine },
+                    onOpenTask = { ref ->
+                        navController.navigate(
+                            Routes.note(ref.encode(), settings.defaultNoteOpenMode.storageKey)
+                        )
+                    },
+                    onOpenSearch = { navController.navigate(Routes.search()) },
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                )
+            }
             screen(Routes.ONBOARDING) {
                 OnboardingScreen(
                     onDone = {

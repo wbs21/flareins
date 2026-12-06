@@ -8,6 +8,12 @@ import java.net.URLEncoder
  */
 object Routes {
     const val ONBOARDING = "onboarding"
+    /**
+     * FlareIns' top-level home: a task agenda and a notes list behind one
+     * top-bar segmented control. This is the app's start destination; the old
+     * Notebooks/Outline flow remains reachable only from legacy routes.
+     */
+    const val HOME = "home"
     const val NOTEBOOKS = "notebooks"
     /**
      * [auto] is `true` when the outline was reached by opening the notebook itself

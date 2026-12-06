@@ -22,7 +22,8 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Bloom"
+rootProject.name = "FlareIns"
 include(":app")
 include(":macrobenchmark")
+include(":notes-engine")
  

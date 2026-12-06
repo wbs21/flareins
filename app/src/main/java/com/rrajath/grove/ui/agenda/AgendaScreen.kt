@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,6 +39,7 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -140,6 +143,8 @@ fun AgendaScreen(
     onBack: () -> Unit,
     onOpenNote: (NoteRef) -> Unit,
     onShowInNotebook: (NoteRef) -> Unit = {},
+    /** False when hosted under FlareIns' top bar: the host provides navigation. */
+    showBack: Boolean = true,
     viewModel: AgendaViewModel = viewModel(factory = AgendaViewModel.Factory),
 ) {
     val c = MaterialTheme.grove
@@ -167,13 +172,20 @@ fun AgendaScreen(
         )
     }
 
-    Scaffold(containerColor = c.bg) { padding ->
+    Scaffold(
+        containerColor = c.bg,
+        // When hosted under FlareIns' top bar, the host already consumed the
+        // status-bar inset. Re-applying ScaffoldDefaults would add a second
+        // status bar of empty space above the agenda header.
+        contentWindowInsets = if (showBack) ScaffoldDefaults.contentWindowInsets else WindowInsets.navigationBars,
+    ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             AgendaHeader(
                 day = state.headerDay,
                 date = state.headerDate,
                 todayCount = state.todayCount,
                 leversOpen = state.leversOpen,
+                showBack = showBack,
                 onBack = onBack,
                 onToggleLevers = viewModel::toggleLevers,
             )
@@ -295,21 +307,24 @@ private fun AgendaHeader(
     date: String,
     todayCount: Int,
     leversOpen: Boolean,
+    showBack: Boolean,
     onBack: () -> Unit,
     onToggleLevers: () -> Unit,
 ) {
     val c = MaterialTheme.grove
     Row(
-        Modifier.fillMaxWidth().padding(start = 6.dp, top = 10.dp, end = 14.dp),
+        Modifier.fillMaxWidth().padding(start = if (showBack) 6.dp else 16.dp, top = 10.dp, end = 14.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Box(
-            Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(backArrowGlyph(), fontFamily = PlexSans, fontSize = 20.sp, color = c.ink)
+        if (showBack) {
+            Box(
+                Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(backArrowGlyph(), fontFamily = PlexSans, fontSize = 20.sp, color = c.ink)
+            }
+            Spacer(Modifier.width(8.dp))
         }
-        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 day,

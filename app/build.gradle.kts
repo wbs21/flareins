@@ -155,7 +155,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.rrajath.grove"
+        applicationId = "com.flareins.app"
         minSdk = 23
         targetSdk = 36
         versionCode = storedVersionCode
@@ -261,6 +261,11 @@ android {
             all {
                 it.systemProperty("user.language", "en")
                 it.systemProperty("user.country", "US")
+                // The host's script extension (e.g. Hans on a Chinese macOS)
+                // would otherwise leak into the JVM locale (en_US_#Hans), where
+                // JDK 25's CLDR abbreviates weekday/month names and breaks the
+                // date assertions. Pin the Latin script explicitly.
+                it.systemProperty("user.script", "Latn")
                 // Slow, opt-in tests (e.g. the 2k-file cold re-index): -Pgrove.slowTests=true.
                 // release.sh turns them on.
                 it.systemProperty("grove.slowTests", providers.gradleProperty("grove.slowTests").getOrElse("false"))
@@ -373,6 +378,7 @@ dependencies {
     pitestRuntime(libs.pitest.command.line)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.core.ktx)
+    implementation(project(":notes-engine"))
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -539,7 +545,7 @@ tasks.register<JavaExec>("pitestOrg") {
             "--threads=$threads",
             "--mutators=DEFAULTS",
             "--avoidCallsTo=kotlin.jvm.internal,kotlin.ResultKt",
-            "--jvmArgs=-Duser.language=en,-Duser.country=US",
+            "--jvmArgs=-Duser.language=en,-Duser.country=US,-Duser.script=Latn",
         )
     }
 }

@@ -24,7 +24,7 @@ class NoHardcodedAppNameTest {
     private val oldName = Regex("""\bGrove\b""")
 
     /** Either name, old or current: neither belongs in a Kotlin literal. */
-    private val anyName = Regex("""\b(Grove|Bloom)\b""")
+    private val anyName = Regex("""\b(Grove|Bloom|FlareIns)\b""")
 
     /** Exact literals that contain an app name on purpose. */
     private val allowedLiterals = setOf("Grove Light", "Grove Dark", "Bloom Light", "Bloom Dark")
@@ -62,9 +62,9 @@ class NoHardcodedAppNameTest {
 
         // The name is spelled out once; every other string takes it as a format arg.
         val main = File(appDir, "src/main/res/values/strings.xml").readLines()
-        val nameLines = main.filter { "Bloom" in it && "<string" in it }
+        val nameLines = main.filter { "FlareIns" in it && "<string" in it }
         assertTrue(
-            "\"Bloom\" should appear only in app_name, found:\n" + nameLines.joinToString("\n"),
+            "\"FlareIns\" should appear only in app_name, found:\n" + nameLines.joinToString("\n"),
             nameLines.size == 1 && "name=\"app_name\"" in nameLines.single(),
         )
     }
