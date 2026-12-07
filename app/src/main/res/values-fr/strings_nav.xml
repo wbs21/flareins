@@ -61,6 +61,12 @@
     <string name="note_delete_body">%1$s sera définitivement supprimé. Cette action est irréversible.</string>
     <string name="note_delete_confirm">Supprimer</string>
     <string name="note_delete_failed">Impossible de supprimer cette note</string>
+    <string name="notes_search_tags_all">Tous</string>
+    <string name="notes_search_tags_more">Plus</string>
+    <string name="notes_search_tags_title">Filtrer par tag</string>
+    <string name="notes_search_tags_hint">Rechercher des tags</string>
+    <string name="notes_search_tags_reset">Réinitialiser</string>
+    <string name="notes_search_tags_none">Aucun tag correspondant</string>
     <string name="notes_search_title">Notes de recherche</string>
     <string name="notes_search_hint">Rechercher des notes de démarque</string>
     <string name="notes_search_start">Tapez pour rechercher des notes</string>

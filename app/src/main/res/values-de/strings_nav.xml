@@ -61,6 +61,12 @@
     <string name="note_delete_body">%1$s wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</string>
     <string name="note_delete_confirm">Löschen</string>
     <string name="note_delete_failed">Die Notiz konnte nicht gelöscht werden</string>
+    <string name="notes_search_tags_all">Alle</string>
+    <string name="notes_search_tags_more">Mehr</string>
+    <string name="notes_search_tags_title">Nach Tag filtern</string>
+    <string name="notes_search_tags_hint">Tags durchsuchen</string>
+    <string name="notes_search_tags_reset">Zurücksetzen</string>
+    <string name="notes_search_tags_none">Keine passenden Tags</string>
     <string name="notes_search_title">Notizen durchsuchen</string>
     <string name="notes_search_hint">Durchsuchen Sie Markdown-Notizen</string>
     <string name="notes_search_start">Geben Sie ein, um nach Notizen zu suchen</string>

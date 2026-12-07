@@ -61,6 +61,12 @@
     <string name="note_delete_body">%1$s 將被永久刪除，且無法復原。</string>
     <string name="note_delete_confirm">刪除</string>
     <string name="note_delete_failed">無法刪除這篇筆記</string>
+    <string name="notes_search_tags_all">全部</string>
+    <string name="notes_search_tags_more">更多</string>
+    <string name="notes_search_tags_title">依標籤篩選</string>
+    <string name="notes_search_tags_hint">搜尋標籤</string>
+    <string name="notes_search_tags_reset">重設</string>
+    <string name="notes_search_tags_none">沒有相符的標籤</string>
     <string name="notes_search_title">搜尋筆記</string>
     <string name="notes_search_hint">搜尋 Markdown 筆記</string>
     <string name="notes_search_start">輸入搜尋筆記</string>

@@ -61,6 +61,12 @@
     <string name="note_delete_body">%1$s se eliminará de forma permanente. Esta acción no se puede deshacer.</string>
     <string name="note_delete_confirm">Eliminar</string>
     <string name="note_delete_failed">No se pudo eliminar esta nota</string>
+    <string name="notes_search_tags_all">Todos</string>
+    <string name="notes_search_tags_more">Más</string>
+    <string name="notes_search_tags_title">Filtrar por etiqueta</string>
+    <string name="notes_search_tags_hint">Buscar etiquetas</string>
+    <string name="notes_search_tags_reset">Restablecer</string>
+    <string name="notes_search_tags_none">Ninguna etiqueta coincide</string>
     <string name="notes_search_title">Notas de búsqueda</string>
     <string name="notes_search_hint">Buscar notas de Markdown</string>
     <string name="notes_search_start">Escribe para buscar notas</string>
