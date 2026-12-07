@@ -154,7 +154,9 @@ class NotesSearchViewModel(
     /** Reveal the next page of already-computed matches. */
     fun showMore() {
         val state = _state.value
-        if (!state.hasMore) return
+        // While a new query/tag selection is running, the footer still belongs
+        // to the previous result set; don't reveal another page of it.
+        if (state.loading || !state.hasMore) return
         val nextCount = (state.results.size + pageSize).coerceAtMost(allResults.size)
         _state.update {
             it.copy(
