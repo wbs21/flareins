@@ -13,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -20,6 +21,8 @@ import kotlinx.coroutines.withContext
 data class NotesHomeState(
     val notes: List<NoteSummary> = emptyList(),
     val loading: Boolean = true,
+    val hasMore: Boolean = false,
+    val loadingMore: Boolean = false,
 )
 
 /**
@@ -30,12 +33,15 @@ data class NotesHomeState(
 class NotesHomeViewModel(
     private val engine: Engine,
     private val dispatchers: AppDispatchers,
+    private val pageSize: Int = 200,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(NotesHomeState())
     val state: StateFlow<NotesHomeState> = _state.asStateFlow()
 
     private var refreshJob: Job? = null
+    private var loadMoreJob: Job? = null
+    private var nextOffset = 0
 
     init {
         refresh()
@@ -45,27 +51,61 @@ class NotesHomeViewModel(
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch {
             val quick = withContext(dispatchers.io) {
-                runCatching { query() }.getOrNull()
+                runCatching { query(offset = 0) }.getOrNull()
             }
-            if (quick != null) {
-                _state.value = NotesHomeState(notes = quick, loading = false)
-            }
+            if (quick != null) publishFirstPage(quick)
 
             val reconciled = withContext(dispatchers.io) {
                 runCatching {
                     engine.reconcile()
-                    query()
+                    query(offset = 0)
                 }.getOrNull()
             }
-            _state.value = NotesHomeState(
-                notes = reconciled ?: _state.value.notes,
-                loading = false,
-            )
+            if (reconciled != null) {
+                publishFirstPage(reconciled)
+            } else {
+                _state.update { it.copy(loading = false) }
+            }
         }
     }
 
-    private fun query(): List<NoteSummary> =
-        engine.queryNotes(NoteQuery(limit = 200, sort = NoteSort.UPDATED))
+    /** Called when the list's load-more footer becomes visible. */
+    fun loadMore() {
+        if (refreshJob?.isActive == true || loadMoreJob?.isActive == true) return
+        val current = _state.value
+        if (!current.hasMore || current.loadingMore) return
+        loadMoreJob = viewModelScope.launch {
+            _state.update { it.copy(loadingMore = true) }
+            val page = withContext(dispatchers.io) {
+                runCatching { query(offset = nextOffset) }.getOrNull()
+            }
+            if (page == null) {
+                _state.update { it.copy(loadingMore = false) }
+                return@launch
+            }
+            nextOffset += page.size
+            _state.update { state ->
+                val existing = state.notes.mapTo(HashSet()) { it.path }
+                state.copy(
+                    notes = state.notes + page.filterNot { it.path in existing },
+                    hasMore = page.size == pageSize,
+                    loadingMore = false,
+                )
+            }
+        }
+    }
+
+    private fun publishFirstPage(page: List<NoteSummary>) {
+        nextOffset = page.size
+        _state.value = NotesHomeState(
+            notes = page,
+            loading = false,
+            hasMore = page.size == pageSize,
+        )
+    }
+
+    private fun query(offset: Int): List<NoteSummary> =
+        engine.queryNotes(NoteQuery(limit = pageSize, offset = offset, sort = NoteSort.UPDATED))
 
     companion object {
         val Factory = factory { NotesHomeViewModel(it.notesEngine, it.dispatchers) }

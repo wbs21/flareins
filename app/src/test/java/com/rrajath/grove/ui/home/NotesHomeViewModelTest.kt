@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,5 +57,25 @@ class NotesHomeViewModelTest {
 
         advanceUntilIdle()
         assertEquals(listOf("Alpha.md"), viewModel.state.value.notes.map { it.path })
+    }
+
+
+    @Test
+    fun `loadMore appends the next page without duplicates`() = runTest {
+        engine.createNote("Alpha.md", "# Alpha\n")
+        engine.createNote("Beta.md", "# Beta\n")
+        engine.createNote("Gamma.md", "# Gamma\n")
+
+        val viewModel = NotesHomeViewModel(engine, mainDispatcherRule.appDispatchers, pageSize = 2)
+        advanceUntilIdle()
+        assertEquals(2, viewModel.state.value.notes.size)
+        assertTrue(viewModel.state.value.hasMore)
+
+        viewModel.loadMore()
+        advanceUntilIdle()
+        val notes = viewModel.state.value.notes
+        assertEquals(3, notes.size)
+        assertEquals(3, notes.map { it.path }.toSet().size)
+        assertFalse(viewModel.state.value.hasMore)
     }
 }

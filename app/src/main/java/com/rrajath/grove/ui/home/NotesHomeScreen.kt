@@ -77,6 +77,8 @@ fun NotesHomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val notes = state.notes
     val loading = state.loading
+    val hasMore = state.hasMore
+    val loadingMore = state.loadingMore
 
     // Refresh as soon as this destination is composed again. ON_RESUME is
     // delayed by the nav transition, so waiting for it would leave cached rows
@@ -111,6 +113,23 @@ fun NotesHomeScreen(
                         onEdit = { onEditNote(note.path) },
                     )
                     Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
+                }
+                if (hasMore) {
+                    item(key = "notes-load-more") {
+                        LaunchedEffect(notes.size, loadingMore) {
+                            if (!loadingMore) viewModel.loadMore()
+                        }
+                        Box(
+                            Modifier.fillMaxWidth().padding(vertical = 18.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(
+                                color = c.accent,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
