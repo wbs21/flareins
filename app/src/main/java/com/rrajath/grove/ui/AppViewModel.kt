@@ -80,6 +80,14 @@ import com.rrajath.grove.ui.vault.NoteRef
 /** A just-saved Roam capture file, offering a "Visit file" snackbar action (~4.2s, like [com.rrajath.grove.ui.vault.OutlineSnack]). */
 data class CaptureSavedSnack(val filePath: String, val id: Long)
 
+/** One task heading the host should open after a create action. */
+data class CreatedTask(
+    val ref: NoteRef,
+    val isNew: Boolean,
+    /** New task: put the caret at the heading title, not the empty body. */
+    val titleFirst: Boolean = false,
+)
+
 class AppViewModel(
     private val settingsRepository: SettingsRepository,
     private val searchRepository: SearchRepository,
@@ -286,8 +294,8 @@ class AppViewModel(
      * Set right after the quick-add composer writes a task, so the host can open
      * that heading's editor. Consumed once by the navigation layer.
      */
-    private val _quickAddCreated = MutableStateFlow<NoteRef?>(null)
-    val quickAddCreated: StateFlow<NoteRef?> = _quickAddCreated
+    private val _quickAddCreated = MutableStateFlow<CreatedTask?>(null)
+    val quickAddCreated: StateFlow<CreatedTask?> = _quickAddCreated
 
     fun consumeQuickAddCreated() {
         _quickAddCreated.value = null
@@ -424,7 +432,36 @@ class AppViewModel(
             val written = vault.save(fileName, newText, parsed)
             app.reindexNow(fileName, newText, parsed, written)
             parsed.headlines.lastOrNull()?.let { created ->
-                _quickAddCreated.value = NoteRef(fileName, created.lineIndex)
+                _quickAddCreated.value = CreatedTask(NoteRef(fileName, created.lineIndex), isNew = false)
+            }
+        }
+    }
+
+    /**
+     * Tasks tab "+": append an empty TODO heading and let the host open it in the
+     * org editor. A never-titled heading is discarded by the editor's blank-
+     * heading path if the user backs out.
+     */
+    fun createTaskHeading() = viewModelScope.launch(dispatchers.io) {
+        val vault = vaultFlow.value ?: return@launch
+        vault.withWriteLock {
+            val fileName = "inbox.org"
+            val existing = vault.open(fileName)?.text.orEmpty()
+            val entry = "* TODO "
+            val newText = if (existing.isBlank()) {
+                "$entry\n"
+            } else {
+                existing.trimEnd() + "\n\n" + entry + "\n"
+            }
+            val parsed = OrgParser.parse(newText)
+            val written = vault.save(fileName, newText, parsed)
+            app.reindexNow(fileName, newText, parsed, written)
+            parsed.headlines.lastOrNull()?.let { created ->
+                _quickAddCreated.value = CreatedTask(
+                    NoteRef(fileName, created.lineIndex),
+                    isNew = true,
+                    titleFirst = true,
+                )
             }
         }
     }

@@ -304,7 +304,15 @@ private fun GroveNavigation(
     LaunchedEffect(quickAddCreated) {
         val created = quickAddCreated ?: return@LaunchedEffect
         viewModel.consumeQuickAddCreated()
-        navController.navigate(Routes.note(created.encode(), "edit", focus = true))
+        navController.navigate(
+            Routes.note(
+                created.ref.encode(),
+                "edit",
+                isNew = created.isNew,
+                focus = true,
+                titleFirst = created.titleFirst,
+            ),
+        )
     }
 
     // Launcher shortcuts, the capture widget, and the persistent capture
@@ -542,7 +550,7 @@ private fun GroveNavigation(
                     onOpenTask = { ref ->
                         navController.navigate(Routes.note(ref.encode(), "edit", focus = true))
                     },
-                    onAddTask = viewModel::quickAddTask,
+                    onNewTask = viewModel::createTaskHeading,
                     onOpenNote = { path -> navController.navigate(Routes.mdNote(path)) },
                     onEditNote = { path -> navController.navigate(Routes.mdNote(path, edit = true)) },
                     onNewNote = {
@@ -881,6 +889,7 @@ private fun GroveNavigation(
                 val noteId = entry.arguments?.getString("noteId").orEmpty()
                 val isNew = entry.arguments?.getString("isNew") == "true"
                 val autoFocusEditor = entry.arguments?.getString("focus") == "true"
+                val titleFirst = entry.arguments?.getString("titleFirst") == "true"
                 val clockInOnOpen = entry.arguments?.getString("clockIn") == "true"
                 val revealLine = entry.arguments?.getString("revealLine")?.toIntOrNull()
                 val ref = NoteRef.decode(noteId)
@@ -1020,6 +1029,7 @@ private fun GroveNavigation(
                             initialCursorLine = editTargetLine,
                             editModeFontSize = settings.editModeFontSize,
                             newNoteCursor = settings.newNoteCursor,
+                            titleAtEnd = titleFirst,
                             capitalizeHeadings = settings.capitalizeHeadings,
                             highlightCurrentLine = settings.highlightCurrentLine,
                             showLineNumbers = settings.showLineNumbers,

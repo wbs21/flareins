@@ -125,6 +125,8 @@ fun EditNoteScreen(
     isNewNote: Boolean = false,
     /** Open with the keyboard up (the Tasks list's create/edit path). */
     autoFocus: Boolean = false,
+    /** New task: put the caret at the end of the heading line, after its keyword. */
+    titleAtEnd: Boolean = false,
     /**
      * Absolute doc line of a subheading double-tapped in read mode, if any.
      * The cursor and scroll position land there instead of the default
@@ -335,7 +337,13 @@ fun EditNoteScreen(
     LaunchedEffect(Unit) { viewModel.loadAutoLinkIndex() }
     LaunchedEffect(state.loading, state.loadRevision) {
         if (!state.loading && state.error == null) {
-            if (isNewNote && !resumedDirty) {
+            if (isNewNote && titleAtEnd && !resumedDirty) {
+                // "+ new task" writes "* TODO " and wants the caret after the
+                // keyword, not before it and not on the empty body line.
+                val lineEnd = state.buffer.indexOf('\n')
+                    .let { if (it == -1) state.buffer.length else it }
+                setText(state.buffer, TextRange(lineEnd))
+            } else if (isNewNote && !resumedDirty) {
                 // FAB-created heading has no body yet (just the "* " line, plus
                 // an optional :PROPERTIES: drawer): append a blank body line, then
                 // park the cursor per Settings § Notes — on that body line (the

@@ -23,7 +23,7 @@ import com.rrajath.grove.ui.vault.NoteRef
 fun HomeScreen(
     notesEngine: () -> Engine,
     onOpenTask: (NoteRef) -> Unit,
-    onAddTask: (text: String, scheduledToday: Boolean) -> Unit,
+    onNewTask: () -> Unit,
     onOpenNote: (String) -> Unit,
     onEditNote: (String) -> Unit,
     onNewNote: () -> Unit,
@@ -38,6 +38,7 @@ fun HomeScreen(
                 0 -> TasksHomeScreen(
                     viewModel = viewModel(factory = AgendaViewModel.Factory),
                     onOpenTask = onOpenTask,
+                    onNewTask = onNewTask,
                 )
                 else -> NotesHomeScreen(
                     engine = notesEngine,
@@ -46,9 +47,6 @@ fun HomeScreen(
                     onNewNote = onNewNote,
                 )
             }
-        }
-        if (tab == 0) {
-            TaskQuickAddBar(onAdd = onAddTask)
         }
     }
 }

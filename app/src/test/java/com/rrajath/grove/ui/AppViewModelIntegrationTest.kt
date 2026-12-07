@@ -185,10 +185,23 @@ class AppViewModelIntegrationTest {
         vm.quickAddTask("Buy oat milk", scheduledToday = false)
         settleUntil { store.read("inbox.org").contains("* TODO Buy oat milk") }
         val created = requireNotNull(vm.quickAddCreated.value)
-        assertEquals("inbox.org", created.fileName)
-        assertTrue(created.lineIndex >= 0)
+        assertEquals("inbox.org", created.ref.fileName)
+        assertTrue(created.ref.lineIndex >= 0)
+        assertFalse(created.isNew)
         vm.consumeQuickAddCreated()
         assertNull(vm.quickAddCreated.value)
+    }
+
+    @Test
+    fun `createTaskHeading appends a blank TODO and marks it new`() = runTest {
+        val vm = appVm()
+        vm.createTaskHeading()
+        settleUntil { store.read("inbox.org").contains("* TODO") }
+        val created = requireNotNull(vm.quickAddCreated.value)
+        assertEquals("inbox.org", created.ref.fileName)
+        assertTrue(created.ref.lineIndex >= 0)
+        assertTrue(created.isNew)
+        assertTrue(created.titleFirst)
     }
 
     @Test

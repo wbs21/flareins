@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Icon
@@ -54,6 +56,7 @@ import com.rrajath.grove.ui.vault.NoteRef
 fun TasksHomeScreen(
     viewModel: AgendaViewModel,
     onOpenTask: (NoteRef) -> Unit,
+    onNewTask: () -> Unit,
 ) {
     val state by viewModel.taskStatus.collectAsStateWithLifecycle()
     val snack by viewModel.snack.collectAsStateWithLifecycle()
@@ -86,7 +89,10 @@ fun TasksHomeScreen(
                 }
             } else {
                 var expandedKey by remember { mutableStateOf<String?>(null) }
-                LazyColumn(Modifier.fillMaxSize()) {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 96.dp),
+                ) {
                     items(
                         state.rows,
                         key = { task -> "${task.meta.fileName}@${task.meta.lineIndex}" },
@@ -127,6 +133,23 @@ fun TasksHomeScreen(
                     }
                 }
             }
+        }
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 18.dp, bottom = 24.dp)
+                .size(56.dp)
+                .clip(RoundedCornerShape(19.dp))
+                .background(c.accent)
+                .clickable(onClick = onNewTask),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.tasks_new),
+                tint = c.accentInk,
+                modifier = Modifier.size(24.dp),
+            )
         }
         GroveUndoSnackbar(
             snack = snack,

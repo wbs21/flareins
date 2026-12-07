@@ -60,7 +60,7 @@ object WritePathRegistry {
             tests = listOf("SyncManagerRoundTripTest", "SyncConflictsTest"),
         ),
         WriteSite(
-            "ui/AppViewModel.kt", calls = 3,
+            "ui/AppViewModel.kt", calls = 4,
             tests = listOf("AppViewModelIntegrationTest"),
         ),
         WriteSite(
