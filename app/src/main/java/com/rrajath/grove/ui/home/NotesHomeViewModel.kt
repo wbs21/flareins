@@ -48,6 +48,9 @@ class NotesHomeViewModel(
     }
 
     fun refresh() {
+        // A page append from the old list must not land on the refreshed list.
+        loadMoreJob?.cancel()
+        loadMoreJob = null
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch {
             val quick = withContext(dispatchers.io) {
