@@ -64,12 +64,11 @@
     <string name="note_delete_body">%1$s will be permanently deleted. This cannot be undone.</string>
     <string name="note_delete_confirm">Delete</string>
     <string name="note_delete_failed">Could not delete this note</string>
-    <string name="notes_search_tags_all">All</string>
-    <string name="notes_search_tags_more">More</string>
     <string name="notes_search_tags_title">Filter by tag</string>
     <string name="notes_search_tags_hint">Search tags</string>
     <string name="notes_search_tags_reset">Reset</string>
     <string name="notes_search_tags_none">No matching tags</string>
+    <string name="notes_search_tags_button">Tags</string>
     <string name="notes_search_title">Search notes</string>
     <string name="notes_search_hint">Search Markdown notes</string>
     <string name="notes_search_start">Type to search notes</string>

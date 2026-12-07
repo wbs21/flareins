@@ -18,20 +18,6 @@ class NotesSearchTagsTest {
     }
 
     @Test
-    fun `selected tags stay first and the bar stays within its limit`() {
-        val ordered = listOf("b", "c", "a", "d")
-
-        assertEquals(
-            listOf("d", "b", "c"),
-            quickNoteSearchTags(ordered, selected = setOf("d"), limit = 3),
-        )
-        assertEquals(
-            listOf("a", "d", "b"),
-            quickNoteSearchTags(ordered, selected = setOf("d", "a"), limit = 3),
-        )
-    }
-
-    @Test
     fun `multiple selected tags must all be present ignoring case`() {
         val noteTags = listOf("Journal", "idea")
 

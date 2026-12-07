@@ -87,12 +87,11 @@
     <string name="note_delete_body">%1$s 将被永久删除，且无法恢复。</string>
     <string name="note_delete_confirm">删除</string>
     <string name="note_delete_failed">无法删除这篇笔记</string>
-    <string name="notes_search_tags_all">全部</string>
-    <string name="notes_search_tags_more">更多</string>
     <string name="notes_search_tags_title">按标签筛选</string>
     <string name="notes_search_tags_hint">搜索标签</string>
     <string name="notes_search_tags_reset">重置</string>
     <string name="notes_search_tags_none">没有匹配的标签</string>
+    <string name="notes_search_tags_button">标签</string>
     <string name="notes_search_title">搜索笔记</string>
     <string name="notes_search_hint">搜索 Markdown 笔记</string>
     <string name="notes_search_start">输入以搜索笔记</string>

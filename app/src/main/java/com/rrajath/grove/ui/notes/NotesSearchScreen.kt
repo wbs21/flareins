@@ -13,13 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,7 +27,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,7 +53,6 @@ import com.flareins.engine.Engine
 import com.flareins.engine.NoteQuery
 import com.flareins.engine.NoteSort
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.GroveModalBottomSheet
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.components.searchIcon
 import com.rrajath.grove.ui.screens.IconGlyph
@@ -75,8 +71,6 @@ private data class NoteSearchResult(
     val tags: List<String>,
 )
 
-private const val QUICK_TAG_COUNT = 10
-
 /** Tags ordered the way the filter bar should offer them: most used first. */
 internal fun orderedNoteSearchTags(catalog: List<String>, counts: Map<String, Int>): List<String> =
     catalog.distinct().sortedWith(
@@ -87,17 +81,6 @@ internal fun orderedNoteSearchTags(catalog: List<String>, counts: Map<String, In
 /** A note matches when it carries every selected tag; multiple tags are ANDed. */
 internal fun noteMatchesAllSelectedTags(noteTags: List<String>, selected: Set<String>): Boolean =
     selected.all { wanted -> noteTags.any { it.equals(wanted, ignoreCase = true) } }
-
-/** Selected tags stay visible first, then the most-used tags fill the rest of the bar. */
-internal fun quickNoteSearchTags(
-    ordered: List<String>,
-    selected: Set<String>,
-    limit: Int = QUICK_TAG_COUNT,
-): List<String> {
-    val pinned = selected.sorted()
-    val remaining = limit - pinned.size
-    return pinned + ordered.filterNot { it in selected }.take(remaining.coerceAtLeast(0))
-}
 
 /**
  * FlareIns note search: Markdown bodies through the notes engine's FTS index,
@@ -122,7 +105,7 @@ fun NotesSearchScreen(
     var selectedTags by remember { mutableStateOf<Set<String>>(emptySet()) }
     var tagCatalog by remember { mutableStateOf<List<String>>(emptyList()) }
     var tagCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
-    var tagSheetOpen by remember { mutableStateOf(false) }
+    var tagPanelOpen by remember { mutableStateOf(false) }
     val toggleTag: (String) -> Unit = { tag ->
         selectedTags = if (tag in selectedTags) selectedTags - tag else selectedTags + tag
     }
@@ -227,246 +210,216 @@ fun NotesSearchScreen(
     }
 
     val orderedTags = orderedNoteSearchTags(tagCatalog, tagCounts)
-    val typed = query.trim()
-    val suggestedTags = if (typed.isEmpty()) {
-        orderedTags
-    } else {
-        orderedTags.filter { it.contains(typed, ignoreCase = true) }.ifEmpty { orderedTags }
-    }
-    val quickTags = quickNoteSearchTags(suggestedTags, selectedTags)
 
-    Column(
+    Box(
         Modifier
             .fillMaxSize()
             .background(c.bg)
             .navigationBarsPadding(),
     ) {
-        Text(
-            stringResource(R.string.notes_search_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = c.ink,
-            modifier = Modifier.padding(start = 14.dp, top = 6.dp),
-        )
-
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(c.surface2)
-                .padding(horizontal = 12.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                searchIcon(),
-                contentDescription = null,
-                tint = c.ink3,
-                modifier = Modifier.size(16.dp),
-            )
-            BasicTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                textStyle = androidx.compose.ui.text.TextStyle(
-                    fontFamily = PlexSans,
-                    fontSize = 14.sp,
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.notes_search_title),
+                    style = MaterialTheme.typography.titleLarge,
                     color = c.ink,
-                ),
-                cursorBrush = SolidColor(c.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 8.dp)
-                    .focusRequester(focusRequester),
-                decorationBox = { inner ->
-                    if (query.isEmpty()) {
-                        Text(
-                            stringResource(R.string.notes_search_hint),
-                            fontFamily = PlexSans,
-                            fontSize = 14.sp,
-                            color = c.ink3,
-                        )
-                    }
-                    inner()
-                },
-            )
-            if (query.isNotEmpty()) {
+                    modifier = Modifier.weight(1f),
+                )
+                if (tagCatalog.isNotEmpty()) {
+                    Pill(
+                        text = stringResource(R.string.notes_search_tags_button),
+                        fg = if (selectedTags.isNotEmpty()) c.accentInk else c.ink2,
+                        bg = if (selectedTags.isNotEmpty()) c.accent else c.surface2,
+                        onClick = {
+                            focusManager.clearFocus()
+                            tagPanelOpen = true
+                        },
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 12.dp),
+                    )
+                }
+            }
+
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(c.surface2)
+                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Icon(
-                    Icons.Default.Close,
+                    searchIcon(),
                     contentDescription = null,
                     tint = c.ink3,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .clickable {
-                            query = ""
-                            focusRequester.requestFocus()
-                        },
-                )
-            } else if (loading) {
-                CircularProgressIndicator(
-                    color = c.accent,
-                    strokeWidth = 2.dp,
                     modifier = Modifier.size(16.dp),
                 )
-            }
-        }
-
-        if (tagCatalog.isNotEmpty()) {
-            NoteTagBar(
-                quickTags = quickTags,
-                selected = selectedTags,
-                onToggle = toggleTag,
-                onClear = { selectedTags = emptySet() },
-                onMore = { tagSheetOpen = true },
-            )
-        }
-
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when {
-                loading && results.isEmpty() -> CircularProgressIndicator(
-                    color = c.accent,
-                    modifier = Modifier.align(Alignment.Center).size(24.dp),
-                )
-                !searched -> Text(
-                    stringResource(R.string.notes_search_start),
-                    fontFamily = PlexSans,
-                    fontSize = 13.sp,
-                    color = c.ink3,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-                results.isEmpty() -> Text(
-                    stringResource(R.string.notes_search_empty),
-                    fontFamily = PlexSans,
-                    fontSize = 13.sp,
-                    color = c.ink3,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-                else -> LazyColumn(Modifier.fillMaxSize()) {
-                    items(results, key = { it.path }) { result ->
-                        Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    focusManager.clearFocus()
-                                    onOpenNote(result.path)
-                                }
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                        ) {
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontFamily = PlexSans,
+                        fontSize = 14.sp,
+                        color = c.ink,
+                    ),
+                    cursorBrush = SolidColor(c.accent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 8.dp)
+                        .focusRequester(focusRequester),
+                    decorationBox = { inner ->
+                        if (query.isEmpty()) {
                             Text(
-                                result.title,
+                                stringResource(R.string.notes_search_hint),
                                 fontFamily = PlexSans,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 16.sp,
-                                color = c.ink,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (result.snippet.isNotBlank()) {
-                                Text(
-                                    result.snippet,
-                                    fontFamily = PlexSans,
-                                    fontSize = 12.5.sp,
-                                    color = c.ink2,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(top = 3.dp),
-                                )
-                            }
-                            Text(
-                                result.path,
-                                fontFamily = PlexMono,
-                                fontSize = 10.sp,
+                                fontSize = 14.sp,
                                 color = c.ink3,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 5.dp),
                             )
-                            if (result.tags.isNotEmpty()) {
-                                Row(
-                                    Modifier.padding(top = 3.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    result.tags.take(4).forEach { tag ->
-                                        Text(
-                                            "#$tag",
-                                            fontFamily = PlexSans,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 10.5.sp,
-                                            color = c.accent,
-                                            maxLines = 1,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .clickable { toggleTag(tag) }
-                                                .padding(horizontal = 2.dp, vertical = 2.dp),
-                                        )
+                        }
+                        inner()
+                    },
+                )
+                if (query.isNotEmpty()) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = null,
+                        tint = c.ink3,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .clickable {
+                                query = ""
+                                focusRequester.requestFocus()
+                            },
+                    )
+                } else if (loading) {
+                    CircularProgressIndicator(
+                        color = c.accent,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                when {
+                    loading && results.isEmpty() -> CircularProgressIndicator(
+                        color = c.accent,
+                        modifier = Modifier.align(Alignment.Center).size(24.dp),
+                    )
+                    !searched -> Text(
+                        stringResource(R.string.notes_search_start),
+                        fontFamily = PlexSans,
+                        fontSize = 13.sp,
+                        color = c.ink3,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                    results.isEmpty() -> Text(
+                        stringResource(R.string.notes_search_empty),
+                        fontFamily = PlexSans,
+                        fontSize = 13.sp,
+                        color = c.ink3,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                    else -> LazyColumn(Modifier.fillMaxSize()) {
+                        items(results, key = { it.path }) { result ->
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        focusManager.clearFocus()
+                                        onOpenNote(result.path)
                                     }
-                                    if (result.tags.size > 4) {
-                                        Text(
-                                            "+${result.tags.size - 4}",
-                                            fontFamily = PlexSans,
-                                            fontSize = 10.5.sp,
-                                            color = c.ink3,
-                                            modifier = Modifier.padding(vertical = 2.dp),
-                                        )
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                            ) {
+                                Text(
+                                    result.title,
+                                    fontFamily = PlexSans,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 16.sp,
+                                    color = c.ink,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (result.snippet.isNotBlank()) {
+                                    Text(
+                                        result.snippet,
+                                        fontFamily = PlexSans,
+                                        fontSize = 12.5.sp,
+                                        color = c.ink2,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = 3.dp),
+                                    )
+                                }
+                                Text(
+                                    result.path,
+                                    fontFamily = PlexMono,
+                                    fontSize = 10.sp,
+                                    color = c.ink3,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(top = 5.dp),
+                                )
+                                if (result.tags.isNotEmpty()) {
+                                    Row(
+                                        Modifier.padding(top = 3.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        result.tags.take(4).forEach { tag ->
+                                            Text(
+                                                "#$tag",
+                                                fontFamily = PlexSans,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 10.5.sp,
+                                                color = c.accent,
+                                                maxLines = 1,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .clickable { toggleTag(tag) }
+                                                    .padding(horizontal = 2.dp, vertical = 2.dp),
+                                            )
+                                        }
+                                        if (result.tags.size > 4) {
+                                            Text(
+                                                "+${result.tags.size - 4}",
+                                                fontFamily = PlexSans,
+                                                fontSize = 10.5.sp,
+                                                color = c.ink3,
+                                                modifier = Modifier.padding(vertical = 2.dp),
+                                            )
+                                        }
                                     }
                                 }
                             }
+                            Box(Modifier.fillMaxWidth().padding(start = 16.dp).size(1.dp).background(c.line))
                         }
-                        Box(Modifier.fillMaxWidth().padding(start = 16.dp).size(1.dp).background(c.line))
                     }
                 }
             }
         }
-    }
 
-    if (tagSheetOpen) {
-        NoteTagSheet(
-            tags = orderedTags,
-            selected = selectedTags,
-            onToggle = toggleTag,
-            onClear = { selectedTags = emptySet() },
-            onDismiss = { tagSheetOpen = false },
-        )
-    }
-}
-
-@Composable
-private fun NoteTagBar(
-    quickTags: List<String>,
-    selected: Set<String>,
-    onToggle: (String) -> Unit,
-    onClear: () -> Unit,
-    onMore: () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        TagFilterChip(
-            label = stringResource(R.string.notes_search_tags_all),
-            selected = selected.isEmpty(),
-            onClick = onClear,
-        )
-        LazyRow(
-            Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items(quickTags, key = { it }) { tag ->
-                TagFilterChip(
-                    label = "#$tag",
-                    selected = tag in selected,
-                    onClick = { onToggle(tag) },
-                )
-            }
+        if (tagPanelOpen) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.32f))
+                    .clickable { tagPanelOpen = false },
+            )
+            NoteTagPanel(
+                modifier = Modifier.align(Alignment.TopCenter),
+                tags = orderedTags,
+                selected = selectedTags,
+                onToggle = toggleTag,
+                onClear = { selectedTags = emptySet() },
+                onDismiss = { tagPanelOpen = false },
+            )
         }
-        TagFilterChip(
-            label = stringResource(R.string.notes_search_tags_more),
-            selected = false,
-            outlined = true,
-            onClick = onMore,
-        )
     }
 }
 
@@ -489,14 +442,15 @@ private fun TagFilterChip(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NoteTagSheet(
+private fun NoteTagPanel(
     tags: List<String>,
     selected: Set<String>,
     onToggle: (String) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.grove
     var query by remember { mutableStateOf("") }
@@ -505,107 +459,118 @@ private fun NoteTagSheet(
         if (text.isEmpty()) tags else tags.filter { it.contains(text, ignoreCase = true) }
     }
 
-    GroveModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = c.surface,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+    Column(
+        modifier
+            .fillMaxWidth()
+            .heightIn(max = 500.dp)
+            .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+            .background(c.surface),
     ) {
-        Column(Modifier.fillMaxWidth().imePadding()) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.notes_search_tags_title),
+                fontFamily = PlexSans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.5.sp,
+                color = c.ink,
+                modifier = Modifier.weight(1f),
+            )
+            if (selected.isNotEmpty()) {
                 Text(
-                    stringResource(R.string.notes_search_tags_title),
+                    stringResource(R.string.notes_search_tags_reset),
                     fontFamily = PlexSans,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.5.sp,
-                    color = c.ink,
-                    modifier = Modifier.weight(1f),
+                    fontSize = 13.sp,
+                    color = c.ink2,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(9.dp))
+                        .clickable(onClick = onClear)
+                        .padding(horizontal = 11.dp, vertical = 8.dp),
                 )
-                if (selected.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.notes_search_tags_reset),
-                        fontFamily = PlexSans,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
-                        color = c.ink2,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(9.dp))
-                            .clickable(onClick = onClear)
-                            .padding(horizontal = 11.dp, vertical = 8.dp),
+            }
+            Text(
+                "×",
+                fontFamily = PlexSans,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = c.ink2,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(9.dp))
+                    .clickable(onClick = onDismiss)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            )
+        }
+
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(c.surface2)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                searchIcon(),
+                contentDescription = null,
+                tint = c.ink3,
+                modifier = Modifier.size(16.dp),
+            )
+            BasicTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(
+                    fontFamily = PlexSans,
+                    fontSize = 14.sp,
+                    color = c.ink,
+                ),
+                cursorBrush = SolidColor(c.accent),
+                modifier = Modifier.weight(1f).padding(start = 8.dp),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) {
+                        Text(
+                            stringResource(R.string.notes_search_tags_hint),
+                            fontFamily = PlexSans,
+                            fontSize = 14.sp,
+                            color = c.ink3,
+                        )
+                    }
+                    inner()
+                },
+            )
+        }
+
+        if (shown.isEmpty()) {
+            Text(
+                stringResource(R.string.notes_search_tags_none),
+                fontFamily = PlexSans,
+                fontSize = 13.sp,
+                color = c.ink3,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
+            )
+        } else {
+            FlowRow(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                shown.forEach { tag ->
+                    TagFilterChip(
+                        label = "#$tag",
+                        selected = tag in selected,
+                        onClick = { onToggle(tag) },
                     )
                 }
             }
-
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(c.surface2)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    searchIcon(),
-                    contentDescription = null,
-                    tint = c.ink3,
-                    modifier = Modifier.size(16.dp),
-                )
-                BasicTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(
-                        fontFamily = PlexSans,
-                        fontSize = 14.sp,
-                        color = c.ink,
-                    ),
-                    cursorBrush = SolidColor(c.accent),
-                    modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    decorationBox = { inner ->
-                        if (query.isEmpty()) {
-                            Text(
-                                stringResource(R.string.notes_search_tags_hint),
-                                fontFamily = PlexSans,
-                                fontSize = 14.sp,
-                                color = c.ink3,
-                            )
-                        }
-                        inner()
-                    },
-                )
-            }
-
-            if (shown.isEmpty()) {
-                Text(
-                    stringResource(R.string.notes_search_tags_none),
-                    fontFamily = PlexSans,
-                    fontSize = 13.sp,
-                    color = c.ink3,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
-                )
-            } else {
-                FlowRow(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    shown.forEach { tag ->
-                        TagFilterChip(
-                            label = "#$tag",
-                            selected = tag in selected,
-                            onClick = { onToggle(tag) },
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(24.dp))
         }
+        Spacer(Modifier.height(20.dp))
     }
 }
