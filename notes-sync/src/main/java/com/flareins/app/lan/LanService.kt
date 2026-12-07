@@ -85,6 +85,7 @@ class LanService(
     init {
         LanLog.init(appContext)
         LanLog.i("LanService", "service created device=$localDeviceName")
+        persistenceScope.launch { _conflicts.value = state.loadConflicts() }
         val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (connectivity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
@@ -110,7 +111,7 @@ class LanService(
     private val _peers = MutableStateFlow<List<LanDiscovery.Peer>>(emptyList())
     val peers: StateFlow<List<LanDiscovery.Peer>> = _peers.asStateFlow()
 
-    private val _conflicts = MutableStateFlow(state.loadConflicts())
+    private val _conflicts = MutableStateFlow<List<SyncConflictRecord>>(emptyList())
     val conflicts: StateFlow<List<SyncConflictRecord>> = _conflicts.asStateFlow()
 
     private val _lastSummary = MutableStateFlow<SyncSummary?>(null)
@@ -119,7 +120,7 @@ class LanService(
     val isConnected: Boolean get() = connection != null
 
     fun refreshConflicts() {
-        _conflicts.value = state.loadConflicts()
+        persistenceScope.launch { _conflicts.value = state.loadConflicts() }
     }
 
     fun startDiscovery() {
