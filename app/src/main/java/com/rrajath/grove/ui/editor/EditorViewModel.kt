@@ -332,9 +332,11 @@ class EditorViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
             // Refused when a file changed since the archive: restoring would drop that change.
-            val (rewrites, revision) = vault.withWriteLock {
-                val rewrites = vault.rewritesFor(snap.files.map { it.fileName to it.before })
-                if (!vault.restoreUnchanged(snap.files)) null else rewrites to vault.revision(snap.fileName)
+            val (rewrites, revision) = withContext(dispatchers.io) {
+                vault.withWriteLock {
+                    val rewrites = vault.rewritesFor(snap.files.map { it.fileName to it.before })
+                    if (!vault.restoreUnchanged(snap.files)) null else rewrites to vault.revision(snap.fileName)
+                }
             } ?: return@launch showSnack(UiText.res(R.string.undo_file_changed), undoable = false)
             snap.files.forEach { sync.requestReindex(it.fileName, it.before, "note undo") }
             attachFollow.filesRewritten(rewrites, FollowAction.Undone)
@@ -363,7 +365,7 @@ class EditorViewModel(
                 _state.value = EditorUiState(loading = false, error = UiText.res(R.string.editor_error_no_vault))
                 return@launch
             }
-            val doc = vault.open(ref.fileName) ?: run {
+            val doc = withContext(dispatchers.io) { vault.open(ref.fileName) } ?: run {
                 _state.value = EditorUiState(loading = false, error = UiText.res(R.string.editor_error_file_not_found, ref.fileName))
                 return@launch
             }
@@ -415,7 +417,7 @@ class EditorViewModel(
                 _state.value = EditorUiState(loading = false, error = UiText.res(R.string.editor_error_no_vault))
                 return@launch
             }
-            val doc = vault.open(fileName) ?: run {
+            val doc = withContext(dispatchers.io) { vault.open(fileName) } ?: run {
                 _state.value = EditorUiState(loading = false, error = UiText.res(R.string.editor_error_file_not_found, fileName))
                 return@launch
             }
@@ -619,23 +621,25 @@ class EditorViewModel(
             saveMutex.withLock { writeBuffer(force = true, explicit = false) }
             val s = _state.value
             val currentSettings = settings.settings.first()
-            val outcome = vault.withWriteLock {
-                val doc = vault.open(s.fileName)
-                val headline = doc?.headlines?.firstOrNull { it.lineIndex == s.lineIndex }
-                if (doc == null || headline == null) return@withWriteLock null
-                when (
-                    val result = AutoArchive.apply(vault, currentSettings, doc, s.fileName, headline, keyword, LocalDateTime.now())
-                ) {
-                    is StateChangeResult.Plain -> {
-                        vault.save(s.fileName, result.text)
-                        Triple(doc, headline, result to vault.revision(s.fileName))
-                    }
-                    is StateChangeResult.Archived -> {
-                        vault.save(s.fileName, result.sourceText)
-                        if (result.destFile != s.fileName) {
-                            vault.save(result.destFile, result.destText)
+            val outcome = withContext(dispatchers.io) {
+                vault.withWriteLock {
+                    val doc = vault.open(s.fileName)
+                    val headline = doc?.headlines?.firstOrNull { it.lineIndex == s.lineIndex }
+                    if (doc == null || headline == null) return@withWriteLock null
+                    when (
+                        val result = AutoArchive.apply(vault, currentSettings, doc, s.fileName, headline, keyword, LocalDateTime.now())
+                    ) {
+                        is StateChangeResult.Plain -> {
+                            vault.save(s.fileName, result.text)
+                            Triple(doc, headline, result to vault.revision(s.fileName))
                         }
-                        Triple(doc, headline, result to vault.revision(result.destFile))
+                        is StateChangeResult.Archived -> {
+                            vault.save(s.fileName, result.sourceText)
+                            if (result.destFile != s.fileName) {
+                                vault.save(result.destFile, result.destText)
+                            }
+                            Triple(doc, headline, result to vault.revision(result.destFile))
+                        }
                     }
                 }
             }
@@ -952,7 +956,7 @@ class EditorViewModel(
         val s = _state.value
         if (s.error != null || s.fileName.isEmpty()) return emptyList()
         val vault = vaultFlow.value ?: return emptyList()
-        val doc = vault.open(s.fileName) ?: return emptyList()
+        val doc = withContext(dispatchers.io) { vault.open(s.fileName) } ?: return emptyList()
         if (attachBaselineFile != s.fileName) {
             // The note moved to another file (refile): start over from there.
             setAttachBaseline(s.fileName, doc)
@@ -1239,11 +1243,13 @@ class EditorViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: run { onDeleted(); return@launch }
             var refused = false
-            val newText = vault.withWriteLock {
-                val doc = vault.open(s.fileName) ?: return@withWriteLock null
-                val span = ownedSpanNow(doc, s, vault.revision(s.fileName))
-                    ?: run { refused = true; return@withWriteLock null }
-                doc.lines.filterIndexed { i, _ -> i !in span }.joinToString("\n").also { vault.save(s.fileName, it) }
+            val newText = withContext(dispatchers.io) {
+                vault.withWriteLock {
+                    val doc = vault.open(s.fileName) ?: return@withWriteLock null
+                    val span = ownedSpanNow(doc, s, vault.revision(s.fileName))
+                        ?: run { refused = true; return@withWriteLock null }
+                    doc.lines.filterIndexed { i, _ -> i !in span }.joinToString("\n").also { vault.save(s.fileName, it) }
+                }
             }
             if (refused) {
                 showSnack(UiText.res(R.string.editor_delete_note_changed), undoable = false)
@@ -1408,7 +1414,8 @@ class EditorViewModel(
     suspend fun linkPickerSelectSearchResult(item: LinkSearchItem): LinkPickerSearchOutcome {
         val vault = vaultFlow.value ?: return LinkPickerSearchOutcome.Failed
         val cur = _linkPicker.value
-        val doc = cur?.takeIf { it.pickedFile == item.fileName }?.pickedDoc ?: vault.open(item.fileName)
+        val doc = cur?.takeIf { it.pickedFile == item.fileName }?.pickedDoc
+            ?: withContext(dispatchers.io) { vault.open(item.fileName) }
         if (doc == null) {
             showSnack(UiText.res(R.string.location_open_failed, item.fileName.removeSuffix(".org")), undoable = false)
             return LinkPickerSearchOutcome.Failed
