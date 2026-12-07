@@ -323,9 +323,11 @@ class SearchViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
             // Refused when a file changed since the action: restoring would drop that change.
-            val rewrites = vault.withWriteLock {
-                val rewrites = vault.rewritesFor(snap.map { it.fileName to it.before })
-                rewrites.takeIf { vault.restoreUnchanged(snap) }
+            val rewrites = withContext(dispatchers.io) {
+                vault.withWriteLock {
+                    val rewrites = vault.rewritesFor(snap.map { it.fileName to it.before })
+                    rewrites.takeIf { vault.restoreUnchanged(snap) }
+                }
             } ?: return@launch showSnack(UiText.res(R.string.undo_file_changed), undoable = false)
             snap.forEach { sync.requestReindex(it.fileName, it.before, "search undo") }
             attachFollow.filesRewritten(rewrites, FollowAction.Undone)
@@ -488,7 +490,9 @@ class SearchViewModel(
     ) {
         val vault = vaultFlow.value ?: return
         // Read to save under the vault lock: auto-archive may write two files.
-        vault.withWriteLock { applyStateLocked(vault, fileName, lineIndex, title, announceDone, target) }
+        withContext(dispatchers.io) {
+            vault.withWriteLock { applyStateLocked(vault, fileName, lineIndex, title, announceDone, target) }
+        }
     }
 
     /**
@@ -570,13 +574,15 @@ class SearchViewModel(
     ) {
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
-            val newText = vault.withWriteLock {
-                val doc = vault.open(fileName) ?: return@launch
-                val headline = resultHeadline(fileName, doc, lineIndex, title) ?: return@launch
-                withContext(dispatchers.default) {
-                    OrgMutations.setPlanningAndActiveTimestamps(doc, headline, scheduled, deadline, active)
-                }.also { vault.save(fileName, it) }
-            }
+            val newText = withContext(dispatchers.io) {
+                vault.withWriteLock {
+                    val doc = vault.open(fileName) ?: return@withContext null
+                    val headline = resultHeadline(fileName, doc, lineIndex, title) ?: return@withContext null
+                    withContext(dispatchers.default) {
+                        OrgMutations.setPlanningAndActiveTimestamps(doc, headline, scheduled, deadline, active)
+                    }.also { vault.save(fileName, it) }
+                }
+            } ?: return@launch
             sync.requestReindex(fileName, newText, "search planning edit")
         }
     }

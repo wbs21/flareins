@@ -699,10 +699,10 @@ class AgendaViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
             vault.withWriteLock {
-                val doc = vault.open(fileName) ?: return@launch
+                val doc = withContext(dispatchers.io) { vault.open(fileName) } ?: return@launch
                 val headline = rowHeadline(fileName, doc, lineIndex, title) ?: return@launch
                 val newText = withContext(dispatchers.default) { block(doc, headline) }
-                vault.save(fileName, newText)
+                withContext(dispatchers.io) { vault.save(fileName, newText) }
                 sync.requestReindex(fileName, newText, "agenda planning edit")
             }
         }
@@ -724,7 +724,7 @@ class AgendaViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
             vault.withWriteLock {
-                val doc = vault.open(fileName) ?: return@launch
+                val doc = withContext(dispatchers.io) { vault.open(fileName) } ?: return@launch
                 val headline = rowHeadline(fileName, doc, lineIndex, title) ?: return@launch
                 val doingKeyword = doc.keywords.active.getOrNull(1)
                     ?: doc.keywords.active.firstOrNull()
@@ -740,7 +740,7 @@ class AgendaViewModel(
                     )
                 }
                 undoSnapshot = listOf(UndoFile(fileName, doc.text, newText))
-                vault.save(fileName, newText)
+                withContext(dispatchers.io) { vault.save(fileName, newText) }
                 sync.requestReindex(fileName, newText, "task doing")
                 showSnack(UiText.res(R.string.tasks_snack_doing))
             }
@@ -755,7 +755,7 @@ class AgendaViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
             vault.withWriteLock {
-                val doc = vault.open(fileName) ?: return@launch
+                val doc = withContext(dispatchers.io) { vault.open(fileName) } ?: return@launch
                 val headline = rowHeadline(fileName, doc, lineIndex, title) ?: return@launch
                 // A keyword-less heading is a bare-timestamp event: nothing to complete,
                 // and marking it done would fabricate a DONE keyword it never had.
@@ -765,7 +765,7 @@ class AgendaViewModel(
                         OrgMutations.reopen(doc, headline, doc.keywords.active.firstOrNull())
                     }
                     undoSnapshot = listOf(UndoFile(fileName, doc.text, newText))
-                    vault.save(fileName, newText)
+                    withContext(dispatchers.io) { vault.save(fileName, newText) }
                     sync.requestReindex(fileName, newText, "agenda toggle done")
                     showSnack(UiText.res(R.string.agenda_snack_reopened))
                     return@launch
@@ -777,7 +777,7 @@ class AgendaViewModel(
                 ) {
                     is StateChangeResult.Plain -> {
                         undoSnapshot = listOf(UndoFile(fileName, doc.text, result.text))
-                        vault.save(fileName, result.text)
+                        withContext(dispatchers.io) { vault.save(fileName, result.text) }
                         sync.requestReindex(fileName, result.text, "agenda toggle done")
                         val next = result.doc.headlines.firstOrNull { it.lineIndex == headline.lineIndex }
                             ?.let { nextRepeatOccurrence(headline, it) }
@@ -792,10 +792,10 @@ class AgendaViewModel(
                                 UndoFile(result.destFile, result.destTextBefore, result.destText),
                             )
                         }
-                        vault.save(fileName, result.sourceText)
+                        withContext(dispatchers.io) { vault.save(fileName, result.sourceText) }
                         sync.requestReindex(fileName, result.sourceText, "agenda toggle done")
                         if (result.destFile != fileName) {
-                            vault.save(result.destFile, result.destText)
+                            withContext(dispatchers.io) { vault.save(result.destFile, result.destText) }
                             sync.requestReindex(result.destFile, result.destText, "agenda toggle done")
                             attachFollow.filesRewritten(
                                 listOf(
@@ -823,7 +823,7 @@ class AgendaViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
             vault.withWriteLock {
-                val doc = vault.open(row.fileName) ?: return@launch
+                val doc = withContext(dispatchers.io) { vault.open(row.fileName) } ?: return@launch
                 val headline = rowHeadline(row.fileName, doc, row.lineIndex, row.title) ?: return@launch
                 val kind = row.repeaterKind
                 val newText = withContext(dispatchers.default) {
@@ -836,7 +836,7 @@ class AgendaViewModel(
                     }
                 } ?: return@launch
                 undoSnapshot = listOf(UndoFile(row.fileName, doc.text, newText))
-                vault.save(row.fileName, newText)
+                withContext(dispatchers.io) { vault.save(row.fileName, newText) }
                 sync.requestReindex(row.fileName, newText, "agenda advance repeater")
                 val next = OrgParser.parse(newText, doc.keywords).headlines
                     .firstOrNull { it.lineIndex == headline.lineIndex }
@@ -890,7 +890,7 @@ class AgendaViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
             vault.withWriteLock {
-                val doc = vault.open(fileName) ?: return@launch
+                val doc = withContext(dispatchers.io) { vault.open(fileName) } ?: return@launch
                 val headline = rowHeadline(fileName, doc, lineIndex, title) ?: return@launch
                 val newText = withContext(dispatchers.default) {
                     val now = LocalDateTime.now()
@@ -901,7 +901,7 @@ class AgendaViewModel(
                     )
                     OrgMutations.appendLogbookNote(doc, headline, note.trim(), stamp)
                 }
-                vault.save(fileName, newText)
+                withContext(dispatchers.io) { vault.save(fileName, newText) }
                 sync.requestReindex(fileName, newText, "agenda note added")
                 showSnack(UiText.res(R.string.agenda_snack_note_added), undoable = false)
             }
@@ -916,9 +916,11 @@ class AgendaViewModel(
         viewModelScope.launch {
             val vault = vaultFlow.value ?: return@launch
             vault.withWriteLock {
-                val rewrites = vault.rewritesFor(snaps.map { it.fileName to it.before })
+                val rewrites = withContext(dispatchers.io) { vault.rewritesFor(snaps.map { it.fileName to it.before }) }
                 // Refused when a file changed since the action: restoring would drop that change.
-                if (!vault.restoreUnchanged(snaps)) return@launch showSnack(UiText.res(R.string.undo_file_changed), undoable = false)
+                if (!withContext(dispatchers.io) { vault.restoreUnchanged(snaps) }) {
+                    return@launch showSnack(UiText.res(R.string.undo_file_changed), undoable = false)
+                }
                 snaps.forEach { sync.requestReindex(it.fileName, it.before, "agenda undo") }
                 attachFollow.filesRewritten(rewrites, FollowAction.Undone)
             }
