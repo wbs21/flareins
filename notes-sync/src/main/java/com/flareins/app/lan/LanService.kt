@@ -10,6 +10,7 @@ import com.flareins.app.data.NotesSyncSettings
 import com.flareins.app.data.SyncAuditStore
 import com.flareins.app.data.SyncMetaStore
 import com.flareins.app.data.VaultVerifier
+import com.flareins.app.notesync.R
 import com.flareins.app.lan.LanFileOps.Entry as LocalEntry
 import com.flareins.engine.Engine
 import kotlinx.coroutines.CancellationException
@@ -40,6 +41,9 @@ class LanService(
 
     private val engine: Engine get() = engineProvider()
     private val appContext = context.applicationContext
+
+    private fun text(id: Int, vararg args: Any): String = appContext.getString(id, *args)
+
     private val localDeviceName = listOf(Build.MANUFACTURER, Build.MODEL)
         .filter { it.isNotBlank() }
         .joinToString(" ")
@@ -55,7 +59,7 @@ class LanService(
             settings = settings,
             localDeviceName = localDeviceName,
             sha256Hex = files::sha256Hex,
-            onStatus = { _status.value = it },
+            onStatus = { id, arg -> _status.value = text(id, arg) },
         )
     }
     private val state = LanSyncState(context)
@@ -97,7 +101,7 @@ class LanService(
     private var connection: LanConnection? = null
     private var currentPeer: LanDiscovery.Peer? = null
 
-    private val _status = MutableStateFlow("Offline")
+    private val _status = MutableStateFlow(text(R.string.sync_status_offline))
     val status: StateFlow<String> = _status.asStateFlow()
 
     private val _connected = MutableStateFlow(false)
@@ -122,10 +126,14 @@ class LanService(
         discovery.onPeers = { peers ->
             _peers.value = peers
             if (!isConnected) {
-                _status.value = if (peers.isEmpty()) "Searching" else "Found ${peers.size} device(s)"
+                _status.value = if (peers.isEmpty()) {
+                    text(R.string.sync_status_searching)
+                } else {
+                    text(R.string.sync_status_found_devices, peers.size)
+                }
             }
         }
-        if (!isConnected) _status.value = "Searching"
+        if (!isConnected) _status.value = text(R.string.sync_status_searching)
         discovery.start()
     }
 
@@ -152,7 +160,7 @@ class LanService(
     suspend fun syncNow(): SyncSummary = operationMutex.withLock {
         if (!settings.hasPairedKey && settings.isSyncCodeExpired()) {
             settings.syncCode = ""
-            _status.value = "Sync code expired — enter a new code"
+            _status.value = text(R.string.sync_status_code_expired)
             throw LanError.HandshakeFailed
         }
         try {
@@ -289,7 +297,7 @@ class LanService(
         return try {
             retryWithPeer(peer)
         } catch (error: Exception) {
-            _status.value = "Offline: ${friendlyError(error)}"
+            _status.value = text(R.string.sync_status_offline_reason, friendlyError(error))
             throw error
         }
     }
@@ -326,7 +334,7 @@ class LanService(
                 )
                 disconnectUnlocked()
                 if (error is LanError.HandshakeFailed) throw error
-                _status.value = "Retrying ${attempt + 1}/3"
+                _status.value = text(R.string.sync_status_retrying, attempt + 1)
                 delay((1L shl attempt) * 1_000)
                 peer = refreshedPeer(peer)
             }
@@ -376,12 +384,12 @@ class LanService(
                     if (connection === created) {
                         connection = null
                         _connected.value = false
-                        _status.value = "Connection lost: ${friendlyError(error)}"
+                        _status.value = text(R.string.sync_status_connection_lost, friendlyError(error))
                         startDiscovery()
                     }
                 },
                 onPairingPending = {
-                    _status.value = "Waiting for confirmation on computer"
+                    _status.value = text(R.string.sync_status_waiting_confirmation)
                 },
                 historySyncEnabled = settings.historySyncEnabled,
                 permanentKey = candidateKey,
@@ -431,7 +439,7 @@ class LanService(
                 (System.currentTimeMillis() - settings.lanFirstConnectStartedAt).coerceAtLeast(0)
         }
         _connected.value = true
-        _status.value = "Connected: ${peer.name}"
+        _status.value = text(R.string.sync_status_connected, peer.name)
     }
 
     private fun savedPeer(): LanDiscovery.Peer? {
@@ -447,7 +455,7 @@ class LanService(
         connection = null
         currentPeer = null
         _connected.value = false
-        _status.value = "Offline"
+        _status.value = text(R.string.sync_status_offline)
     }
 
     private suspend fun syncUnlocked(): SyncSummary = vaultGate.withLock {
@@ -467,11 +475,14 @@ class LanService(
         engine.reconcile()
         _lastSummary.value = summary
         _status.value = buildString {
-            append("Synced")
+            append(text(R.string.sync_status_synced))
             if (summary.uploaded > 0) append(" ↑${summary.uploaded}")
             if (summary.downloaded > 0) append(" ↓${summary.downloaded}")
             if (summary.deleted > 0) append(" −${summary.deleted}")
-            if (summary.conflicts > 0) append(" · ${summary.conflicts} conflicts")
+            if (summary.conflicts > 0) {
+                append(" · ")
+                append(text(R.string.sync_status_conflicts, summary.conflicts))
+            }
         }
         if (settings.historySyncEnabled &&
             conn.serverCapabilities.contains(LanProtocol.CAPABILITY_HISTORY)
@@ -481,7 +492,7 @@ class LanService(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                _status.value = "History sync failed: ${friendlyError(error)}"
+                _status.value = text(R.string.sync_status_history_failed, friendlyError(error))
             }
         }
         runGcIfDue()
@@ -877,13 +888,13 @@ class LanService(
         val now = System.currentTimeMillis()
         if (now - settings.lastSyncGcAt < 24 * 60 * 60 * 1000L) return
         if (state.loadConflicts().any { !it.resolved }) {
-            _status.value = "${_status.value} · GC delayed: unresolved conflicts"
+            _status.value = _status.value + text(R.string.sync_status_gc_delayed)
             return
         }
         val state = metaStore.load()
         val issues = verifier.verify(state.metas)
         if (issues.isNotEmpty()) {
-            _status.value = "${_status.value} · GC skipped: ${issues.size} vault issues"
+            _status.value = _status.value + text(R.string.sync_status_gc_skipped, issues.size)
             return
         }
         val knowledge = state.peerKnowledge.values + state.ownClock
@@ -942,7 +953,7 @@ class LanService(
         var conflicts = 0
 
         for ((index, path) in paths.withIndex()) {
-            _status.value = "Syncing ${index + 1}/${paths.size}"
+            _status.value = text(R.string.sync_status_syncing, index + 1, paths.size)
             val localEntry = local[path]
             val remoteEntry = remote[path]
             val baseHash = base[path]
@@ -1390,9 +1401,16 @@ class LanService(
     }
 
     private fun friendlyError(error: Throwable): String = when (error) {
-        is LanError.HandshakeFailed -> "Sync code mismatch"
-        is LanError.TimedOut -> "Connection timed out"
-        is LanError.NotConnected, is LanError.PeerUnavailable -> "Computer unavailable"
+        is LanError.HandshakeFailed -> text(R.string.sync_error_code_mismatch)
+        is LanError.TimedOut -> text(R.string.sync_error_timeout)
+        is LanError.NotConnected, is LanError.PeerUnavailable -> text(R.string.sync_error_unavailable)
+        is LanError.VersionMismatch -> text(R.string.sync_error_version_mismatch)
+        is LanError.PairingDenied -> text(R.string.sync_error_pairing_denied)
+        is LanError.PairingTimedOut -> text(R.string.sync_error_pairing_timeout)
+        is LanError.SyncFailed -> text(R.string.sync_error_sync_failed)
+        is LanError.EncryptionFailed -> text(R.string.sync_error_encryption)
+        is LanError.TruncatedFrame -> text(R.string.sync_error_truncated)
+        is LanError.Cancelled -> text(R.string.sync_error_cancelled)
         else -> error.message ?: error.javaClass.simpleName
     }
 

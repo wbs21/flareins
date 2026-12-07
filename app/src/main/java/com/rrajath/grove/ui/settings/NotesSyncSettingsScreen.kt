@@ -130,7 +130,8 @@ fun NotesSyncSettingsScreen(
                     // Pairing enables auto reconnect in the service.
                     autoConnect = settings.autoConnectEnabled
                 } else {
-                    val reason = failure?.message?.takeIf { it.isNotBlank() }
+                    val reason = settings.lanSyncMeta.message.takeIf { it.isNotBlank() }
+                        ?: failure?.message?.takeIf { it.isNotBlank() }
                         ?: failure?.javaClass?.simpleName
                         ?: service.status.value
                     Toast.makeText(

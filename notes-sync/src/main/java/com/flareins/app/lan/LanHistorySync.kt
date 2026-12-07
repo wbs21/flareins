@@ -1,6 +1,7 @@
 package com.flareins.app.lan
 
 import com.flareins.app.data.NotesSyncSettings
+import com.flareins.app.notesync.R
 import com.flareins.engine.Engine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -11,7 +12,7 @@ class LanHistorySync(
     private val settings: NotesSyncSettings,
     private val localDeviceName: String,
     private val sha256Hex: (ByteArray) -> String,
-    private val onStatus: (String) -> Unit,
+    private val onStatus: (Int, String) -> Unit,
 ) {
     private val engine: Engine get() = engineProvider()
 
@@ -30,7 +31,7 @@ class LanHistorySync(
         if (allPaths.isNotEmpty()) settings.lanHistoryCursor = (cursor + paths.size) % allPaths.size
 
         for (path in paths) {
-            onStatus("Syncing history: $path")
+            onStatus(R.string.sync_history_syncing, path)
             val response = conn.request(Message.HistoryRequest(path, 20), timeoutMs = 15_000)
             if (response !is Message.HistoryList) throw LanError.HandshakeFailed
             if (response.path != path) throw LanError.HandshakeFailed
