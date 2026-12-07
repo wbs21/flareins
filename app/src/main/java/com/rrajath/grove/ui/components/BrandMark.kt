@@ -15,15 +15,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.rrajath.grove.ui.theme.grove
 
+/** Relative widths of the four note lines, longest first. */
+private val NoteLineWidths = floatArrayOf(1f, 0.875f, 0.58f, 0.50f)
+
 /**
- * The Grove org-asterisk mark: five rounded spokes radiating from center at
- * 36°/108°/180°/252°/324° (design/Grove.dc.html `spokeSet(16, 7)`, same
- * geometry as the launcher icon), centered in a squircle tile.
+ * The FlareIns note-lines F mark: two long upper bars and two short lower bars,
+ * reading as lines of text in a note and as an abstract F. Centered in a
+ * squircle tile, with the same geometry as the launcher icon.
  */
 @Composable
 fun BrandMark(
@@ -41,15 +43,15 @@ fun BrandMark(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(tileSize * 0.53f)) {
-            drawAsterisk(barColor)
+            drawNoteLines(barColor)
         }
     }
 }
 
 /**
- * The bare Grove asterisk with no tile or border behind it: the same five-spoke
- * geometry as [BrandMark], filling a [size] box. Used for empty states and
- * anywhere the mark should read as an inline glyph rather than an app icon.
+ * The bare note-lines mark with no tile or border behind it: the same geometry
+ * as [BrandMark], filling a [size] box. Used for empty states and anywhere the
+ * mark should read as an inline glyph rather than an app icon.
  */
 @Composable
 fun BrandMarkGlyph(
@@ -58,20 +60,20 @@ fun BrandMarkGlyph(
     color: Color = MaterialTheme.grove.accent,
 ) {
     Canvas(modifier.size(size)) {
-        drawAsterisk(color)
+        drawNoteLines(color)
     }
 }
 
-private fun DrawScope.drawAsterisk(color: Color) {
-    val spokeLength = size.minDimension / 2f
-    val spokeWidth = size.minDimension * (7f / 32f)
-    val center = Offset(size.width / 2f, size.height / 2f)
-    val topLeft = Offset(center.x - spokeWidth / 2f, center.y)
-    val spokeSize = Size(spokeWidth, spokeLength)
-    val radius = CornerRadius(spokeWidth / 2f)
-    for (angle in listOf(36f, 108f, 180f, 252f, 324f)) {
-        rotate(angle, pivot = center) {
-            drawRoundRect(color = color, topLeft = topLeft, size = spokeSize, cornerRadius = radius)
-        }
+private fun DrawScope.drawNoteLines(color: Color) {
+    val barHeight = size.height * 0.16f
+    val gap = (size.height - barHeight * NoteLineWidths.size) / (NoteLineWidths.size - 1)
+    val radius = CornerRadius(barHeight / 2f)
+    NoteLineWidths.forEachIndexed { index, widthFraction ->
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(0f, index * (barHeight + gap)),
+            size = Size(size.width * widthFraction, barHeight),
+            cornerRadius = radius,
+        )
     }
 }

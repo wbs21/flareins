@@ -60,7 +60,7 @@ import com.rrajath.grove.ui.components.settingsIcon
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.newbadge.NewAnchors
 import com.rrajath.grove.ui.newbadge.NewDot
-import com.rrajath.grove.ui.theme.GroveBloomLightColors
+import com.rrajath.grove.ui.theme.GroveBloomDarkColors
 import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
@@ -74,7 +74,7 @@ fun GroveDrawerContent(
     vaultPath: String,
     savedSearches: List<SavedSearch>,
     favorites: List<FavoriteNote> = emptyList(),
-    /** When false, the header logo stays the default light mark regardless of the active theme. */
+    /** When false, the header logo stays the default dark mark regardless of the active theme. */
     logoFollowsTheme: Boolean = true,
     /** Settings § Roam Features master switch: the Dailies row only shows when this is on. */
     roamFeaturesEnabled: Boolean = false,
@@ -106,8 +106,8 @@ fun GroveDrawerContent(
             } else {
                 BrandMark(
                     tileSize = 42.dp,
-                    tileColor = GroveBloomLightColors.accentSoft,
-                    barColor = GroveBloomLightColors.accent,
+                    tileColor = GroveBloomDarkColors.accentSoft,
+                    barColor = GroveBloomDarkColors.accent,
                 )
             }
             Spacer(Modifier.height(10.dp))

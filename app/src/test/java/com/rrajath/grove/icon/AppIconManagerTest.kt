@@ -31,9 +31,9 @@ class AppIconManagerTest {
 
     @Test
     fun `notification mark color follows the same toggle as the launcher alias`() {
-        // Off: always the default (Bloom Light) mark, whatever the theme.
+        // Off: always the default dark mark, whatever the theme.
         for (theme in ThemePreference.entries) {
-            assertEquals(0xFFC06A6E.toInt(), AppIconManager.markColor(enabled = false, theme = theme))
+            assertEquals(0xFFEBA8A2.toInt(), AppIconManager.markColor(enabled = false, theme = theme))
         }
         // On: the fill of the matching ic_launcher_foreground_* drawable.
         assertEquals(0xFF8A5A2B.toInt(), AppIconManager.markColor(enabled = true, theme = ThemePreference.LIGHT))
@@ -44,9 +44,10 @@ class AppIconManagerTest {
     fun `every theme has a mark color so no theme silently falls back`() {
         for (theme in ThemePreference.entries) {
             val themed = AppIconManager.markColor(enabled = true, theme = theme)
-            if (theme != ThemePreference.BLOOMLIGHT) {
-                // BLOOMLIGHT legitimately shares the default mark; every other theme
-                // must define its own, so a missing entry can't hide here.
+            if (theme != ThemePreference.BLOOMLIGHT && theme != ThemePreference.BLOOMDARK) {
+                // BLOOMLIGHT shares the old default mark; BLOOMDARK is the new
+                // default. Every other theme must define its own, so a missing
+                // entry can't hide here.
                 assertTrue(
                     "no distinct mark color for $theme",
                     themed != AppIconManager.markColor(enabled = false, theme = theme),

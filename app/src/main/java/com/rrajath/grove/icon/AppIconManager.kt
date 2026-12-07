@@ -52,7 +52,7 @@ object AppIconManager {
     val ALL_ALIASES: List<String> = listOf(DEFAULT_ALIAS) + THEME_ALIASES.values
 
     /** Mark color of the default launcher icon (`ic_launcher_foreground.xml`). */
-    private const val DEFAULT_MARK_COLOR = 0xFFC06A6E.toInt()
+    private const val DEFAULT_MARK_COLOR = 0xFFEBA8A2.toInt()
 
     // Mark colors of the per-theme `ic_launcher_foreground_*.xml` drawables.
     private val THEME_MARK_COLORS: Map<ThemePreference, Int> = mapOf(
@@ -89,7 +89,7 @@ object AppIconManager {
      * Android renders a notification's small icon as an alpha mask and tints it
      * with `NotificationCompat.Builder.setColor`, so this (not the drawable)
      * is what actually makes the notification icon follow the launcher icon.
-     * Every `ic_launcher_foreground_*` variant is the identical five-spoke path
+     * Every `ic_launcher_foreground_*` variant is the identical note-lines mark
      * differing only in fill, so matching the color matches the icon.
      */
     fun markColor(enabled: Boolean, theme: ThemePreference): Int =

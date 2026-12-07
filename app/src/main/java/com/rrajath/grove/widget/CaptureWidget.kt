@@ -45,9 +45,9 @@ class CaptureWidget : GlanceAppWidget() {
             GlanceTheme {
                 val intent = Intent(Intent.ACTION_VIEW, DeepLinks.capture().toUri())
                     .setClass(context, MainActivity::class.java)
-                // The mark is drawn from a vector (ic_brand_asterisk), not a "✱"
-                // text glyph: U+2731 is absent from many device system fonts, so
-                // the glyph rendered as blank or tofu on those phones.
+                // The note-lines F mark is drawn from a vector (ic_brand_asterisk),
+                // not a "✱" text glyph: U+2731 is absent from many device system
+                // fonts, so the glyph rendered as blank or tofu on those phones.
                 val markColor = ColorProvider(Color(0xFFFDF7F3), Color(0xFF25223A))
                 Row(
                     modifier = GlanceModifier

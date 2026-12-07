@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +36,7 @@ import com.rrajath.grove.settings.FontSizePreference
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.settings.ThemeMode
 import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.ui.components.BrandMarkGlyph
 import com.rrajath.grove.ui.components.DropdownPicker
 import com.rrajath.grove.ui.components.SegmentedControl
 import com.rrajath.grove.ui.components.ThemeDropdownPicker
@@ -192,10 +192,10 @@ fun SettingsAppearanceScreen(
 
 /**
  * stringResource(R.string.settings_appearance_sync_icon) toggle row plus a live 60x60 launcher-icon preview
- * (design/Grove.dc.html lines 827-841: the tile mirrors `iconSpokesLauncher`,
- * `spokeSet(16, 7)`). The preview shows [theme]'s colors when [checked], the
- * default light mark otherwise. With [followsSystem] the icon trails the phone's
- * light/dark switch (the alias only changes at ON_STOP), so a hint says so.
+ * showing the note-lines mark. The preview shows [theme]'s colors when
+ * [checked], the default dark mark otherwise. With [followsSystem] the icon
+ * trails the phone's light/dark switch (the alias only changes at ON_STOP), so a
+ * hint says so.
  */
 @Composable
 private fun SyncAppIconRow(
@@ -205,7 +205,11 @@ private fun SyncAppIconRow(
     onToggle: (Boolean) -> Unit,
 ) {
     val c = MaterialTheme.grove
-    val previewColors = if (checked) com.rrajath.grove.ui.theme.groveColorsFor(theme) else com.rrajath.grove.ui.theme.GroveBloomLightColors
+    val previewColors = if (checked) {
+        com.rrajath.grove.ui.theme.groveColorsFor(theme)
+    } else {
+        com.rrajath.grove.ui.theme.groveColorsFor(ThemePreference.BLOOMDARK)
+    }
     Column(Modifier.settingAnchor(SettingSpecs.AppearanceSyncIcon).padding(horizontal = 15.dp, vertical = 12.dp)) {
         Row(
             Modifier
@@ -248,28 +252,11 @@ private fun SyncAppIconRow(
                     .size(60.dp)
                     .shadow(3.dp, RoundedCornerShape(16.dp), clip = false, ambientColor = ShadowColor, spotColor = ShadowColor)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(previewColors.accentSoft)
+                    .background(previewColors.bg)
                     .border(1.dp, previewColors.line, RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                androidx.compose.foundation.Canvas(Modifier.size(32.dp)) {
-                    val spokeLength = size.minDimension / 2f
-                    val spokeWidth = size.minDimension * (7f / 32f)
-                    val centerOffset = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
-                    val topLeft = androidx.compose.ui.geometry.Offset(centerOffset.x - spokeWidth / 2f, centerOffset.y)
-                    val spokeSize = androidx.compose.ui.geometry.Size(spokeWidth, spokeLength)
-                    val cornerRadius = androidx.compose.ui.geometry.CornerRadius(spokeWidth / 2f)
-                    for (angle in listOf(36f, 108f, 180f, 252f, 324f)) {
-                        rotate(angle, pivot = centerOffset) {
-                            drawRoundRect(
-                                color = previewColors.accent,
-                                topLeft = topLeft,
-                                size = spokeSize,
-                                cornerRadius = cornerRadius,
-                            )
-                        }
-                    }
-                }
+                BrandMarkGlyph(size = 32.dp, color = previewColors.accent)
             }
         }
     }

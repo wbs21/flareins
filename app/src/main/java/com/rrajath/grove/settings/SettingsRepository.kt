@@ -61,7 +61,7 @@ data class PinnedItem(val kind: PinKind, val path: String) {
 data class GroveSettings(
     /** Light/Dark/System mode plus the chosen light and dark themes; resolve it for the screen. */
     val themeSelection: ThemeSelection = ThemeSelection(),
-    /** When true, the launcher icon and drawer logo follow the resolved theme; otherwise they stay the default light mark. */
+    /** When true, the launcher icon and drawer logo follow the resolved theme; otherwise they stay the default dark mark. */
     val syncAppIconWithTheme: Boolean = false,
     /**
      * App-wide text-size baseline (Settings § Look and Feel). Scales every `sp`-sized

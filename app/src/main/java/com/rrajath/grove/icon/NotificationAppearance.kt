@@ -12,7 +12,7 @@ import com.rrajath.grove.settings.ThemePreference
  * [markColor] feeds `NotificationCompat.Builder.setColor`. Where the shade draws
  * a notification's small icon as an alpha mask tinted with that color, matching
  * the launcher mark's fill matches the icon: every `ic_launcher_foreground_*`
- * is the same five-spoke path differing only in fill.
+ * is the same note-lines mark differing only in fill.
  *
  * Android 16+ redesigned that: the shade renders the *app's* icon instead, and
  * resolves it from the package's `<application android:icon>`. Neither `setColor`
