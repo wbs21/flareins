@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +34,6 @@ fun FlareInsTopBar(
     onSelectTab: (Int) -> Unit,
     showBack: Boolean,
     onBack: () -> Unit,
-    onToday: () -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     enabled: Boolean = true,
@@ -71,11 +68,6 @@ fun FlareInsTopBar(
             }
         },
         actions = {
-            IconGlyph(
-                Icons.Outlined.Today,
-                contentDescription = stringResource(R.string.note_today),
-                onClick = { if (enabled) onToday() },
-            )
             IconGlyph(
                 searchIcon(),
                 contentDescription = stringResource(

@@ -53,7 +53,6 @@ import com.rrajath.grove.ui.notes.NoteEditorScreen
 import com.rrajath.grove.ui.notes.NoteReaderScreen
 import com.rrajath.grove.ui.notes.NotesSearchScreen
 import com.rrajath.grove.ui.notes.createNote
-import com.rrajath.grove.ui.notes.openOrCreateDailyNote
 import com.rrajath.grove.ui.notes.renameNote
 import com.rrajath.grove.ui.settings.FlareInsBackupScreen
 import com.rrajath.grove.ui.settings.FlareInsSettingsScreen
@@ -412,17 +411,6 @@ private fun GroveNavigation(
         }
     }
 
-    fun openTodaysNote() {
-        if (routeNow() == Routes.ONBOARDING) return
-        moduleTab = 1
-        scope.launch {
-            val path = withContext(Dispatchers.IO) {
-                runCatching { openOrCreateDailyNote(app.notesEngine) }.getOrNull()
-            }
-            if (path != null) navController.navigate(Routes.mdNote(path, edit = true))
-        }
-    }
-
     fun openSearchForModule() {
         val route = routeNow()
         if (route == Routes.ONBOARDING) return
@@ -518,7 +506,6 @@ private fun GroveNavigation(
                             navController.navigate(Routes.HOME) { launchSingleTop = true }
                         }
                     },
-                    onToday = ::openTodaysNote,
                     onSearch = ::openSearchForModule,
                     onSettings = ::openSettingsFromBar,
                     enabled = !onboarding,
