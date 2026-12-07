@@ -124,6 +124,22 @@ class EngineTest {
         assertEquals(null, parsed.blocks[2].links.first().heading)
         assertTrue(parsed.blocks.last().links.first().isEmbed)
         assertEquals("今天", parsed.title)
+        assertEquals("图片.png", parsed.firstImage)
+    }
+
+    @Test
+    fun noteSummaryExposesTheFirstLocalImage() {
+        val page = "pages/thumbnail.md"
+        engine.createNote(
+            page,
+            "# Thumb\n\n" +
+                "![[attachments/first.png]]\n\n" +
+                "![remote](https://example.com/remote.png)\n\n" +
+                "![[attachments/second.jpg]]",
+        )
+
+        val note = engine.queryNotes(NoteQuery(pathPrefix = "pages/thumbnail")).single()
+        assertEquals("attachments/first.png", note.firstImage)
     }
 
     @Test

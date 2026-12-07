@@ -18,7 +18,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
     private var ftsAvailable = false
 
     companion object {
-        private const val SCHEMA_VERSION = "10"
+        private const val SCHEMA_VERSION = "13"
 
         fun open(path: String): IndexDatabase {
             val db = SQLiteDatabase.openOrCreateDatabase(path, null)
@@ -66,6 +66,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                 preview TEXT NOT NULL DEFAULT '',
                 deleted INTEGER NOT NULL DEFAULT 0,
                 created TEXT,
+                firstImage TEXT,
                 updatedAt REAL NOT NULL
             )
             """.trimIndent(),
@@ -203,6 +204,9 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                 db.execSQL("ALTER TABLE notes ADD COLUMN preview TEXT NOT NULL DEFAULT ''")
             }
         }
+        if (!columns.contains("firstImage")) {
+            runCatching { db.execSQL("ALTER TABLE notes ADD COLUMN firstImage TEXT") }
+        }
     }
 
     val isSchemaCompatible: Boolean get() = (getMeta("schemaVersion") ?: "") == SCHEMA_VERSION
@@ -236,8 +240,8 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
 
         db.execSQL(
             """
-            INSERT INTO notes(path, mtime, size, signature, title, tags, preview, deleted, created, updatedAt)
-            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO notes(path, mtime, size, signature, title, tags, preview, deleted, created, firstImage, updatedAt)
+            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """.trimIndent(),
             arrayOf(
                 path,
@@ -249,6 +253,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                 notePreview(parsed.body),
                 if (parsed.frontmatter.deleted) 1 else 0,
                 parsed.frontmatter.created,
+                parsed.firstImage,
                 modifiedAt.time / 1000.0,
             ),
         )
@@ -340,7 +345,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
         if (!query.includeDeleted) conditions.add("deleted = 0")
         val where = if (conditions.isEmpty()) "" else "AND " + conditions.joinToString(" AND ")
         val sql = """
-            SELECT path, title, tags, deleted, preview, created, updatedAt
+            SELECT path, title, tags, deleted, preview, created, updatedAt, firstImage
             FROM notes
             WHERE 1 = 1 $where
             ORDER BY $column $direction, path ASC
@@ -359,6 +364,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                         preview = cursor.str("preview") ?: "",
                         created = cursor.str("created"),
                         updatedAt = (cursor.dbl("updatedAt") * 1000).toLong(),
+                        firstImage = cursor.str("firstImage"),
                     )
                 )
             }
@@ -820,6 +826,9 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
     }
 }
 
+private val PREVIEW_WIKI_EMBED = Regex("""!\[\[[^\]]*]]""")
+private val PREVIEW_MD_IMAGE = Regex("""!\[[^\]]*]\([^)]*\)""")
+
 /** First two readable body lines for list previews; derived, never written to Markdown. */
 private fun notePreview(raw: String): String = Frontmatter.split(raw).second
     .lineSequence()
@@ -831,6 +840,8 @@ private fun notePreview(raw: String): String = Frontmatter.split(raw).second
     }
     .map { line ->
         line.replace(Regex("^([-*+]|#{1,6}|>)\\s*"), "")
+            .replace(PREVIEW_WIKI_EMBED, "")
+            .replace(PREVIEW_MD_IMAGE, "")
             .replace(Regex("\\^[^\\s]+\\s*$"), "")
             .replace(Regex("\\s*(created|scheduled|reminder|priority|repeat)::[^\\s]+"), "")
             .replace(Regex("\\[\\[([^\\]|]+)(\\|[^\\]]+)?\\]\\]")) { it.groupValues[1] }

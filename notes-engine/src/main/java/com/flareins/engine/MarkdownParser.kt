@@ -37,6 +37,8 @@ data class ParsedNote(
     val links: List<ParsedLink>,
     val tags: List<String>,
     val title: String?,
+    /** First local image target in the body, e.g. `attachments/photo.png`. */
+    val firstImage: String? = null,
 )
 
 /** Parses Obsidian-native Markdown into frontmatter, outline blocks, links and tags. */
@@ -55,6 +57,9 @@ object MarkdownParser {
     private val TAG_REGEX = Regex("(?<![\\w/])#([\\p{L}\\p{N}_/-]+)")
     private val LINK_REGEX = Regex("(!?)\\[\\[([^\\]]+)\\]\\]")
     private val WIKI_STRIP_REGEX = Regex("\\[\\[[^\\]]*\\]\\]")
+    private val WIKI_IMAGE_REGEX = Regex("""!\[\[([^\]|#]+)(?:[|#][^\]]*)?]]""")
+    private val MD_IMAGE_REGEX = Regex("""!\[[^\]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)""")
+    private val IMAGE_EXTENSION_REGEX = Regex("""\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$""", RegexOption.IGNORE_CASE)
 
     fun parse(text: String, path: String): ParsedNote {
         val split = Frontmatter.split(text)
@@ -68,6 +73,7 @@ object MarkdownParser {
                 links = emptyList(),
                 tags = fm.tags.sorted(),
                 title = path.substringAfterLast('/').removeSuffix(".excalidraw.md"),
+                firstImage = null,
             )
         }
         val lines = body.split("\n").map { it.replace("\r", "") }
@@ -247,7 +253,21 @@ object MarkdownParser {
             links = allLinks,
             tags = (fm.tags + bodyTags).toSet().sorted(),
             title = title,
+            firstImage = firstImage(body),
         )
+    }
+
+    private fun firstImage(body: String): String? {
+        val raw = WIKI_IMAGE_REGEX.find(body)?.groupValues?.get(1)
+            ?: MD_IMAGE_REGEX.find(body)?.groupValues?.get(1)
+            ?: return null
+        val target = raw.trim().substringBefore('|').substringBefore('#').trim()
+        if (target.isEmpty()) return null
+        if (target.startsWith("http://", true) || target.startsWith("https://", true) ||
+            target.startsWith("data:", true)
+        ) return null
+        if (!IMAGE_EXTENSION_REGEX.containsMatchIn(target)) return null
+        return target
     }
 
     private fun indentWidth(prefix: String): Int =

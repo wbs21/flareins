@@ -1,6 +1,8 @@
 package com.rrajath.grove.ui.home
 
+import android.graphics.BitmapFactory
 import android.text.format.DateUtils
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,11 +22,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,6 +53,7 @@ import com.flareins.engine.NoteQuery
 import com.flareins.engine.NoteSort
 import com.flareins.engine.NoteSummary
 import com.rrajath.grove.R
+import com.rrajath.grove.ui.notes.resolveAttachmentPath
 import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
@@ -65,6 +74,7 @@ fun NotesHomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.grove
+    val noteEngine = remember { engine() }
     val scope = rememberCoroutineScope()
     var notes by remember { mutableStateOf<List<NoteSummary>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -75,7 +85,7 @@ fun NotesHomeScreen(
         scope.launch {
             val loaded = withContext(Dispatchers.IO) {
                 runCatching {
-                    val e = engine()
+                    val e = noteEngine
                     e.reconcile()
                     e.queryNotes(NoteQuery(limit = 200, sort = NoteSort.UPDATED))
                 }.getOrDefault(emptyList())
@@ -98,6 +108,7 @@ fun NotesHomeScreen(
                 items(notes, key = { it.path }) { note ->
                     NoteRow(
                         note,
+                        engine = noteEngine,
                         onClick = { onOpenNote(note.path) },
                         onEdit = { onEditNote(note.path) },
                     )
@@ -126,7 +137,12 @@ fun NotesHomeScreen(
 }
 
 @Composable
-private fun NoteRow(note: NoteSummary, onClick: () -> Unit, onEdit: () -> Unit) {
+private fun NoteRow(
+    note: NoteSummary,
+    engine: Engine,
+    onClick: () -> Unit,
+    onEdit: () -> Unit,
+) {
     val c = MaterialTheme.grove
     val title = note.title?.takeIf { it.isNotBlank() }
         ?: note.path.substringAfterLast('/').removeSuffix(".md")
@@ -198,6 +214,14 @@ private fun NoteRow(note: NoteSummary, onClick: () -> Unit, onEdit: () -> Unit) 
                 }
             }
         }
+        note.firstImage?.let { target ->
+            NoteThumbnail(
+                engine = engine,
+                notePath = note.path,
+                target = target,
+                modifier = Modifier.padding(top = 12.dp, end = 6.dp),
+            )
+        }
         Icon(
             Icons.Outlined.Edit,
             contentDescription = stringResource(R.string.note_edit),
@@ -208,6 +232,63 @@ private fun NoteRow(note: NoteSummary, onClick: () -> Unit, onEdit: () -> Unit) 
                 .clickable(onClick = onEdit),
         )
     }
+}
+
+@Composable
+private fun NoteThumbnail(
+    engine: Engine,
+    notePath: String,
+    target: String,
+    modifier: Modifier = Modifier,
+) {
+    val c = MaterialTheme.grove
+    var bitmap by remember(notePath, target) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(notePath, target) {
+        bitmap = withContext(Dispatchers.IO) {
+            val resolved = resolveAttachmentPath(engine, target, notePath)
+                ?: return@withContext null
+            val bytes = runCatching { engine.vault.readBytes(resolved) }.getOrNull()
+                ?: return@withContext null
+            runCatching { decodeThumbnail(bytes, maxPx = 192) }.getOrNull()
+        }
+    }
+    Box(
+        modifier
+            .size(56.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(c.surface2),
+        contentAlignment = Alignment.Center,
+    ) {
+        val image = bitmap
+        if (image != null) {
+            Image(
+                bitmap = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(56.dp),
+            )
+        } else {
+            Icon(
+                Icons.Outlined.Image,
+                contentDescription = null,
+                tint = c.ink3,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+/** Small, sampled decode so a full-resolution camera photo never lands in the list. */
+private fun decodeThumbnail(bytes: ByteArray, maxPx: Int): ImageBitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= maxPx || bounds.outHeight / (sample * 2) >= maxPx) {
+        sample *= 2
+    }
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.asImageBitmap()
 }
 
 @Composable

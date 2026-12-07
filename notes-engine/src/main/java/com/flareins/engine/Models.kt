@@ -84,6 +84,8 @@ data class NoteSummary(
     val preview: String = "",
     val created: String? = null,
     val updatedAt: Long = 0L,
+    /** First local image target, for the Notes list thumbnail. */
+    val firstImage: String? = null,
 ) {
     val id: String get() = path
     val isExcalidraw: Boolean get() = path.endsWith(".excalidraw.md", ignoreCase = true)
