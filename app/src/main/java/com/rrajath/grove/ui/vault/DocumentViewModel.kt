@@ -1653,7 +1653,11 @@ class DocumentViewModel(
         if (_refile.value == null) return false
         val loaded = _state.value as? DocumentUiState.Loaded ?: return false
         val sameFile = item.fileName == loaded.fileName
-        val doc = if (sameFile) loaded.document else vaultFlow.value?.open(item.fileName)
+        val doc = if (sameFile) {
+            loaded.document
+        } else {
+            withContext(dispatchers.io) { vaultFlow.value?.open(item.fileName) }
+        }
         if (doc == null) {
             showToast(UiText.res(R.string.location_open_failed, item.fileName.removeSuffix(".org")))
             return false
@@ -1674,8 +1678,11 @@ class DocumentViewModel(
     fun refilePickNotebook(fileName: String) {
         val loaded = _state.value as? DocumentUiState.Loaded ?: return
         viewModelScope.launch {
-            val doc = if (fileName == loaded.fileName) loaded.document
-            else vaultFlow.value?.open(fileName)
+            val doc = if (fileName == loaded.fileName) {
+                loaded.document
+            } else {
+                withContext(dispatchers.io) { vaultFlow.value?.open(fileName) }
+            }
             if (doc == null) {
                 showToast(UiText.res(R.string.location_open_failed, fileName.removeSuffix(".org")))
                 return@launch
@@ -1872,7 +1879,7 @@ class DocumentViewModel(
                     refiledUnder(roots.size, destLabel, targetTitle),
                 )
             } else {
-                val destDoc = vault.open(destFile)
+                val destDoc = withContext(dispatchers.io) { vault.open(destFile) }
                 if (destDoc == null) {
                     showToast(UiText.res(R.string.location_open_failed, destLabel))
                     return@mutate
@@ -1975,7 +1982,7 @@ class DocumentViewModel(
                 showSnack(refiledUnder(1, destLabel, targetTitle))
                 rememberRefileTarget(destFile, headingPath)
             } else {
-                val destDoc = vault.open(destFile)
+                val destDoc = withContext(dispatchers.io) { vault.open(destFile) }
                 if (destDoc == null) {
                     showToast(UiText.res(R.string.location_open_failed, destLabel))
                     return@mutate
