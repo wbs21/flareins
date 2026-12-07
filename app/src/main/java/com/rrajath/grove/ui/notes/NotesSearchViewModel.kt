@@ -148,7 +148,21 @@ class NotesSearchViewModel(
 
     private suspend fun loadCache(): SearchCache? = withContext(dispatchers.io) {
         runCatching {
-            val notes = engine.queryNotes(NoteQuery(limit = 500, sort = NoteSort.UPDATED))
+            // Engine caps one query at 500 rows; page through the whole index so
+            // notes beyond the first page are still searchable and their tags
+            // appear in the filter panel.
+            val notes = buildList {
+                var offset = 0
+                while (true) {
+                    val page = engine.queryNotes(
+                        NoteQuery(limit = 500, offset = offset, sort = NoteSort.UPDATED),
+                    )
+                    if (page.isEmpty()) break
+                    addAll(page)
+                    if (page.size < 500) break
+                    offset += page.size
+                }
+            }.distinctBy { it.path }
             SearchCache(
                 notes = notes,
                 tags = engine.allTags(),
