@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -197,6 +198,19 @@ fun MarkdownBody(
             }
         }
     }
+}
+
+/** Decode an inline note image on IO, sampled so a full-resolution photo cannot OOM the reader. */
+private fun decodeReaderImage(bytes: ByteArray, maxPx: Int = 2048): ImageBitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= maxPx || bounds.outHeight / (sample * 2) >= maxPx) {
+        sample *= 2
+    }
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.asImageBitmap()
 }
 
 data class HeadingAnchor(val title: String, val level: Int, val offset: Float)
@@ -466,18 +480,21 @@ private fun inline(text: String, c: GroveColors): AnnotatedString = buildAnnotat
 
 @Composable
 private fun NoteImage(target: String, load: suspend (String) -> ByteArray?) {
-    var bytes by remember(target) { mutableStateOf<ByteArray?>(null) }
+    var bitmap by remember(target) { mutableStateOf<ImageBitmap?>(null) }
     var loaded by remember(target) { mutableStateOf(false) }
     LaunchedEffect(target) {
-        bytes = runCatching { withContext(Dispatchers.IO) { load(target) } }.getOrNull()
+        bitmap = runCatching {
+            withContext(Dispatchers.IO) {
+                val raw = load(target) ?: return@withContext null
+                decodeReaderImage(raw)
+            }
+        }.getOrNull()
         loaded = true
     }
-    val bitmap = remember(bytes) {
-        bytes?.let { raw -> runCatching { BitmapFactory.decodeByteArray(raw, 0, raw.size) }.getOrNull() }
-    }
-    if (bitmap != null) {
+    val image = bitmap
+    if (image != null) {
         Image(
-            bitmap = bitmap.asImageBitmap(),
+            bitmap = image,
             contentDescription = target,
             contentScale = ContentScale.FillWidth,
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
