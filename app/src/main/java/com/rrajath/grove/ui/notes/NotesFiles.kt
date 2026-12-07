@@ -136,7 +136,12 @@ private fun retitle(text: String, title: String): String {
     } else {
         split.first
     }
-    val body = split.second.replaceFirst(Regex("(?m)^#\\s+.*$"), "# $title")
+    // Lambda replacement: a literal title containing $ or \ must not be
+    // interpreted as a regex group reference.
+    val body = split.second.replaceFirst(
+        Regex("(?m)^#\\s+.*$"),
+        Regex.escapeReplacement("# $title"),
+    )
     return front.blockText + body
 }
 

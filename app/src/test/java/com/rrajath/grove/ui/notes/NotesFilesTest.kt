@@ -114,4 +114,17 @@ class NotesFilesTest {
         assertTrue(linked.contains("[[B/B Renamed]]"))
         assertTrue(linked.contains("[[B/B Renamed|alias]]"))
     }
+
+
+    @Test
+    fun `rename keeps dollar signs in the title literal`() {
+        engine.createNote("Price.md", "---\ntitle: Price\n---\n\n# Price\n\nBody\n")
+
+        val newPath = renameNote(engine, "Price.md", "Price $5")
+
+        assertEquals("Price $5.md", newPath)
+        val text = engine.vault.read(newPath)
+        assertTrue(text.contains("# Price $5"))
+        assertTrue(text.contains("title: Price $5"))
+    }
 }
