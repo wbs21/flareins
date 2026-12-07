@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_save_unsaved">Modifications non enregistrées, appuyez pour enregistrer</string>
-    <string name="editor_save_saved">Enregistré</string>
-    <string name="editor_note_last_saved">La note a été enregistrée pour la dernière fois à : %1$s</string>
-    <string name="editor_note_never_saved">Cette note n\'a pas encore été enregistrée</string>
     <string name="editor_roam_linked">Lié au nœud d\'itinérance existant : %1$s</string>
     <string name="editor_roam_created">Un nœud itinérant portant le titre « %1$s » a été créé.</string>
     <string name="editor_refile_title">Reclasser cette note ?</string>

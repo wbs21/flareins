@@ -15,8 +15,6 @@
     <string name="note_backlinks">Backlinks</string>
     <string name="note_refs">%1$d Links · %2$d Backlinks</string>
     <string name="note_empty_body">Diese Notiz ist leer.</string>
-    <string name="note_save">Notiz speichern</string>
-    <string name="note_today">Heutige Notiz</string>
     <string name="note_new">Neue Notiz</string>
     <string name="note_edit">Notiz bearbeiten</string>
     <string name="note_sync_status">Status</string>
@@ -81,9 +79,6 @@
     <string name="settings_vault_restart_message">FlareIns muss geschlossen und erneut geöffnet werden, um den neuen Tresorordner verwenden zu können.</string>
     <string name="settings_vault_restart_button">Schließen Sie FlareIns</string>
     <string name="settings_vault_failed">Dieser Ordner konnte nicht verwendet werden. Wählen Sie einen beschreibbaren Ordner auf diesem Gerät.</string>
-    <string name="settings_vault_working">Ordner wird vorbereitet…</string>
-    <string name="settings_storage_notes">Ordner „Notizen“.</string>
-    <string name="settings_storage_tasks">Ordner „Aufgaben“.</string>
     <string name="settings_backup_tasks_section">Aufgaben</string>
     <string name="settings_backup_tasks_export">Aufgaben sichern</string>
     <string name="settings_backup_tasks_export_desc">Speichern Sie Aufgaben als Zip. Notizen sind nicht enthalten.</string>
@@ -110,9 +105,6 @@
     <string name="scanner_back">Zurück</string>
     <string name="scanner_cancel">Abbrechen</string>
     <string name="settings_backup_title">Sicherung &amp; Export</string>
-    <string name="settings_backup_vault">Tresorsicherung</string>
-    <string name="settings_backup_export">Backup exportieren</string>
-    <string name="settings_backup_export_desc">Erstellen Sie eine ZIP-Datei mit Aufgaben/ und Notizen/.</string>
     <string name="settings_backup_export_action">Exportieren</string>
     <string name="settings_backup_last">Letzter Export</string>
     <string name="settings_backup_done">Gespeichert</string>
@@ -135,9 +127,6 @@
     <string name="settings_about">Über</string>
     <string name="note_callout_note">Hinweis</string>
     <string name="note_callout_warning">Warnung</string>
-    <string name="task_quick_add_hint">Fügen Sie eine Aufgabe hinzu, drücken Sie die Eingabetaste ...</string>
-    <string name="task_quick_add_send">Aufgabe hinzufügen</string>
-    <string name="task_quick_add_today">Zeitplan für heute</string>
     <string name="nav_settings">Einstellungen</string>
     <string name="nav_dailies">Tageszeitungen</string>
     <string name="nav_section_searches">Suchen</string>
@@ -149,7 +138,6 @@
     <string name="nav_vault_storage_root">(Speicherstamm)</string>
     <string name="nav_open_file_not_in_vault">„%1$s“ befindet sich nicht in Ihrem Tresorordner %2$s.</string>
     <string name="nav_open_file_failed">Diese Datei konnte in %1$s nicht geöffnet werden.</string>
-    <string name="nav_whole_file_unsaved">Diese Datei enthält nicht gespeicherte Änderungen.</string>
     <string name="nav_capture_saved_file">„%1$s“ gespeichert</string>
     <string name="nav_capture_visit_file">Datei besuchen</string>
     <string name="flareins_onboarding_tagline">Aufgaben und Notizen zusammen auf Ihrem Telefon.</string>

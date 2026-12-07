@@ -15,8 +15,6 @@
     <string name="note_backlinks">バックリンク</string>
     <string name="note_refs">%1$d 個のリンク · %2$d 個のバックリンク</string>
     <string name="note_empty_body">このメモは空です。</string>
-    <string name="note_save">メモを保存する</string>
-    <string name="note_today">今日のノート</string>
     <string name="note_new">新規ノート</string>
     <string name="note_edit">ノートを編集</string>
     <string name="note_sync_status">状態</string>
@@ -81,9 +79,6 @@
     <string name="settings_vault_restart_message">新しいボールト フォルダーを使用するには、FlareIns を閉じて再度開く必要があります。</string>
     <string name="settings_vault_restart_button">FlareInsを閉じる</string>
     <string name="settings_vault_failed">そのフォルダーは使用できませんでした。このデバイス上の書き込み可能なフォルダーを選択してください。</string>
-    <string name="settings_vault_working">フォルダーを準備しています…</string>
-    <string name="settings_storage_notes">メモフォルダー</string>
-    <string name="settings_storage_tasks">タスクフォルダー</string>
     <string name="settings_backup_tasks_section">タスク</string>
     <string name="settings_backup_tasks_export">タスクのバックアップ</string>
     <string name="settings_backup_tasks_export_desc">タスク/を zip として保存します。ノートは付属しておりません。</string>
@@ -110,9 +105,6 @@
     <string name="scanner_back">戻る</string>
     <string name="scanner_cancel">キャンセル</string>
     <string name="settings_backup_title">バックアップとエクスポート</string>
-    <string name="settings_backup_vault">ボールトのバックアップ</string>
-    <string name="settings_backup_export">バックアップのエクスポート</string>
-    <string name="settings_backup_export_desc">Tasks/ と Notes/ を含む zip を作成します。</string>
     <string name="settings_backup_export_action">エクスポート</string>
     <string name="settings_backup_last">最後のエクスポート</string>
     <string name="settings_backup_done">保存されました</string>
@@ -135,9 +127,6 @@
     <string name="settings_about">について</string>
     <string name="note_callout_note">注記</string>
     <string name="note_callout_warning">警告</string>
-    <string name="task_quick_add_hint">タスクを追加し、Enter キーを押します…</string>
-    <string name="task_quick_add_send">タスクの追加</string>
-    <string name="task_quick_add_today">今日の予定</string>
     <string name="nav_settings">設定</string>
     <string name="nav_dailies">デイリーズ</string>
     <string name="nav_section_searches">検索</string>
@@ -149,7 +138,6 @@
     <string name="nav_vault_storage_root">(ストレージルート)</string>
     <string name="nav_open_file_not_in_vault">「%1$s」は %2$s ボールト フォルダにありません。</string>
     <string name="nav_open_file_failed">%1$s でそのファイルを開けませんでした。</string>
-    <string name="nav_whole_file_unsaved">このファイルには保存されていない変更が含まれています。</string>
     <string name="nav_capture_saved_file">「%1$s」を保存しました</string>
     <string name="nav_capture_visit_file">訪問ファイル</string>
     <string name="flareins_onboarding_tagline">タスクとメモを携帯電話にまとめて保存できます。</string>

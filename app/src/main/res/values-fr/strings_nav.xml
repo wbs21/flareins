@@ -15,8 +15,6 @@
     <string name="note_backlinks">Liens retour</string>
     <string name="note_refs">%1$d liens · %2$d backlinks</string>
     <string name="note_empty_body">Cette note est vide.</string>
-    <string name="note_save">Enregistrer la note</string>
-    <string name="note_today">Note du jour</string>
     <string name="note_new">Nouvelle note</string>
     <string name="note_edit">Modifier la note</string>
     <string name="note_sync_status">État</string>
@@ -81,9 +79,6 @@
     <string name="settings_vault_restart_message">FlareIns doit se fermer et rouvrir pour utiliser le nouveau dossier du coffre-fort.</string>
     <string name="settings_vault_restart_button">Fermer les FlareIns</string>
     <string name="settings_vault_failed">Impossible d\'utiliser ce dossier. Choisissez un dossier accessible en écriture sur cet appareil.</string>
-    <string name="settings_vault_working">Préparation du dossier…</string>
-    <string name="settings_storage_notes">Dossier Notes</string>
-    <string name="settings_storage_tasks">Dossier des tâches</string>
     <string name="settings_backup_tasks_section">Tâches</string>
     <string name="settings_backup_tasks_export">Sauvegarder les tâches</string>
     <string name="settings_backup_tasks_export_desc">Enregistrez les tâches/sous forme de zip. Les notes ne sont pas incluses.</string>
@@ -110,9 +105,6 @@
     <string name="scanner_back">Retour</string>
     <string name="scanner_cancel">Annuler</string>
     <string name="settings_backup_title">Sauvegarde et exportation</string>
-    <string name="settings_backup_vault">Sauvegarde du coffre-fort</string>
-    <string name="settings_backup_export">Exporter la sauvegarde</string>
-    <string name="settings_backup_export_desc">Créez un zip contenant des tâches/ et des notes/.</string>
     <string name="settings_backup_export_action">Exporter</string>
     <string name="settings_backup_last">Dernière exportation</string>
     <string name="settings_backup_done">Enregistré</string>
@@ -135,9 +127,6 @@
     <string name="settings_about">À propos</string>
     <string name="note_callout_note">Remarque</string>
     <string name="note_callout_warning">Avertissement</string>
-    <string name="task_quick_add_hint">Ajoutez une tâche, appuyez sur Entrée…</string>
-    <string name="task_quick_add_send">Ajouter une tâche</string>
-    <string name="task_quick_add_today">Programme pour aujourd\'hui</string>
     <string name="nav_settings">Paramètres</string>
     <string name="nav_dailies">Quotidiens</string>
     <string name="nav_section_searches">Recherches</string>
@@ -149,7 +138,6 @@
     <string name="nav_vault_storage_root">(racine de stockage)</string>
     <string name="nav_open_file_not_in_vault">\"%1$s\" ne se trouve pas dans votre dossier de coffre-fort %2$s.</string>
     <string name="nav_open_file_failed">Impossible d\'ouvrir ce fichier dans %1$s.</string>
-    <string name="nav_whole_file_unsaved">Ce fichier comporte des modifications non enregistrées.</string>
     <string name="nav_capture_saved_file">\"%1$s\" enregistré</string>
     <string name="nav_capture_visit_file">Visiter le dossier</string>
     <string name="flareins_onboarding_tagline">Tâches et notes, ensemble, sur votre téléphone.</string>

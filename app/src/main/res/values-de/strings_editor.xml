@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_save_unsaved">Nicht gespeicherte Änderungen. Tippen Sie zum Speichern auf</string>
-    <string name="editor_save_saved">Gespeichert</string>
-    <string name="editor_note_last_saved">Die Notiz wurde zuletzt gespeichert unter: %1$s</string>
-    <string name="editor_note_never_saved">Diese Notiz wurde noch nicht gespeichert</string>
     <string name="editor_roam_linked">Mit vorhandenem Roam-Knoten verknüpft: %1$s</string>
     <string name="editor_roam_created">Ein Roam-Knoten mit dem Titel „%1$s“ wurde erstellt.</string>
     <string name="editor_refile_title">Diese Notiz erneut einreichen?</string>

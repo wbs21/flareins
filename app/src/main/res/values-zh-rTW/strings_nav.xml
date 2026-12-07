@@ -15,8 +15,6 @@
     <string name="note_backlinks">反向連結</string>
     <string name="note_refs">%1$d 個連結 · %2$d 個反向鏈接</string>
     <string name="note_empty_body">此註釋為空。</string>
-    <string name="note_save">保存備註</string>
-    <string name="note_today">今日筆記</string>
     <string name="note_new">新增筆記</string>
     <string name="note_edit">編輯筆記</string>
     <string name="note_sync_status">狀態</string>
@@ -81,9 +79,6 @@
     <string name="settings_vault_restart_message">FlareIns 必須關閉並重新開啟才能使用新的保管庫資料夾。</string>
     <string name="settings_vault_restart_button">關閉耀斑</string>
     <string name="settings_vault_failed">無法使用該資料夾。選擇此裝置上的可寫入資料夾。</string>
-    <string name="settings_vault_working">正在準備資料夾...</string>
-    <string name="settings_storage_notes">筆記資料夾</string>
-    <string name="settings_storage_tasks">任務資料夾</string>
     <string name="settings_backup_tasks_section">任務</string>
     <string name="settings_backup_tasks_export">備份任務</string>
     <string name="settings_backup_tasks_export_desc">將任務/儲存為 zip 檔案。不包括註釋。</string>
@@ -110,9 +105,6 @@
     <string name="scanner_back">返回</string>
     <string name="scanner_cancel">取消</string>
     <string name="settings_backup_title">備份與匯出</string>
-    <string name="settings_backup_vault">保管庫備份</string>
-    <string name="settings_backup_export">匯出備份</string>
-    <string name="settings_backup_export_desc">建立一個包含tasks/和notes/的zip。</string>
     <string name="settings_backup_export_action">出口</string>
     <string name="settings_backup_last">最後導出</string>
     <string name="settings_backup_done">已儲存</string>
@@ -135,9 +127,6 @@
     <string name="settings_about">關於</string>
     <string name="note_callout_note">注意事項</string>
     <string name="note_callout_warning">警告</string>
-    <string name="task_quick_add_hint">新增任務，按 Enter 鍵...</string>
-    <string name="task_quick_add_send">新增任務</string>
-    <string name="task_quick_add_today">今天的日程安排</string>
     <string name="nav_settings">設定</string>
     <string name="nav_dailies">日報</string>
     <string name="nav_section_searches">搜尋次數</string>
@@ -149,7 +138,6 @@
     <string name="nav_vault_storage_root">（儲存根）</string>
     <string name="nav_open_file_not_in_vault">「%1$s」不在您的 %2$s 保管庫資料夾中。</string>
     <string name="nav_open_file_failed">無法開啟 %1$s 中的該檔案。</string>
-    <string name="nav_whole_file_unsaved">該文件有未儲存的變更。</string>
     <string name="nav_capture_saved_file">已儲存“%1$s”</string>
     <string name="nav_capture_visit_file">存取檔案</string>
     <string name="flareins_onboarding_tagline">任務和筆記集中在您的手機上。</string>

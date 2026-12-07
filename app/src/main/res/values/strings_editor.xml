@@ -3,12 +3,8 @@
     <!-- Editor (ui/editor/): note editor, region editor, metadata sheet, link picker. -->
 
     <!-- Save icon in the editor's top bar, for screen readers: there are unsaved changes and a tap saves them. -->
-    <string name="editor_save_unsaved">Unsaved changes, tap to save</string>
     <!-- Save icon, for screen readers: everything is saved. -->
-    <string name="editor_save_saved">Saved</string>
     <!-- Toast on tapping the save icon when nothing changed. %1$s = time of the last save, e.g. 10:42. -->
-    <string name="editor_note_last_saved">The note was last saved at: %1$s</string>
-    <string name="editor_note_never_saved">This note hasn\'t been saved yet</string>
 
     <!-- Toasts after the editor turns selected text into an org-roam link. %1$s = the roam node\'s title. -->
     <string name="editor_roam_linked">Linked to existing roam node: %1$s</string>

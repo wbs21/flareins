@@ -152,6 +152,9 @@ class OutlineScreenRobolectricTest {
             composeRule.onAllNodesWithTag("outline_fab").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onAllNodesWithTag("outline_fab")[0].performClick()
+        // Robolectric occasionally needs one idle pass before the click's
+        // callback is visible to the real-time wait below.
+        composeRule.waitForIdle()
 
         composeRule.waitUntilRealTime(timeoutMillis = 5_000) { created != null }
         assertEquals("projects.org", created?.fileName)

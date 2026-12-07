@@ -14,7 +14,6 @@
     <string name="nav_vault_storage_root">(存储根目录)</string>
     <string name="nav_open_file_not_in_vault">“%1$s”不在你的 %2$s 笔记库文件夹中。</string>
     <string name="nav_open_file_failed">无法在 %1$s 中打开该文件。</string>
-    <string name="nav_whole_file_unsaved">此文件有未保存的更改。</string>
     <string name="nav_capture_saved_file">已保存“%1$s”</string>
     <string name="nav_capture_visit_file">查看文件</string>
     <string name="onboarding_tagline">在手机上轻松使用 org-mode 笔记。</string>
@@ -41,8 +40,6 @@
     <string name="note_backlinks">反向链接</string>
     <string name="note_refs">%1$d 个链接 · %2$d 个反向链接</string>
     <string name="note_empty_body">这篇笔记是空的。</string>
-    <string name="note_save">保存笔记</string>
-    <string name="note_today">今日笔记</string>
     <string name="note_new">新建笔记</string>
     <string name="note_edit">编辑笔记</string>
     <string name="note_sync_status">状态</string>
@@ -107,9 +104,6 @@
     <string name="settings_vault_restart_message">必须关闭并重新打开 FlareIns 才能使用新的仓库文件夹。</string>
     <string name="settings_vault_restart_button">关闭 FlareIns</string>
     <string name="settings_vault_failed">无法使用该文件夹。请选择此设备上可写入的文件夹。</string>
-    <string name="settings_vault_working">正在准备文件夹…</string>
-    <string name="settings_storage_notes">笔记文件夹</string>
-    <string name="settings_storage_tasks">任务文件夹</string>
     <string name="settings_backup_tasks_section">任务</string>
     <string name="settings_backup_tasks_export">备份任务</string>
     <string name="settings_backup_tasks_export_desc">将 tasks/ 保存为 zip。不包含笔记。</string>
@@ -136,9 +130,6 @@
     <string name="scanner_back">返回</string>
     <string name="scanner_cancel">取消</string>
     <string name="settings_backup_title">备份与导出</string>
-    <string name="settings_backup_vault">仓库备份</string>
-    <string name="settings_backup_export">导出备份</string>
-    <string name="settings_backup_export_desc">创建包含 tasks/ 和 notes/ 的 zip。</string>
     <string name="settings_backup_export_action">导出</string>
     <string name="settings_backup_last">上次导出</string>
     <string name="settings_backup_done">已保存</string>
@@ -161,9 +152,6 @@
     <string name="settings_about">关于</string>
     <string name="note_callout_note">提示</string>
     <string name="note_callout_warning">警告</string>
-    <string name="task_quick_add_hint">添加任务，按回车…</string>
-    <string name="task_quick_add_send">添加任务</string>
-    <string name="task_quick_add_today">安排到今天</string>
     <string name="flareins_onboarding_tagline">任务和笔记，一起放在手机上。</string>
     <string name="flareins_onboarding_recommended">推荐</string>
     <string name="flareins_onboarding_vault_title">选择仓库</string>

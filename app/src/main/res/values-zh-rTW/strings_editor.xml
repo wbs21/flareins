@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_save_unsaved">未儲存的更改，點擊儲存</string>
-    <string name="editor_save_saved">已儲存</string>
-    <string name="editor_note_last_saved">筆記最後儲存於：%1$s</string>
-    <string name="editor_note_never_saved">該筆記尚未保存</string>
     <string name="editor_roam_linked">連結到現有漫遊節點：%1$s</string>
     <string name="editor_roam_created">已建立標題為「%1$s」的漫遊節點。</string>
     <string name="editor_refile_title">重新歸檔此註解？</string>

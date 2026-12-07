@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_save_unsaved">未保存の変更。タップして保存します</string>
-    <string name="editor_save_saved">保存されました</string>
-    <string name="editor_note_last_saved">メモは最後に保存されました: %1$s</string>
-    <string name="editor_note_never_saved">このメモはまだ保存されていません</string>
     <string name="editor_roam_linked">既存のローミング ノードにリンクされました: %1$s</string>
     <string name="editor_roam_created">タイトル「%1$s」のローミング ノードが作成されました。</string>
     <string name="editor_refile_title">このメモを再提出しますか?</string>

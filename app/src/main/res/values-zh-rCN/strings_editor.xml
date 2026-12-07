@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_save_unsaved">有未保存的更改，点按保存</string>
-    <string name="editor_save_saved">已保存</string>
-    <string name="editor_note_last_saved">上次保存时间：%1$s</string>
-    <string name="editor_note_never_saved">此笔记尚未保存</string>
     <string name="editor_roam_linked">已链接到现有 roam 节点：%1$s</string>
     <string name="editor_roam_created">已创建标题为“%1$s”的 roam 节点。</string>
     <string name="editor_refile_title">移动此笔记？</string>

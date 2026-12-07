@@ -18,8 +18,6 @@
     <string name="note_backlinks">Backlinks</string>
     <string name="note_refs">%1$d links · %2$d backlinks</string>
     <string name="note_empty_body">This note is empty.</string>
-    <string name="note_save">Save note</string>
-    <string name="note_today">Today\'s note</string>
     <string name="note_new">New note</string>
     <string name="note_edit">Edit note</string>
     <string name="note_sync_status">Status</string>
@@ -84,9 +82,6 @@
     <string name="settings_vault_restart_message">FlareIns must close and reopen to use the new vault folder.</string>
     <string name="settings_vault_restart_button">Close FlareIns</string>
     <string name="settings_vault_failed">Could not use that folder. Choose a writable folder on this device.</string>
-    <string name="settings_vault_working">Preparing folder…</string>
-    <string name="settings_storage_notes">Notes folder</string>
-    <string name="settings_storage_tasks">Tasks folder</string>
     <string name="settings_backup_tasks_section">Tasks</string>
     <string name="settings_backup_tasks_export">Back up tasks</string>
     <string name="settings_backup_tasks_export_desc">Save tasks/ as a zip. Notes are not included.</string>
@@ -113,9 +108,6 @@
     <string name="scanner_back">Back</string>
     <string name="scanner_cancel">Cancel</string>
     <string name="settings_backup_title">Backup &amp; export</string>
-    <string name="settings_backup_vault">Vault backup</string>
-    <string name="settings_backup_export">Export backup</string>
-    <string name="settings_backup_export_desc">Create a zip containing tasks/ and notes/.</string>
     <string name="settings_backup_export_action">Export</string>
     <string name="settings_backup_last">Last export</string>
     <string name="settings_backup_done">Saved</string>
@@ -138,9 +130,6 @@
     <string name="settings_about">About</string>
     <string name="note_callout_note">Note</string>
     <string name="note_callout_warning">Warning</string>
-    <string name="task_quick_add_hint">Add a task, press enter…</string>
-    <string name="task_quick_add_send">Add task</string>
-    <string name="task_quick_add_today">Schedule for today</string>
     <string name="nav_settings">Settings</string>
     <!-- One note per day (org-roam dailies). -->
     <string name="nav_dailies">Dailies</string>
@@ -164,7 +153,6 @@
     <string name="nav_open_file_failed">Couldn\'t open that file in %1$s.</string>
 
     <!-- Leaving the whole-file view while the file has unsaved edits. -->
-    <string name="nav_whole_file_unsaved">This file has unsaved changes.</string>
 
     <!-- Snackbar after a capture saves into a new file. %1$s = the file's name. -->
     <string name="nav_capture_saved_file">Saved \"%1$s\"</string>

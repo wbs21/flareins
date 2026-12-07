@@ -15,8 +15,6 @@
     <string name="note_backlinks">Vínculos de retroceso</string>
     <string name="note_refs">%1$d vínculos · %2$d vínculos de retroceso</string>
     <string name="note_empty_body">Esta nota está vacía.</string>
-    <string name="note_save">guardar nota</string>
-    <string name="note_today">Nota de hoy</string>
     <string name="note_new">Nueva nota</string>
     <string name="note_edit">Editar nota</string>
     <string name="note_sync_status">Estado</string>
@@ -81,9 +79,6 @@
     <string name="settings_vault_restart_message">FlareIns debe cerrarse y volverse a abrir para usar la nueva carpeta del almacén.</string>
     <string name="settings_vault_restart_button">Cerrar FlareIns</string>
     <string name="settings_vault_failed">No se pudo usar esa carpeta. Elija una carpeta grabable en este dispositivo.</string>
-    <string name="settings_vault_working">Preparando carpeta…</string>
-    <string name="settings_storage_notes">Carpeta de notas</string>
-    <string name="settings_storage_tasks">Carpeta de tareas</string>
     <string name="settings_backup_tasks_section">Tareas</string>
     <string name="settings_backup_tasks_export">Tareas de copia de seguridad</string>
     <string name="settings_backup_tasks_export_desc">Guarde tareas/como un zip. Las notas no están incluidas.</string>
@@ -110,9 +105,6 @@
     <string name="scanner_back">Atrás</string>
     <string name="scanner_cancel">Cancelar</string>
     <string name="settings_backup_title">Copia de seguridad y exportación</string>
-    <string name="settings_backup_vault">Copia de seguridad de la bóveda</string>
-    <string name="settings_backup_export">Exportar copia de seguridad</string>
-    <string name="settings_backup_export_desc">Cree un zip que contenga tareas/ y notas/.</string>
     <string name="settings_backup_export_action">Exportar</string>
     <string name="settings_backup_last">Última exportación</string>
     <string name="settings_backup_done">Guardado</string>
@@ -135,9 +127,6 @@
     <string name="settings_about">Acerca de</string>
     <string name="note_callout_note">Nota</string>
     <string name="note_callout_warning">Advertencia</string>
-    <string name="task_quick_add_hint">Añade una tarea, pulsa Intro...</string>
-    <string name="task_quick_add_send">Agregar tarea</string>
-    <string name="task_quick_add_today">Agenda para hoy</string>
     <string name="nav_settings">Configuración</string>
     <string name="nav_dailies">diarios</string>
     <string name="nav_section_searches">Búsquedas</string>
@@ -149,7 +138,6 @@
     <string name="nav_vault_storage_root">(raíz de almacenamiento)</string>
     <string name="nav_open_file_not_in_vault">\"%1$s\" no está en la carpeta de tu bóveda de %2$s.</string>
     <string name="nav_open_file_failed">No se pudo abrir ese archivo en %1$s.</string>
-    <string name="nav_whole_file_unsaved">Este archivo tiene cambios no guardados.</string>
     <string name="nav_capture_saved_file">Guardado \"%1$s\"</string>
     <string name="nav_capture_visit_file">Visitar expediente</string>
     <string name="flareins_onboarding_tagline">Tareas y notas, juntas, en tu teléfono.</string>
