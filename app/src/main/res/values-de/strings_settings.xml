@@ -153,7 +153,7 @@
     <string name="settings_notes_new_note_cursor_heading">Überschrift</string>
     <string name="settings_notes_new_note_cursor_body">Körper</string>
     <string name="settings_notes_auto_save">Notizen automatisch speichern</string>
-    <string name="settings_notes_auto_save_hint">Speichert einen geöffneten Editor 5 Sekunden nach Beendigung der Eingabe. Aus bedeutet, dass eine Notiz nur geschrieben wird, wenn Sie auf das Speichersymbol tippen. Im Lesemodus werden daher Ihre bis dahin nicht gespeicherten Änderungen angezeigt</string>
+    <string name="settings_notes_auto_save_hint">Speichert den geöffneten Editor 5 Sekunden nach dem letzten Tippen. Aus: Änderungen werden beim Verlassen des Editors geschrieben.</string>
     <string name="settings_notes_capitalize">Überschriften automatisch großschreiben</string>
     <string name="settings_notes_capitalize_hint">Schreibt den ersten Buchstaben, der in eine Überschrift eingegeben wird, groß. Aus überlässt die Groß- und Kleinschreibung Ihrer Tastatur</string>
     <string name="settings_notes_highlight_line">Aktuelle Zeile hervorheben</string>

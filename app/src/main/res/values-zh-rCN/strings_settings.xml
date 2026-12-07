@@ -146,7 +146,7 @@
     <string name="settings_notes_new_note_cursor_heading">标题</string>
     <string name="settings_notes_new_note_cursor_body">正文</string>
     <string name="settings_notes_auto_save">自动保存笔记</string>
-    <string name="settings_notes_auto_save_hint">停止输入 5 秒后自动保存当前打开的笔记。关闭后，只有点按保存图标时才会写入笔记，在此之前阅读模式会显示你尚未保存的修改</string>
+    <string name="settings_notes_auto_save_hint">停止输入 5 秒后自动保存打开的编辑器。关闭后，将在离开编辑器时写入更改。</string>
     <string name="settings_notes_capitalize">标题首字母自动大写</string>
     <string name="settings_notes_capitalize_hint">把输入到标题的第一个字母自动大写。关闭后是否大写交给键盘决定</string>
     <string name="settings_notes_highlight_line">高亮当前行</string>

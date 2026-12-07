@@ -153,7 +153,7 @@
     <string name="settings_notes_new_note_cursor_heading">見出し</string>
     <string name="settings_notes_new_note_cursor_body">本体</string>
     <string name="settings_notes_auto_save">メモの自動保存</string>
-    <string name="settings_notes_auto_save_hint">入力を停止してから 5 秒後に、開いているエディターを保存します。オフは、保存アイコンをタップしたときにのみメモが書き込まれることを意味します。読み取りモードでは、それまで保存されていない編集内容が表示されます。</string>
+    <string name="settings_notes_auto_save_hint">入力停止から 5 秒後に開いているエディタを保存します。オフの場合、エディタを離れるときに変更を書き込みます。</string>
     <string name="settings_notes_capitalize">見出しを自動的に大文字にする</string>
     <string name="settings_notes_capitalize_hint">見出しに入力された最初の文字を大文字にします。オフにすると、大文字の区別がキーボードに任せられます。</string>
     <string name="settings_notes_highlight_line">現在の行を強調表示する</string>

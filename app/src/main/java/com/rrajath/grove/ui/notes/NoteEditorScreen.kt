@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +61,7 @@ import com.flareins.engine.Engine
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.components.EditorMenuFab
 import com.rrajath.grove.ui.components.GroveDropdownMenu
+import com.rrajath.grove.ui.components.LocalFlareInsBackController
 import com.rrajath.grove.ui.components.ReadEditToggle
 import com.rrajath.grove.ui.components.rememberImeVisible
 import com.rrajath.grove.ui.editor.EditorToolbar
@@ -100,6 +102,8 @@ fun NoteEditorScreen(
     onBack: () -> Unit,
     onPreview: () -> Unit,
     onRename: (String) -> Unit,
+    /** Set by the New note action: an untouched/empty note is deleted on leave. */
+    isNew: Boolean = false,
 ) {
     val c = MaterialTheme.grove
     val context = LocalContext.current
@@ -175,7 +179,7 @@ fun NoteEditorScreen(
     val highlight = remember(c) { MarkdownSyntaxHighlight(c, trailingBlankLines = 2) }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var loaded by remember(path) { mutableStateOf(false) }
-    var dirty by remember(path) { mutableStateOf(false) }
+    var initialText by remember(path) { mutableStateOf<String?>(null) }
     var renameOpen by remember(path) { mutableStateOf(false) }
     var menuOpen by remember(path) { mutableStateOf(false) }
     val currentTitle = if (loaded) {
@@ -189,13 +193,35 @@ fun NoteEditorScreen(
         withContext(Dispatchers.IO) {
             runCatching { engine.updateNote(path, value) }
         }
-        dirty = false
+    }
+
+    suspend fun finishEditing() {
+        val value = textState.text.toString()
+        if (isNew && (value.isBlank() || value == initialText)) {
+            // A new note that never got content is discarded, not saved as an
+            // "Untitled" file.
+            withContext(Dispatchers.IO) {
+                runCatching { engine.deleteNote(path) }
+            }
+        } else {
+            saveNow()
+        }
+    }
+
+    val backController = LocalFlareInsBackController.current
+    val leave: () -> Unit = { scope.launch { finishEditing(); onBack() } }
+    DisposableEffect(backController) {
+        backController?.handler = leave
+        onDispose {
+            if (backController?.handler === leave) backController.handler = null
+        }
     }
 
     LaunchedEffect(path) {
         val text = withContext(Dispatchers.IO) {
             runCatching { engine.vault.read(path) }.getOrDefault("")
         }
+        initialText = text
         textState.setTextAndPlaceCursorAtEnd(text)
         loaded = true
         focus.requestFocus()
@@ -205,17 +231,11 @@ fun NoteEditorScreen(
         if (!loaded) return@LaunchedEffect
         snapshotFlow { textState.text.toString() }
             .drop(1)
-            .onEach { dirty = true }
             .debounce(600)
             .collectLatest { saveNow() }
     }
 
-    BackHandler {
-        scope.launch {
-            saveNow()
-            onBack()
-        }
-    }
+    BackHandler { leave() }
 
     Column(
         Modifier
@@ -235,23 +255,18 @@ fun NoteEditorScreen(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (dirty) {
-                Icon(
-                    Icons.Outlined.Save,
-                    contentDescription = stringResource(R.string.note_save),
-                    tint = c.green,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable { scope.launch { saveNow() } }
-                        .padding(10.dp),
-                )
-            }
             ReadEditToggle(
                 isEditing = true,
                 onToggle = {
                     scope.launch {
-                        saveNow()
-                        onPreview()
+                        val value = textState.text.toString()
+                        if (isNew && (value.isBlank() || value == initialText)) {
+                            finishEditing()
+                            onBack()
+                        } else {
+                            saveNow()
+                            onPreview()
+                        }
                     }
                 },
             )
@@ -307,13 +322,6 @@ fun NoteEditorScreen(
                         expanded = menuOpen,
                         onDismissRequest = { menuOpen = false },
                     ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.note_save)) },
-                            onClick = {
-                                menuOpen = false
-                                scope.launch { saveNow() }
-                            },
-                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.note_attach_image)) },
                             onClick = {

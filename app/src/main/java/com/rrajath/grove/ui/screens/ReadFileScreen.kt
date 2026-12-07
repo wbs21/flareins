@@ -192,18 +192,6 @@ fun ReadFileScreen(
             GroveTopBar(
                 leading = {
                     IconGlyph(backArrowGlyph(), onClick = onBack)
-                    // Green: what's rendered is the editor's unsaved buffer; a tap writes it.
-                    if (pendingEdit != null) {
-                        androidx.compose.material3.Icon(
-                            Icons.Outlined.Save,
-                            contentDescription = stringResource(R.string.read_unsaved_save),
-                            tint = c.green,
-                            modifier = Modifier
-                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                                .clickable(onClick = onSavePending)
-                                .padding(10.dp),
-                        )
-                    }
                 },
                 actions = {
                     ReadEditToggle(isEditing = false, onToggle = onEdit)

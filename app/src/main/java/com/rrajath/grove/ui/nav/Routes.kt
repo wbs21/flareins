@@ -33,7 +33,7 @@ object Routes {
      * URL-encoded; mode is `read` or `edit`. Kept separate from [NOTE], which
      * addresses Bloom's Org task documents.
      */
-    const val MD_NOTE = "md/{path}?mode={mode}"
+    const val MD_NOTE = "md/{path}?mode={mode}&isNew={isNew}"
     /**
      * The whole `.org` file as one note: preface, intro and every heading in one
      * Read scroll, or the entire buffer in one editor. Gated on the file's line
@@ -145,9 +145,9 @@ object Routes {
         (revealLine?.let { "&revealLine=$it" } ?: "") +
         (if (focus) "&focus=true" else "") +
         (if (titleFirst) "&titleFirst=true" else "")
-    fun mdNote(path: String, edit: Boolean = false) =
+    fun mdNote(path: String, edit: Boolean = false, isNew: Boolean = false) =
         // i18n: navigation route, never translate
-        "md/${encode(path)}?mode=${if (edit) "edit" else "read"}"
+        "md/${encode(path)}?mode=${if (edit) "edit" else "read"}&isNew=$isNew"
     fun file(fileName: String, mode: String = "read") = "file/${encode(fileName)}?mode=$mode"
     fun preface(fileName: String) = "preface/${encode(fileName)}"
     fun drawer(fileName: String, kind: String, noteId: String? = null) =

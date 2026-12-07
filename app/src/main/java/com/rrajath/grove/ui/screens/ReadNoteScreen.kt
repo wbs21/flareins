@@ -354,19 +354,6 @@ fun ReadNoteScreen(
             GroveTopBar(
                 leading = {
                     IconGlyph(backArrowGlyph(), onClick = onBack)
-                    // Mirrors the editor's save icon: green means what's rendered
-                    // here is the editor's unsaved buffer, and a tap writes it.
-                    if (pendingEdit != null) {
-                        Icon(
-                            Icons.Outlined.Save,
-                            contentDescription = stringResource(R.string.read_unsaved_save),
-                            tint = c.green,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable(onClick = onSavePending)
-                                .padding(10.dp),
-                        )
-                    }
                 },
                 actions = {
                     ReadEditToggle(isEditing = false, onToggle = { onEdit(null) })

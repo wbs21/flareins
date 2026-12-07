@@ -165,18 +165,10 @@ fun EditNoteScreen(
     val textState = rememberTextFieldState()
     var metadataOpen by remember { mutableStateOf(false) }
     var timestampPickerOpen by remember { mutableStateOf(false) }
-    var confirmLeave by remember { mutableStateOf(false) }
-    var confirmDiscardBlankHeading by remember { mutableStateOf(false) }
-    var showEmptyHeadingAlert by remember { mutableStateOf(false) }
     var confirmRefile by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var deleteInventory by remember { mutableStateOf<AttachmentInventory?>(null) }
     val deleteScope = rememberCoroutineScope()
-    // Timestamp of the most recent save (auto or manual), shown as a tappable
-    // save (floppy) icon in the top bar: green + tap-to-save-now while dirty,
-    // grey + tap-for-last-saved-toast once clean. Tracked in the ViewModel
-    // (state.lastSavedAt) since it now also owns the idle auto-save timer.
-    val lastAutoSavedAt = state.lastSavedAt?.toLocalTime()
     val focusRequester = remember { FocusRequester() }
     // False until the note has been loaded into the text field: the field's
     // pre-load contents are not the user's edits and must not be reported.
@@ -262,22 +254,18 @@ fun EditNoteScreen(
     }
 
     /** Validate heading before saving; shows alert if blank, otherwise saves. */
-    fun trySave(onSaved: () -> Unit) {
-        if (viewModel.isCurrentHeadingBlank()) {
-            showEmptyHeadingAlert = true
-        } else {
-            viewModel.save(onSaved = onSaved)
-        }
-    }
-
     fun leave() {
         when {
-            // A blank heading can't be saved, so leaving always means discarding
-            // the note (heading, any body text, all of it); always confirm
-            // first rather than silently dropping whatever was typed.
-            isNewNote && viewModel.isCurrentHeadingBlank() -> confirmDiscardBlankHeading = true
-            state.dirty -> confirmLeave = true
-            // Nothing unsaved, but an auto-save may have written a :DIR: edit: check first.
+            // A brand-new heading with no title and no body is discarded silently.
+            isNewNote && viewModel.isCurrentHeadingBlank() && !viewModel.currentHeadingHasBody() ->
+                viewModel.deleteSubtree(onDeleted = onBack)
+            // A new heading that got body text still saves, even without a title.
+            isNewNote -> viewModel.save(onSaved = onBack)
+            // An existing note whose title was cleared keeps its previous title
+            // on disk, unless there is body text worth flushing.
+            viewModel.isCurrentHeadingBlank() && !viewModel.currentHeadingHasBody() -> onBack()
+            viewModel.isCurrentHeadingBlank() -> viewModel.save(onSaved = onBack)
+            // Everything else is flushed first; the idle auto-save may not have run yet.
             else -> viewModel.save(onSaved = onBack)
         }
     }
@@ -452,33 +440,6 @@ fun EditNoteScreen(
             GroveTopBar(
                 leading = {
                     IconGlyph(backArrowGlyph(), onClick = ::leave)
-                    // Shown once the note has either been edited or saved at least
-                    // once; a freshly opened, never-touched note shows nothing.
-                    if (state.dirty || lastAutoSavedAt != null) {
-                        Icon(
-                            Icons.Outlined.Save,
-                            contentDescription = stringResource(if (state.dirty) R.string.editor_save_unsaved else R.string.editor_save_saved),
-                            // Green means there are unsaved changes and a tap saves
-                            // immediately; grey means the buffer matches what's on
-                            // disk (and blinks right after a save); a tap then just
-                            // reports when that save happened.
-                            tint = if (state.dirty) c.green else c.ink3,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .testTag("edit_note_save")
-                                .clickable {
-                                    if (state.dirty) {
-                                        trySave {}
-                                    } else {
-                                        val message = lastAutoSavedAt?.let {
-                                            resources.getString(R.string.editor_note_last_saved, AutoSaveTimestamp.format(it))
-                                        } ?: resources.getString(R.string.editor_note_never_saved)
-                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                                .padding(10.dp),
-                        )
-                    }
                 },
                 title = {},
                 actions = {
@@ -486,7 +447,18 @@ fun EditNoteScreen(
                     // read mode renders this buffer as-is (see PendingEdit). The
                     // note route's own leave path (back from read) is what checks
                     // for a blank heading before the file can actually change.
-                    ReadEditToggle(isEditing = true, onToggle = onSwitchToRead)
+                    ReadEditToggle(
+                        isEditing = true,
+                        onToggle = {
+                            when {
+                                isNewNote && viewModel.isCurrentHeadingBlank() &&
+                                    !viewModel.currentHeadingHasBody() ->
+                                    viewModel.deleteSubtree(onDeleted = onBack)
+                                state.dirty -> viewModel.save(onSaved = onSwitchToRead)
+                                else -> onSwitchToRead()
+                            }
+                        },
+                    )
                 },
             )
         },
@@ -899,10 +871,12 @@ fun EditNoteScreen(
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     confirmRefile = false
-                    trySave {
-                        val s = viewModel.state.value
-                        refileTarget = s.fileName to s.lineIndex
-                        refileViewModel.load(s.fileName)
+                    if (!viewModel.isCurrentHeadingBlank()) {
+                        viewModel.save {
+                            val s = viewModel.state.value
+                            refileTarget = s.fileName to s.lineIndex
+                            refileViewModel.load(s.fileName)
+                        }
                     }
                 }) { Text(stringResource(R.string.editor_refile_continue), color = c.accent, fontWeight = FontWeight.SemiBold) }
             },
@@ -931,42 +905,10 @@ fun EditNoteScreen(
         )
     }
 
-    if (confirmLeave) {
-        UnsavedNoteDialog(
-            onSave = {
-                confirmLeave = false
-                trySave(onSaved = onBack)
-            },
-            onDiscard = {
-                confirmLeave = false
-                if (isNewNote && !viewModel.explicitlySaved) {
-                    // Never saved: discarding a new note means it was never made.
-                    viewModel.deleteSubtree(onDeleted = onBack)
-                } else {
-                    // Also undoes what an idle auto-save wrote since the last Save.
-                    viewModel.discardChanges(onBack)
-                }
-            },
-            onDismiss = { confirmLeave = false },
-        )
-    }
-
     val attachDirNotice by viewModel.attachDirNotice.collectAsStateWithLifecycle()
     attachDirNotice?.let { AttachDirNoticeDialog(it.changes, busy = it.busy, onOk = viewModel::acknowledgeAttachDirNotice) }
 
-    if (confirmDiscardBlankHeading) {
-        DiscardBlankHeadingDialog(
-            onDiscard = {
-                confirmDiscardBlankHeading = false
-                viewModel.deleteSubtree(onDeleted = onBack)
-            },
-            onKeepEditing = { confirmDiscardBlankHeading = false },
-        )
-    }
 
-    if (showEmptyHeadingAlert) {
-        EmptyHeadingAlertDialog(onDismiss = { showEmptyHeadingAlert = false })
-    }
 }
 
 /**

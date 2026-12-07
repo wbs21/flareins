@@ -65,14 +65,13 @@ import com.rrajath.grove.ui.editor.EditPrefaceScreen
 import com.rrajath.grove.ui.editor.EditRegion
 import com.rrajath.grove.ui.editor.EditRegionScreen
 import com.rrajath.grove.ui.editor.EditorViewModel
-import com.rrajath.grove.ui.editor.DiscardBlankHeadingDialog
-import com.rrajath.grove.ui.editor.EmptyHeadingAlertDialog
-import com.rrajath.grove.ui.editor.UnsavedNoteDialog
 import com.rrajath.grove.ui.capture.CapturePickerSheet
 import com.rrajath.grove.ui.capture.TemplateEditScreen
+import com.rrajath.grove.ui.components.FlareInsBackController
 import com.rrajath.grove.ui.components.FlareInsTopBar
 import com.rrajath.grove.ui.components.GroveActionSnackbar
 import com.rrajath.grove.ui.components.GroveUndoSnackbar
+import com.rrajath.grove.ui.components.LocalFlareInsBackController
 import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
@@ -277,6 +276,7 @@ private fun GroveNavigation(
     val currentRoute = backStackEntry?.destination?.route
     // The module switch lives above the NavHost so it survives every route.
     var moduleTab by rememberSaveable { mutableIntStateOf(0) }
+    val backController = remember { FlareInsBackController() }
     val notesRoute = currentRoute == Routes.MD_NOTE || currentRoute == Routes.NOTES_SEARCH
     val effectiveTab = if (notesRoute) 1 else moduleTab
     val onboarding = currentRoute == Routes.ONBOARDING
@@ -502,7 +502,13 @@ private fun GroveNavigation(
                     onSelectTab = ::switchModule,
                     showBack = showBarBack,
                     onBack = {
-                        if (!navController.popBackStack()) {
+                        val handler = if (navController.currentDestination?.route == Routes.MD_NOTE) {
+                            backController.handler
+                        } else null
+                        backController.handler = null
+                        if (handler != null) {
+                            handler()
+                        } else if (!navController.popBackStack()) {
                             navController.navigate(Routes.HOME) { launchSingleTop = true }
                         }
                     },
@@ -511,7 +517,10 @@ private fun GroveNavigation(
                     enabled = !onboarding,
                 )
             }
-            CompositionLocalProvider(LocalFlareInsTopBarVisible provides showModuleBar) {
+            CompositionLocalProvider(
+                LocalFlareInsTopBarVisible provides showModuleBar,
+                LocalFlareInsBackController provides backController,
+            ) {
                 NavHost(
                     navController = navController,
             startDestination = if (settings.onboardingDone || com.rrajath.grove.vault.TestVaultHook.skipOnboarding) {
@@ -546,7 +555,7 @@ private fun GroveNavigation(
                                 runCatching { createNote(app.notesEngine) }.getOrNull()
                             }
                             if (path != null) {
-                                navController.navigate(Routes.mdNote(path, edit = true))
+                                navController.navigate(Routes.mdNote(path, edit = true, isNew = true))
                             }
                         }
                     },
@@ -556,10 +565,12 @@ private fun GroveNavigation(
             screen(Routes.MD_NOTE) { entry ->
                 val path = entry.arguments?.getString("path").orEmpty()
                 val editing = entry.arguments?.getString("mode") == "edit"
+                val newNote = entry.arguments?.getString("isNew") == "true"
                 if (editing) {
                     NoteEditorScreen(
                         engine = app.notesEngine,
                         path = path,
+                        isNew = newNote,
                         onBack = { navController.popBackStack() },
                         onPreview = { navController.navigate(Routes.mdNote(path)) },
                         onRename = { newTitle ->
@@ -568,7 +579,7 @@ private fun GroveNavigation(
                                     runCatching { renameNote(app.notesEngine, path, newTitle) }.getOrNull()
                                 }
                                 if (newPath != null) {
-                                    navController.navigate(Routes.mdNote(newPath, edit = true)) {
+                                    navController.navigate(Routes.mdNote(newPath, edit = true, isNew = newNote)) {
                                         popUpTo(Routes.MD_NOTE) { inclusive = true }
                                     }
                                 }
@@ -767,28 +778,11 @@ private fun GroveNavigation(
                 )
                 val hasPendingEdit = pendingKey.dirty && pendingKey.region == EditRegion.WHOLE_FILE &&
                     pendingKey.fileName == fileName
-                var confirmLeavePending by remember(fileName) { mutableStateOf(false) }
-                // How the confirm dialog finishes leaving: Back, or the breadcrumb's Notebooks.
-                var pendingExit by remember(fileName) { mutableStateOf<() -> Unit>({ navController.popBackStack() }) }
                 val leaveVia: (() -> Unit) -> Unit = { exit ->
-                    if (hasPendingEdit) { pendingExit = exit; confirmLeavePending = true } else exit()
+                    if (hasPendingEdit) editorViewModel.save(onSaved = exit) else exit()
                 }
                 val leaveRead: () -> Unit = { leaveVia { navController.popBackStack() } }
                 androidx.activity.compose.BackHandler(enabled = mode == "read" && hasPendingEdit) { leaveRead() }
-                if (confirmLeavePending) {
-                    UnsavedNoteDialog(
-                        message = stringResource(R.string.nav_whole_file_unsaved),
-                        onSave = {
-                            confirmLeavePending = false
-                            editorViewModel.save { pendingExit() }
-                        },
-                        onDiscard = {
-                            confirmLeavePending = false
-                            pendingExit()
-                        },
-                        onDismiss = { confirmLeavePending = false },
-                    )
-                }
                 if (mode == "edit") {
                     // The whole buffer in one editor. Back returns to the file's
                     // Read view (mirroring the intro editor), never straight out.
@@ -932,69 +926,25 @@ private fun GroveNavigation(
                     )
                     val hasPendingEdit = pendingKey.dirty && pendingKey.region == null &&
                         pendingKey.fileName == ref.fileName && !ref.isIntro
-                    // Leaving the note entirely (not the Read/Edit toggle, which never
-                    // validates or writes) mirrors EditNoteScreen's own leave(): a
-                    // just-created, never-titled note offers to discard it outright;
-                    // any other unsaved buffer asks to save or discard; saving with a
-                    // still-blank heading is blocked the same way trySave() blocks it.
-                    var confirmLeavePending by remember(noteId) { mutableStateOf(false) }
-                    var confirmDiscardBlankHeadingRead by remember(noteId) { mutableStateOf(false) }
-                    var showEmptyHeadingAlertRead by remember(noteId) { mutableStateOf(false) }
-                    // How the confirm dialogs finish leaving: Back (leaveNote), or the
-                    // breadcrumb's Notebooks segment.
-                    var pendingExit by remember(noteId) { mutableStateOf(leaveNote) }
-                    val leaveVia: (() -> Unit) -> Unit = { exit ->
-                        pendingExit = exit
+                    // Leaving the note flushes any pending read-mode buffer. A
+                    // brand-new blank heading is discarded; no save prompt.
+                    val leaveTo: (() -> Unit) -> Unit = { exit ->
                         when {
-                            isNew && editorViewModel.isCurrentHeadingBlank() -> confirmDiscardBlankHeadingRead = true
-                            hasPendingEdit -> confirmLeavePending = true
+                            isNew && editorViewModel.isCurrentHeadingBlank() &&
+                                !editorViewModel.currentHeadingHasBody() ->
+                                editorViewModel.deleteSubtree(
+                                    onRefused = { mode = "edit" },
+                                    onDeleted = exit,
+                                )
+                            hasPendingEdit -> editorViewModel.save(onSaved = exit)
                             else -> exit()
                         }
                     }
-                    val leaveRead: () -> Unit = { leaveVia(leaveNote) }
+                    val leaveRead: () -> Unit = { leaveTo(leaveNote) }
                     androidx.activity.compose.BackHandler(
-                        // A brand-new, still-blank note has nothing dirty (nothing was
-                        // ever typed), so hasPendingEdit alone would miss it and let the
-                        // system back gesture skip leaveRead()'s blank-heading check.
-                        // Also enabled whenever closeActivityOnExit is set: the plain
-                        // case (nothing pending) would otherwise fall through to
-                        // NavController's default system-back handling, which pops
-                        // straight to NOTEBOOKS instead of routing through leaveNote().
                         enabled = closeActivityOnExit || (mode == "read" &&
                             (hasPendingEdit || (isNew && editorViewModel.isCurrentHeadingBlank()))),
                     ) { leaveRead() }
-                    if (confirmLeavePending) {
-                        UnsavedNoteDialog(
-                            onSave = {
-                                confirmLeavePending = false
-                                if (editorViewModel.isCurrentHeadingBlank()) {
-                                    showEmptyHeadingAlertRead = true
-                                } else {
-                                    editorViewModel.save { pendingExit() }
-                                }
-                            },
-                            onDiscard = {
-                                confirmLeavePending = false
-                                pendingExit()
-                            },
-                            onDismiss = { confirmLeavePending = false },
-                        )
-                    }
-                    if (confirmDiscardBlankHeadingRead) {
-                        DiscardBlankHeadingDialog(
-                            onDiscard = {
-                                confirmDiscardBlankHeadingRead = false
-                                // Refused (the note changed in the file): show it in edit mode, where the snackbar says why.
-                                editorViewModel.deleteSubtree(onRefused = { mode = "edit" }, onDeleted = { pendingExit() })
-                            },
-                            // Send the user into edit mode to actually fix the heading,
-                            // rather than strand them on a read view with nothing to show.
-                            onKeepEditing = { confirmDiscardBlankHeadingRead = false; mode = "edit" },
-                        )
-                    }
-                    if (showEmptyHeadingAlertRead) {
-                        EmptyHeadingAlertDialog(onDismiss = { showEmptyHeadingAlertRead = false })
-                    }
                     if (mode == "edit" && ref.isIntro) {
                         // The intro has no heading to edit as a subtree: its editor is
                         // scoped to just that content, since the preface and the file's
@@ -1046,9 +996,7 @@ private fun GroveNavigation(
                             onPendingBufferChanged = editorViewModel::onBufferChangedExternally,
                             onPendingPersisted = editorViewModel::onBufferPersistedElsewhere,
                             onSavePending = {
-                                if (editorViewModel.isCurrentHeadingBlank()) {
-                                    showEmptyHeadingAlertRead = true
-                                } else {
+                                if (!editorViewModel.isCurrentHeadingBlank()) {
                                     editorViewModel.save()
                                 }
                             },
@@ -1060,7 +1008,7 @@ private fun GroveNavigation(
                             onOpenBreadcrumb = { targetLine ->
                                 navController.navigate(Routes.outline(ref.fileName, targetLine))
                             },
-                            onOpenNotebooks = { leaveVia(openNotebooksHome) },
+                            onOpenNotebooks = { leaveTo(openNotebooksHome) },
                             onOpenDrawer = { kind, drawerRef ->
                                 navController.navigate(Routes.drawer(drawerRef.fileName, kind, drawerRef.encode()))
                             },

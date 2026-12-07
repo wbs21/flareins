@@ -153,7 +153,7 @@
     <string name="settings_notes_new_note_cursor_heading">Rubrique</string>
     <string name="settings_notes_new_note_cursor_body">Corps</string>
     <string name="settings_notes_auto_save">Sauvegarde automatique des notes</string>
-    <string name="settings_notes_auto_save_hint">Enregistre un éditeur ouvert 5 secondes après avoir arrêté de taper. Désactivé signifie qu\'une note est écrite uniquement lorsque vous appuyez sur l\'icône d\'enregistrement. Le mode lecture affiche donc vos modifications non enregistrées jusque-là.</string>
+    <string name="settings_notes_auto_save_hint">Enregistre l’éditeur ouvert 5 secondes après la dernière frappe. Désactivé, les modifications sont écrites en quittant l’éditeur.</string>
     <string name="settings_notes_capitalize">Capitaliser automatiquement les titres</string>
     <string name="settings_notes_capitalize_hint">Met en majuscule la première lettre saisie dans un titre. Off laisse la majuscule sur votre clavier</string>
     <string name="settings_notes_highlight_line">Mettre en surbrillance la ligne actuelle</string>

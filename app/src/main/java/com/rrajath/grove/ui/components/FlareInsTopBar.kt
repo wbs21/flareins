@@ -23,6 +23,13 @@ import com.rrajath.grove.ui.util.backArrowGlyph
  */
 val LocalFlareInsTopBarVisible = staticCompositionLocalOf { false }
 
+/** Lets the active screen override the top bar's back button (flush/save before leaving). */
+class FlareInsBackController {
+    var handler: (() -> Unit)? = null
+}
+
+val LocalFlareInsBackController = staticCompositionLocalOf<FlareInsBackController?> { null }
+
 /**
  * The one top bar FlareIns keeps at the top of every screen: brand (or back),
  * the Tasks/Notes switch, and the today/search/settings actions. It never

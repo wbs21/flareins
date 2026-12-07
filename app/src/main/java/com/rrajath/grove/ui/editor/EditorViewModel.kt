@@ -867,6 +867,13 @@ class EditorViewModel(
             onSaved()
             return
         }
+        // The idle auto-save must not write a titleless heading; leaving the
+        // editor either discards a new blank note or leaves the old title on disk.
+        if (!explicit && initial.region == null && isCurrentHeadingBlank() &&
+            !currentHeadingHasBody()) {
+            onSaved()
+            return
+        }
         if (!initial.dirty) {
             // An idle auto-save may already have written a `:DIR:` edit.
             checkAttachDirs(onSaved)
@@ -1196,6 +1203,10 @@ class EditorViewModel(
     }
 
     fun isCurrentHeadingBlank(): Boolean = currentHeadline?.title.isNullOrBlank()
+
+    /** True when the edited heading has any non-blank line after its title. */
+    fun currentHeadingHasBody(): Boolean =
+        _state.value.buffer.lineSequence().drop(1).any { it.isNotBlank() }
 
     /**
      * Attachment folders owned by the edited subtree on disk, for the Delete

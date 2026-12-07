@@ -153,7 +153,7 @@
     <string name="settings_notes_new_note_cursor_heading">標題</string>
     <string name="settings_notes_new_note_cursor_body">身體</string>
     <string name="settings_notes_auto_save">自動儲存筆記</string>
-    <string name="settings_notes_auto_save_hint">停止输入 5 秒后保存打开的编辑器。關閉表示僅當您點擊儲存圖示時才會寫入註釋，因此閱讀模式會顯示在此之前未儲存的編輯</string>
+    <string name="settings_notes_auto_save_hint">停止輸入 5 秒後自動儲存開啟的編輯器。關閉後，將在離開編輯器時寫入變更。</string>
     <string name="settings_notes_capitalize">自動大寫標題</string>
     <string name="settings_notes_capitalize_hint">将标题中输入的第一个字母大写。关闭后将大写字母保留在键盘上</string>
     <string name="settings_notes_highlight_line">突出顯示當前行</string>

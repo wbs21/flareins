@@ -24,7 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +37,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import kotlinx.coroutines.launch
 import com.flareins.engine.Engine
 import com.flareins.engine.NoteQuery
 import com.flareins.engine.NoteSort
@@ -62,19 +65,24 @@ fun NotesHomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.grove
+    val scope = rememberCoroutineScope()
     var notes by remember { mutableStateOf<List<NoteSummary>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
 
-    LaunchedEffect(Unit) {
-        val loaded = withContext(Dispatchers.IO) {
-            runCatching {
-                val e = engine()
-                e.reconcile()
-                e.queryNotes(NoteQuery(limit = 200, sort = NoteSort.UPDATED))
-            }.getOrDefault(emptyList())
+    // Re-read on every resume so a just-discarded empty note (or a rename made
+    // in the editor) is reflected without restarting the app.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        scope.launch {
+            val loaded = withContext(Dispatchers.IO) {
+                runCatching {
+                    val e = engine()
+                    e.reconcile()
+                    e.queryNotes(NoteQuery(limit = 200, sort = NoteSort.UPDATED))
+                }.getOrDefault(emptyList())
+            }
+            notes = loaded
+            loading = false
         }
-        notes = loaded
-        loading = false
     }
 
     Box(modifier.fillMaxSize()) {

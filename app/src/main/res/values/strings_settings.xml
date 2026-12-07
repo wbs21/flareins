@@ -223,7 +223,7 @@
     <string name="settings_notes_new_note_cursor_heading">Heading</string>
     <string name="settings_notes_new_note_cursor_body">Body</string>
     <string name="settings_notes_auto_save">Auto-save notes</string>
-    <string name="settings_notes_auto_save_hint">Saves an open editor 5 seconds after you stop typing. Off means a note is written only when you tap the save icon, so read mode shows your unsaved edits until then</string>
+    <string name="settings_notes_auto_save_hint">Saves an open editor 5 seconds after you stop typing. Off means changes are written when you leave the editor.</string>
     <string name="settings_notes_capitalize">Auto-capitalize headings</string>
     <string name="settings_notes_capitalize_hint">Capitalizes the first letter typed into a heading. Off leaves capitalization to your keyboard</string>
     <string name="settings_notes_highlight_line">Highlight current line</string>

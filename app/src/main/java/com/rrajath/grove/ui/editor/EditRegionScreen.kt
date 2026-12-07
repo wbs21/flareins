@@ -263,10 +263,6 @@ fun EditRegionScreen(
         stringResource(strings.title)
     }
     val textState = rememberTextFieldState()
-    var confirmLeave by remember { mutableStateOf(false) }
-    // Set when a Backlinks tap needs to navigate away from a dirty
-    // buffer; the leave-confirm dialog below routes there instead of onBack.
-    var pendingOpenNote by remember { mutableStateOf<NoteRef?>(null) }
     // Whole-file editor only: (fileId, title) parsed once the buffer first
     // loads, not on every keystroke -- fileId/title don't change mid-edit, and
     // reparsing the whole buffer per keystroke would be wasted work.
@@ -286,9 +282,6 @@ fun EditRegionScreen(
         val word = autoLinkTrigger?.text
         if (idx == null || word == null) emptyList() else filterAutoLinkSuggestions(idx, word)
     }
-    // Timestamp of the most recent save (auto or manual); tracked in the
-    // ViewModel (state.lastSavedAt) since it now also owns the idle auto-save timer.
-    val lastAutoSavedAt = state.lastSavedAt?.toLocalTime()
     val focusRequester = remember { FocusRequester() }
     // False until the region has been loaded into the text field: the field's
     // pre-load contents are not the user's edits and must not be reported.
@@ -324,21 +317,15 @@ fun EditRegionScreen(
 
     fun leave() {
         when {
-            // Back from the whole-file editor lands in its Read view, which keeps
-            // showing the unsaved buffer; only leaving that view asks to save.
-            onSwitchToRead != null -> onSwitchToRead()
-            state.dirty -> confirmLeave = true
-            // Nothing unsaved, but an auto-save may have written a :DIR: edit: check first.
+            // Flush before the whole-file editor switches to its Read view.
+            onSwitchToRead != null ->
+                if (state.dirty) viewModel.save(onSaved = onSwitchToRead) else onSwitchToRead()
+            // Everything else is flushed before leaving; no save prompt.
             else -> viewModel.save(onSaved = onBack)
         }
     }
     fun openNote(target: NoteRef) {
-        if (state.dirty) {
-            pendingOpenNote = target
-            confirmLeave = true
-        } else {
-            onOpenNote(target)
-        }
+        if (state.dirty) viewModel.save(onSaved = { onOpenNote(target) }) else onOpenNote(target)
     }
     androidx.activity.compose.BackHandler { leave() }
 
@@ -406,26 +393,6 @@ fun EditRegionScreen(
             GroveTopBar(
                 leading = {
                     IconGlyph(backArrowGlyph(), onClick = ::leave)
-                    if (state.dirty || lastAutoSavedAt != null) {
-                        Icon(
-                            Icons.Outlined.Save,
-                            contentDescription = stringResource(if (state.dirty) R.string.editor_save_unsaved else R.string.editor_save_saved),
-                            tint = if (state.dirty) c.green else c.ink3,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    if (state.dirty) {
-                                        viewModel.save()
-                                    } else {
-                                        val message = lastAutoSavedAt?.let {
-                                            resources.getString(strings.lastSaved, AutoSaveTimestamp.format(it))
-                                        } ?: resources.getString(strings.neverSaved)
-                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                                .padding(10.dp),
-                        )
-                    }
                 },
                 title = {
                     // Whole-file editor has no region label to show; the file name
@@ -454,7 +421,14 @@ fun EditRegionScreen(
                     if (onSwitchToRead != null) {
                         // Never saves: the FILE route's Read view renders this buffer
                         // from memory (PendingEdit), as note Read mode does.
-                        ReadEditToggle(isEditing = true, onToggle = onSwitchToRead)
+                        ReadEditToggle(
+                            isEditing = true,
+                            onToggle = {
+                                onSwitchToRead?.let { go ->
+                                    if (state.dirty) viewModel.save(onSaved = go) else go()
+                                }
+                            },
+                        )
                     }
                 },
             )
@@ -525,46 +499,6 @@ fun EditRegionScreen(
                 createOrLinkRoamNode = viewModel::createOrLinkRoamNode,
             )
         }
-    }
-
-    if (confirmLeave) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            containerColor = c.surface,
-            title = {
-                Text(
-                    stringResource(R.string.editor_unsaved_title),
-                    fontFamily = PlexSans, fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp, color = c.ink,
-                )
-            },
-            text = {
-                Text(
-                    stringResource(strings.unsaved),
-                    fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
-                )
-            },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    confirmLeave = false
-                    val target = pendingOpenNote.also { pendingOpenNote = null }
-                    viewModel.save(onSaved = { if (target != null) onOpenNote(target) else onBack() })
-                }) { Text(stringResource(R.string.action_save), color = c.accent, fontWeight = FontWeight.SemiBold) }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    confirmLeave = false
-                    val target = pendingOpenNote.also { pendingOpenNote = null }
-                    // Undo what an idle auto-save wrote since the last Save, then drop the
-                    // buffer: a hoisted view model (whole-file editor) would otherwise
-                    // bring the discarded text back on return.
-                    viewModel.discardChanges {
-                        viewModel.reset()
-                        if (target != null) onOpenNote(target) else onBack()
-                    }
-                }) { Text(stringResource(R.string.action_discard), color = c.red) }
-            },
-        )
     }
 
     val attachDirNotice by viewModel.attachDirNotice.collectAsStateWithLifecycle()

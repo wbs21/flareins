@@ -153,7 +153,7 @@
     <string name="settings_notes_new_note_cursor_heading">rumbo</string>
     <string name="settings_notes_new_note_cursor_body">cuerpo</string>
     <string name="settings_notes_auto_save">Guardar notas automáticamente</string>
-    <string name="settings_notes_auto_save_hint">Guarda un editor abierto 5 segundos después de dejar de escribir. Desactivado significa que una nota se escribe solo cuando tocas el ícono de guardar, por lo que el modo de lectura muestra las ediciones no guardadas hasta ese momento.</string>
+    <string name="settings_notes_auto_save_hint">Guarda el editor abierto 5 segundos después de dejar de escribir. Desactivado, los cambios se escriben al salir del editor.</string>
     <string name="settings_notes_capitalize">Encabezados con mayúsculas automáticas</string>
     <string name="settings_notes_capitalize_hint">Pone en mayúscula la primera letra escrita en un título. Desactivado deja las mayúsculas en tu teclado</string>
     <string name="settings_notes_highlight_line">Resaltar la línea actual</string>
