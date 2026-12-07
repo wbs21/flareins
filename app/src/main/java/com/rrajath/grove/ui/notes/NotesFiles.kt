@@ -171,10 +171,15 @@ private fun rewriteWikiLinks(
     if (target.isEmpty()) return@replace match.value
 
     val targetStem = target.substringAfterLast('/').removeSuffix(".md")
+    val oldStem = oldPath.substringAfterLast('/').removeSuffix(".md")
+    // An explicit path must match the whole old path. Matching only the file
+    // name would rewrite [[A/Project]] when B/Project is renamed.
     val matches = target.equals(oldPath, ignoreCase = true) ||
         target.equals(oldPath.removeSuffix(".md"), ignoreCase = true) ||
-        targetStem.equals(oldPath.substringAfterLast('/').removeSuffix(".md"), ignoreCase = true) ||
-        targetStem.equals(oldTitle, ignoreCase = true)
+        (!target.contains('/') && (
+            targetStem.equals(oldStem, ignoreCase = true) ||
+                targetStem.equals(oldTitle, ignoreCase = true)
+            ))
     if (!matches) return@replace match.value
 
     val replacement = if (target.contains('/') || target.endsWith(".md", ignoreCase = true)) {

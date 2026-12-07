@@ -95,4 +95,23 @@ class NotesFilesTest {
         assertTrue(linked.contains("[[Renamed#Heading]]"))
         assertFalse(linked.contains("[[Alpha"))
     }
+
+
+    @Test
+    fun `rename does not rewrite a same-named note in another folder`() {
+        engine.createNote("A/Project.md", "---\ntitle: A Project\n---\n\n# A Project\n")
+        engine.createNote("B/Project.md", "---\ntitle: B Project\n---\n\n# B Project\n")
+        engine.createNote(
+            "links.md",
+            "See [[A/Project]] and [[B/Project]] and [[B/Project|alias]].\n",
+        )
+
+        val newPath = renameNote(engine, "B/Project.md", "B Renamed")
+
+        assertEquals("B/B Renamed.md", newPath)
+        val linked = engine.vault.read("links.md")
+        assertTrue("explicit A link must stay", linked.contains("[[A/Project]]"))
+        assertTrue(linked.contains("[[B/B Renamed]]"))
+        assertTrue(linked.contains("[[B/B Renamed|alias]]"))
+    }
 }
