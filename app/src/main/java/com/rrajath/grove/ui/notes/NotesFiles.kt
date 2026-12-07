@@ -150,22 +150,9 @@ fun renameNote(engine: Engine, oldPath: String, newTitle: String): String {
         }
     }
 
-    val newStem = newPath.substringAfterLast('/').removeSuffix(".md")
-    for (path in engine.vault.listMarkdownFiles()) {
-        val original = runCatching { engine.vault.read(path) }.getOrNull() ?: continue
-        val withTitle = if (path == oldPath) retitle(original, title) else original
-        val rewritten = rewriteWikiLinks(
-            text = withTitle,
-            oldPath = oldPath,
-            oldTitle = oldTitle,
-            newPath = newPath,
-            newStem = newStem,
-        )
-        if (rewritten != original) {
-            runCatching { engine.updateNote(path, rewritten) }
-        }
-    }
-
+    // Move first: if the rename itself fails, other notes must not already
+    // point at a path that was never created. Engine.moveNote rewrites
+    // path-based targets; the pass below still handles title-based links.
     if (newPath != oldPath) {
         if (caseOnly) {
             // Move old -> temporary -> new. Writing the new name directly and
@@ -186,6 +173,22 @@ fun renameNote(engine: Engine, oldPath: String, newTitle: String): String {
             }
         } else {
             engine.moveNote(oldPath, newPath)
+        }
+    }
+
+    val newStem = newPath.substringAfterLast('/').removeSuffix(".md")
+    for (path in engine.vault.listMarkdownFiles()) {
+        val original = runCatching { engine.vault.read(path) }.getOrNull() ?: continue
+        val withTitle = if (path == newPath) retitle(original, title) else original
+        val rewritten = rewriteWikiLinks(
+            text = withTitle,
+            oldPath = oldPath,
+            oldTitle = oldTitle,
+            newPath = newPath,
+            newStem = newStem,
+        )
+        if (rewritten != original) {
+            runCatching { engine.updateNote(path, rewritten) }
         }
     }
     return newPath

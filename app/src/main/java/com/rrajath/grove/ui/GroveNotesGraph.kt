@@ -63,8 +63,15 @@ internal fun NavGraphBuilder.groveNotesGraph(
                                 val newPath = withContext(Dispatchers.IO) {
                                     runCatching { renameNote(app.notesEngine, path, newTitle) }.getOrNull()
                                 }
-                                if (newPath != null) {
-                                    navController.navigate(Routes.mdNote(newPath, edit = true, isNew = newNote)) {
+                                when {
+                                    newPath == null -> android.widget.Toast.makeText(
+                                        app,
+                                        R.string.note_rename_failed,
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                    newPath != path -> navController.navigate(
+                                        Routes.mdNote(newPath, edit = true, isNew = newNote),
+                                    ) {
                                         popUpTo(Routes.MD_NOTE) { inclusive = true }
                                     }
                                 }
@@ -99,8 +106,13 @@ internal fun NavGraphBuilder.groveNotesGraph(
                                 val newPath = withContext(Dispatchers.IO) {
                                     runCatching { renameNote(app.notesEngine, path, newTitle) }.getOrNull()
                                 }
-                                if (newPath != null) {
-                                    navController.navigate(Routes.mdNote(newPath)) {
+                                when {
+                                    newPath == null -> android.widget.Toast.makeText(
+                                        app,
+                                        R.string.note_rename_failed,
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                    newPath != path -> navController.navigate(Routes.mdNote(newPath)) {
                                         popUpTo(Routes.MD_NOTE) { inclusive = true }
                                     }
                                 }

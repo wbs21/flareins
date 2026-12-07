@@ -54,7 +54,7 @@
     <string name="note_link_create_failed">Impossible de créer cette note</string>
     <string name="note_link_missing">Note liée introuvable</string>
     <string name="note_rename">Renommer la note</string>
-    <string name="note_rename_confirm">Renommer</string>
+    <string name="note_rename_failed">Impossible de renommer cette note</string>\n    <string name="note_rename_confirm">Renommer</string>
     <string name="note_rename_context">Les liens vers cette note seront mis à jour.</string>
     <string name="note_rename_hint">Titre de la note</string>
     <string name="note_delete">Supprimer la note</string>
