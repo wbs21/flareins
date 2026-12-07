@@ -121,7 +121,7 @@
     <string name="read_share_link">Share link</string>
     <string name="read_file_empty">This file is empty. Double-tap to start writing.</string>
 
-    <!-- Outline and read-mode messages from the document ViewModel (ui/vault/VaultViewModels.kt). -->
+    <!-- Outline and read-mode messages from the document ViewModel (ui/vault/DocumentViewModel.kt). -->
     <!-- Shown when a note's file can't be shown. -->
     <string name="document_no_vault">No sync folder configured</string>
     <!-- %1$s = file name, e.g. inbox.org. -->

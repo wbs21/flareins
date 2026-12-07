@@ -99,7 +99,7 @@
     <!-- %1$s = the folder picked in the sheet. -->
     <string name="notebooks_move_confirm">Move to %1$s</string>
 
-    <!-- Toasts from notebook and folder edits (ui/vault/VaultViewModels.kt). -->
+    <!-- Toasts from notebook and folder edits (ui/vault/NotebooksViewModel.kt). -->
     <string name="notebooks_folder_exists">A folder with that name already exists</string>
     <!-- %1$s = notebook file name, %2$s = the attachment folder, e.g. "data/". -->
     <string name="notebooks_moved_attachments_stayed">Moved %1$s. Attachments stayed in %2$s</string>

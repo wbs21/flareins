@@ -99,15 +99,21 @@ object WritePathRegistry {
             tests = listOf("SearchViewModelIntegrationTest"),
         ),
         WriteSite(
-            "ui/vault/VaultViewModels.kt", calls = 13,
+            "ui/vault/DocumentViewModel.kt", calls = 7,
             harness = listOf(
                 "subtree: delete", "subtree: move up", "subtree: move down", "subtree: promote", "subtree: demote",
                 "refile: within the file", "refile: to another file", "note: new child", "note: sibling above",
-                "note: sibling below", "note: new top-level", "notebook: rename", "notebook: move into a folder",
+                "note: sibling below", "note: new top-level",
             ),
             tests = listOf(
-                "NotebooksViewModelIntegrationTest", "DocumentViewModelIntegrationTest",
-                "ConcurrentWritersTest", "ExternalWriterTest",
+                "DocumentViewModelIntegrationTest", "ConcurrentWritersTest", "ExternalWriterTest",
+            ),
+        ),
+        WriteSite(
+            "ui/vault/NotebooksViewModel.kt", calls = 6,
+            harness = listOf("notebook: rename", "notebook: move into a folder"),
+            tests = listOf(
+                "NotebooksViewModelIntegrationTest", "ConcurrentWritersTest", "ExternalWriterTest",
             ),
         ),
         WriteSite(
