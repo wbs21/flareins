@@ -1,6 +1,7 @@
 package com.rrajath.grove.ui.home
 
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -239,14 +240,31 @@ private fun NoteThumbnail(
     modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.grove
-    var bitmap by remember(notePath, target) { mutableStateOf<ImageBitmap?>(null) }
+    val quickKey = "$notePath|$target"
+    var bitmap by remember(notePath, target) {
+        mutableStateOf(NoteThumbnailCache.get(quickKey))
+    }
     LaunchedEffect(notePath, target) {
         bitmap = withContext(Dispatchers.IO) {
             val resolved = resolveAttachmentPath(engine, target, notePath)
-                ?: return@withContext null
+            if (resolved == null) {
+                NoteThumbnailCache.remove(quickKey)
+                return@withContext null
+            }
+            val signature = engine.vault.signature(resolved)
+            val cacheKey = "$resolved|${signature?.mtimeMs}:${signature?.size}"
+            NoteThumbnailCache.get(cacheKey)?.let { cached ->
+                NoteThumbnailCache.put(quickKey, cached)
+                return@withContext cached
+            }
             val bytes = runCatching { engine.vault.readBytes(resolved) }.getOrNull()
                 ?: return@withContext null
-            runCatching { decodeThumbnail(bytes, maxPx = 192) }.getOrNull()
+            val image = runCatching { decodeThumbnail(bytes, maxPx = 192) }.getOrNull()
+            if (image != null) {
+                NoteThumbnailCache.put(cacheKey, image)
+                NoteThumbnailCache.put(quickKey, image)
+            }
+            image
         }
     }
     Box(
@@ -274,6 +292,9 @@ private fun NoteThumbnail(
         }
     }
 }
+
+/** Session thumbnail cache: keyed by attachment signature, plus a quick note/target key for instant repaint. */
+private object NoteThumbnailCache : LruCache<String, ImageBitmap>(32)
 
 /** Small, sampled decode so a full-resolution camera photo never lands in the list. */
 private fun decodeThumbnail(bytes: ByteArray, maxPx: Int): ImageBitmap? {
