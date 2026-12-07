@@ -35,10 +35,10 @@ import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.sync.SyncTrigger
 import com.rrajath.grove.ui.clock.ClockAction
 import com.rrajath.grove.ui.clock.ClockActions
+import com.rrajath.grove.ui.factory
 import com.rrajath.grove.ui.util.UiText
 import com.rrajath.grove.ui.util.markedDoneMessage
 import com.rrajath.grove.ui.vault.OutlineSnack
-import com.rrajath.grove.ui.vault.factory
 import com.rrajath.grove.ui.vault.relocateHeadline
 import com.rrajath.grove.vault.restoreUnchanged
 import com.rrajath.grove.vault.UndoFile

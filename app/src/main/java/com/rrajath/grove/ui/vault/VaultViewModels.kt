@@ -7,9 +7,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.CreationExtras
 import com.rrajath.grove.AppDispatchers
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
@@ -69,6 +67,7 @@ import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.sync.SyncState
 import com.rrajath.grove.sync.SyncTrigger
 import com.rrajath.grove.ui.editor.LinkSearchItem
+import com.rrajath.grove.ui.factory
 import com.rrajath.grove.ui.util.UiText
 import com.rrajath.grove.ui.util.markedDoneMessage
 import com.rrajath.grove.vault.undoFilesNow
@@ -2904,13 +2903,3 @@ fun OrgDocument.headlineFor(ref: NoteRef): OrgHeadline? {
     val byId = ref.customId?.let { findByCustomId(it) ?: findById(it) }
     return byId ?: headlineAtLine(ref.lineIndex)
 }
-
-internal fun <T : ViewModel> factory(create: (GroveApplication) -> T) =
-    object : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <V : ViewModel> create(modelClass: Class<V>, extras: CreationExtras): V {
-            val app = extras[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
-                    as GroveApplication
-            return create(app) as V
-        }
-    }

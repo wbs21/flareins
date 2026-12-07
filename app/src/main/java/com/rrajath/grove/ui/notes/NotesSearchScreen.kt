@@ -49,9 +49,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.flareins.engine.Engine
-import com.flareins.engine.NoteQuery
-import com.flareins.engine.NoteSort
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.components.searchIcon
@@ -60,27 +60,6 @@ import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-
-private data class NoteSearchResult(
-    val path: String,
-    val title: String,
-    val snippet: String,
-    val tags: List<String>,
-)
-
-/** Tags ordered the way the filter bar should offer them: most used first. */
-internal fun orderedNoteSearchTags(catalog: List<String>, counts: Map<String, Int>): List<String> =
-    catalog.distinct().sortedWith(
-        compareByDescending<String> { counts[it] ?: 0 }
-            .thenBy { it.lowercase() },
-    )
-
-/** A note matches when it carries every selected tag; multiple tags are ANDed. */
-internal fun noteMatchesAllSelectedTags(noteTags: List<String>, selected: Set<String>): Boolean =
-    selected.all { wanted -> noteTags.any { it.equals(wanted, ignoreCase = true) } }
 
 /**
  * FlareIns note search: Markdown bodies through the notes engine's FTS index,
@@ -93,120 +72,29 @@ fun NotesSearchScreen(
     initialQuery: String? = null,
     onBack: () -> Unit,
     onOpenNote: (String) -> Unit,
+    viewModel: NotesSearchViewModel = viewModel(
+        factory = NotesSearchViewModel.factoryFor(engine, initialQuery.orEmpty()),
+    ),
 ) {
     val c = MaterialTheme.grove
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
-    var query by remember { mutableStateOf(initialQuery.orEmpty()) }
-    var results by remember { mutableStateOf<List<NoteSearchResult>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
-    var searched by remember { mutableStateOf(false) }
-    var indexReady by remember { mutableStateOf(false) }
-    var selectedTags by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var tagCatalog by remember { mutableStateOf<List<String>>(emptyList()) }
-    var tagCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var tagPanelOpen by remember { mutableStateOf(false) }
-    val toggleTag: (String) -> Unit = { tag ->
-        selectedTags = if (tag in selectedTags) selectedTags - tag else selectedTags + tag
-    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val query = state.query
+    val results = state.results
+    val loading = state.loading
+    val searched = state.searched
+    val selectedTags = state.selectedTags
+    val tagCatalog = state.tagCatalog
+    val tagCounts = state.tagCounts
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-        withContext(Dispatchers.IO) { runCatching { engine.reconcile() } }
-        indexReady = true
-    }
-
-    LaunchedEffect(query, indexReady, selectedTags) {
-        if (!indexReady) return@LaunchedEffect
-        loading = true
-        if (query.isNotBlank()) delay(220)
-        val text = query.trim()
-        val loaded = withContext(Dispatchers.IO) {
-            runCatching {
-                val notes = engine.queryNotes(NoteQuery(limit = 500, sort = NoteSort.UPDATED))
-                val byPath = notes.associateBy { it.path }
-                val allowed = notes.filter { note ->
-                    noteMatchesAllSelectedTags(note.tags, selectedTags)
-                }
-                val allowedPaths = allowed.mapTo(HashSet()) { it.path }
-                val merged = LinkedHashMap<String, NoteSearchResult>()
-
-                fun titleOf(path: String): String =
-                    byPath[path]?.title?.takeIf { it.isNotBlank() }
-                        ?: path.substringAfterLast('/').removeSuffix(".md")
-
-                fun add(path: String, snippet: String) {
-                    merged[path] = NoteSearchResult(
-                        path = path,
-                        title = titleOf(path),
-                        snippet = snippet,
-                        tags = byPath[path]?.tags.orEmpty(),
-                    )
-                }
-
-                if (text.isEmpty()) {
-                    allowed.take(60).forEach { note ->
-                        add(
-                            note.path,
-                            note.preview
-                                .lineSequence()
-                                .map { it.trim() }
-                                .filter { it.isNotEmpty() && it != titleOf(note.path) }
-                                .take(2)
-                                .joinToString(" "),
-                        )
-                    }
-                } else {
-                    // Title/path/tag matches first, so a note named after the
-                    // query is not buried under body matches.
-                    allowed.asSequence()
-                        .filter { note ->
-                            note.title?.contains(text, ignoreCase = true) == true ||
-                                note.path.contains(text, ignoreCase = true) ||
-                                note.tags.any { it.contains(text, ignoreCase = true) }
-                        }
-                        .take(40)
-                        .forEach { note ->
-                            add(
-                                note.path,
-                                note.preview
-                                    .lineSequence()
-                                    .map { it.trim() }
-                                    .filter { it.isNotEmpty() }
-                                    .take(2)
-                                    .joinToString(" "),
-                            )
-                        }
-                    engine.searchText(text).forEach { hit ->
-                        if (hit.path !in allowedPaths || hit.path in merged) return@forEach
-                        val note = byPath[hit.path]
-                        add(
-                            hit.path,
-                            hit.snippet
-                                .ifBlank { hit.text }
-                                .replace('\n', ' ')
-                                .trim()
-                                .take(220)
-                                .ifBlank { note?.preview.orEmpty().take(220) },
-                        )
-                    }
-                }
-                Triple(
-                    merged.values.take(60),
-                    engine.allTags(),
-                    notes.flatMap { it.tags }.groupingBy { it }.eachCount(),
-                )
-            }.getOrNull()
-        }
-        if (loaded != null) {
-            results = loaded.first
-            tagCatalog = loaded.second
-            tagCounts = loaded.third
-        } else {
-            results = emptyList()
-        }
-        loading = false
-        searched = true
+        // First entry starts ready to type; returning from a result keeps the
+        // keyboard closed so the preserved results stay visible. Refresh on
+        // return too, so a note deleted or renamed from the reader disappears.
+        if (viewModel.consumeInitialFocus() && state.query.isBlank()) focusRequester.requestFocus()
+        viewModel.refresh()
     }
 
     val orderedTags = orderedNoteSearchTags(tagCatalog, tagCounts)
@@ -260,7 +148,7 @@ fun NotesSearchScreen(
                 )
                 BasicTextField(
                     value = query,
-                    onValueChange = { query = it },
+                    onValueChange = viewModel::onQueryChange,
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = PlexSans,
@@ -293,7 +181,7 @@ fun NotesSearchScreen(
                         modifier = Modifier
                             .size(18.dp)
                             .clickable {
-                                query = ""
+                                viewModel.onQueryChange("")
                                 focusRequester.requestFocus()
                             },
                     )
@@ -381,7 +269,7 @@ fun NotesSearchScreen(
                                                 maxLines = 1,
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(6.dp))
-                                                    .clickable { toggleTag(tag) }
+                                                    .clickable { viewModel.toggleTag(tag) }
                                                     .padding(horizontal = 2.dp, vertical = 2.dp),
                                             )
                                         }
@@ -415,8 +303,8 @@ fun NotesSearchScreen(
                 modifier = Modifier.align(Alignment.TopCenter),
                 tags = orderedTags,
                 selected = selectedTags,
-                onToggle = toggleTag,
-                onClear = { selectedTags = emptySet() },
+                onToggle = viewModel::toggleTag,
+                onClear = viewModel::clearTags,
                 onDismiss = { tagPanelOpen = false },
             )
         }

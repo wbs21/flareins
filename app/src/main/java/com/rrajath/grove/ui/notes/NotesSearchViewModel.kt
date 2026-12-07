@@ -1,0 +1,227 @@
+package com.rrajath.grove.ui.notes
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.flareins.engine.Engine
+import com.flareins.engine.NoteQuery
+import com.flareins.engine.NoteSort
+import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.ui.factory
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Immutable
+data class NoteSearchResult(
+    val path: String,
+    val title: String,
+    val snippet: String,
+    val tags: List<String>,
+)
+
+@Immutable
+data class NotesSearchState(
+    val query: String = "",
+    val results: List<NoteSearchResult> = emptyList(),
+    val loading: Boolean = false,
+    val searched: Boolean = false,
+    val selectedTags: Set<String> = emptySet(),
+    val tagCatalog: List<String> = emptyList(),
+    val tagCounts: Map<String, Int> = emptyMap(),
+)
+
+/** Tags ordered the way the filter panel should offer them: most used first. */
+internal fun orderedNoteSearchTags(catalog: List<String>, counts: Map<String, Int>): List<String> =
+    catalog.distinct().sortedWith(
+        compareByDescending<String> { counts[it] ?: 0 }
+            .thenBy { it.lowercase() },
+    )
+
+/** A note matches when it carries every selected tag; multiple tags are ANDed. */
+internal fun noteMatchesAllSelectedTags(noteTags: List<String>, selected: Set<String>): Boolean =
+    selected.all { wanted -> noteTags.any { it.equals(wanted, ignoreCase = true) } }
+
+/**
+ * Owns note-search state for the NOTES_SEARCH back stack entry, so opening a
+ * result and coming back preserves the query, selected tags and results.
+ * Searches run off the UI thread; reconcile happens after the first fast query.
+ */
+class NotesSearchViewModel(
+    private val engine: Engine,
+    private val dispatchers: AppDispatchers,
+    initialQuery: String = "",
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(NotesSearchState(query = initialQuery))
+    val state: StateFlow<NotesSearchState> = _state.asStateFlow()
+
+    private var searchJob: Job? = null
+    private var refreshJob: Job? = null
+    private var initialFocusPending = true
+
+    init {
+        refresh()
+    }
+
+    /** True only for the first composition of this back stack entry. */
+    fun consumeInitialFocus(): Boolean {
+        val pending = initialFocusPending
+        initialFocusPending = false
+        return pending
+    }
+
+    fun onQueryChange(value: String) {
+        if (_state.value.query == value) return
+        _state.update { it.copy(query = value) }
+        scheduleSearch(debounce = value.isNotBlank())
+    }
+
+    fun toggleTag(tag: String) {
+        _state.update {
+            it.copy(
+                selectedTags = if (tag in it.selectedTags) it.selectedTags - tag else it.selectedTags + tag,
+            )
+        }
+        scheduleSearch(debounce = false)
+    }
+
+    fun clearTags() {
+        if (_state.value.selectedTags.isEmpty()) return
+        _state.update { it.copy(selectedTags = emptySet()) }
+        scheduleSearch(debounce = false)
+    }
+
+    fun refresh() {
+        // Paint the current index immediately, then bring external changes in
+        // without cancelling a search the user has since typed.
+        scheduleSearch(debounce = false)
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
+            withContext(dispatchers.io) { runCatching { engine.reconcile() } }
+            scheduleSearch(debounce = false)
+        }
+    }
+
+    private fun scheduleSearch(debounce: Boolean) {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            if (debounce) delay(220)
+            runSearch()
+        }
+    }
+
+    private suspend fun runSearch() {
+        val snapshot = _state.value
+        _state.update { it.copy(loading = true) }
+        val loaded = withContext(dispatchers.io) {
+            runCatching { search(snapshot.query, snapshot.selectedTags) }.getOrNull()
+        }
+        if (loaded == null) {
+            _state.update { it.copy(loading = false, searched = true) }
+            return
+        }
+        _state.update {
+            it.copy(
+                results = loaded.results,
+                loading = false,
+                searched = true,
+                tagCatalog = loaded.tags,
+                tagCounts = loaded.counts,
+            )
+        }
+    }
+
+    private fun search(query: String, selectedTags: Set<String>): SearchLoad {
+        val text = query.trim()
+        val notes = engine.queryNotes(NoteQuery(limit = 500, sort = NoteSort.UPDATED))
+        val byPath = notes.associateBy { it.path }
+        val allowed = notes.filter { note -> noteMatchesAllSelectedTags(note.tags, selectedTags) }
+        val allowedPaths = allowed.mapTo(HashSet()) { it.path }
+        val merged = LinkedHashMap<String, NoteSearchResult>()
+
+        fun titleOf(path: String): String =
+            byPath[path]?.title?.takeIf { it.isNotBlank() }
+                ?: path.substringAfterLast('/').removeSuffix(".md")
+
+        fun add(path: String, snippet: String) {
+            merged[path] = NoteSearchResult(
+                path = path,
+                title = titleOf(path),
+                snippet = snippet,
+                tags = byPath[path]?.tags.orEmpty(),
+            )
+        }
+
+        if (text.isEmpty()) {
+            allowed.take(60).forEach { note ->
+                add(
+                    note.path,
+                    note.preview
+                        .lineSequence()
+                        .map { it.trim() }
+                        .filter { it.isNotEmpty() && it != titleOf(note.path) }
+                        .take(2)
+                        .joinToString(" "),
+                )
+            }
+        } else {
+            // Title/path/tag matches first, so a note named after the query is
+            // not buried under body matches.
+            allowed.asSequence()
+                .filter { note ->
+                    note.title?.contains(text, ignoreCase = true) == true ||
+                        note.path.contains(text, ignoreCase = true) ||
+                        note.tags.any { it.contains(text, ignoreCase = true) }
+                }
+                .take(40)
+                .forEach { note ->
+                    add(
+                        note.path,
+                        note.preview
+                            .lineSequence()
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
+                            .take(2)
+                            .joinToString(" "),
+                    )
+                }
+            engine.searchText(text).forEach { hit ->
+                if (hit.path !in allowedPaths || hit.path in merged) return@forEach
+                val note = byPath[hit.path]
+                add(
+                    hit.path,
+                    hit.snippet
+                        .ifBlank { hit.text }
+                        .replace('\n', ' ')
+                        .trim()
+                        .take(220)
+                        .ifBlank { note?.preview.orEmpty().take(220) },
+                )
+            }
+        }
+
+        return SearchLoad(
+            results = merged.values.take(60),
+            tags = engine.allTags(),
+            counts = notes.flatMap { it.tags }.groupingBy { it }.eachCount(),
+        )
+    }
+
+    private data class SearchLoad(
+        val results: List<NoteSearchResult>,
+        val tags: List<String>,
+        val counts: Map<String, Int>,
+    )
+
+    companion object {
+        fun factoryFor(engine: Engine, initialQuery: String = "") = factory {
+            NotesSearchViewModel(engine, it.dispatchers, initialQuery)
+        }
+    }
+}

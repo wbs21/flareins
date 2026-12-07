@@ -10,7 +10,7 @@ import com.rrajath.grove.org.OrgDocument
 import com.rrajath.grove.org.newOrgId
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.settings.SettingsSource
-import com.rrajath.grove.ui.vault.factory
+import com.rrajath.grove.ui.factory
 import com.rrajath.grove.vault.Vault
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

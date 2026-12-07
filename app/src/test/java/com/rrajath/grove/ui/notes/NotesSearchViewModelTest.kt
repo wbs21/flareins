@@ -1,0 +1,75 @@
+package com.rrajath.grove.ui.notes
+
+import android.app.Application
+import com.flareins.engine.Engine
+import com.rrajath.grove.testing.support.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+import java.nio.file.Files
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [34])
+class NotesSearchViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val root: File = Files.createTempDirectory("flareins-notes-search").toFile()
+    private val engine = Engine(
+        vaultRoot = File(root, "notes"),
+        indexFile = File(root, "index/index.sqlite"),
+    )
+
+    @After
+    fun tearDown() {
+        engine.close()
+        root.deleteRecursively()
+    }
+
+    @Test
+    fun `query and selected tags survive refreshes and AND together`() = runTest {
+        engine.createNote(
+            "Alpha.md",
+            "---\ntitle: Alpha\n---\n\n# Alpha\n\nA project note. #work",
+        )
+        engine.createNote(
+            "Beta.md",
+            "---\ntitle: Beta\n---\n\n# Beta\n\nA personal note. #home",
+        )
+
+        val viewModel = NotesSearchViewModel(engine, mainDispatcherRule.appDispatchers)
+        advanceUntilIdle()
+        assertEquals(setOf("Alpha.md", "Beta.md"), viewModel.state.value.results.map { it.path }.toSet())
+
+        viewModel.onQueryChange("Alpha")
+        advanceUntilIdle()
+        assertEquals(listOf("Alpha.md"), viewModel.state.value.results.map { it.path })
+
+        viewModel.toggleTag("work")
+        advanceUntilIdle()
+        assertEquals(listOf("Alpha.md"), viewModel.state.value.results.map { it.path })
+
+        viewModel.toggleTag("home")
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.results.isEmpty())
+
+        // State is owned by the ViewModel, so returning from a note keeps both
+        // the query and tags; clearing tags re-runs the same query.
+        assertEquals("Alpha", viewModel.state.value.query)
+        assertEquals(setOf("work", "home"), viewModel.state.value.selectedTags)
+        viewModel.clearTags()
+        advanceUntilIdle()
+        assertEquals(listOf("Alpha.md"), viewModel.state.value.results.map { it.path })
+    }
+}
