@@ -48,6 +48,31 @@ class NotesFilesTest {
     }
 
     @Test
+    fun `ambiguous wiki targets resolve to the shortest path`() {
+        engine.createNote("Deep/Nested/Note.md", "# Nested note\n")
+        engine.createNote("Short/Note.md", "# Short note\n")
+        engine.createNote("Deep/Nested/Child.md", "# Child\n")
+
+        assertEquals(
+            "Deep/Nested/Note.md",
+            resolveNoteLink(engine, "Note", fromPath = "Deep/Nested/Child.md"),
+        )
+        assertEquals("Short/Note.md", resolveNoteLink(engine, "Note", fromPath = "Elsewhere.md"))
+    }
+
+    @Test
+    fun `wiki targets resolve beyond the first query page`() {
+        repeat(40) { index ->
+            engine.createNote("note-$index.md", "# Note $index\n")
+        }
+
+        assertEquals(
+            "note-39.md",
+            resolveNoteLink(engine, "note-39", pageSize = 10),
+        )
+    }
+
+    @Test
     fun `daily note opens the same date and creates it once`() {
         val day = java.time.LocalDate.of(2026, 12, 6)
         assertEquals("2026-12-06.md", openOrCreateDailyNote(engine, day))

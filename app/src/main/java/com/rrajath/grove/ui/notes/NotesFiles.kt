@@ -32,9 +32,16 @@ fun createNote(engine: Engine, now: LocalDateTime = LocalDateTime.now()): String
 /**
  * Resolves an Obsidian wiki target (`[[Name]]`, `[[folder/Name]]`,
  * `[[Name#heading]]`, `[[Name|alias]]`) to a vault-relative note path. Exact
- * paths win, then the file name, then the H1/frontmatter title, then aliases.
+ * paths win, then the same folder, then the file name, then the H1/frontmatter
+ * title, then aliases. [pageSize] is injectable only so tests can exercise
+ * paging without creating a 500-note vault.
  */
-fun resolveNoteLink(engine: Engine, rawTarget: String, fromPath: String = ""): String? {
+fun resolveNoteLink(
+    engine: Engine,
+    rawTarget: String,
+    fromPath: String = "",
+    pageSize: Int = 500,
+): String? {
     val target = rawTarget.trim()
         .substringBefore('|')
         .substringBefore('#')
@@ -42,7 +49,7 @@ fun resolveNoteLink(engine: Engine, rawTarget: String, fromPath: String = ""): S
         .trim()
     if (target.isEmpty()) return null
 
-    val notes = engine.queryNotes(NoteQuery(limit = 500, sort = NoteSort.PATH))
+    val notes = allNotes(engine, pageSize)
     fun exact(candidate: String): String? =
         notes.firstOrNull { it.path.equals(candidate, ignoreCase = true) }?.path
 
@@ -56,9 +63,19 @@ fun resolveNoteLink(engine: Engine, rawTarget: String, fromPath: String = ""): S
     }
 
     val stem = target.substringAfterLast('/').removeSuffix(".md")
-    notes.firstOrNull {
-        it.path.substringAfterLast('/').removeSuffix(".md").equals(stem, ignoreCase = true)
-    }?.let { return it.path }
+    fun stemMatches(note: NoteSummary): Boolean =
+        note.path.substringAfterLast('/').removeSuffix(".md").equals(stem, ignoreCase = true)
+
+    // Ties between same-named notes go to the shallowest path, like Obsidian's
+    // shortest-path rule, so a bare link resolves stably instead of by index order.
+    notes.filter(::stemMatches)
+        .minWithOrNull(
+            compareBy<NoteSummary> { it.path.count { character -> character == '/' } }
+                .thenBy { it.path.length }
+                .thenBy { it.path },
+        )
+        ?.let { return it.path }
+
     notes.firstOrNull { note ->
         note.title?.equals(target, ignoreCase = true) == true ||
             note.title?.equals(stem, ignoreCase = true) == true
@@ -76,6 +93,23 @@ fun resolveNoteLink(engine: Engine, rawTarget: String, fromPath: String = ""): S
         }
     }
     return null
+}
+
+/** One engine query is capped at 500 rows; page so large vaults resolve fully. */
+private fun allNotes(engine: Engine, pageSize: Int): List<NoteSummary> {
+    val effective = pageSize.coerceIn(1, 500)
+    val notes = ArrayList<NoteSummary>()
+    var offset = 0
+    while (true) {
+        val page = engine.queryNotes(
+            NoteQuery(limit = effective, offset = offset, sort = NoteSort.PATH),
+        )
+        if (page.isEmpty()) break
+        notes += page
+        if (page.size < effective) break
+        offset += page.size
+    }
+    return notes
 }
 
 /**
