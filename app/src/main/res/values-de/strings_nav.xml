@@ -58,6 +58,10 @@
     <string name="note_delete_title">Diese Notiz löschen?</string>
     <string name="note_delete_body">%1$s wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</string>
     <string name="note_delete_attachments">Nicht anderweitig verwendete Anhänge löschen</string>
+    <plurals name="note_delete_backlinks">
+        <item quantity="one">1 andere Notiz verweist hierher; dieser Link wird ungültig.</item>
+        <item quantity="other">%1$d andere Notizen verweisen hierher; diese Links werden ungültig.</item>
+    </plurals>
     <string name="note_delete_confirm">Löschen</string>
     <string name="note_delete_failed">Die Notiz konnte nicht gelöscht werden</string>
     <string name="notes_search_tags_title">Nach Tag filtern</string>

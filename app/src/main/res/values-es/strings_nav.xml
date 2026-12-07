@@ -58,6 +58,11 @@
     <string name="note_delete_title">¿Eliminar esta nota?</string>
     <string name="note_delete_body">%1$s se eliminará de forma permanente. Esta acción no se puede deshacer.</string>
     <string name="note_delete_attachments">Eliminar archivos adjuntos no usados en otras notas</string>
+    <plurals name="note_delete_backlinks">
+        <item quantity="one">1 nota más enlaza aquí; ese enlace quedará sin resolver.</item>
+        <item quantity="many">%1$d notas más enlazan aquí; esos enlaces quedarán sin resolver.</item>
+        <item quantity="other">%1$d notas más enlazan aquí; esos enlaces quedarán sin resolver.</item>
+    </plurals>
     <string name="note_delete_confirm">Eliminar</string>
     <string name="note_delete_failed">No se pudo eliminar esta nota</string>
     <string name="notes_search_tags_title">Filtrar por etiqueta</string>

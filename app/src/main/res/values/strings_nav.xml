@@ -61,6 +61,10 @@
     <string name="note_delete_title">Delete this note?</string>
     <string name="note_delete_body">%1$s will be permanently deleted. This cannot be undone.</string>
     <string name="note_delete_attachments">Delete attachments not used by other notes</string>
+    <plurals name="note_delete_backlinks">
+        <item quantity="one">1 other note links here; that link will become unresolved.</item>
+        <item quantity="other">%1$d other notes link here; those links will become unresolved.</item>
+    </plurals>
     <string name="note_delete_confirm">Delete</string>
     <string name="note_delete_failed">Could not delete this note</string>
     <string name="notes_search_tags_title">Filter by tag</string>

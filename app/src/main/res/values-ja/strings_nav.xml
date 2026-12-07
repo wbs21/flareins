@@ -58,6 +58,10 @@
     <string name="note_delete_title">このノートを削除しますか？</string>
     <string name="note_delete_body">%1$s は完全に削除されます。元に戻せません。</string>
     <string name="note_delete_attachments">他のノートで未使用の添付ファイルを削除</string>
+    <plurals name="note_delete_backlinks">
+        <item quantity="one">他に1件のノートからリンクされています。このリンクは未解決になります。</item>
+        <item quantity="other">他に%1$d件のノートからリンクされています。これらのリンクは未解決になります。</item>
+    </plurals>
     <string name="note_delete_confirm">削除</string>
     <string name="note_delete_failed">ノートを削除できませんでした</string>
     <string name="notes_search_tags_title">タグで絞り込む</string>

@@ -47,6 +47,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
@@ -190,6 +191,7 @@ fun NoteEditorScreen(
     var deleteOpen by remember(path) { mutableStateOf(false) }
     var deleteAttachments by remember(path) { mutableStateOf(false) }
     var attachmentCount by remember(path) { mutableStateOf(0) }
+    var backlinkCount by remember(path) { mutableStateOf(0) }
     var menuOpen by remember(path) { mutableStateOf(false) }
     val currentTitle = if (loaded) {
         remember(path, textState.text) { noteTitleFromText(textState.text.toString(), path) }
@@ -411,9 +413,13 @@ fun NoteEditorScreen(
 
     LaunchedEffect(deleteOpen) {
         if (deleteOpen) {
-            attachmentCount = withContext(Dispatchers.IO) {
-                runCatching { engine.assets(linkedFrom = path).size }.getOrDefault(0)
+            val counts = withContext(Dispatchers.IO) {
+                runCatching {
+                    engine.assets(linkedFrom = path).size to engine.backlinks(path).size
+                }.getOrDefault(0 to 0)
             }
+            attachmentCount = counts.first
+            backlinkCount = counts.second
         }
     }
 
@@ -434,6 +440,19 @@ fun NoteEditorScreen(
                         stringResource(R.string.note_delete_body, currentTitle),
                         fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
                     )
+                    if (backlinkCount > 0) {
+                        Text(
+                            pluralStringResource(
+                                R.plurals.note_delete_backlinks,
+                                backlinkCount,
+                                backlinkCount,
+                            ),
+                            fontFamily = PlexSans,
+                            fontSize = 13.sp,
+                            color = c.ink3,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
                     if (attachmentCount > 0) {
                         Row(
                             Modifier

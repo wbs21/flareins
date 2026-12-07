@@ -58,6 +58,9 @@
     <string name="note_delete_title">刪除這篇筆記？</string>
     <string name="note_delete_body">%1$s 將被永久刪除，且無法復原。</string>
     <string name="note_delete_attachments">刪除未被其他筆記使用的附件</string>
+    <plurals name="note_delete_backlinks">
+        <item quantity="other">另有 %1$d 篇筆記連結到此處，這些連結將變為未解析。</item>
+    </plurals>
     <string name="note_delete_confirm">刪除</string>
     <string name="note_delete_failed">無法刪除這篇筆記</string>
     <string name="notes_search_tags_title">依標籤篩選</string>
