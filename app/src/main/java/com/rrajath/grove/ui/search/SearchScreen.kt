@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -362,6 +364,7 @@ fun SearchScreen(
                 onOpenStatePicker = { statePickerFor = it },
                 onOpenSchedulePicker = { schedulePickerFor = it },
                 onMarkDone = { viewModel.markDone(it.fileName, it.lineIndex, it.title) },
+                onTagClick = viewModel::addTagFilter,
             )
             Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(clearFocusOnScroll)) {
                 when {
@@ -403,7 +406,13 @@ fun SearchScreen(
                 )
             }
 
-            FiltersBar(activeCount = state.filters.activeCount, onClick = { filterPanelOpen = true })
+            FiltersBar(
+                activeCount = state.filters.activeCount,
+                includedTags = state.filters.tags,
+                excludedTags = state.filters.excludedTags,
+                onRemoveTag = viewModel::removeTagFilter,
+                onClick = { filterPanelOpen = true },
+            )
         }
     }
     }
@@ -688,9 +697,32 @@ private fun OpChip(label: String, onTap: (String) -> Unit) {
 }
 
 @Composable
-private fun FiltersBar(activeCount: Int, onClick: () -> Unit) {
+private fun FiltersBar(
+    activeCount: Int,
+    includedTags: Set<String>,
+    excludedTags: Set<String>,
+    onRemoveTag: (String) -> Unit,
+    onClick: () -> Unit,
+) {
     val c = MaterialTheme.grove
     Column {
+        if (includedTags.isNotEmpty() || excludedTags.isNotEmpty()) {
+            LazyRow(
+                Modifier
+                    .fillMaxWidth()
+                    .background(c.surface)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items(includedTags.sorted(), key = { "included-$it" }) { tag ->
+                    ActiveTagChip(tag = tag, excluded = false, onRemove = { onRemoveTag(tag) })
+                }
+                items(excludedTags.sorted(), key = { "excluded-$it" }) { tag ->
+                    ActiveTagChip(tag = tag, excluded = true, onRemove = { onRemoveTag(tag) })
+                }
+            }
+        }
         HorizontalDivider(color = c.line)
         Row(Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(
@@ -721,6 +753,37 @@ private fun FiltersBar(activeCount: Int, onClick: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ActiveTagChip(tag: String, excluded: Boolean, onRemove: () -> Unit) {
+    val c = MaterialTheme.grove
+    val fg = if (excluded) c.red else c.accent
+    val bg = if (excluded) c.redSoft else c.accentSoft
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(9.dp))
+            .background(bg)
+            .clickable(onClick = onRemove)
+            .padding(horizontal = 9.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Text(
+            (if (excluded) "¬ " else "") + ":$tag:",
+            fontFamily = PlexMono,
+            fontSize = 11.5.sp,
+            color = fg,
+            maxLines = 1,
+        )
+        Text(
+            "×",
+            fontFamily = PlexSans,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            color = fg,
+        )
     }
 }
 
@@ -1021,6 +1084,7 @@ private class ResultRowActions(
     val onOpenStatePicker: (SearchResult) -> Unit,
     val onOpenSchedulePicker: (SearchResult) -> Unit,
     val onMarkDone: (SearchResult) -> Unit,
+    val onTagClick: (String) -> Unit,
 )
 
 /**
@@ -1070,6 +1134,7 @@ private fun ResultSwipeRow(
         SearchResultRow(
             result, matchedTerms,
             isClocking = running != null && running.fileName == result.fileName && running.lineIndex == result.lineIndex,
+            onTagClick = actions.onTagClick,
         )
     }
 }
@@ -1337,14 +1402,19 @@ private fun highlightedPlainText(text: String, terms: List<String>, c: com.rraja
     highlightMatches(text, terms, c)
 
 @Composable
-private fun SearchResultRow(result: SearchResult, matchedTerms: List<String>, isClocking: Boolean = false) {
+private fun SearchResultRow(
+    result: SearchResult,
+    matchedTerms: List<String>,
+    isClocking: Boolean = false,
+    onTagClick: (String) -> Unit = {},
+) {
     val c = MaterialTheme.grove
     val titleText = remember(result.title, matchedTerms, c) { highlightedOrgText(result.title, matchedTerms, c) }
     // A done-type item's dates are no longer actionable, so they're not worth
     // surfacing in results (unlike the still-open items these pills exist for).
     val showDates = !result.isDone
     val hasMeta = (showDates && (result.scheduledLabel != null || result.deadlineLabel != null || result.activeLabels.isNotEmpty())) ||
-        result.tagLine.isNotEmpty()
+        result.tags.isNotEmpty() || result.tagLine.isNotEmpty()
     ResultRowContent(
         keyword = result.keyword,
         isDone = result.isDone,
@@ -1374,7 +1444,21 @@ private fun SearchResultRow(result: SearchResult, matchedTerms: List<String>, is
                         result.scheduledLabel?.let { DatePillText(it, overdue = false, kind = PillKind.SCHEDULED) }
                         result.activeLabels.forEach { DatePillText(it, overdue = false, kind = PillKind.ACTIVE) }
                     }
-                    if (result.tagLine.isNotEmpty()) {
+                    if (result.tags.isNotEmpty()) {
+                        result.tags.forEach { tag ->
+                            Text(
+                                ":$tag:",
+                                fontFamily = PlexMono,
+                                fontSize = 11.sp,
+                                color = c.synTag,
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable { onTagClick(tag) }
+                                    .padding(horizontal = 2.dp, vertical = 1.dp),
+                            )
+                        }
+                    } else if (result.tagLine.isNotEmpty()) {
                         Text(result.tagLine, fontFamily = PlexMono, fontSize = 11.sp, color = c.synTag)
                     }
                 }

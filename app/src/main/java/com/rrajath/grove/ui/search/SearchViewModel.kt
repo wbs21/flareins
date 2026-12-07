@@ -141,6 +141,14 @@ data class SearchFilters(
             (if (notebooks.isNotEmpty() || excludedNotebooks.isNotEmpty()) 1 else 0)
 }
 
+/** Adds [tag] as an included filter, clearing any exclusion of the same tag. */
+internal fun SearchFilters.withTagAdded(tag: String): SearchFilters =
+    copy(tags = tags + tag, excludedTags = excludedTags - tag)
+
+/** Clears [tag] from both included and excluded filters. */
+internal fun SearchFilters.withTagRemoved(tag: String): SearchFilters =
+    copy(tags = tags - tag, excludedTags = excludedTags - tag)
+
 /** A facet chip's current tri-state, for [FilterPanel]'s chip styling. */
 enum class FacetState { NONE, INCLUDED, EXCLUDED }
 
@@ -171,6 +179,8 @@ data class SearchResult(
     /** Every bare active timestamp as a row pill label, earliest first, each with its time when set. */
     val activeLabels: ImmutableList<String> = persistentListOf(),
     val tagLine: String,
+    /** Structured tags, so a row tag can be tapped to add that filter. */
+    val tags: ImmutableList<String> = persistentListOf(),
     /** Raw timestamps (vs. the display-only labels above) for the swipe-to-schedule action's date picker. */
     val scheduledTs: OrgTimestamp?,
     val deadlineTs: OrgTimestamp?,
@@ -575,6 +585,12 @@ class SearchViewModel(
         val (inc, exc) = cycleFacet(it.tags, it.excludedTags, tag)
         it.copy(tags = inc, excludedTags = exc)
     }
+
+    /** A result row's tag: include it directly instead of cycling to NOT. */
+    fun addTagFilter(tag: String) = filtersFlow.update { it.withTagAdded(tag) }
+
+    /** Removes one active tag chip from the filter bar. */
+    fun removeTagFilter(tag: String) = filtersFlow.update { it.withTagRemoved(tag) }
 
     fun toggleState(state: String) = filtersFlow.update {
         val (inc, exc) = cycleFacet(it.states, it.excludedStates, state)
@@ -995,6 +1011,7 @@ class SearchViewModel(
             deadlineOverdue = deadlineOverdue,
             activeLabels = activeStampLabels(meta.activeTimestamps, today),
             tagLine = meta.tags.joinToString(" ") { ":$it:" },
+            tags = meta.tags.toImmutableList(),
             scheduledTs = meta.scheduledTs,
             deadlineTs = meta.deadlineTs,
             activeTs = meta.activeTimestamps.toImmutableList(),
