@@ -92,11 +92,16 @@ fun renameNote(engine: Engine, oldPath: String, newTitle: String): String {
     val dir = oldPath.substringBeforeLast('/', "")
     val base = sanitizeNoteName(title)
     var newPath = if (dir.isEmpty()) "$base.md" else "$dir/$base.md"
-    var suffix = 2
-    while (newPath != oldPath && engine.vault.exists(newPath)) {
-        val suffixed = "$base-$suffix"
-        newPath = if (dir.isEmpty()) "$suffixed.md" else "$dir/$suffixed.md"
-        suffix++
+    // A case-only rename is the same file on a case-insensitive store: exists()
+    // would report the target present, so don't add a -2 suffix.
+    val caseOnly = newPath != oldPath && newPath.equals(oldPath, ignoreCase = true)
+    if (!caseOnly) {
+        var suffix = 2
+        while (newPath != oldPath && engine.vault.exists(newPath)) {
+            val suffixed = "$base-$suffix"
+            newPath = if (dir.isEmpty()) "$suffixed.md" else "$dir/$suffixed.md"
+            suffix++
+        }
     }
 
     val newStem = newPath.substringAfterLast('/').removeSuffix(".md")
@@ -116,7 +121,26 @@ fun renameNote(engine: Engine, oldPath: String, newTitle: String): String {
     }
 
     if (newPath != oldPath) {
-        engine.moveNote(oldPath, newPath)
+        if (caseOnly) {
+            // Move old -> temporary -> new. Writing the new name directly and
+            // then removing the old one would remove the same file on a
+            // case-insensitive store.
+            var tempPath = if (dir.isEmpty()) "$base.__rename_tmp__.md" else "$dir/$base.__rename_tmp__.md"
+            var tempSuffix = 2
+            while (engine.vault.exists(tempPath)) {
+                tempPath = if (dir.isEmpty()) "$base.__rename_tmp__-$tempSuffix.md" else "$dir/$base.__rename_tmp__-$tempSuffix.md"
+                tempSuffix++
+            }
+            engine.moveNote(oldPath, tempPath)
+            try {
+                engine.moveNote(tempPath, newPath)
+            } catch (e: Throwable) {
+                runCatching { engine.moveNote(tempPath, oldPath) }
+                throw e
+            }
+        } else {
+            engine.moveNote(oldPath, newPath)
+        }
     }
     return newPath
 }

@@ -127,4 +127,16 @@ class NotesFilesTest {
         assertTrue(text.contains("# Price $5"))
         assertTrue(text.contains("title: Price $5"))
     }
+
+
+    @Test
+    fun `case-only rename does not add a numeric suffix`() {
+        engine.createNote("Note.md", "---\ntitle: Note\n---\n\n# Note\n")
+
+        val newPath = renameNote(engine, "Note.md", "note")
+
+        assertEquals("note.md", newPath)
+        assertTrue(engine.vault.exists("note.md"))
+        assertTrue(engine.vault.read("note.md").contains("# note"))
+    }
 }
