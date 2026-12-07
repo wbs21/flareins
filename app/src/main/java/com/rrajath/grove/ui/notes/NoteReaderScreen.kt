@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -65,7 +66,7 @@ fun NoteReaderScreen(
     onEdit: () -> Unit,
     onOpenNote: (String) -> Unit,
     onRename: (String) -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (deleteAttachments: Boolean) -> Unit,
 ) {
     val c = MaterialTheme.grove
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -77,6 +78,8 @@ fun NoteReaderScreen(
     var menuOpen by remember(path) { mutableStateOf(false) }
     var renameOpen by remember(path) { mutableStateOf(false) }
     var deleteOpen by remember(path) { mutableStateOf(false) }
+    var deleteAttachments by remember(path) { mutableStateOf(false) }
+    var attachmentCount by remember(path) { mutableStateOf(0) }
     var tocOpen by remember(path) { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val headingAnchors = remember(path) { mutableStateListOf<HeadingAnchor>() }
@@ -349,6 +352,14 @@ fun NoteReaderScreen(
         )
     }
 
+    LaunchedEffect(deleteOpen) {
+        if (deleteOpen) {
+            attachmentCount = withContext(Dispatchers.IO) {
+                runCatching { engine.assets(linkedFrom = path).size }.getOrDefault(0)
+            }
+        }
+    }
+
     if (deleteOpen) {
         AlertDialog(
             onDismissRequest = { deleteOpen = false },
@@ -361,15 +372,35 @@ fun NoteReaderScreen(
                 )
             },
             text = {
-                Text(
-                    stringResource(R.string.note_delete_body, title),
-                    fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
-                )
+                Column {
+                    Text(
+                        stringResource(R.string.note_delete_body, title),
+                        fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
+                    )
+                    if (attachmentCount > 0) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { deleteAttachments = !deleteAttachments }
+                                .padding(top = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = deleteAttachments,
+                                onCheckedChange = { deleteAttachments = it },
+                            )
+                            Text(
+                                stringResource(R.string.note_delete_attachments),
+                                fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
+                            )
+                        }
+                    }
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
                     deleteOpen = false
-                    onDelete()
+                    onDelete(deleteAttachments)
                 }) {
                     Text(
                         stringResource(R.string.note_delete_confirm),

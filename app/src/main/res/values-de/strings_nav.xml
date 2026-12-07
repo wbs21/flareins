@@ -57,6 +57,7 @@
     <string name="note_delete">Notiz löschen</string>
     <string name="note_delete_title">Diese Notiz löschen?</string>
     <string name="note_delete_body">%1$s wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="note_delete_attachments">Angehängte Dateien löschen</string>
     <string name="note_delete_confirm">Löschen</string>
     <string name="note_delete_failed">Die Notiz konnte nicht gelöscht werden</string>
     <string name="notes_search_tags_title">Nach Tag filtern</string>

@@ -82,6 +82,7 @@
     <string name="note_delete">删除笔记</string>
     <string name="note_delete_title">删除这篇笔记？</string>
     <string name="note_delete_body">%1$s 将被永久删除，且无法恢复。</string>
+    <string name="note_delete_attachments">同时删除附件</string>
     <string name="note_delete_confirm">删除</string>
     <string name="note_delete_failed">无法删除这篇笔记</string>
     <string name="notes_search_tags_title">按标签筛选</string>

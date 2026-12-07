@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -105,7 +106,7 @@ fun NoteEditorScreen(
     onBack: () -> Unit,
     onPreview: () -> Unit,
     onRename: (String) -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (deleteAttachments: Boolean) -> Unit,
     /** Set by the New note action: an untouched/empty note is deleted on leave. */
     isNew: Boolean = false,
 ) {
@@ -187,6 +188,8 @@ fun NoteEditorScreen(
     var initialText by remember(path) { mutableStateOf<String?>(null) }
     var renameOpen by remember(path) { mutableStateOf(false) }
     var deleteOpen by remember(path) { mutableStateOf(false) }
+    var deleteAttachments by remember(path) { mutableStateOf(false) }
+    var attachmentCount by remember(path) { mutableStateOf(0) }
     var menuOpen by remember(path) { mutableStateOf(false) }
     val currentTitle = if (loaded) {
         remember(path, textState.text) { noteTitleFromText(textState.text.toString(), path) }
@@ -346,6 +349,7 @@ fun NoteEditorScreen(
                             text = { Text(stringResource(R.string.note_delete), color = c.red) },
                             onClick = {
                                 menuOpen = false
+                                deleteAttachments = false
                                 deleteOpen = true
                             },
                         )
@@ -405,6 +409,14 @@ fun NoteEditorScreen(
         }
     }
 
+    LaunchedEffect(deleteOpen) {
+        if (deleteOpen) {
+            attachmentCount = withContext(Dispatchers.IO) {
+                runCatching { engine.assets(linkedFrom = path).size }.getOrDefault(0)
+            }
+        }
+    }
+
     if (deleteOpen) {
         AlertDialog(
             onDismissRequest = { deleteOpen = false },
@@ -417,15 +429,35 @@ fun NoteEditorScreen(
                 )
             },
             text = {
-                Text(
-                    stringResource(R.string.note_delete_body, currentTitle),
-                    fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
-                )
+                Column {
+                    Text(
+                        stringResource(R.string.note_delete_body, currentTitle),
+                        fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
+                    )
+                    if (attachmentCount > 0) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { deleteAttachments = !deleteAttachments }
+                                .padding(top = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = deleteAttachments,
+                                onCheckedChange = { deleteAttachments = it },
+                            )
+                            Text(
+                                stringResource(R.string.note_delete_attachments),
+                                fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
+                            )
+                        }
+                    }
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
                     deleteOpen = false
-                    onDelete()
+                    onDelete(deleteAttachments)
                 }) {
                     Text(
                         stringResource(R.string.note_delete_confirm),

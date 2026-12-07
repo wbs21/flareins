@@ -57,6 +57,7 @@
     <string name="note_delete">ノートを削除</string>
     <string name="note_delete_title">このノートを削除しますか？</string>
     <string name="note_delete_body">%1$s は完全に削除されます。元に戻せません。</string>
+    <string name="note_delete_attachments">添付ファイルも削除</string>
     <string name="note_delete_confirm">削除</string>
     <string name="note_delete_failed">ノートを削除できませんでした</string>
     <string name="notes_search_tags_title">タグで絞り込む</string>

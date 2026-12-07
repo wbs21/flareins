@@ -154,4 +154,30 @@ class NotesFilesTest {
 
         assertEquals("![[image.png]]", engine.vault.read("embed.md").trim())
     }
+
+
+    @Test
+    fun `deleting a note can keep or remove its imported attachments`() {
+        engine.createNote("Keep.md", "# Keep\n")
+        engine.importAsset(
+            input = java.io.ByteArrayInputStream(byteArrayOf(1)),
+            path = "attachments/keep.png",
+            name = "keep.png",
+            linkedFrom = "Keep.md",
+        )
+        deleteNote(engine, "Keep.md", deleteAttachments = false)
+        assertFalse(engine.vault.exists("Keep.md"))
+        assertTrue(engine.vault.exists("attachments/keep.png"))
+
+        engine.createNote("Drop.md", "# Drop\n")
+        engine.importAsset(
+            input = java.io.ByteArrayInputStream(byteArrayOf(2)),
+            path = "attachments/drop.png",
+            name = "drop.png",
+            linkedFrom = "Drop.md",
+        )
+        deleteNote(engine, "Drop.md", deleteAttachments = true)
+        assertFalse(engine.vault.exists("Drop.md"))
+        assertFalse(engine.vault.exists("attachments/drop.png"))
+    }
 }

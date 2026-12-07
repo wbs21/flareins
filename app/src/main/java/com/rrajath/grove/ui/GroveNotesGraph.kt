@@ -11,6 +11,7 @@ import com.rrajath.grove.ui.notes.NoteEditorScreen
 import com.rrajath.grove.ui.notes.NoteReaderScreen
 import com.rrajath.grove.ui.notes.NotesSearchScreen
 import com.rrajath.grove.ui.notes.createNote
+import com.rrajath.grove.ui.notes.deleteNote
 import com.rrajath.grove.ui.notes.renameNote
 import com.rrajath.grove.ui.settings.NotesSyncSettingsScreen
 import kotlinx.coroutines.Dispatchers
@@ -69,10 +70,10 @@ internal fun NavGraphBuilder.groveNotesGraph(
                                 }
                             }
                         },
-                        onDelete = {
+                        onDelete = { deleteAttachments ->
                             scope.launch {
                                 val deleted = withContext(Dispatchers.IO) {
-                                    runCatching { app.notesEngine.purgeNote(path) }.isSuccess
+                                    runCatching { deleteNote(app.notesEngine, path, deleteAttachments) }.isSuccess
                                 }
                                 if (deleted) {
                                     navController.popBackStack()
@@ -105,10 +106,10 @@ internal fun NavGraphBuilder.groveNotesGraph(
                                 }
                             }
                         },
-                        onDelete = {
+                        onDelete = { deleteAttachments ->
                             scope.launch {
                                 val deleted = withContext(Dispatchers.IO) {
-                                    runCatching { app.notesEngine.purgeNote(path) }.isSuccess
+                                    runCatching { deleteNote(app.notesEngine, path, deleteAttachments) }.isSuccess
                                 }
                                 if (deleted) {
                                     navController.popBackStack()
