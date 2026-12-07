@@ -460,7 +460,7 @@ class CaptureViewModel(
             val doc = withContext(dispatchers.default) { vault.open(path) } ?: return@withLock
             val newText = applyMoveOutcomeText(doc, outcome).text
             if (newText == doc.text) return@withLock
-            vault.save(path, newText)
+            withContext(dispatchers.io) { vault.save(path, newText) }
             newText
         }
         sync.requestReindex(path, newText, "attachment renamed")
@@ -585,7 +585,9 @@ class CaptureViewModel(
                     val newText = vault.withWriteLock {
                         val text = withContext(dispatchers.default) { vault.open(resolvedPath)?.text }
                             ?: return@withLock
-                        CaptureInserter.removeInsertion(text, insertion).also { vault.save(resolvedPath, it) }
+                        val newText = CaptureInserter.removeInsertion(text, insertion)
+                        withContext(dispatchers.io) { vault.save(resolvedPath, newText) }
+                        newText
                     }
                     sync.requestReindex(resolvedPath, newText, "capture discarded")
                 }
