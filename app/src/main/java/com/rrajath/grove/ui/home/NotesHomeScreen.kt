@@ -178,14 +178,11 @@ private fun NoteRow(note: NoteSummary, onClick: () -> Unit, onEdit: () -> Unit) 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                Text(
-                    note.path,
-                    fontFamily = PlexMono,
-                    fontSize = 10.sp,
-                    color = c.ink3,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // The file name is intentionally omitted; the date leads the
+                // metadata row, left-aligned under the title.
+                if (updated.isNotEmpty()) {
+                    Text(updated, fontFamily = PlexMono, fontSize = 10.sp, color = c.ink3)
+                }
                 if (note.tags.isNotEmpty()) {
                     Text(
                         "#${note.tags.first()}",
@@ -198,10 +195,6 @@ private fun NoteRow(note: NoteSummary, onClick: () -> Unit, onEdit: () -> Unit) 
                             .background(c.accentSoft)
                             .padding(horizontal = 5.dp, vertical = 1.dp),
                     )
-                }
-                Spacer(Modifier.weight(1f))
-                if (updated.isNotEmpty()) {
-                    Text(updated, fontFamily = PlexMono, fontSize = 10.sp, color = c.ink3)
                 }
             }
         }
