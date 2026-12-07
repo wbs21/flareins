@@ -281,7 +281,7 @@ private fun GroveNavigation(
     val effectiveTab = if (notesRoute) 1 else moduleTab
     val onboarding = currentRoute == Routes.ONBOARDING
     val flareInsRoute = currentRoute == Routes.HOME || onboarding || notesRoute ||
-        currentRoute?.startsWith("settings") == true
+        currentRoute == Routes.SEARCH || currentRoute?.startsWith("settings") == true
     val showModuleBar = flareInsRoute
     val showBarBack = showModuleBar && !onboarding && currentRoute != Routes.HOME
     // Read mode's breadcrumb "Notebooks" segment (see popToNotebooksHome).

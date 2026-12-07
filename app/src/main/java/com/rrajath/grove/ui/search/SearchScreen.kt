@@ -4,6 +4,7 @@ import androidx.compose.ui.res.pluralStringResource
 import com.rrajath.grove.R
 import androidx.annotation.StringRes
 import com.rrajath.grove.ui.util.asString
+import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
 import com.rrajath.grove.ui.util.backArrowGlyph
 import com.rrajath.grove.ui.util.uppercaseForUi
 import com.rrajath.grove.ui.attach.PreviewChip
@@ -59,6 +60,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -179,6 +181,7 @@ fun SearchScreen(
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory),
 ) {
     val c = MaterialTheme.grove
+    val globalBar = LocalFlareInsTopBarVisible.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val savedSearches by viewModel.savedSearches.collectAsStateWithLifecycle()
     val keywords by viewModel.keywords.collectAsStateWithLifecycle()
@@ -253,14 +256,19 @@ fun SearchScreen(
     BackHandler(enabled = !state.isBlank, onBack = { viewModel.resetToBlank() })
 
     CompositionLocalProvider(LocalSearchRunningClock provides runningClock) {
-    Scaffold(containerColor = c.bg) { padding ->
+    Scaffold(
+        containerColor = c.bg,
+        contentWindowInsets = if (globalBar) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
+    ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             // Search field row
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconGlyph(backArrowGlyph(), onClick = handleBack)
+                if (!globalBar) {
+                    IconGlyph(backArrowGlyph(), onClick = handleBack)
+                }
                 Row(
                     Modifier
                         .weight(1f)
