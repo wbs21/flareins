@@ -139,4 +139,19 @@ class NotesFilesTest {
         assertTrue(engine.vault.exists("note.md"))
         assertTrue(engine.vault.read("note.md").contains("# note"))
     }
+
+
+    @Test
+    fun `rename leaves same-named attachment embeds alone`() {
+        engine.createNote("image.md", "---\ntitle: image\n---\n\n# image\n")
+        engine.vault.writeBytes(
+            java.io.ByteArrayInputStream(byteArrayOf(1, 2, 3)),
+            "attachments/image.png",
+        )
+        engine.createNote("embed.md", "![[image.png]]\n")
+
+        renameNote(engine, "image.md", "Picture")
+
+        assertEquals("![[image.png]]", engine.vault.read("embed.md").trim())
+    }
 }

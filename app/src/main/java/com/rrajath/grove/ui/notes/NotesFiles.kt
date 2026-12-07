@@ -183,6 +183,12 @@ private fun sanitizeNoteName(title: String): String {
 
 private val WIKI_LINK = Regex("""(!?)\[\[([^\]]+)]]""")
 
+/** Common non-note embed targets; a same-named note must not rewrite these. */
+private val ATTACHMENT_EXTENSIONS = setOf(
+    "png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "pdf",
+    "txt", "csv", "json", "zip", "mp3", "wav", "m4a", "mp4", "mov", "canvas",
+)
+
 private fun rewriteWikiLinks(
     text: String,
     oldPath: String,
@@ -201,6 +207,9 @@ private fun rewriteWikiLinks(
 
     val targetStem = target.substringAfterLast('/').removeSuffix(".md")
     val oldStem = oldPath.substringAfterLast('/').removeSuffix(".md")
+    if (target.substringAfterLast('.', "").lowercase() in ATTACHMENT_EXTENSIONS) {
+        return@replace match.value
+    }
     // An explicit path must match the whole old path. Matching only the file
     // name would rewrite [[A/Project]] when B/Project is renamed.
     val matches = target.equals(oldPath, ignoreCase = true) ||
