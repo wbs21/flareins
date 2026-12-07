@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="count_notes">
+        <item quantity="one">%d remarque</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <plurals name="count_headings">
+        <item quantity="one">%d titre</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="count_files">
+        <item quantity="one">%d fichier</item>
+        <item quantity="other">%d fichiers</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="one">%d dossier</item>
+        <item quantity="other">%d dossiers</item>
+    </plurals>
+    <plurals name="count_backlinks">
+        <item quantity="one">%d lien retour</item>
+        <item quantity="other">%d backlinks</item>
+    </plurals>
+    <plurals name="count_references">
+        <item quantity="one">%d référence</item>
+        <item quantity="other">%d références</item>
+    </plurals>
+    <string name="action_rename">Renommer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_move_up">Monter</string>
+    <string name="action_move_down">Descendre</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_create">Créer</string>
+    <string name="action_discard">Jeter</string>
+    <string name="action_ok">D\'accord</string>
+    <string name="mode_read">Lire</string>
+    <string name="mode_edit">Modifier</string>
+    <string name="mode_read_state">Mode lecture</string>
+    <string name="mode_edit_state">Mode édition</string>
+    <string name="metadata_fab_open">Métadonnées ouvertes</string>
+    <string name="location_open_failed">Impossible d\'ouvrir %1$s</string>
+    <string name="location_notebook_exists">Un carnet portant ce nom existe déjà</string>
+    <string name="snack_marked_done_refiled">Marqué comme terminé. Reclassé à %1$s</string>
+    <string name="swipe_done">Terminé</string>
+    <string name="swipe_reveal">Révéler</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_clear">Effacer</string>
+    <string name="action_done">Terminé</string>
+    <string name="action_undo">Annuler</string>
+    <string name="undo_file_changed">Le fichier a changé, donc cela ne peut pas être annulé</string>
+    <string name="snack_marked_done">Marqué comme terminé</string>
+    <string name="snack_marked_done_next">Marqué comme terminé. Occurrence suivante %1$s</string>
+    <string name="directory_vault_root">(racine du coffre-fort)</string>
+    <string name="scroll_to_top">Faire défiler vers le haut</string>
+    <string name="scroll_to_bottom">Faire défiler vers le bas</string>
+    <string name="monogram_change_color">Changer la couleur de l\'icône</string>
+    <string name="monogram_color_header">Couleur</string>
+    <string name="tag_error_empty">Entrez une balise.</string>
+    <string name="tag_error_spaces">Les balises ne peuvent pas contenir d\'espaces.</string>
+    <string name="tag_error_colons">Les balises ne peuvent pas contenir de deux-points.</string>
+    <string name="tag_error_charset">Utilisez des lettres, des chiffres, _ @ # pour cent ou -.</string>
+    <string name="row_changed_not_applied">Cette note a changé dans son dossier, donc rien n\'a été appliqué. Essayer à nouveau</string>
+</resources>

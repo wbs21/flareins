@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Capturez en un seul clic dans les notes de votre organisation</string>
+    <string name="ledger_widget_description">Grand livre de l\'agenda : tâches en retard et à venir regroupées par jour</string>
+    <string name="clock_widget_label">Pointage d\'entrée/sortie</string>
+    <string name="clock_widget_description">L\'horloge de l\'organisation en cours d\'exécution, avec des boutons pour pointer ou annuler</string>
+    <string name="widget_capture_label">Capturer</string>
+    <string name="widget_capture_channel">Raccourci de capture</string>
+    <string name="widget_capture_notification_text">Capturer une note</string>
+    <string name="widget_view_agenda">Ordre du jour</string>
+    <string name="widget_view_caret">▾</string>
+    <string name="widget_view_picker_title">Afficher dans le widget</string>
+    <string name="widget_view_change">Changer la vue du widget</string>
+    <string name="widget_view_current">Vue actuelle</string>
+    <string name="widget_open_agenda">Ordre du jour ouvert dans %1$s</string>
+    <string name="widget_no_results">Aucun résultat</string>
+    <string name="widget_load_more">+%1$d de plus</string>
+    <string name="widget_more_separator">·</string>
+    <string name="widget_view_all">voir tout</string>
+    <plurals name="widget_view_agenda_window">
+        <item quantity="one">En retard + %1$d prochain jour</item>
+        <item quantity="other">En retard + %1$d prochains jours</item>
+    </plurals>
+    <plurals name="widget_result_count">
+        <item quantity="one">%1$d résultat</item>
+        <item quantity="other">%1$d résultats</item>
+    </plurals>
+    <string name="widget_agenda_subtitle">%1$s · %2$s</string>
+    <plurals name="widget_agenda_today_count">
+        <item quantity="one">%1$d aujourd\'hui</item>
+        <item quantity="other">%1$d aujourd\'hui</item>
+    </plurals>
+    <plurals name="widget_agenda_window_count">
+        <item quantity="one">%1$d en %2$d jour</item>
+        <item quantity="other">%1$d en %2$d jours</item>
+    </plurals>
+    <string name="widget_day_today">Aujourd\'hui · %1$s</string>
+    <string name="widget_day_tomorrow">Demain · %1$s</string>
+    <string name="widget_quick_add_placeholder">Que faut-il faire ?</string>
+    <string name="widget_quick_add_date_today">Aujourd\'hui</string>
+    <string name="widget_quick_add_date_tomorrow">Demain</string>
+    <string name="widget_quick_add_date_weekend">Ce week-end</string>
+    <string name="widget_quick_add_date_next_week">La semaine prochaine</string>
+    <string name="widget_quick_add_date_none">Pas de date</string>
+    <string name="widget_quick_add_date_custom">Date personnalisée…</string>
+    <string name="widget_quick_add_priority">Priorité</string>
+    <string name="widget_quick_add_new_task">Nouvelle tâche</string>
+    <string name="widget_quick_add_added">Ajouté à %1$s</string>
+    <string name="widget_quick_add_heading_missing">Titre \"%1$s\" introuvable. Ajouté au bas de %2$s</string>
+    <string name="widget_clock_not_clocked_in">Non pointé</string>
+    <string name="widget_clock_out">Pointage</string>
+    <string name="widget_clock_cancel">Annuler</string>
+    <string name="widget_clock_cancel_description">Annuler l\'horloge</string>
+    <string name="clock_notification_channel">Horloge</string>
+    <string name="clock_notification_since">Pointé depuis %1$s</string>
+    <string name="clock_notification_logged_since">%1$s connecté · depuis %2$s</string>
+    <plurals name="clock_notification_others">
+        <item quantity="one">%1$s · %2$d autre horloge ouverte</item>
+        <item quantity="other">%1$s · %2$d autres horloges ouvertes</item>
+    </plurals>
+    <string name="clock_notification_clock_out">Pointage</string>
+    <string name="clock_live_updates_prompt_title">Afficher l\'horloge dans la barre d\'état ?</string>
+    <string name="clock_live_updates_prompt_body">Lorsque les mises à jour en direct sont activées, une horloge en cours d\'exécution tourne dans la barre d\'état. Appuyez dessus pour Pointer la sortie et Annuler. Sur l\'écran suivant, activez les mises à jour en direct pour %1$s.</string>
+    <string name="clock_live_updates_prompt_turn_on">Allumer</string>
+</resources>

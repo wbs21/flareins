@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planning_tab_active">Aktiv</string>
+    <string name="planning_cleared_note">Gelöscht. Tippen Sie auf einen Tag, um ihn erneut festzulegen.</string>
+    <string name="planning_help_active">Drücken und ziehen Sie lange, um einen Bereich anzuzeigen. Tippen Sie auf einen Tag, um einen Zeitstempel hinzuzufügen, auch wenn dieser bereits vorhanden ist. Entfernen Sie einen Tag mit × unten</string>
+    <string name="planning_help_single">Nur einen Tag. Wenn Sie auf einen anderen Tag tippen, wird dieser verschoben. Durch erneutes Antippen wird es gelöscht.</string>
+    <string name="planning_mixed_dates">Ausgewählte Notizen haben unterschiedliche %1$s-Datumsangaben.</string>
+    <string name="planning_remove_from_all">Von allen entfernen</string>
+    <string name="planning_removed_from_all_note">%1$s werden aus jeder ausgewählten Notiz entfernt.</string>
+    <plurals name="planning_timestamp_count">
+        <item quantity="one">%d Zeitstempel</item>
+        <item quantity="other">%d Zeitstempel</item>
+    </plurals>
+    <string name="planning_apply_dates">Termine anwenden</string>
+    <string name="planning_preset_today">Heute</string>
+    <string name="planning_preset_tomorrow">Morgen</string>
+    <string name="planning_preset_this_weekend">Dieses Wochenende</string>
+    <string name="planning_preset_next_week">Nächste Woche</string>
+    <string name="planning_time">Zeit</string>
+    <string name="planning_all_day">Den ganzen Tag</string>
+    <string name="planning_time_to">zu</string>
+    <string name="planning_repeat">Wiederholen</string>
+    <string name="planning_delay">Verzögerung</string>
+    <string name="planning_warning">Vorwarnen</string>
+    <string name="planning_delay_hint">Wird bis %1$s nach diesem Datum zurückgehalten.</string>
+    <string name="planning_delay_hint_first_only">Nur dieses Datum wird zurückgehalten %1$s; Spätere Wiederholungen sind nicht der Fall.</string>
+    <string name="planning_warning_hint">Warnt Sie %1$s vor Ablauf der Frist.</string>
+    <string name="planning_delay_first_only">Nur das erste Vorkommen</string>
+    <string name="planning_unit_chip_day">Tag</string>
+    <string name="planning_unit_chip_week">Woche</string>
+    <string name="planning_unit_chip_month">Monat</string>
+    <string name="planning_unit_chip_year">Jahr</string>
+    <string name="planning_repeat_sentence">Alle %1$s, und wenn ich zu spät komme, %2$s.</string>
+    <string name="planning_unit_day">Tag</string>
+    <string name="planning_unit_week">Woche</string>
+    <string name="planning_unit_month">Monat</string>
+    <string name="planning_unit_year">Jahr</string>
+    <string name="planning_unit_hour">Stunde</string>
+    <plurals name="planning_units_day">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <plurals name="planning_units_week">
+        <item quantity="one">%d Woche</item>
+        <item quantity="other">%d Wochen</item>
+    </plurals>
+    <plurals name="planning_units_month">
+        <item quantity="one">%d Monat</item>
+        <item quantity="other">%d Monate</item>
+    </plurals>
+    <plurals name="planning_units_year">
+        <item quantity="one">%d Jahr</item>
+        <item quantity="other">%d Jahre</item>
+    </plurals>
+    <plurals name="planning_units_hour">
+        <item quantity="one">%d Stunde</item>
+        <item quantity="other">%d Stunden</item>
+    </plurals>
+    <string name="planning_one_day">eines Tages</string>
+    <string name="planning_one_week">eine Woche</string>
+    <string name="planning_one_month">einen Monat</string>
+    <string name="planning_one_year">ein Jahr</string>
+    <string name="planning_one_hour">eine Stunde</string>
+    <string name="planning_repeat_kind_cumulative">Behalten Sie den ursprünglichen Rhythmus bei</string>
+    <string name="planning_repeat_kind_catch_up">Überspringen Sie die, die ich verpasst habe</string>
+    <string name="planning_repeat_kind_future">zähle ab dem Zeitpunkt, an dem ich fertig bin</string>
+    <string name="planning_repeat_hint_cumulative">Geht um genau %1$s weiter. Wenn Sie sich also verspätet haben, kann das neue Datum immer noch in der Vergangenheit liegen.</string>
+    <string name="planning_repeat_hint_catch_up">Springt in %1$s Schritten vorwärts, bis es nach dem heutigen Tag landet. Verpasste Runden werden gestrichen.</string>
+    <string name="planning_repeat_hint_future">Das nächste Datum liegt %1$s nach dem Tag, an dem Sie es tatsächlich als FERTIG markiert haben.</string>
+    <string name="planning_relative_today">heute</string>
+    <string name="planning_relative_tomorrow">morgen</string>
+    <string name="planning_relative_yesterday">gestern</string>
+    <plurals name="planning_relative_in_days">
+        <item quantity="one">in %d Tag</item>
+        <item quantity="other">in %d Tagen</item>
+    </plurals>
+    <plurals name="planning_relative_days_ago">
+        <item quantity="one">Vor %d Tag</item>
+        <item quantity="other">Vor %d Tagen</item>
+    </plurals>
+    <string name="planning_echo_every">alle %1$s %2$s</string>
+    <string name="planning_shorthand_not_understood">Nicht verstanden, versuchen Sie es mit „%1$s“, „%2$s“, „%3$s“</string>
+    <string name="planning_insert_active_help">Fügt einen aktiven Zeitstempel am Cursor ein; es kann auf der Tagesordnung stehen.</string>
+    <string name="planning_insert_inactive_help">Fügt am Cursor einen inaktiven Zeitstempel ein; ein einfaches protokolliertes Datum/Uhrzeit, das nicht auf der Tagesordnung erscheint.</string>
+    <string name="planning_make_inactive">Einen inaktiven Zeitstempel daraus machen?</string>
+    <string name="planning_make_active">Einen aktiven Zeitstempel daraus machen?</string>
+    <string name="planning_apply_date">Bewerbungsdatum</string>
+</resources>

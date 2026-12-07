@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="count_notes">
+        <item quantity="one">%d 個のメモ</item>
+        <item quantity="other">%d 個のメモ</item>
+    </plurals>
+    <plurals name="count_headings">
+        <item quantity="one">%d 個の見出し</item>
+        <item quantity="other">%d 個の見出し</item>
+    </plurals>
+    <plurals name="count_files">
+        <item quantity="one">%d ファイル</item>
+        <item quantity="other">%d ファイル</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="one">%d フォルダ</item>
+        <item quantity="other">%d 個のフォルダー</item>
+    </plurals>
+    <plurals name="count_backlinks">
+        <item quantity="one">%d バックリンク</item>
+        <item quantity="other">%d バックリンク</item>
+    </plurals>
+    <plurals name="count_references">
+        <item quantity="one">%d 参照</item>
+        <item quantity="other">%d 件の参照</item>
+    </plurals>
+    <string name="action_rename">名前の変更</string>
+    <string name="action_delete">削除</string>
+    <string name="action_move_up">上に移動</string>
+    <string name="action_move_down">下に移動</string>
+    <string name="action_save">保存</string>
+    <string name="action_create">作成</string>
+    <string name="action_discard">廃棄する</string>
+    <string name="action_ok">OK</string>
+    <string name="mode_read">読む</string>
+    <string name="mode_edit">編集</string>
+    <string name="mode_read_state">読み取りモード</string>
+    <string name="mode_edit_state">編集モード</string>
+    <string name="metadata_fab_open">オープンメタデータ</string>
+    <string name="location_open_failed">%1$sを開けませんでした</string>
+    <string name="location_notebook_exists">その名前のノートブックはすでに存在します</string>
+    <string name="snack_marked_done_refiled">完了とマークされました。 %1$s に再ファイルされました</string>
+    <string name="swipe_done">完了</string>
+    <string name="swipe_reveal">明らかにする</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_clear">クリア</string>
+    <string name="action_done">完了</string>
+    <string name="action_undo">元に戻す</string>
+    <string name="undo_file_changed">ファイルが変更されたため、元に戻すことはできません</string>
+    <string name="snack_marked_done">完了マークを付けました</string>
+    <string name="snack_marked_done_next">完了とマークされました。次の出現 %1$s</string>
+    <string name="directory_vault_root">(ボールトのルート)</string>
+    <string name="scroll_to_top">一番上までスクロール</string>
+    <string name="scroll_to_bottom">一番下までスクロール</string>
+    <string name="monogram_change_color">アイコンの色を変更する</string>
+    <string name="monogram_color_header">色</string>
+    <string name="tag_error_empty">タグを入力します。</string>
+    <string name="tag_error_spaces">タグにはスペースを含めることはできません。</string>
+    <string name="tag_error_colons">タグにコロンを含めることはできません。</string>
+    <string name="tag_error_charset">文字、数字、_ @ # パーセント、または - を使用します。</string>
+    <string name="row_changed_not_applied">そのメモはファイル内で変更されたため、何も適用されませんでした。もう一度やり直してください</string>
+</resources>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agenda_swipe_action_schedule">Programar tarea</string>
+    <string name="agenda_swipe_action_deadline">Establecer fecha límite</string>
+    <string name="agenda_swipe_action_done">Marcar como hecho</string>
+    <string name="agenda_swipe_action_clock">Marcar entrada/salida</string>
+    <string name="agenda_group_by_date">Fecha</string>
+    <string name="agenda_group_by_priority">Prioridad</string>
+    <string name="agenda_group_by_tag">Etiqueta</string>
+    <string name="agenda_group_by_file">Archivo</string>
+    <string name="tasks_tab_todo">Por hacer</string>
+    <string name="tasks_tab_doing">En curso</string>
+    <string name="tasks_tab_done">Hecho</string>
+    <string name="tasks_tab_all">Todo</string>
+    <string name="tasks_empty">No hay tareas</string>
+    <string name="tasks_empty_hint">Toca + para crear una tarea.</string>
+    <string name="tasks_new">Nueva tarea</string>
+    <string name="tasks_action_doing">En curso</string>
+    <string name="tasks_action_done">Hecho</string>
+    <string name="tasks_action_edit">Editar</string>
+    <string name="tasks_snack_doing">Movido a hacer</string>
+    <string name="agenda_tab_today">hoy</string>
+    <string name="agenda_tab_upcoming">Próximo</string>
+    <string name="agenda_day_today">hoy</string>
+    <string name="agenda_day_tomorrow">mañana</string>
+    <string name="agenda_day_yesterday">ayer</string>
+    <string name="agenda_day_with_date">%1$s, %2$s</string>
+    <string name="agenda_section_scheduled_today">Programado hoy</string>
+    <string name="agenda_section_undated">sin fecha</string>
+    <string name="task_detail_complete">completo</string>
+    <string name="task_detail_reopen">Reabrir</string>
+    <string name="task_detail_dates">Fechas</string>
+    <string name="task_detail_open_note">nota abierta</string>
+    <string name="agenda_section_due_soon">Vencimiento pronto</string>
+    <string name="agenda_section_carried_over">transferido</string>
+    <string name="agenda_section_overdue">Vencido</string>
+    <string name="agenda_section_priority">Prioridad %1$s</string>
+    <string name="agenda_section_no_priority">Sin prioridad</string>
+    <string name="agenda_section_untagged">:sin etiquetar:</string>
+    <string name="agenda_lever_group_by">Agrupar por</string>
+    <string name="agenda_lever_show">Mostrar</string>
+    <string name="agenda_filter_open">Abierto</string>
+    <string name="agenda_filter_everything">todo</string>
+    <string name="agenda_toggle_tags">Etiquetas en filas</string>
+    <string name="agenda_toggle_source_file">Archivo fuente en filas</string>
+    <string name="agenda_toggle_timestamps">Fichas de marca de tiempo en filas</string>
+    <string name="agenda_empty_title">Nada programado</string>
+    <string name="agenda_empty_today">Nada en el plato de hoy.</string>
+    <string name="agenda_empty_upcoming">No surge nada.</string>
+    <plurals name="agenda_overdue_count">
+        <item quantity="one">%d vencido</item>
+        <item quantity="other">%d vencido</item>
+    </plurals>
+    <string name="agenda_swipe_note">Nota</string>
+    <string name="agenda_swipe_scheduled">programado</string>
+    <string name="agenda_swipe_deadline">muerto</string>
+    <string name="agenda_swipe_clock_in">Reloj</string>
+    <string name="agenda_swipe_clock_out">Fuera</string>
+    <string name="agenda_snack_reopened">Reabierto</string>
+    <string name="agenda_snack_note_added">Nota agregada</string>
+    <string name="agenda_meta_due">debido</string>
+    <string name="agenda_meta_late">%1$s · %2$s</string>
+    <plurals name="agenda_meta_days_late">
+        <item quantity="one">%dd tarde</item>
+        <item quantity="other">%dd tarde</item>
+    </plurals>
+    <plurals name="agenda_meta_days_ago">
+        <item quantity="one">Hace %dd</item>
+        <item quantity="other">Hace %dd</item>
+    </plurals>
+    <string name="agenda_meta_due_soon">%1$s · %2$s</string>
+    <plurals name="agenda_meta_in_days">
+        <item quantity="one">en %dd</item>
+        <item quantity="other">en %dd</item>
+    </plurals>
+    <string name="agenda_clock_logged">%1$s registrados</string>
+</resources>

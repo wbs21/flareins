@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_status_searching">Recherche</string>
+    <string name="sync_status_found_devices">%1$d appareil(s) trouvé(s)</string>
+    <string name="sync_status_code_expired">Code de synchronisation expiré : entrez un nouveau code</string>
+    <string name="sync_status_offline">Hors ligne</string>
+    <string name="sync_status_offline_reason">Hors ligne : %1$s</string>
+    <string name="sync_status_retrying">Nouvelle tentative %1$d/3</string>
+    <string name="sync_status_connection_lost">Connexion perdue : %1$s</string>
+    <string name="sync_status_waiting_confirmation">En attente de confirmation sur ordinateur</string>
+    <string name="sync_status_connected">Connecté : %1$s</string>
+    <string name="sync_status_synced">Synchronisé</string>
+    <string name="sync_status_conflicts">%1$d conflits</string>
+    <string name="sync_status_history_failed">Échec de la synchronisation de l\'historique : %1$s</string>
+    <string name="sync_status_gc_delayed">· GC retardé : conflits non résolus</string>
+    <string name="sync_status_gc_skipped">· GC ignoré : %1$d problèmes de coffre-fort</string>
+    <string name="sync_status_syncing">Synchronisation de %1$d/%2$d</string>
+    <string name="sync_history_syncing">Historique de synchronisation : %1$s</string>
+    <string name="sync_error_code_mismatch">Incompatibilité du code de synchronisation</string>
+    <string name="sync_error_timeout">La connexion a expiré</string>
+    <string name="sync_error_unavailable">Ordinateur indisponible</string>
+    <string name="sync_error_version_mismatch">Incompatibilité de version du protocole</string>
+    <string name="sync_error_pairing_denied">Le couplage de l\'appareil a été refusé</string>
+    <string name="sync_error_pairing_timeout">L\'attente de confirmation de l\'appareil a expiré</string>
+    <string name="sync_error_timed_out">Délai expiré</string>
+    <string name="sync_error_cancelled">Annulé</string>
+    <string name="sync_error_sync_failed">La synchronisation a échoué</string>
+    <string name="sync_error_not_connected">Non connecté</string>
+    <string name="sync_error_encryption">Le cryptage a échoué</string>
+    <string name="sync_error_truncated">Cadre tronqué</string>
+</resources>

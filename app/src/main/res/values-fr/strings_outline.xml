@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outline_favorite_removed">Favoris supprimé</string>
+    <string name="outline_favorite_added">★ Ajouté aux favoris</string>
+    <string name="outline_widen">élargir</string>
+    <string name="outline_narrowed_to">réduit à « %1$s »</string>
+    <string name="outline_expand_all">Développer tous les titres</string>
+    <string name="outline_collapse_all">Réduire tous les titres</string>
+    <string name="outline_search_in_notebook">Rechercher dans ce carnet</string>
+    <string name="outline_view_file">Afficher le fichier</string>
+    <string name="outline_show_tags">Afficher les balises</string>
+    <string name="outline_show_timestamps">Afficher les horodatages</string>
+    <string name="outline_show_keywords">Afficher les mots-clés</string>
+    <string name="outline_preface">Préface</string>
+    <string name="outline_empty_title">Ce carnet est vide</string>
+    <string name="outline_empty_hint">Appuyez sur + pour rédiger votre première note</string>
+    <string name="outline_swipe_state">État</string>
+    <string name="outline_swipe_schedule">Calendrier</string>
+    <string name="outline_swipe_note">Remarque</string>
+    <string name="outline_swipe_fav">Favoris</string>
+    <string name="outline_swipe_unfav">Non favori</string>
+    <string name="outline_swipe_narrow">Étroit</string>
+    <string name="outline_swipe_above">Ci-dessus</string>
+    <string name="outline_swipe_below">Ci-dessous</string>
+    <string name="outline_swipe_sub">Sous</string>
+    <string name="outline_swipe_refile">Reclasser</string>
+    <string name="outline_add_note_title">Ajouter une note</string>
+    <string name="outline_add_note_placeholder">Contenu de la note</string>
+    <string name="outline_add_note_confirm">Ajouter</string>
+    <plurals name="outline_selected_count">
+        <item quantity="one">%d sélectionné</item>
+        <item quantity="other">%d sélectionné</item>
+    </plurals>
+    <string name="outline_promote">Promouvoir</string>
+    <string name="outline_demote">Rétrograder</string>
+    <string name="outline_metadata">Métadonnées</string>
+    <string name="outline_delete_one_title">Supprimer cette note ?</string>
+    <string name="outline_delete_one_body">Cela supprimera le titre et tout ce qui se trouve en dessous.</string>
+    <plurals name="outline_delete_many_title">
+        <item quantity="one">Supprimer %d notes ?</item>
+        <item quantity="other">Supprimer %d notes ?</item>
+    </plurals>
+    <string name="outline_delete_many_body">Cela supprimera les titres et tout ce qui se trouve en dessous.</string>
+    <plurals name="outline_refile_title">
+        <item quantity="one">Reclasser %d note</item>
+        <item quantity="other">Reclasser %d notes</item>
+    </plurals>
+    <string name="refile_confirm">Re-archiver ici</string>
+    <string name="refile_crumb_top_level_or_pick">niveau supérieur · ou choisissez une rubrique</string>
+    <string name="refile_top_level">niveau supérieur</string>
+    <string name="refile_choose_notebook">Choisir un carnet de destination</string>
+    <string name="refile_no_subheadings">Pas de sous-titres ici</string>
+    <string name="refile_archive">Archiver</string>
+    <string name="refile_last_used">Dernier emplacement utilisé</string>
+    <string name="refile_new_file_row">Nouveau fichier…</string>
+    <string name="refile_new_file_title">Nouveau fichier</string>
+    <string name="refile_new_file_placeholder">idées</string>
+    <string name="refile_new_file_helper">Utilisez une barre oblique pour l\'imbriquer dans des dossiers, par ex. travail/idées</string>
+    <string name="metadata_toast_state">État → %1$s</string>
+    <string name="metadata_toast_priority">Priorité → %1$s</string>
+    <string name="metadata_toast_none">aucun</string>
+    <string name="metadata_toast_planning_updated">Planification mise à jour</string>
+    <string name="metadata_toast_note_added">Remarque ajoutée</string>
+    <string name="metadata_toast_org_id_generated">identifiant d\'organisation généré</string>
+    <string name="read_unsaved_save">Modifications non enregistrées, appuyez pour enregistrer</string>
+    <string name="read_note_not_found">Remarque introuvable</string>
+    <string name="read_intro_metadata_target">Nouveau titre au-dessus de l\'intro</string>
+    <string name="read_copy_link">Copier le lien</string>
+    <string name="read_share_link">Partager le lien</string>
+    <string name="read_file_empty">Ce fichier est vide. Appuyez deux fois pour commencer à écrire.</string>
+    <string name="document_no_vault">Aucun dossier de synchronisation configuré</string>
+    <string name="document_not_found">%1$s introuvable</string>
+    <string name="document_open_failed">Impossible d\'ouvrir %1$s</string>
+    <string name="link_open_failed">Impossible d\'ouvrir %1$s</string>
+    <string name="link_not_found">Impossible de trouver « %1$s »</string>
+    <string name="outline_selection_cleared">Sélection effacée : le fichier a été synchronisé ou modifié ailleurs</string>
+    <string name="outline_edit_stale">Le fichier a changé, de sorte que la modification n\'a pas été appliquée. Réessayez</string>
+    <string name="outline_edit_file_gone">Ce bloc-notes a été supprimé ou déplacé ailleurs, de sorte que la modification n\'a pas été appliquée</string>
+    <string name="outline_undone">Annulé</string>
+    <string name="outline_intro_heading_added">Ajout d\'un titre vide pour ce contenu</string>
+    <string name="outline_moved_up">Déplacé vers le haut</string>
+    <plurals name="outline_moved_up_n">
+        <item quantity="one">%d note déplacée vers le haut</item>
+        <item quantity="other">%d notes déplacées vers le haut</item>
+    </plurals>
+    <plurals name="outline_moved_up_partial">
+        <item quantity="one">A augmenté de %1$d par rapport à %2$d note</item>
+        <item quantity="other">Déplacé de %1$d sur %2$d notes</item>
+    </plurals>
+    <string name="outline_moved_down">Déplacé vers le bas</string>
+    <plurals name="outline_moved_down_n">
+        <item quantity="one">Déplacé vers le bas %d note</item>
+        <item quantity="other">Déplacé vers le bas de %d notes</item>
+    </plurals>
+    <plurals name="outline_moved_down_partial">
+        <item quantity="one">Déplacé vers le bas de %1$d sur %2$d note</item>
+        <item quantity="other">Déplacé vers le bas de %1$d sur %2$d notes</item>
+    </plurals>
+    <string name="outline_promoted">Promu</string>
+    <plurals name="outline_promoted_n">
+        <item quantity="one">%d note promue</item>
+        <item quantity="other">%d notes promues</item>
+    </plurals>
+    <plurals name="outline_promoted_partial">
+        <item quantity="one">%1$d promu sur %2$d note</item>
+        <item quantity="other">%1$d promus sur %2$d notes</item>
+    </plurals>
+    <string name="outline_demoted">Rétrogradé</string>
+    <plurals name="outline_demoted_n">
+        <item quantity="one">Note %d rétrogradée</item>
+        <item quantity="other">%d notes rétrogradées</item>
+    </plurals>
+    <plurals name="outline_demoted_partial">
+        <item quantity="one">%1$d rétrogradé sur %2$d note</item>
+        <item quantity="other">%1$d rétrogradé sur %2$d notes</item>
+    </plurals>
+    <string name="outline_note_deleted">Remarque supprimée</string>
+    <plurals name="outline_deleted_n">
+        <item quantity="one">%d note supprimée</item>
+        <item quantity="other">%d notes supprimées</item>
+    </plurals>
+    <plurals name="outline_deleted_partial">
+        <item quantity="one">%1$d supprimé sur %2$d note</item>
+        <item quantity="other">%1$d notes supprimées sur %2$d</item>
+    </plurals>
+    <string name="outline_move_blocked">Je ne peux pas aller plus loin</string>
+    <string name="outline_promote_blocked">Déjà du top niveau</string>
+    <string name="outline_demote_blocked_one">Impossible de rétrograder : il n\'y a pas de cap au-dessus pour passer en dessous</string>
+    <string name="outline_demote_blocked_many">Impossible de rétrograder : il n\'y a pas de cap au-dessus d\'eux pour descendre</string>
+    <string name="planning_toast_scheduled">Planifié · %1$s</string>
+    <string name="planning_toast_deadline">Date limite · %1$s</string>
+    <string name="planning_toast_event">Événement · %1$s</string>
+    <string name="planning_toast_event_more">Événement · %1$s +%2$d</string>
+    <string name="planning_toast_scheduled_cleared">Planifié effacé</string>
+    <string name="planning_toast_deadline_cleared">Date limite respectée</string>
+    <string name="planning_toast_cleared">Planification effacée</string>
+    <plurals name="outline_bulk_state">
+        <item quantity="one">État → %1$s sur %2$d note</item>
+        <item quantity="other">État → %1$s sur %2$d notes</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled_to">
+        <item quantity="one">%1$s. Reclassé %2$d vers %3$s</item>
+        <item quantity="other">%1$s. Reclassé %2$d vers %3$s</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled">
+        <item quantity="one">%1$s. Reclassé %2$d</item>
+        <item quantity="other">%1$s. Reclassé %2$d</item>
+    </plurals>
+    <plurals name="outline_bulk_priority">
+        <item quantity="one">Priorité → %1$s sur %2$d note</item>
+        <item quantity="other">Priorité → %1$s sur %2$d notes</item>
+    </plurals>
+    <plurals name="outline_bulk_tags">
+        <item quantity="one">Balises mises à jour le %d note</item>
+        <item quantity="other">Balises mises à jour sur %d notes</item>
+    </plurals>
+    <plurals name="outline_bulk_dates">
+        <item quantity="one">Dates fixées sur %d note</item>
+        <item quantity="other">Dates définies sur %d notes</item>
+    </plurals>
+    <plurals name="outline_bulk_note_added">
+        <item quantity="one">Note ajoutée à %d note</item>
+        <item quantity="other">Note ajoutée à %d notes</item>
+    </plurals>
+    <plurals name="outline_bulk_org_id">
+        <item quantity="one">ID d\'organisation généré pour %d note</item>
+        <item quantity="other">ID d\'organisation généré pour %d notes</item>
+    </plurals>
+    <string name="refile_dest_heading_missing">Impossible de trouver le cap de destination</string>
+    <string name="refile_into_own_subtree">Impossible de reclasser dans son propre sous-arbre</string>
+    <string name="refile_snack_refiled_to">Reclassé à %1$s</string>
+    <string name="refile_snack_archived_to">Archivé dans %1$s</string>
+    <plurals name="refile_snack_refiled_n_to">
+        <item quantity="one">%1$d note retransmise à %2$s</item>
+        <item quantity="other">%1$d notes reclassées dans %2$s</item>
+    </plurals>
+    <plurals name="refile_snack_archived_n_to">
+        <item quantity="one">Note %1$d archivée à %2$s</item>
+        <item quantity="other">%1$d notes archivées dans %2$s</item>
+    </plurals>
+    <string name="refile_snack_refiled_under">Reclassé à %1$s › %2$s</string>
+    <plurals name="refile_snack_refiled_n_under">
+        <item quantity="one">%1$d note reclassée dans %2$s › %3$s</item>
+        <item quantity="other">%1$d notes reclassées dans %2$s › %3$s</item>
+    </plurals>
+    <plurals name="links_unlinked_count">
+        <item quantity="one">%d non lié</item>
+        <item quantity="other">%d non lié</item>
+    </plurals>
+    <string name="links_references_to">Références à</string>
+    <string name="links_tab_backlinks">Liens retour %1$d</string>
+    <string name="links_tab_unlinked">%1$d non lié</string>
+    <string name="links_no_backlinks">Pas encore de backlinks</string>
+    <string name="links_no_unlinked">Aucune mention sans lien</string>
+    <string name="links_tap_to_jump">Appuyez sur n\'importe quelle référence pour y accéder</string>
+</resources>

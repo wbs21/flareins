@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planning_tab_active">活躍</string>
+    <string name="planning_cleared_note">清除。點擊某一天以重新設定。</string>
+    <string name="planning_help_active">長按並拖曳一個範圍 · 點擊某一天以添加時間戳，即使是已有的時間戳 · 刪除下面帶 × 的時間戳</string>
+    <string name="planning_help_single">僅限一天。點擊另一天會移動它；再次點擊它會清除它。</string>
+    <string name="planning_mixed_dates">所選筆記具有不同的 %1$s 日期。</string>
+    <string name="planning_remove_from_all">從所有中刪除</string>
+    <string name="planning_removed_from_all_note">%1$s 將從每個選定的註釋中刪除。</string>
+    <plurals name="planning_timestamp_count">
+        <item quantity="one">%d 時間戳</item>
+        <item quantity="other">%d 個時間戳</item>
+    </plurals>
+    <string name="planning_apply_dates">申請日期</string>
+    <string name="planning_preset_today">今天</string>
+    <string name="planning_preset_tomorrow">明天</string>
+    <string name="planning_preset_this_weekend">這個週末</string>
+    <string name="planning_preset_next_week">下週</string>
+    <string name="planning_time">時間</string>
+    <string name="planning_all_day">全天</string>
+    <string name="planning_time_to">到</string>
+    <string name="planning_repeat">重複</string>
+    <string name="planning_delay">延遲</string>
+    <string name="planning_warning">之前警告</string>
+    <string name="planning_delay_hint">保留到該日期之後的 %1$s。</string>
+    <string name="planning_delay_hint_first_only">僅保留此日期%1$s；後來的重複則不然。</string>
+    <string name="planning_warning_hint">在截止日期之前警告您 %1$s。</string>
+    <string name="planning_delay_first_only">僅第一次出現</string>
+    <string name="planning_unit_chip_day">日</string>
+    <string name="planning_unit_chip_week">週</string>
+    <string name="planning_unit_chip_month">月</string>
+    <string name="planning_unit_chip_year">年份</string>
+    <string name="planning_repeat_sentence">每%1$s，如果我遲到，%2$s。</string>
+    <string name="planning_unit_day">日</string>
+    <string name="planning_unit_week">週</string>
+    <string name="planning_unit_month">月</string>
+    <string name="planning_unit_year">年</string>
+    <string name="planning_unit_hour">小時</string>
+    <plurals name="planning_units_day">
+        <item quantity="one">%d 天</item>
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <plurals name="planning_units_week">
+        <item quantity="one">%d 週</item>
+        <item quantity="other">%d 週</item>
+    </plurals>
+    <plurals name="planning_units_month">
+        <item quantity="one">%d 個月</item>
+        <item quantity="other">%d 個月</item>
+    </plurals>
+    <plurals name="planning_units_year">
+        <item quantity="one">%d 年</item>
+        <item quantity="other">%d 年</item>
+    </plurals>
+    <plurals name="planning_units_hour">
+        <item quantity="one">%d 小時</item>
+        <item quantity="other">%d 小時</item>
+    </plurals>
+    <string name="planning_one_day">有一天</string>
+    <string name="planning_one_week">一週</string>
+    <string name="planning_one_month">一個月</string>
+    <string name="planning_one_year">一年</string>
+    <string name="planning_one_hour">一小時</string>
+    <string name="planning_repeat_kind_cumulative">保持原來的節奏</string>
+    <string name="planning_repeat_kind_catch_up">跳過那些我錯過的</string>
+    <string name="planning_repeat_kind_future">從我完成時算起</string>
+    <string name="planning_repeat_hint_cumulative">正好前進%1$s，所以如果您遲到了，新的日期可能仍然是過去的日期。</string>
+    <string name="planning_repeat_hint_catch_up">以 %1$s 步向前跳躍，直到今天之後著陸。錯過的回合將被放棄。</string>
+    <string name="planning_repeat_hint_future">下一個日期是您實際將其標記為“完成”的日期之後的 %1$s。</string>
+    <string name="planning_relative_today">今天</string>
+    <string name="planning_relative_tomorrow">明天</string>
+    <string name="planning_relative_yesterday">昨天</string>
+    <plurals name="planning_relative_in_days">
+        <item quantity="one">%d 天后</item>
+        <item quantity="other">%d 天后</item>
+    </plurals>
+    <plurals name="planning_relative_days_ago">
+        <item quantity="one">%d 天前</item>
+        <item quantity="other">%d 天前</item>
+    </plurals>
+    <string name="planning_echo_every">每%1$s %2$s</string>
+    <string name="planning_shorthand_not_understood">不要明白，請嘗試“%1$s”、“%2$s”、“%3$s”</string>
+    <string name="planning_insert_active_help">在遊標處插入活動時間戳記；它可能會出現在議程上。</string>
+    <string name="planning_insert_inactive_help">在遊標處插入一個非活動時間戳記；不會出現在議程上的簡單記錄日期/時間。</string>
+    <string name="planning_make_inactive">使其成為非活動時間戳？</string>
+    <string name="planning_make_active">使其成為活動時間戳記？</string>
+    <string name="planning_apply_date">申請日期</string>
+</resources>

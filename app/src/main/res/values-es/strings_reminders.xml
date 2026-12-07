@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_lead_at_time">En el momento del evento</string>
+    <string name="reminders_lead_min_5">5 minutos antes del evento</string>
+    <string name="reminders_lead_min_10">10 minutos antes del evento</string>
+    <string name="reminders_lead_min_15">15 minutos antes del evento</string>
+    <string name="reminders_lead_min_30">30 minutos antes del evento</string>
+    <string name="reminders_lead_hour_1">1 hora antes del evento</string>
+    <string name="reminders_lead_day_1">1 día antes del evento</string>
+    <string name="reminders_task_due_now">Tu tarea debe entregarse ahora</string>
+    <string name="reminders_task_due_min_5">Tu tarea vence en 5 minutos.</string>
+    <string name="reminders_task_due_min_10">Tu tarea vence en 10 minutos.</string>
+    <string name="reminders_task_due_min_15">Tu tarea vence en 15 minutos.</string>
+    <string name="reminders_task_due_min_30">Tu tarea vence en 30 minutos.</string>
+    <string name="reminders_task_due_hour_1">Tu tarea vence en 1 hora.</string>
+    <string name="reminders_task_due_day_1">Tu tarea vence en un día.</string>
+    <string name="reminders_event_starting_now">Tu evento comienza ahora</string>
+    <string name="reminders_event_starts_min_5">Este evento comienza en 5 minutos.</string>
+    <string name="reminders_event_starts_min_10">Este evento comienza en 10 minutos.</string>
+    <string name="reminders_event_starts_min_15">Este evento comienza en 15 minutos.</string>
+    <string name="reminders_event_starts_min_30">Este evento comienza en 30 minutos.</string>
+    <string name="reminders_event_starts_hour_1">Este evento comienza en 1 hora.</string>
+    <string name="reminders_event_starts_day_1">Este evento comienza en 1 día.</string>
+    <plurals name="reminders_deadline_in_days">
+        <item quantity="one">Fecha límite en %1$d día</item>
+        <item quantity="other">Fecha límite en %1$d días</item>
+    </plurals>
+    <plurals name="reminders_deadline_in_hours">
+        <item quantity="one">Fecha límite en %1$d hora</item>
+        <item quantity="other">Fecha límite en %1$d horas</item>
+    </plurals>
+    <string name="reminders_channel">Recordatorios</string>
+    <string name="reminders_action_complete">completo</string>
+    <string name="reminders_action_reschedule">Reprogramar</string>
+    <string name="reminders_action_clock_in">Regístrese</string>
+    <string name="reminders_toast_clock_in_not_found">No se pudo encontrar esa tarea en su archivo.</string>
+    <string name="reminders_toast_clock_in_switch">Otro reloj corre. Toque Regístrese nuevamente para cambiar.</string>
+    <plurals name="reminders_digest_title">
+        <item quantity="one">Tienes %1$d tarea pendiente hoy</item>
+        <item quantity="other">Tienes %1$d tareas pendientes hoy</item>
+    </plurals>
+    <string name="reminders_digest_text">Toca para ver qué hay en tu plato.</string>
+    <string name="reminders_task_gone">La tarea ya no existe</string>
+    <string name="reminders_rescheduled">Tarea reprogramada</string>
+    <string name="reminders_rescheduled_to">Tarea reprogramada para %1$s</string>
+    <string name="reminders_rescheduled_date_time">%1$s en %2$s</string>
+    <string name="reminders_exact_prompt_title">Recibe recordatorios a tiempo</string>
+    <string name="reminders_exact_prompt_allow">Permitir</string>
+    <string name="reminders_exact_prompt_not_now">Ahora no</string>
+    <plurals name="reminders_permission_banner">
+        <item quantity="one">%d recordatorio necesita permiso para notificarte</item>
+        <item quantity="other">%d recordatorios necesitan permiso para notificarte</item>
+    </plurals>
+    <string name="reminders_permission_grant">subvención</string>
+</resources>

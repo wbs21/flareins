@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planning_tab_active">アクティブ</string>
+    <string name="planning_cleared_note">クリアしました。曜日をタップして再設定します。</string>
+    <string name="planning_help_active">長押しして範囲をドラッグします · 日付をタップしてタイムスタンプを追加します (既にタイムスタンプがある場合も可) · 下の [×] で 1 つを削除します</string>
+    <string name="planning_help_single">一日だけ。別の日をタップすると移動します。もう一度タップするとクリアされます。</string>
+    <string name="planning_mixed_dates">選択したメモには異なる %1$s 日付が付いています。</string>
+    <string name="planning_remove_from_all">すべてから削除</string>
+    <string name="planning_removed_from_all_note">%1$s は選択したすべてのノートから削除されます。</string>
+    <plurals name="planning_timestamp_count">
+        <item quantity="one">%d タイムスタンプ</item>
+        <item quantity="other">%d 個のタイムスタンプ</item>
+    </plurals>
+    <string name="planning_apply_dates">申請日</string>
+    <string name="planning_preset_today">今日</string>
+    <string name="planning_preset_tomorrow">明日</string>
+    <string name="planning_preset_this_weekend">今週末</string>
+    <string name="planning_preset_next_week">来週</string>
+    <string name="planning_time">時間</string>
+    <string name="planning_all_day">一日中</string>
+    <string name="planning_time_to">に</string>
+    <string name="planning_repeat">リピート</string>
+    <string name="planning_delay">遅延</string>
+    <string name="planning_warning">事前に警告する</string>
+    <string name="planning_delay_hint">この日付以降 %1$s まで保留されます。</string>
+    <string name="planning_delay_hint_first_only">この日付のみ %1$s が保留されます。後の繰り返しはそうではありません。</string>
+    <string name="planning_warning_hint">期限前に %1$s に警告します。</string>
+    <string name="planning_delay_first_only">最初の出現のみ</string>
+    <string name="planning_unit_chip_day">日</string>
+    <string name="planning_unit_chip_week">週</string>
+    <string name="planning_unit_chip_month">月</string>
+    <string name="planning_unit_chip_year">年</string>
+    <string name="planning_repeat_sentence">%1$s ごと、遅れた場合は %2$s。</string>
+    <string name="planning_unit_day">日</string>
+    <string name="planning_unit_week">週</string>
+    <string name="planning_unit_month">月</string>
+    <string name="planning_unit_year">年</string>
+    <string name="planning_unit_hour">時間</string>
+    <plurals name="planning_units_day">
+        <item quantity="one">%d 日</item>
+        <item quantity="other">%d 日</item>
+    </plurals>
+    <plurals name="planning_units_week">
+        <item quantity="one">%d週</item>
+        <item quantity="other">%d週間</item>
+    </plurals>
+    <plurals name="planning_units_month">
+        <item quantity="one">%d 月</item>
+        <item quantity="other">%d か月</item>
+    </plurals>
+    <plurals name="planning_units_year">
+        <item quantity="one">%d 年</item>
+        <item quantity="other">%d 年</item>
+    </plurals>
+    <plurals name="planning_units_hour">
+        <item quantity="one">%d 時間</item>
+        <item quantity="other">%d 時間</item>
+    </plurals>
+    <string name="planning_one_day">ある日</string>
+    <string name="planning_one_week">一週間</string>
+    <string name="planning_one_month">1ヶ月</string>
+    <string name="planning_one_year">1年</string>
+    <string name="planning_one_hour">1時間</string>
+    <string name="planning_repeat_kind_cumulative">本来のリズムを保つ</string>
+    <string name="planning_repeat_kind_catch_up">見逃したものはスキップしてください</string>
+    <string name="planning_repeat_kind_future">終わった時から数えて</string>
+    <string name="planning_repeat_hint_cumulative">正確に %1$s ずつ進むため、遅れた場合は新しい日付が過去のままになる可能性があります。</string>
+    <string name="planning_repeat_hint_catch_up">今日以降に着地するまで、%1$s ステップで前進します。逃したラウンドはドロップされます。</string>
+    <string name="planning_repeat_hint_future">次の日付は、実際に完了とマークした日の %1$s です。</string>
+    <string name="planning_relative_today">今日</string>
+    <string name="planning_relative_tomorrow">明日</string>
+    <string name="planning_relative_yesterday">昨日</string>
+    <plurals name="planning_relative_in_days">
+        <item quantity="one">%d 日以内に</item>
+        <item quantity="other">%d 日以内</item>
+    </plurals>
+    <plurals name="planning_relative_days_ago">
+        <item quantity="one">%d 日前</item>
+        <item quantity="other">%d日前</item>
+    </plurals>
+    <string name="planning_echo_every">%1$s %2$s ごと</string>
+    <string name="planning_shorthand_not_understood">理解できません。「%1$s」、「%2$s」、「%3$s」をお試しください。</string>
+    <string name="planning_insert_active_help">アクティブなタイムスタンプをカーソル位置に挿入します。それが議題に上がるかもしれない。</string>
+    <string name="planning_insert_inactive_help">非アクティブなタイムスタンプをカーソル位置に挿入します。議題には表示されない、単純に記録された日付/時刻。</string>
+    <string name="planning_make_inactive">非アクティブなタイムスタンプにしますか?</string>
+    <string name="planning_make_active">アクティブなタイムスタンプにしますか?</string>
+    <string name="planning_apply_date">申請日</string>
+</resources>

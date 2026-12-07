@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dailies_previous_month">上個月</string>
+    <string name="dailies_next_month">下個月</string>
+    <string name="dailies_unsaved_tap_to_save">未儲存的更改，點擊儲存</string>
+    <string name="dailies_saved">已儲存</string>
+    <string name="dailies_today">今天</string>
+    <string name="dailies_no_sync_folder">未配置同步資料夾</string>
+    <string name="dailies_unsaved_title">儲存更改嗎？</string>
+    <string name="dailies_unsaved_body">此每日筆記有未儲存的變更。</string>
+    <string name="dailies_empty_state">這裡還什麼都沒有。點擊開始輸入並建立 %1$s。長按日曆圖示可為另一個日期建立註解。</string>
+</resources>

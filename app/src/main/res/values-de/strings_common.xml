@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="count_notes">
+        <item quantity="one">%d Notiz</item>
+        <item quantity="other">%d Notizen</item>
+    </plurals>
+    <plurals name="count_headings">
+        <item quantity="one">%d Überschrift</item>
+        <item quantity="other">%d Überschriften</item>
+    </plurals>
+    <plurals name="count_files">
+        <item quantity="one">%d Datei</item>
+        <item quantity="other">%d Dateien</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="one">%d Ordner</item>
+        <item quantity="other">%d Ordner</item>
+    </plurals>
+    <plurals name="count_backlinks">
+        <item quantity="one">%d Backlink</item>
+        <item quantity="other">%d Backlinks</item>
+    </plurals>
+    <plurals name="count_references">
+        <item quantity="one">%d Referenz</item>
+        <item quantity="other">%d Referenzen</item>
+    </plurals>
+    <string name="action_rename">Umbenennen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_move_up">Bewegen Sie sich nach oben</string>
+    <string name="action_move_down">Bewegen Sie sich nach unten</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_create">Erstellen</string>
+    <string name="action_discard">Verwerfen</string>
+    <string name="action_ok">Okay</string>
+    <string name="mode_read">Lesen</string>
+    <string name="mode_edit">Bearbeiten</string>
+    <string name="mode_read_state">Lesemodus</string>
+    <string name="mode_edit_state">Bearbeitungsmodus</string>
+    <string name="metadata_fab_open">Metadaten öffnen</string>
+    <string name="location_open_failed">%1$s konnte nicht geöffnet werden</string>
+    <string name="location_notebook_exists">Ein Notizbuch mit diesem Namen ist bereits vorhanden</string>
+    <string name="snack_marked_done_refiled">Als erledigt markiert. Neu abgelegt auf %1$s</string>
+    <string name="swipe_done">Fertig</string>
+    <string name="swipe_reveal">Enthüllen</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_clear">Klar</string>
+    <string name="action_done">Fertig</string>
+    <string name="action_undo">Rückgängig machen</string>
+    <string name="undo_file_changed">Die Datei wurde geändert, sodass dies nicht rückgängig gemacht werden konnte</string>
+    <string name="snack_marked_done">Als erledigt markiert</string>
+    <string name="snack_marked_done_next">Als erledigt markiert. Nächstes Vorkommen %1$s</string>
+    <string name="directory_vault_root">(Vault-Root)</string>
+    <string name="scroll_to_top">Scrollen Sie nach oben</string>
+    <string name="scroll_to_bottom">Scrollen Sie nach unten</string>
+    <string name="monogram_change_color">Symbolfarbe ändern</string>
+    <string name="monogram_color_header">Farbe</string>
+    <string name="tag_error_empty">Geben Sie einen Tag ein.</string>
+    <string name="tag_error_spaces">Tags dürfen keine Leerzeichen enthalten.</string>
+    <string name="tag_error_colons">Tags dürfen keine Doppelpunkte enthalten.</string>
+    <string name="tag_error_charset">Verwenden Sie Buchstaben, Zahlen, _ @ # Prozent oder -.</string>
+    <string name="row_changed_not_applied">Diese Notiz wurde in ihrer Datei geändert, sodass nichts angewendet wurde. Versuchen Sie es erneut</string>
+</resources>

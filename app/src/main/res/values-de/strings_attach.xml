@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attach_scope_label">Anhänge anzeigen in:</string>
+    <string name="attach_folder_from">Ordner von %1$s</string>
+    <string name="attach_folder_from_file">Ordner aus den Dateieinstellungen</string>
+    <string name="attach_scope_heading">Diese Überschrift</string>
+    <string name="attach_scope_file">Diese Datei</string>
+    <string name="attach_load_more">Mehr laden</string>
+    <string name="attach_empty_heading">Noch keine Anhänge.</string>
+    <string name="attach_empty_file">In dieser Datei sind keine Anhänge enthalten.</string>
+    <string name="attach_empty_vault">Keine Anhänge im Tresor.</string>
+    <string name="attach_linked">%1$s verknüpft</string>
+    <string name="attach_linked_from">%1$s von %2$s verknüpft</string>
+    <string name="attach_link_bracket_refused">Ein Dateiname kann nicht mit [ oder ] verknüpft werden</string>
+    <string name="attach_link_colons_refused">Ein Dateiname kann nicht mit :: verknüpft werden</string>
+    <string name="attach_action_insert_link">Link einfügen</string>
+    <string name="attach_action_open_with">Öffnen mit</string>
+    <string name="attach_action_delete">Datei löschen</string>
+    <string name="attach_capture_file_fallback">In dieser Aufnahme gibt es keine Überschrift. Anhängen an %1$s</string>
+    <string name="attach_capture_no_target">%1$s existiert noch nicht. Fügen Sie eine Überschrift hinzu, um Dateien anzuhängen</string>
+    <string name="attach_capture_id_failed">Angehängt, aber es konnte keine ID zu %1$s hinzugefügt werden</string>
+    <string name="attach_dir_added">:DIR: Eigenschaft erkannt. Anhänge werden nach %1$s verschoben</string>
+    <string name="attach_dir_removed">:DIR: Eigenschaft entfernt. Anhänge werden nach %1$s verschoben</string>
+    <string name="attach_dir_changed">:DIR: Eigenschaft geändert. Anhänge werden nach %1$s verschoben</string>
+    <string name="attach_dir_new_id">Geerbt :DIR: Eigenschaft entfernt. Eine :ID: wird hinzugefügt und Anhänge werden nach %1$s verschoben</string>
+    <string name="attach_dir_broken">Bildlink defekt. Die Eigenschaft :ID: oder :DIR: konnte nicht gefunden werden</string>
+    <string name="attach_dir_notice_title">Anhänge</string>
+    <plurals name="attach_copying_files">
+        <item quantity="one">%1$d Datei wird kopiert</item>
+        <item quantity="other">%1$d Dateien werden kopiert</item>
+    </plurals>
+    <plurals name="attach_copying_photos">
+        <item quantity="one">%1$d Foto wird kopiert</item>
+        <item quantity="other">%1$d Fotos werden kopiert</item>
+    </plurals>
+    <string name="attach_copy_index">%1$d von %2$d</string>
+    <string name="attach_copying_one">%1$s wird kopiert</string>
+    <string name="attach_to">Anhängen an</string>
+    <string name="attach_source_camera">Kamera</string>
+    <string name="attach_source_photos">Fotos</string>
+    <string name="attach_source_files">Dateien</string>
+    <string name="attach_source_camera_unavailable">Kamera · Keine Kamera-App gefunden</string>
+    <string name="attach_row_insert_link">Link am Cursor einfügen</string>
+    <string name="attach_row_open_with">Öffnen Sie mit…</string>
+    <string name="attach_delete_title">%1$s löschen?</string>
+    <string name="attach_delete_body_heading">Die Datei wird aus dem Anhangsordner dieser Überschrift entfernt. Links dazu bleiben in Ihren Notizen und werden als fehlend angezeigt.</string>
+    <string name="attach_delete_body_file">Die Datei wird aus dem Anhangsordner dieser Datei entfernt. Links dazu bleiben in Ihren Notizen und werden als fehlend angezeigt.</string>
+    <string name="attach_failed_write">%1$s konnte nicht angehängt werden: Es konnte nicht in den Tresor geschrieben werden</string>
+    <string name="attach_kept_heading_missing">Angehängte Dateien bleiben erhalten, aber die Überschrift wurde nicht gefunden</string>
+    <string name="attach_file_not_found">Datei nicht gefunden: %1$s</string>
+    <string name="attach_deleted">%1$s gelöscht</string>
+    <string name="attach_delete_failed">%1$s konnte nicht gelöscht werden</string>
+    <string name="attach_failed_storage_full">%1$s konnte nicht angehängt werden: Speicher voll</string>
+    <string name="attach_failed_unavailable">%1$s konnte nicht angehängt werden: Datei nicht verfügbar</string>
+    <string name="attach_attached_to">An %1$s angehängt</string>
+    <string name="attach_heading_changed">Überschrift geändert. An %1$s angehängt</string>
+    <plurals name="attach_files_attached">
+        <item quantity="one">%1$d Datei an %2$s angehängt</item>
+        <item quantity="other">%1$d Dateien an %2$s angehängt</item>
+    </plurals>
+    <plurals name="attach_photos_attached">
+        <item quantity="one">%1$d Foto an %2$s angehängt</item>
+        <item quantity="other">%1$d Fotos an %2$s angehängt</item>
+    </plurals>
+    <string name="attach_saved_as">Gespeichert als %1$s (Name bereits verwendet)</string>
+    <string name="attach_owner_this_file">diese Datei</string>
+    <string name="attach_no_handler">Keine App kann diese Datei öffnen</string>
+    <plurals name="attach_follow_failed_undone">
+        <item quantity="one">Rückgängig gemacht; %1$d Anhangordner konnte nicht verschoben werden</item>
+        <item quantity="other">Rückgängig gemacht; %1$d Anhangsordner konnten nicht verschoben werden</item>
+    </plurals>
+    <plurals name="attach_follow_failed_archived">
+        <item quantity="one">Archiviert; %1$d Anhangordner konnte nicht verschoben werden</item>
+        <item quantity="other">Archiviert; %1$d Anhangsordner konnten nicht verschoben werden</item>
+    </plurals>
+    <plurals name="attach_follow_failed_refiled">
+        <item quantity="one">Neu abgelegt; %1$d Anhangordner konnte nicht verschoben werden</item>
+        <item quantity="other">Neu abgelegt; %1$d Anhangsordner konnten nicht verschoben werden</item>
+    </plurals>
+    <plurals name="attach_move_failed">
+        <item quantity="one">%1$d Anhangordner konnte nicht verschoben werden</item>
+        <item quantity="other">%1$d Anhangsordner konnten nicht verschoben werden</item>
+    </plurals>
+    <string name="attach_notebook_moved">%1$s nach %2$s verschoben</string>
+    <plurals name="attach_notebook_moved_with">
+        <item quantity="one">%2$s und %1$d Anhangsordner nach %3$s verschoben</item>
+        <item quantity="other">Die Anhangsordner %2$s und %1$d wurden nach %3$s verschoben</item>
+    </plurals>
+    <plurals name="attach_notebook_moved_failed">
+        <item quantity="one">%2$s verschoben; %1$d Anhangordner konnte nicht verschoben werden</item>
+        <item quantity="other">%2$s verschoben; %1$d Anhangsordner konnten nicht verschoben werden</item>
+    </plurals>
+    <string name="attach_size_bytes">%1$d B</string>
+    <string name="attach_size_kb">%1$d KB</string>
+    <string name="attach_size_mb">%1$.1f MB</string>
+    <string name="attach_size_mb_whole">%1$d MB</string>
+    <string name="attach_progress_kb">%1$d von %2$d KB</string>
+    <string name="attach_progress_mb">%1$.1f von %2$.1f MB</string>
+    <string name="attach_inventory_detail">%1$s · %2$s · %3$s</string>
+    <string name="attach_move_subline">%1$s → %2$s · %3$s · %4$s</string>
+    <string name="attach_move_sheet_title">Dieses Notizbuch enthält Anhänge. Auch verschieben?</string>
+    <string name="attach_move_choice_move">Anhänge verschieben</string>
+    <string name="attach_move_choice_move_body">Ordner werden nach %1$s verschoben und mit dem, was sich dort befindet, zusammengeführt.</string>
+    <plurals name="attach_move_choice_move_shared">
+        <item quantity="one">Stattdessen wird der mit Notizen in %2$s freigegebene Ordner %1$d kopiert.</item>
+        <item quantity="other">Stattdessen werden %1$d Ordner, die mit Notizen in %2$s geteilt werden, kopiert.</item>
+    </plurals>
+    <string name="attach_move_choice_only">Nur Notebook verschieben</string>
+    <string name="attach_move_choice_only_body">Anhänge bleiben in %1$s. Links in %2$s werden als fehlend angezeigt.</string>
+    <string name="attach_move_not_moved">So oder so nicht verschoben:</string>
+    <string name="attach_move_confirm">Bewegen</string>
+    <string name="attach_delete_notebook_permanent">Das Löschen ist dauerhaft. %1$s entfernt Dateien direkt und es gibt keinen Papierkorb zum Wiederherstellen.</string>
+    <string name="attach_delete_notebook_and_attachments">Notizbuch und Anhänge löschen</string>
+    <string name="attach_delete_notebook">Notizbuch löschen</string>
+    <plurals name="attach_delete_notes_title">
+        <item quantity="one">%1$d Notiz löschen?</item>
+        <item quantity="other">%1$d Notizen löschen?</item>
+    </plurals>
+    <string name="attach_delete_note_title">„%1$s“ löschen?</string>
+    <string name="attach_delete_note_and_attachments">Notizen und Anhänge löschen</string>
+    <string name="attach_delete_notes_and_attachments">Notizen und Anhänge löschen</string>
+    <string name="attach_delete_also">Löschen Sie auch Anhänge</string>
+    <plurals name="attach_delete_detail_shared">
+        <item quantity="one">%1$s. %2$d Ordner, der mit anderen Notizen geteilt wird, wird beibehalten.</item>
+        <item quantity="other">%1$s. %2$d Ordner, die mit anderen Notizen geteilt werden, bleiben erhalten.</item>
+    </plurals>
+    <string name="attach_dir_notice_moving">Umzug…</string>
+    <string name="attach_image_not_found">Bild nicht gefunden: %1$s</string>
+    <string name="attach_image_cant_display_named">Bild kann nicht angezeigt werden: %1$s</string>
+    <string name="attach_image_cant_display">Bild kann nicht angezeigt werden</string>
+    <string name="attach_gif_caption">%1$s · wird im Viewer abgespielt</string>
+    <string name="attach_viewer_close">Schließen</string>
+    <string name="attach_viewer_open_in">Geöffnet in…</string>
+    <string name="attach_viewer_tap_hint">Für Steuerelemente tippen</string>
+</resources>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_intro">いくつかのジェスチャーとショートカットはインターフェイスに詳しく説明されていません。ヒントをタップして読んでください。</string>
+    <string name="tips_expand_all">すべてのヒントを展開する</string>
+    <string name="tips_collapse_all">すべてのヒントを折りたたむ</string>
+    <string name="tips_readlink_word">リンク</string>
+    <string name="tips_group_sync_saving">同期と保存</string>
+    <string name="tip_sync_title">最後に同期した時刻を表示する</string>
+    <string name="tip_sync_body">「ノートブック」画面で、 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{check}}</ns0:g> 上部のバーにあるチェックマークをオンにすると、ボールトが最後に同期されたのがいつかを確認できます。</string>
+    <string name="tip_autosave_title">自動保存と今すぐ保存する 2 つの方法</string>
+    <string name="tip_autosave_body">エディターは、入力をやめてから約 5 秒後に自動的に保存されます。次の 2 つの点でもすぐに保存できます。</string>
+    <string name="tip_autosave_step_1">をタップします。 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{save}}</ns0:g> トップバーのアイコンを保存</string>
+    <string name="tip_autosave_step_2">読み取りモードに切り替える</string>
+    <string name="tip_saved_title">メモが最後に保存されたのがいつかを確認する</string>
+    <string name="tip_saved_body">メモが保存されていない間は、 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{save}}</ns0:g> 保存アイコンが強調表示されます。タップして今すぐ保存してください。灰色に変わると、メモはディスク上の内容と一致し、タップすると最後に保存した時間が表示されます。</string>
+    <string name="tips_group_writing">執筆</string>
+    <string name="tip_date_title">今日の日付または時刻を挿入します</string>
+    <string name="tip_date_body">の <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{clock}}</ns0:g> 書式設定ツールバーの ボタンをクリックすると、今日の非アクティブなタイムスタンプがカーソルの位置にドロップされます。長押しすると、日付と時刻のピッカーが開き、現在設定されています。</string>
+    <string name="tip_stars_title">アスタリスクを使用して見出しレベルを循環します</string>
+    <string name="tip_stars_body">の <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{star}}</ns0:g> 書式設定ツールバーの ボタンを押すと、現在いる見出しの 1 レベル下の次の行に小見出しが開始されます。見出しがまだ空の状態でもう一度タップすると、一度に 1 レベルずつ上げられます。最上位レベルを超えると、小見出しに戻ります。</string>
+    <string name="tip_double_tap_title">読書中にダブルタップして編集します</string>
+    <string name="tip_double_tap_body">読んでいるメモ内の任意の場所をダブルタップすると、編集モードに直接入ります。その方向にのみ機能するため、エディター内をタップしても元に戻されることはありません。</string>
+    <string name="tip_drawers_title">ブロックとドロワーをその場で編集する</string>
+    <string name="tip_drawers_body">前文のキーワード ブロックと任意の <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> または <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> ドロワーはそれぞれ独自の小さなエディターで開きます。キー/値の行をダブルタップすると、そのブロックだけを編集できます。</string>
+    <string name="tip_block_shorthand_title">引用、例、または src ブロックを挿入します</string>
+    <string name="tip_block_shorthand_body">行の先頭またはスペースの後に、省略表記を入力します (大文字と小文字は区別されます)。キーボードの上のチップは、カーソルが中にあるブロックと交換することを提案します。</string>
+    <string name="tip_block_shorthand_step_1">&lt;q について <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_QUOTE</ns0:g></string>
+    <string name="tip_block_shorthand_step_2">&lt;e の場合 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_EXAMPLE</ns0:g></string>
+    <string name="tip_block_shorthand_step_3">&lt;s for <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_SRC</ns0:g>、カーソルが言語の準備ができている状態</string>
+    <string name="tip_drawer_shorthand_title">プロパティまたはログブックドロワーを挿入する</string>
+    <string name="tip_drawer_shorthand_body">:PRO または :LOG (いずれの場合も) と入力し、キーボードの上のチップをタップして、 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> または <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> 引き出し、閉まっている <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:END:</ns0:g>、空の行にカーソルを置きます。単語をさらに入力すると、チップは起動したままになります。</string>
+    <string name="tip_property_keys_title">入力時にプロパティ キーを選択します</string>
+    <string name="tip_property_keys_body">内側 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> ドロワーの場合は、行頭に : と入力します。キーボードの上のチップには、最もよく使用されるプロパティ キーが最初に表示されます。入力を続けて絞り込みます (:c を示します) <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:CUSTOM_ID:</ns0:g>、 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:CREATED:</ns0:g>、 等々）。 1 つをタップして完全なキーを挿入し、その値を入力できるようにします。すでに引き出しに入っているキーは再度提供されません。</string>
+    <string name="tip_line_number_select_title">行番号から行を選択</string>
+    <string name="tip_line_number_select_body">設定 › ノート › 行番号を表示 がオンの場合、エディターで行番号を使用して行全体を一度に選択できます。</string>
+    <string name="tip_line_number_select_step_1">行番号をタップすると、改行を含む行全体が選択され、Cut で行がきれいに削除されます。</string>
+    <string name="tip_line_number_select_step_2">行番号に沿って上下にドラッグして、行の範囲を選択します。上端または下端を越えてドラッグすると、選択しながらスクロールします。</string>
+    <string name="tips_group_outline">概要</string>
+    <string name="tip_outline_view_file_title">ファイル全体を表示するには、アウトラインの下をダブルタップします</string>
+    <string name="tip_outline_view_file_body">ノートブックのアウトラインで、最後の見出しの下の空白スペースをダブルタップすると、ファイル全体が 1 つのノートとして開きます。これは、ノートブックのアウトラインでファイルを表示するのと同じです。 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{menu}}</ns0:g> メニュー。</string>
+    <string name="tips_group_checklists">チェックリスト</string>
+    <string name="tip_checkbox_title">読み取りモードでチェックボックスを長押しします。</string>
+    <string name="tip_checkbox_body">読み取りモードでは、チェックリスト ボックスは 2 つのジェスチャに応答します。</string>
+    <string name="tip_checkbox_step_1">タップして完了を切り替えます。空のボックスまたは進行中のボックスは次のようになります。 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[X]</ns0:g>;完了したボックスは次の場所に戻ります <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[ ]</ns0:g></string>
+    <string name="tip_checkbox_step_2">タップして押し続けると (短いブザー音が鳴ります)、進行中であることをマークします。 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[-]</ns0:g>。もう一度長押しすると元に戻ります <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[ ]</ns0:g></string>
+    <string name="tips_group_links">リンク</string>
+    <string name="tip_link_follow_title">リンクをタップしてフォローしてください</string>
+    <string name="tip_link_follow_body">読み取りモードで、いずれかをタップします <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{readlink}}</ns0:g> ターゲットに向かってジャンプします。見出しへのリンクをクリックすると、その見出しが開きます。ファイル全体へのリンクをクリックすると、そのファイルのアウトラインが開きます。マッチングアプリ内でウェブ、メール、電話のリンクが開きます。リンクに一致するものがない場合は、短いメッセージが表示され、その場に留まります。</string>
+    <string name="tip_link_build_title">ツールバーにリンクを書き込ませます</string>
+    <string name="tip_link_build_body">の <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> 書式設定ツールバーの ボタンをクリックするとリンク構文が構築されるため、括弧を入力する必要はありません。</string>
+    <string name="tip_link_build_step_1">まずリンクをコピーし、テキストを選択して をタップします <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g>: コピーしたリンクがターゲットになり、テキストがラベルになり、何も入力する必要はありません。</string>
+    <string name="tip_link_build_step_2">リンクがコピーされていませんか?テキストを選択してタップ <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> のために <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">https://</ns0:g> scaffold を作成し、その上に URL を貼り付けるだけです。 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">https://</ns0:g> そしてすべて</string>
+    <string name="tip_link_build_step_3">何も選択していない状態でタップすると、空のフィールドがドロップされます <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[[link][description]]</ns0:g> テンプレート</string>
+    <string name="tip_link_build_step_4">長押し <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> Vault 全体をライブで検索し、ファイルまたは見出しに直接リンクします</string>
+    <string name="tip_link_picker_title">ボールトを検索してリンクを構築する</string>
+    <string name="tip_link_picker_body">長押し <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> 検索ボックスがすでにフォーカスされている状態で、ノートブック リストから始まるフルハイトのピッカーが開きます。</string>
+    <string name="tip_link_picker_step_1">入力してファイルをフィルタリングし、Vault 全体に存在する見出しを使用したり、ノートブックをタップして見出しをドリルダウンして入力せずに参照したりできます。</string>
+    <string name="tip_link_picker_step_2">小見出しのない見出しをタップすると、すぐにリンクされます。小見出しが付いた見出しのみがさらに詳しく掘り下げられます。</string>
+    <string name="tip_link_id_title">ID によるリンクにより、移動後も存続します</string>
+    <string name="tip_link_id_body">選択したファイルまたは見出しに ID (または CUSTOM_ID) がある場合、%1$s は名前ではなく ID でリンクすることを提案します。選択してください。ID リンクは、ターゲットの名前変更、移動、または別のファイルへの再ファイルが行われた後も機能し続けます。すべての新しい見出しに自動的に ID を付けるには、[設定] › [メモ] › [新しいメモに ID を追加] をオンにします。</string>
+    <string name="tips_group_search">検索</string>
+    <string name="tip_swipe_title">検索結果をスワイプする</string>
+    <string name="tip_swipe_body">検索結果の TODO 見出しはスワイプできます。右にスワイプして TODO 状態を変更するか、メモを追加します。左にスワイプしてスケジュールを設定します。</string>
+    <string name="tip_queries_title">クイックスタートおよび保存されたクエリを変更する</string>
+    <string name="tip_queries_body">クイックスタート カードと保存された検索は修正されていません。検索ボックスの横にある星をタップして、スロットを別の保存済みクエリに指定するか、新しいクエリを保存します。</string>
+    <string name="tips_group_capture_automation">キャプチャと自動化</string>
+    <string name="tip_launcher_title">ホーム画面のアイコンからキャプチャする</string>
+    <string name="tip_launcher_body">%1$s のホーム画面アイコンを長押しすると、最初にアプリを経由せずにキャプチャ テンプレートが開きます。</string>
+    <string name="tip_archive_title">タスクが完了したら自動アーカイブする</string>
+    <string name="tip_archive_body">[設定] &gt; [メモ] で自動アーカイブをオンにすると、ファイルまたは見出しが既に別の場所を指している場合を除き、タスクは完了とマークされた瞬間にアーカイブの場所に再ファイルされます。</string>
+    <string name="tip_archive_location_title">ファイルのアーカイブ先を選択する</string>
+    <string name="tip_archive_location_body">を設定します <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`ARCHIVE`</ns0:g> 見出しまたはファイルの最上部のプロパティ ドロワーにあるプロパティ、または <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`#+ARCHIVE:`</ns0:g> ライン。 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`%1$s`</ns0:g> は現在のファイルを表します。 <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`%1$s_archive::`</ns0:g> アーカイブ <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{file:agenda.org}}</ns0:g> の中へ <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{file:agenda.org_archive}}</ns0:g>。最も近いものが設定の場所に優先します。</string>
+    <string name="tips_group_clocking">クロッキング</string>
+    <string name="tip_clock_title">タスクの時間を計る</string>
+    <string name="tip_clock_body">読み取りモードで時計チップをタップするか、見出しのメタデータ シートに時計を入力します。時間が見出しに入ります <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> 引き出しとして <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">CLOCK</ns0:g> この行は Emacs が書いたとおりであり、一度に 1 つのクロックだけが実行されます。他の場所でクロックインする場合は、最後のクロックを停止する前に確認します。通知、ドロワー、出勤/退勤ウィジェットから、またはタスクを完了としてマークすることで停止します。</string>
+    <string name="tip_clock_step_1">設定 › アジェンダはスワイプで出勤/退勤を設定できます</string>
+    <string name="tip_clock_step_2">設定 › クロックインまたはクロックアウト時にタスクの状態を切り替えることができます</string>
+    <string name="bug_report_intro">何が起こったのか教えてください。以下の説明以外はすべてオプションです。どちらのボタンでもレポートをクリップボードにコピーし、メール アプリまたは GitHub を開きます。電子メールを送信するか、問題を送信するまでは何も記録されません。</string>
+    <string name="bug_report_what_went_wrong">何が間違っていたのか</string>
+    <string name="bug_report_steps">再現手順</string>
+    <string name="bug_report_required">必須</string>
+    <string name="bug_report_optional">オプション</string>
+    <string name="bug_report_description_hint">例:保存したメモをオフラインで開くとアプリがクラッシュしました</string>
+    <string name="bug_report_steps_hint">1. ノート 2 を開きます。機内モードをオンにします\n3. …</string>
+    <string name="bug_report_what_we_include">含まれるもの</string>
+    <string name="bug_report_device_info">デバイスとアプリの情報</string>
+    <string name="bug_report_device_info_desc">Android のバージョン、デバイス モデル、アプリのバージョン (再現に役立ちます)</string>
+    <string name="bug_report_error_log">最近のエラーログ</string>
+    <string name="bug_report_error_log_desc">このセッションの最後の ~50 行のみ。デフォルトではオフです。</string>
+    <string name="bug_report_show_payload">送信された内容を正確に表示する</string>
+    <string name="bug_report_row_app_version">アプリのバージョン</string>
+    <string name="bug_report_row_build_number">ビルド番号</string>
+    <string name="bug_report_row_android_version">Android版</string>
+    <string name="bug_report_row_device_model">デバイスモデル</string>
+    <string name="bug_report_row_locale">ロケール</string>
+    <string name="bug_report_row_report_time">報告時間</string>
+    <string name="bug_report_row_error_log">エラーログ</string>
+    <string name="bug_report_log_unavailable">キャプチャできませんでした (このデバイスでは利用できません)</string>
+    <string name="bug_report_log_empty">キャプチャされましたが、このセッションにはまだログ行がありません</string>
+    <plurals name="bug_report_log_captured">
+        <item quantity="one">このセッションからキャプチャされた %1$d 行</item>
+        <item quantity="other">このセッションからキャプチャされた %1$d 行</item>
+    </plurals>
+    <string name="bug_report_never_included">決して含まれません: %1$s</string>
+    <string name="bug_report_never_included_items">名前、電子メール、アカウント ID、場所、連絡先、ファイルの内容</string>
+    <string name="bug_report_privacy">電子メールまたは送信した GitHub の問題として、開発者に直接送信されます。 Google に送信されたり、どこかに自動的にファイルされたりすることはありません。</string>
+    <string name="bug_report_send_email">レポートを電子メールで送信する</string>
+    <string name="bug_report_opening_mail">メールアプリを開いています…</string>
+    <string name="bug_report_open_github">GitHub で問題を開く</string>
+    <string name="bug_report_copied_note">バグの詳細がクリップボードにコピーされます。</string>
+    <string name="bug_report_chooser_title">バグレポートを送信する</string>
+    <string name="bug_report_toast_mail_opened">メールアプリを開いた。レポートもクリップボードにコピーされました。</string>
+    <string name="bug_report_toast_no_mail">メールアプリが見つかりませんでした。代わりにレポートがクリップボードにコピーされました。</string>
+    <string name="bug_report_toast_github_opened">レポートがコピーされました。 GitHub を開いて、問題に貼り付けます。</string>
+    <string name="bug_report_toast_no_browser">ブラウザを開けませんでした。代わりにレポートがクリップボードにコピーされました。</string>
+</resources>

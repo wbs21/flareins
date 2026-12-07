@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attach_scope_label">顯示附件：</string>
+    <string name="attach_folder_from">來自 %1$s 的資料夾</string>
+    <string name="attach_folder_from_file">文件設定中的資料夾</string>
+    <string name="attach_scope_heading">這個標題</string>
+    <string name="attach_scope_file">這個文件</string>
+    <string name="attach_load_more">加載更多</string>
+    <string name="attach_empty_heading">還沒有附件。</string>
+    <string name="attach_empty_file">該文件中沒有附件。</string>
+    <string name="attach_empty_vault">保管庫中沒有附件。</string>
+    <string name="attach_linked">已連結%1$s</string>
+    <string name="attach_linked_from">已連結來自 %2$s 的 %1$s</string>
+    <string name="attach_link_bracket_refused">無法使用 [ 或 ] 連結檔名</string>
+    <string name="attach_link_colons_refused">無法將檔案名稱與 :: 連結</string>
+    <string name="attach_action_insert_link">插入連結</string>
+    <string name="attach_action_open_with">打開方式</string>
+    <string name="attach_action_delete">刪除文件</string>
+    <string name="attach_capture_file_fallback">此捕獲中沒有標題。附加到 %1$s</string>
+    <string name="attach_capture_no_target">%1$s 尚不存在。新增標題以附加文件</string>
+    <string name="attach_capture_id_failed">已附加，但無法將 ID 新增至 %1$s</string>
+    <string name="attach_dir_added">:DIR: 偵測到屬性。附件將移至 %1$s</string>
+    <string name="attach_dir_removed">:DIR: 屬性已刪除。附件將移至 %1$s</string>
+    <string name="attach_dir_changed">:DIR: 屬性已變更。附件將移至 %1$s</string>
+    <string name="attach_dir_new_id">繼承的 :DIR: 屬性已刪除。將會新增 :ID: 並將附件移至 %1$s</string>
+    <string name="attach_dir_broken">圖片連結已損壞。找不到 :ID: 或 :DIR: 屬性</string>
+    <string name="attach_dir_notice_title">附件</string>
+    <plurals name="attach_copying_files">
+        <item quantity="one">正在複製 %1$d 個文件</item>
+        <item quantity="other">正在複製 %1$d 個文件</item>
+    </plurals>
+    <plurals name="attach_copying_photos">
+        <item quantity="one">正在複製 %1$d 張照片</item>
+        <item quantity="other">正在複製 %1$d 張照片</item>
+    </plurals>
+    <string name="attach_copy_index">%1$d，共 %2$d</string>
+    <string name="attach_copying_one">正在複製%1$s</string>
+    <string name="attach_to">附加到</string>
+    <string name="attach_source_camera">相機</string>
+    <string name="attach_source_photos">照片</string>
+    <string name="attach_source_files">文件</string>
+    <string name="attach_source_camera_unavailable">相機 · 找不到相機應用程式</string>
+    <string name="attach_row_insert_link">在遊標處插入鏈接</string>
+    <string name="attach_row_open_with">打開…</string>
+    <string name="attach_delete_title">刪除%1$s？</string>
+    <string name="attach_delete_body_heading">該文件將從該標題的附件資料夾中刪除。指向它的連結保留在您的筆記中，並將顯示為缺失。</string>
+    <string name="attach_delete_body_file">該文件將從該文件的附件資料夾中刪除。指向它的連結保留在您的筆記中，並將顯示為缺失。</string>
+    <string name="attach_failed_write">無法附加 %1$s：無法寫入保管庫</string>
+    <string name="attach_kept_heading_missing">保留了附件，但找不到標題</string>
+    <string name="attach_file_not_found">未找到文件：%1$s</string>
+    <string name="attach_deleted">已刪除 %1$s</string>
+    <string name="attach_delete_failed">無法刪除%1$s</string>
+    <string name="attach_failed_storage_full">無法附加 %1$s：儲存已滿</string>
+    <string name="attach_failed_unavailable">無法附加 %1$s：文件不可用</string>
+    <string name="attach_attached_to">已附加到%1$s</string>
+    <string name="attach_heading_changed">標題已更改。已附加到%1$s</string>
+    <plurals name="attach_files_attached">
+        <item quantity="one">%1$d 個文件附加到 %2$s</item>
+        <item quantity="other">%1$d 個文件附加到 %2$s</item>
+    </plurals>
+    <plurals name="attach_photos_attached">
+        <item quantity="one">%1$d 照片附加到 %2$s</item>
+        <item quantity="other">%1$d 張照片附加到 %2$s</item>
+    </plurals>
+    <string name="attach_saved_as">另存為 %1$s（名稱已被使用）</string>
+    <string name="attach_owner_this_file">這個文件</string>
+    <string name="attach_no_handler">沒有應用程式可以開啟此文件</string>
+    <plurals name="attach_follow_failed_undone">
+        <item quantity="one">撤銷；無法移動 %1$d 個附件資料夾</item>
+        <item quantity="other">撤銷；無法移動 %1$d 個附件資料夾</item>
+    </plurals>
+    <plurals name="attach_follow_failed_archived">
+        <item quantity="one">已存檔；無法移動 %1$d 個附件資料夾</item>
+        <item quantity="other">已存檔；無法移動 %1$d 個附件資料夾</item>
+    </plurals>
+    <plurals name="attach_follow_failed_refiled">
+        <item quantity="one">重新提交；無法移動 %1$d 個附件資料夾</item>
+        <item quantity="other">重新提交；無法移動 %1$d 個附件資料夾</item>
+    </plurals>
+    <plurals name="attach_move_failed">
+        <item quantity="one">無法移動 %1$d 個附件資料夾</item>
+        <item quantity="other">無法移動 %1$d 個附件資料夾</item>
+    </plurals>
+    <string name="attach_notebook_moved">已將 %1$s 移至 %2$s</string>
+    <plurals name="attach_notebook_moved_with">
+        <item quantity="one">已將 %2$s 和 %1$d 個附件資料夾移至 %3$s</item>
+        <item quantity="other">已將 %2$s 和 %1$d 個附件資料夾移至 %3$s</item>
+    </plurals>
+    <plurals name="attach_notebook_moved_failed">
+        <item quantity="one">已移動 %2$s；無法移動 %1$d 個附件資料夾</item>
+        <item quantity="other">已移動 %2$s；無法移動 %1$d 個附件資料夾</item>
+    </plurals>
+    <string name="attach_size_bytes">%1$d B</string>
+    <string name="attach_size_kb">%1$d KB</string>
+    <string name="attach_size_mb">%1$.1f MB</string>
+    <string name="attach_size_mb_whole">%1$d MB</string>
+    <string name="attach_progress_kb">%1$d KB，共 %2$d KB</string>
+    <string name="attach_progress_mb">%1$.1f 共 %2$.1f MB</string>
+    <string name="attach_inventory_detail">%1$s·%2$s·%3$s</string>
+    <string name="attach_move_subline">%1$s → %2$s · %3$s · %4$s</string>
+    <string name="attach_move_sheet_title">這本筆記本有附件。也動他們嗎？</string>
+    <string name="attach_move_choice_move">移動附件</string>
+    <string name="attach_move_choice_move_body">資料夾移至 %1$s 並與其中的內容合併。</string>
+    <plurals name="attach_move_choice_move_shared">
+        <item quantity="one">與 %2$s 中的筆記共享的 %1$d 資料夾將被複製。</item>
+        <item quantity="other">與 %2$s 中的筆記共享的 %1$d 個資料夾將被複製。</item>
+    </plurals>
+    <string name="attach_move_choice_only">僅移動筆記本</string>
+    <string name="attach_move_choice_only_body">附件保留在 %1$s 中。 %2$s 中的連結將顯示為缺失。</string>
+    <string name="attach_move_not_moved">無論如何都沒有移動：</string>
+    <string name="attach_move_confirm">移動</string>
+    <string name="attach_delete_notebook_permanent">刪除是永久性的。 %1$s 直接刪除文件，且沒有垃圾可供恢復。</string>
+    <string name="attach_delete_notebook_and_attachments">刪除筆記本和附件</string>
+    <string name="attach_delete_notebook">刪除筆記本</string>
+    <plurals name="attach_delete_notes_title">
+        <item quantity="one">刪除 %1$d 筆記嗎？</item>
+        <item quantity="other">刪除 %1$d 筆記嗎？</item>
+    </plurals>
+    <string name="attach_delete_note_title">刪除“%1$s”？</string>
+    <string name="attach_delete_note_and_attachments">刪除註釋和附件</string>
+    <string name="attach_delete_notes_and_attachments">刪除註釋和附件</string>
+    <string name="attach_delete_also">附件也刪除</string>
+    <plurals name="attach_delete_detail_shared">
+        <item quantity="one">%1$s。保留與其他筆記共享的 %2$d 資料夾。</item>
+        <item quantity="other">%1$s。保留與其他筆記共享的 %2$d 個資料夾。</item>
+    </plurals>
+    <string name="attach_dir_notice_moving">搬家…</string>
+    <string name="attach_image_not_found">未找到圖片：%1$s</string>
+    <string name="attach_image_cant_display_named">無法顯示影像：%1$s</string>
+    <string name="attach_image_cant_display">無法顯示影像</string>
+    <string name="attach_gif_caption">%1$s · 在檢視器中播放</string>
+    <string name="attach_viewer_close">關閉</string>
+    <string name="attach_viewer_open_in">打開於…</string>
+    <string name="attach_viewer_tap_hint">點擊控制項</string>
+</resources>

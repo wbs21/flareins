@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_intro">Un puñado de gestos y atajos que la interfaz no detalla. Toca un consejo para leerlo.</string>
+    <string name="tips_expand_all">Ampliar todos los consejos</string>
+    <string name="tips_collapse_all">Contraer todos los consejos</string>
+    <string name="tips_readlink_word">enlace</string>
+    <string name="tips_group_sync_saving">Sincronizar y guardar</string>
+    <string name="tip_sync_title">Ver la última hora sincronizada</string>
+    <string name="tip_sync_body">En la pantalla Cuadernos, toque el <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{check}}</ns0:g> marque la casilla de verificación en la barra superior para ver cuándo se sincronizó su bóveda por última vez.</string>
+    <string name="tip_autosave_title">Autoguardado y dos formas de guardar ahora</string>
+    <string name="tip_autosave_body">El editor guarda por sí solo unos cinco segundos después de que deja de escribir. Dos cosas también lo salvan de inmediato:</string>
+    <string name="tip_autosave_step_1">Toca el <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{save}}</ns0:g> icono de guardar en la barra superior</string>
+    <string name="tip_autosave_step_2">Cambiar al modo de lectura</string>
+    <string name="tip_saved_title">Comprobar cuándo se guardó una nota por última vez</string>
+    <string name="tip_saved_body">Mientras una nota no se haya guardado, los cambios <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{save}}</ns0:g> el icono de guardar está resaltado; tócalo para guardar ahora. Una vez que se vuelve gris, la nota coincide con lo que hay en el disco y, al tocarla, se muestra la hora del último guardado.</string>
+    <string name="tips_group_writing">escribiendo</string>
+    <string name="tip_date_title">Insertar la fecha u hora de hoy</string>
+    <string name="tip_date_body">El <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{clock}}</ns0:g> El botón de la barra de herramientas de formato coloca una marca de tiempo inactiva para hoy en el cursor. Manténgalo presionado para abrir el selector de fecha y hora, precargado con ahora mismo.</string>
+    <string name="tip_stars_title">Ciclo de niveles de encabezado con el asterisco</string>
+    <string name="tip_stars_body">El <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{star}}</ns0:g> El botón en la barra de herramientas de formato inicia un subtítulo en la siguiente línea, un nivel debajo del título en el que se encuentra. Toque nuevamente mientras ese título todavía está vacío para subirlo un nivel a la vez. Más allá del nivel superior, regresa a un subtítulo.</string>
+    <string name="tip_double_tap_title">Toca dos veces para editar mientras lees</string>
+    <string name="tip_double_tap_body">Toca dos veces en cualquier parte de una nota que estés leyendo para pasar directamente al modo de edición. Solo funciona en esa dirección, por lo que un toque perdido en el editor no te enviará de regreso.</string>
+    <string name="tip_drawers_title">Edite bloques y cajones en su lugar</string>
+    <string name="tip_drawers_body">El bloque de palabras clave del prefacio y cualquier <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> o <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> cada cajón se abre en su propio pequeño editor. Toque dos veces una fila de clave/valor para editar solo ese bloque.</string>
+    <string name="tip_block_shorthand_title">Insertar una cita, ejemplo o bloque src</string>
+    <string name="tip_block_shorthand_body">Al comienzo de una línea o después de un espacio, escriba una taquigrafía (en cualquier caso). Un chip encima del teclado ofrece intercambiarlo por el bloque, con el cursor dentro:</string>
+    <string name="tip_block_shorthand_step_1">&lt;q para <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_QUOTE</ns0:g></string>
+    <string name="tip_block_shorthand_step_2">&lt;e para <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_EXAMPLE</ns0:g></string>
+    <string name="tip_block_shorthand_step_3">&lt;s para <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_SRC</ns0:g>, con el cursor listo para el idioma</string>
+    <string name="tip_drawer_shorthand_title">Insertar un cajón de propiedades o libro de registro</string>
+    <string name="tip_drawer_shorthand_body">Escriba :PRO o :LOG (cualquier caso) y toque el chip sobre el teclado para insertar un <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> o <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> cajón, cerrado por <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:END:</ns0:g>, con el cursor en su línea vacía. El chip permanece encendido a medida que escribes más palabras.</string>
+    <string name="tip_property_keys_title">Elija claves de propiedad mientras escribe</string>
+    <string name="tip_property_keys_body">Dentro de un <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> cajón, escriba: al comienzo de una línea. Los chips encima del teclado ofrecen teclas de propiedades, las más utilizadas primero; sigue escribiendo para limitarlos (:c muestra <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:CUSTOM_ID:</ns0:g>, <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:CREATED:</ns0:g>, etcétera). Toque uno para insertar la clave completa, lista para su valor. Las llaves que ya están en el cajón no se vuelven a ofrecer.</string>
+    <string name="tip_line_number_select_title">Seleccione líneas de los números de línea</string>
+    <string name="tip_line_number_select_body">Cuando Configuración &gt; Notas &gt; Mostrar números de línea está activado, puede usar los números de línea en el editor para seleccionar líneas enteras a la vez:</string>
+    <string name="tip_line_number_select_step_1">Toque un número de línea para seleccionar la línea completa, incluido su salto de línea, de modo que Cortar lo elimine limpiamente.</string>
+    <string name="tip_line_number_select_step_2">Arrastre hacia arriba o hacia abajo a lo largo de los números de línea para seleccionar un rango de líneas; arrastre más allá del borde superior o inferior para desplazarse según seleccione.</string>
+    <string name="tips_group_outline">esquema</string>
+    <string name="tip_outline_view_file_title">Toca dos veces debajo del esquema para ver el archivo completo.</string>
+    <string name="tip_outline_view_file_body">En el esquema de un cuaderno, toque dos veces el espacio vacío debajo del último encabezado para abrir el archivo completo como una nota, igual que Ver archivo en el <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{menu}}</ns0:g> menú.</string>
+    <string name="tips_group_checklists">Listas de verificación</string>
+    <string name="tip_checkbox_title">Mantenga presionada una casilla de verificación en modo Lectura</string>
+    <string name="tip_checkbox_body">En el modo Lectura, un cuadro de lista de verificación responde a dos gestos:</string>
+    <string name="tip_checkbox_step_1">Toque para alternar entre listo. Un cuadro vacío o en progreso se convierte en <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[X]</ns0:g>; un cuadro hecho vuelve a <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[ ]</ns0:g></string>
+    <string name="tip_checkbox_step_2">Toque y mantenga presionado (con un breve zumbido) para marcarlo como en progreso <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[-]</ns0:g>. Mantenga presionado nuevamente para borrarlo y volver a <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[ ]</ns0:g></string>
+    <string name="tips_group_links">Enlaces</string>
+    <string name="tip_link_follow_title">Toca un enlace para seguirlo</string>
+    <string name="tip_link_follow_body">En el modo de lectura, toque cualquier <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{readlink}}</ns0:g> para saltar a su objetivo. Un enlace a un título abre ese título; un enlace a un archivo completo abre el esquema de ese archivo. Los enlaces web, de correo electrónico y telefónicos se abren en la aplicación correspondiente. Si no coincide nada con el enlace, un mensaje corto te lo indica y te quedas donde estás.</string>
+    <string name="tip_link_build_title">Deje que la barra de herramientas escriba enlaces por usted</string>
+    <string name="tip_link_build_body">El <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> El botón en la barra de herramientas de formato crea la sintaxis del enlace para que nunca escriba los corchetes.</string>
+    <string name="tip_link_build_step_1">Primero copie un enlace, luego seleccione un texto y toque <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g>: el enlace copiado se convierte en el destino y su texto se convierte en la etiqueta, no hay nada que escribir</string>
+    <string name="tip_link_build_step_2">¿No se copió ningún enlace? Seleccione el texto y toque <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> por un <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">https://</ns0:g> scaffold, luego simplemente pegue su URL encima, <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">https://</ns0:g> y todo</string>
+    <string name="tip_link_build_step_3">Toca sin nada seleccionado para colocarlo en un espacio vacío. <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[[link][description]]</ns0:g> plantilla</string>
+    <string name="tip_link_build_step_4">Pulsación larga <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> para buscar en toda la bóveda en vivo y vincular directamente a un archivo o encabezado</string>
+    <string name="tip_link_picker_title">Busque en la bóveda para crear un vínculo</string>
+    <string name="tip_link_picker_body">Pulsación larga <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> abre un selector de altura completa con el cuadro de búsqueda ya enfocado, comenzando en la lista de cuadernos.</string>
+    <string name="tip_link_picker_step_1">Escriba para filtrar archivos y títulos en vivo en toda la bóveda, o navegue sin escribir tocando un cuaderno para profundizar en sus títulos.</string>
+    <string name="tip_link_picker_step_2">Al tocar un título sin subtítulos, se vincula de inmediato; sólo un título con subtítulos profundiza más.</string>
+    <string name="tip_link_id_title">Enlace por ID para que sobreviva a los movimientos</string>
+    <string name="tip_link_id_body">Cuando un archivo o encabezado que usted elige tiene un ID (o CUSTOM_ID), %1$s ofrece vincularlo por ese en lugar de por su nombre. Elíjalo: un enlace de ID sigue funcionando después de que se cambia el nombre del objetivo, se mueve o se vuelve a archivar en otro archivo. Para poner una identificación en cada encabezado nuevo automáticamente, active Configuración › Notas › Agregar ID a notas nuevas.</string>
+    <string name="tips_group_search">Buscar</string>
+    <string name="tip_swipe_title">Desliza los resultados de la búsqueda</string>
+    <string name="tip_swipe_body">Se puede deslizar un resultado de búsqueda que sea un encabezado TODO. Desliza el dedo hacia la derecha para cambiar su estado TODO o agregar una nota; Deslízate hacia la izquierda para programarlo.</string>
+    <string name="tip_queries_title">Cambie sus consultas de inicio rápido y guardadas</string>
+    <string name="tip_queries_body">Las tarjetas de inicio rápido y las búsquedas guardadas no están arregladas. Toque la estrella al lado del cuadro de búsqueda para apuntar a una consulta guardada diferente o para guardar una nueva.</string>
+    <string name="tips_group_capture_automation">Captura y automatización</string>
+    <string name="tip_launcher_title">Capturar desde el ícono de la pantalla de inicio</string>
+    <string name="tip_launcher_body">Mantén presionado el ícono de la pantalla de inicio de %1$s para abrir una plantilla de captura sin pasar por la aplicación primero.</string>
+    <string name="tip_archive_title">Archivar tareas automáticamente cuando hayan terminado</string>
+    <string name="tip_archive_body">Active el archivo automático en Configuración &gt; Notas y una tarea se vuelve a archivar en su ubicación de archivo en el momento en que se marca como finalizada, a menos que el archivo o encabezado ya apunte a otra parte.</string>
+    <string name="tip_archive_location_title">Elija dónde se archiva un archivo</string>
+    <string name="tip_archive_location_body">Establecer un <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`ARCHIVE`</ns0:g> propiedad en un encabezado o en el cajón de propiedades superior del archivo, o un <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`#+ARCHIVE:`</ns0:g> línea. <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`%1$s`</ns0:g> representa el archivo actual, por lo que <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`%1$s_archive::`</ns0:g> archivo <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{file:agenda.org}}</ns0:g> en <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{file:agenda.org_archive}}</ns0:g>. El más cercano gana sobre la ubicación de Configuración.</string>
+    <string name="tips_group_clocking">Marcar</string>
+    <string name="tip_clock_title">Controla tu tiempo en una tarea</string>
+    <string name="tip_clock_body">Toque el chip del reloj en modo Lectura o Regístrese en la hoja de metadatos de un título. El tiempo pasa al título. <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> cajón como <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">CLOCK</ns0:g> línea, exactamente como lo escribe Emacs, y solo se ejecuta un reloj a la vez: marcar en otro lugar pregunta antes de detener el último. Deténgalo desde la notificación, el cajón, el widget de entrada/salida o marcando la tarea realizada.</string>
+    <string name="tip_clock_step_1">Configuración › Agenda puede configurar un deslizamiento para marcar entrada/salida</string>
+    <string name="tip_clock_step_2">Configuración › Marcar puede cambiar el estado de la tarea cuando marca la entrada o la salida</string>
+    <string name="bug_report_intro">Cuéntanos qué pasó. Todo lo que aparece a continuación es opcional excepto la descripción. Cualquiera de los botones copia el informe en su portapapeles y luego abre su aplicación de correo o GitHub; no se archiva nada hasta que envía el correo electrónico o envía el problema.</string>
+    <string name="bug_report_what_went_wrong">¿Qué salió mal?</string>
+    <string name="bug_report_steps">Pasos para reproducir</string>
+    <string name="bug_report_required">requerido</string>
+    <string name="bug_report_optional">opcional</string>
+    <string name="bug_report_description_hint">por ej. La aplicación falló cuando abrí una nota guardada sin conexión</string>
+    <string name="bug_report_steps_hint">1. Abra una nota\n2. Active el modo avión\n3. …</string>
+    <string name="bug_report_what_we_include">que incluimos</string>
+    <string name="bug_report_device_info">Información del dispositivo y de la aplicación</string>
+    <string name="bug_report_device_info_desc">Versión de Android, modelo de dispositivo, versión de la aplicación (nos ayuda a reproducirla)</string>
+    <string name="bug_report_error_log">Registro de errores recientes</string>
+    <string name="bug_report_error_log_desc">Últimas ~50 líneas de esta sesión únicamente. Desactivado de forma predeterminada.</string>
+    <string name="bug_report_show_payload">Mostrar exactamente lo que se envía</string>
+    <string name="bug_report_row_app_version">Versión de la aplicación</string>
+    <string name="bug_report_row_build_number">Número de compilación</string>
+    <string name="bug_report_row_android_version">versión de Android</string>
+    <string name="bug_report_row_device_model">Modelo de dispositivo</string>
+    <string name="bug_report_row_locale">Localidad</string>
+    <string name="bug_report_row_report_time">Hora del informe</string>
+    <string name="bug_report_row_error_log">Registro de errores</string>
+    <string name="bug_report_log_unavailable">No se pudo capturar (no disponible en este dispositivo)</string>
+    <string name="bug_report_log_empty">capturado, pero esta sesión aún no tiene líneas de registro</string>
+    <plurals name="bug_report_log_captured">
+        <item quantity="one">%1$d línea capturada de esta sesión</item>
+        <item quantity="other">%1$d líneas capturadas de esta sesión</item>
+    </plurals>
+    <string name="bug_report_never_included">nunca incluido: %1$s</string>
+    <string name="bug_report_never_included_items">nombre, correo electrónico, ID de cuenta, ubicación, contactos, contenido del archivo</string>
+    <string name="bug_report_privacy">Va directamente al desarrollador, por correo electrónico o como un problema de GitHub que envía. Nunca enviado a Google ni archivado en ningún lugar automáticamente.</string>
+    <string name="bug_report_send_email">Enviar informe por correo electrónico</string>
+    <string name="bug_report_opening_mail">Abriendo aplicación de correo…</string>
+    <string name="bug_report_open_github">Abrir un problema en GitHub</string>
+    <string name="bug_report_copied_note">Los detalles del error se copiarán en su portapapeles.</string>
+    <string name="bug_report_chooser_title">Enviar informe de error</string>
+    <string name="bug_report_toast_mail_opened">Abriste tu aplicación de correo. El informe también se copió al portapapeles.</string>
+    <string name="bug_report_toast_no_mail">No se encontró ninguna aplicación de correo. En su lugar, informe copiado al portapapeles.</string>
+    <string name="bug_report_toast_github_opened">Informe copiado. Al abrir GitHub, péguelo en el problema.</string>
+    <string name="bug_report_toast_no_browser">No se pudo abrir un navegador. En su lugar, informe copiado al portapapeles.</string>
+</resources>

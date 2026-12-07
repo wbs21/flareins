@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_default_scheduled_today">Programmé aujourd\'hui</string>
+    <string name="search_default_all_todo">Tout À FAIRE</string>
+    <string name="search_default_this_week">Cette semaine</string>
+    <string name="search_result_summary">%1$s · %2$s</string>
+    <string name="search_scope_label">Portée de la recherche :</string>
+    <string name="search_scope_headings">Rubriques</string>
+    <string name="search_scope_filenames">Noms de fichiers</string>
+    <string name="search_scope_both">Titres, noms de fichiers</string>
+    <string name="search_result_summary_with_scope">%1$s · %2$s</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%d résultat</item>
+        <item quantity="other">%d résultats</item>
+    </plurals>
+    <plurals name="search_notebook_count">
+        <item quantity="one">%d bloc-notes</item>
+        <item quantity="other">%d blocs-notes</item>
+    </plurals>
+    <string name="search_save_name_hint">Nommez cette recherche</string>
+    <string name="search_save_as">Enregistrer sous « %1$s »</string>
+    <string name="search_overwrite_title">Remplacer « %1$s » ?</string>
+    <string name="search_overwrite_body">Cela remplace sa requête enregistrée par la recherche actuelle.</string>
+    <string name="search_overwrite_confirm">Écraser</string>
+    <string name="search_advanced">Avancé</string>
+    <string name="search_operators">Opérateurs</string>
+    <string name="search_op_and_token">espace / ET</string>
+    <string name="search_op_and">ET : chaque terme doit correspondre</string>
+    <string name="search_op_or">chaque côté peut correspondre (se lie plus lâchement que AND) ; en tout cas</string>
+    <string name="search_op_group">termes de groupe ; nid aussi profond que nécessaire</string>
+    <string name="search_op_not">NOT : exclut plutôt qu’exige ; .( … ) annule un groupe</string>
+    <string name="search_op_quote">citer une valeur ou une expression : b.\"Mon carnet\", \"appel téléphonique\"</string>
+    <string name="search_op_sort">trier par PROP (b, t, s, d, e, c, cr, p, st) ; .o.PROP inverse</string>
+    <string name="search_op_tag">tag n\'importe où dans le titre / sur ce titre uniquement</string>
+    <string name="search_op_state">Mot-clé TODO (i.none = pas de mot-clé)</string>
+    <string name="search_op_state_type">type de mot-clé : it.todo, it.done, it.none</string>
+    <string name="search_op_notebook">limiter à un seul bloc-notes</string>
+    <string name="search_op_id">ID ou CUSTOM_ID commence par PREFIX (id.none = ni l\'un ni l\'autre)</string>
+    <string name="search_op_priority">priorité (p. compte la priorité par défaut) / défini sur l\'en-tête</string>
+    <string name="search_op_day">au plus tard le JOUR : aujourd\'hui, tom, 3d, -1w, 1an… (s.aujourd\'hui inclut les retards)</string>
+    <string name="search_op_closed_event">fermé / événement le JOUR (a. = e.)</string>
+    <string name="search_op_compare">comparer : eq, ne, lt, le, gt, ge (s.eq.today, c.ge.-1w)</string>
+    <string name="search_op_moment">un instant, les temps comparés aussi : e.ge.now, d.2h, c.ge.-3h</string>
+    <string name="search_op_overdue_none">avant aujourd\'hui / pas de date (s.overdue, d.none)</string>
+    <string name="search_no_results_title">Rien ne correspond</string>
+    <string name="search_no_results_body">Desserrez une section dans Filtres.</string>
+    <string name="search_open_filters">Ouvrir les filtres</string>
+    <string name="search_section_quick_start">Démarrage rapide</string>
+    <string name="search_section_saved">Recherches enregistrées</string>
+    <plurals name="search_quick_overdue_meta">
+        <item quantity="one">%d après sa date</item>
+        <item quantity="other">%d après leur date</item>
+    </plurals>
+    <plurals name="search_quick_today_meta">
+        <item quantity="one">%d planifié ou dû</item>
+        <item quantity="other">%d planifié ou dû</item>
+    </plurals>
+    <plurals name="search_quick_open_meta">
+        <item quantity="one">%d élément À FAIRE</item>
+        <item quantity="other">%d éléments À FAIRE</item>
+    </plurals>
+    <plurals name="search_quick_unscheduled_meta">
+        <item quantity="one">%d sans date</item>
+        <item quantity="other">%d sans date</item>
+    </plurals>
+    <string name="search_rename_title">Renommer la recherche</string>
+    <string name="search_rename_hint">Nom</string>
+    <string name="search_swipe_state">État</string>
+    <string name="search_swipe_schedule">Calendrier</string>
+    <string name="search_file_match">correspondance de fichiers</string>
+    <plurals name="search_match_count">
+        <item quantity="one">%d correspondance</item>
+        <item quantity="other">%d correspondances</item>
+    </plurals>
+    <string name="search_notebook_name_match">Correspondance du nom du carnet de notes</string>
+    <string name="search_notebook_level_match">Correspondance au niveau du bloc-notes</string>
+</resources>

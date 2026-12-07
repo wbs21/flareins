@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notebooks_expand_all">すべてのフォルダーを展開します</string>
+    <string name="notebooks_collapse_all">すべてのフォルダーを折りたたむ</string>
+    <string name="notebooks_empty_title">ここにはまだ .org ファイルがありません</string>
+    <string name="notebooks_empty_body">下のバーからメモをキャプチャするか、ノートを作成します</string>
+    <string name="notebooks_folder_empty">このフォルダにはまだ何もありません</string>
+    <string name="notebooks_no_vault_title">組織フォルダーを選択してください</string>
+    <string name="notebooks_no_vault_body">Syncthing がラップトップと共有するフォルダーを選択します</string>
+    <string name="notebooks_no_vault_button">フォルダーを選択してください</string>
+    <string name="notebooks_new_notebook">新しいノート</string>
+    <string name="notebooks_new_in_folder">%1$s で</string>
+    <string name="notebooks_rename_title">%1$s の名前を変更</string>
+    <string name="notebooks_folder_name_placeholder">フォルダ名</string>
+    <string name="notebooks_dock_capture">キャプチャ</string>
+    <string name="notebooks_color_hint_file_name">ファイル名の後に文字が続く</string>
+    <string name="notebooks_color_hint_title">タイトルの後に手紙が続きます</string>
+    <string name="notebooks_color_hint_folder">フォルダー名に色が続きます</string>
+    <string name="notebooks_menu_pin">トップにピン留めする</string>
+    <string name="notebooks_menu_unpin">固定を解除する</string>
+    <string name="notebooks_menu_move">フォルダに移動</string>
+    <string name="notebooks_menu_icon_color">アイコンの色を変更する</string>
+    <string name="notebooks_menu_force_reload">強制リロード</string>
+    <string name="notebooks_menu_resolve_conflict">競合を解決する</string>
+    <string name="notebooks_conflict_pill">紛争</string>
+    <string name="notebooks_folder_has_conflict">同期の競合が含まれています</string>
+    <string name="notebooks_delete_title">%1$sを削除しますか?</string>
+    <string name="notebooks_delete_emphasis">完全に削除する</string>
+    <plurals name="notebooks_delete_folder_body">
+        <item quantity="one">これにより %d ノートブックが完全に削除され、元に戻すことはできません。本気ですか？</item>
+        <item quantity="other">This will permanently delete %d notebooks and cannot be undone.本気ですか？</item>
+    </plurals>
+    <string name="notebooks_delete_folder_attachments">このフォルダー内の添付ファイルも削除されます。</string>
+    <plurals name="notebooks_delete_body">
+        <item quantity="one">これにより %d 個のメモが完全に削除され、元に戻すことはできません。本気ですか？</item>
+        <item quantity="other">これにより %d 個のメモが完全に削除され、元に戻すことはできません。本気ですか？</item>
+    </plurals>
+    <string name="notebooks_delete_body_unindexed">これにより、このノートブックは完全に削除され、元に戻すことはできません。本気ですか？</string>
+    <string name="notebooks_sync_issue">同期の問題</string>
+    <string name="notebooks_sync_issue_detail">同期の問題: %1$s</string>
+    <string name="notebooks_sync_checking">同期を確認しています</string>
+    <string name="notebooks_sync_checking_detail">変更を確認しています…</string>
+    <string name="notebooks_sync_pulling">同期中</string>
+    <string name="notebooks_indexing">ノートブックのインデックス作成</string>
+    <string name="notebooks_sync_pulling_detail">%1$sを同期中…</string>
+    <string name="notebooks_sync_conflicts">同期の競合</string>
+    <string name="notebooks_synced">同期済み</string>
+    <plurals name="notebooks_synced_minutes_ago">
+        <item quantity="one">%d 分前に同期しました</item>
+        <item quantity="other">%d 分前に同期しました</item>
+    </plurals>
+    <string name="notebooks_not_synced_yet">まだ同期されていません</string>
+    <plurals name="notebooks_conflict_files">
+        <item quantity="one">%d ファイルに競合があります</item>
+        <item quantity="other">%d ファイルに競合があります</item>
+    </plurals>
+    <string name="notebooks_move_title">%1$sを移動</string>
+    <string name="notebooks_move_currently_in">現在 %1$s にいます</string>
+    <string name="notebooks_move_no_subfolders">ここにはサブフォルダーはありません</string>
+    <string name="notebooks_move_new_folder">新しいフォルダーはここにあります</string>
+    <string name="notebooks_move_create_here">ここに作成して移動</string>
+    <string name="notebooks_move_confirm">%1$s に移動</string>
+    <string name="notebooks_folder_exists">その名前のフォルダーはすでに存在します</string>
+    <string name="notebooks_moved_attachments_stayed">%1$s を移動しました。添付ファイルは %2$s に残りました</string>
+    <string name="notebooks_deleted_with_attachments">%1$s とその添付ファイルを削除しました</string>
+    <string name="notebooks_deleted_attachments_kept">%1$sを削除しました。添付ファイルは %2$s に保存されています</string>
+    <plurals name="notebooks_deleted_attachments_failed">
+        <item quantity="one">%1$s を削除しました。 %2$d 添付ファイルフォルダを削除できませんでした</item>
+        <item quantity="other">%1$s を削除しました。 %2$d 個の添付ファイル フォルダを削除できませんでした</item>
+    </plurals>
+    <plurals name="notebooks_folder_renamed_attachments_failed">
+        <item quantity="one">フォルダーの名前が変更されました。 %d 個の添付ファイル フォルダを移動できませんでした</item>
+        <item quantity="other">フォルダーの名前が変更されました。 %d 個の添付ファイル フォルダを移動できませんでした</item>
+    </plurals>
+    <string name="sync_conflict_channel">同期の競合</string>
+    <string name="sync_conflict_notification_title">同期の競合</string>
+    <plurals name="sync_conflict_notification_text">
+        <item quantity="one">%1$d 同期の競合が見つかりました</item>
+        <item quantity="other">%1$d 個の同期の競合が見つかりました</item>
+    </plurals>
+    <string name="sync_failed">同期に失敗しました</string>
+    <string name="conflict_none">このノートブックには競合はありません</string>
+    <string name="conflict_explanation">このファイルは 2 つのデバイスで変更されました。 Syncthing は新しいバージョンを保持し、もう一方を競合コピーとして保存しました。残しておくものを選んでください。</string>
+    <string name="conflict_keep_both">両方を保持します (CONFLICT の下でマージします)</string>
+    <string name="conflict_keep_current">最新の状態を維持する</string>
+    <string name="conflict_keep_copy">コピーを保管しておく</string>
+    <string name="conflict_copy_removed">いずれの方法でも、.sync-conflict コピーは後で削除されます。</string>
+    <string name="conflict_current_version">現在のバージョン</string>
+    <string name="conflict_conflict_copy">競合するコピー</string>
+    <string name="conflict_hunk_line">行 %1$d</string>
+    <string name="conflict_no_differences">2 つのコピーの間にテキストの違いはありません。</string>
+    <string name="notebooks_orphaned_conflict_banner">%1$s はここでは削除されましたが、別のデバイスで変更されました。</string>
+    <string name="notebooks_orphaned_conflict_review">レビュー</string>
+    <string name="conflict_orphaned_explanation">このノートブックはこのデバイス上で削除されましたが、別のデバイスによって変更されました。 Syncthing はそのバージョンを競合コピーとして保存しました。ノートブックを復元するか、ノートブックを削除したままにするために破棄します。</string>
+    <string name="conflict_other_device_version">他端末のバージョン</string>
+    <string name="conflict_restore">ノートブックを復元する</string>
+    <string name="conflict_discard">廃棄する</string>
+    <string name="conflict_discard_confirm_title">他のデバイスのバージョンを破棄しますか?</string>
+    <string name="conflict_discard_confirm_text">%1$s は削除されたままとなり、他のデバイスで行われた変更は失われます。</string>
+    <string name="conflict_discard_confirm_warning">これを元に戻すことはできません。</string>
+    <string name="notebooks_clock_file_started">%1$s · %2$s を開始しました</string>
+    <string name="notebooks_clock_out">クロックアウト</string>
+    <string name="notebooks_clock_cancel">キャンセル</string>
+    <string name="notebooks_clock_open">開く</string>
+    <string name="notebooks_clock_pill">クロック実行中</string>
+</resources>

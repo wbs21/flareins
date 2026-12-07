@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outline_favorite_removed">Favorito eliminado</string>
+    <string name="outline_favorite_added">★ Agregado a favoritos</string>
+    <string name="outline_widen">ampliar</string>
+    <string name="outline_narrowed_to">reducido a “%1$s”</string>
+    <string name="outline_expand_all">Expandir todos los encabezados</string>
+    <string name="outline_collapse_all">Contraer todos los títulos</string>
+    <string name="outline_search_in_notebook">Buscar en este cuaderno</string>
+    <string name="outline_view_file">Ver archivo</string>
+    <string name="outline_show_tags">Mostrar etiquetas</string>
+    <string name="outline_show_timestamps">Mostrar marcas de tiempo</string>
+    <string name="outline_show_keywords">Mostrar palabras clave</string>
+    <string name="outline_preface">Prefacio</string>
+    <string name="outline_empty_title">Este cuaderno está vacío.</string>
+    <string name="outline_empty_hint">Toca + para escribir tu primera nota</string>
+    <string name="outline_swipe_state">Estado</string>
+    <string name="outline_swipe_schedule">Horario</string>
+    <string name="outline_swipe_note">Nota</string>
+    <string name="outline_swipe_fav">favorito</string>
+    <string name="outline_swipe_unfav">no favorito</string>
+    <string name="outline_swipe_narrow">Estrecho</string>
+    <string name="outline_swipe_above">arriba</string>
+    <string name="outline_swipe_below">Abajo</string>
+    <string name="outline_swipe_sub">Subtítulo</string>
+    <string name="outline_swipe_refile">Rearchivar</string>
+    <string name="outline_add_note_title">Agregar nota</string>
+    <string name="outline_add_note_placeholder">Contenido de la nota</string>
+    <string name="outline_add_note_confirm">Añadir</string>
+    <plurals name="outline_selected_count">
+        <item quantity="one">%d seleccionado</item>
+        <item quantity="other">%d seleccionado</item>
+    </plurals>
+    <string name="outline_promote">Promocionar</string>
+    <string name="outline_demote">Degradar</string>
+    <string name="outline_metadata">Metadatos</string>
+    <string name="outline_delete_one_title">¿Eliminar esta nota?</string>
+    <string name="outline_delete_one_body">Esto eliminará el título y todo lo que hay debajo.</string>
+    <plurals name="outline_delete_many_title">
+        <item quantity="one">¿Eliminar %d notas?</item>
+        <item quantity="other">¿Eliminar %d notas?</item>
+    </plurals>
+    <string name="outline_delete_many_body">Esto eliminará los títulos y todo lo que hay debajo de ellos.</string>
+    <plurals name="outline_refile_title">
+        <item quantity="one">Volver a presentar %d nota</item>
+        <item quantity="other">Volver a presentar %d notas</item>
+    </plurals>
+    <string name="refile_confirm">Rearchivar aquí</string>
+    <string name="refile_crumb_top_level_or_pick">nivel superior · o elige un título</string>
+    <string name="refile_top_level">nivel superior</string>
+    <string name="refile_choose_notebook">Elija un cuaderno de destino</string>
+    <string name="refile_no_subheadings">No hay subtítulos aquí</string>
+    <string name="refile_archive">Archivo</string>
+    <string name="refile_last_used">Última ubicación utilizada</string>
+    <string name="refile_new_file_row">Nuevo archivo…</string>
+    <string name="refile_new_file_title">Nuevo archivo</string>
+    <string name="refile_new_file_placeholder">ideas</string>
+    <string name="refile_new_file_helper">Utilice una barra diagonal para anidarlo en carpetas, p. trabajo/ideas</string>
+    <string name="metadata_toast_state">Estado → %1$s</string>
+    <string name="metadata_toast_priority">Prioridad → %1$s</string>
+    <string name="metadata_toast_none">ninguno</string>
+    <string name="metadata_toast_planning_updated">Planificación actualizada</string>
+    <string name="metadata_toast_note_added">Nota agregada</string>
+    <string name="metadata_toast_org_id_generated">ID de organización generado</string>
+    <string name="read_unsaved_save">Cambios no guardados, toque para guardar</string>
+    <string name="read_note_not_found">Nota no encontrada</string>
+    <string name="read_intro_metadata_target">Nuevo título encima de la introducción</string>
+    <string name="read_copy_link">Copiar enlace</string>
+    <string name="read_share_link">Compartir enlace</string>
+    <string name="read_file_empty">Este archivo está vacío. Toca dos veces para empezar a escribir.</string>
+    <string name="document_no_vault">No hay ninguna carpeta de sincronización configurada</string>
+    <string name="document_not_found">%1$s no encontrado</string>
+    <string name="document_open_failed">No se pudo abrir %1$s</string>
+    <string name="link_open_failed">No se pudo abrir %1$s</string>
+    <string name="link_not_found">No se pudo encontrar \"%1$s\"</string>
+    <string name="outline_selection_cleared">Selección borrada: el archivo se sincronizó o se modificó en otro lugar</string>
+    <string name="outline_edit_stale">El archivo cambió, por lo que no se aplicó la edición. Inténtalo de nuevo</string>
+    <string name="outline_edit_file_gone">Esta libreta se eliminó o se movió a otro lugar, por lo que no se aplicó la edición</string>
+    <string name="outline_undone">Deshecho</string>
+    <string name="outline_intro_heading_added">Se agregó un encabezado en blanco para este contenido.</string>
+    <string name="outline_moved_up">subió</string>
+    <plurals name="outline_moved_up_n">
+        <item quantity="one">Subió %d nota</item>
+        <item quantity="other">%d notas subidas</item>
+    </plurals>
+    <plurals name="outline_moved_up_partial">
+        <item quantity="one">Subió %1$d de %2$d nota</item>
+        <item quantity="other">Subió %1$d de %2$d notas</item>
+    </plurals>
+    <string name="outline_moved_down">movido hacia abajo</string>
+    <plurals name="outline_moved_down_n">
+        <item quantity="one">Bajada %d nota</item>
+        <item quantity="other">Bajado %d notas</item>
+    </plurals>
+    <plurals name="outline_moved_down_partial">
+        <item quantity="one">Se bajó %1$d de %2$d nota</item>
+        <item quantity="other">Se bajó %1$d de %2$d notas</item>
+    </plurals>
+    <string name="outline_promoted">Promovido</string>
+    <plurals name="outline_promoted_n">
+        <item quantity="one">%d nota promocionada</item>
+        <item quantity="other">%d notas promocionadas</item>
+    </plurals>
+    <plurals name="outline_promoted_partial">
+        <item quantity="one">%1$d promocionado de %2$d nota</item>
+        <item quantity="other">%1$d promocionados de %2$d notas</item>
+    </plurals>
+    <string name="outline_demoted">Degradado</string>
+    <plurals name="outline_demoted_n">
+        <item quantity="one">%d nota degradada</item>
+        <item quantity="other">%d notas degradadas</item>
+    </plurals>
+    <plurals name="outline_demoted_partial">
+        <item quantity="one">%1$d degradado de %2$d nota</item>
+        <item quantity="other">%1$d degradado de %2$d notas</item>
+    </plurals>
+    <string name="outline_note_deleted">Nota eliminada</string>
+    <plurals name="outline_deleted_n">
+        <item quantity="one">%d nota eliminada</item>
+        <item quantity="other">%d notas eliminadas</item>
+    </plurals>
+    <plurals name="outline_deleted_partial">
+        <item quantity="one">Se eliminó %1$d de %2$d nota</item>
+        <item quantity="other">Se eliminaron %1$d de %2$d notas</item>
+    </plurals>
+    <string name="outline_move_blocked">No puedo avanzar más</string>
+    <string name="outline_promote_blocked">Ya nivel superior</string>
+    <string name="outline_demote_blocked_one">No se puede degradar: no hay ningún título encima del cual bajar</string>
+    <string name="outline_demote_blocked_many">No se puede degradar: no hay ningún encabezado por encima del cual bajar</string>
+    <string name="planning_toast_scheduled">Programado · %1$s</string>
+    <string name="planning_toast_deadline">Fecha límite · %1$s</string>
+    <string name="planning_toast_event">Evento · %1$s</string>
+    <string name="planning_toast_event_more">Evento · %1$s +%2$d</string>
+    <string name="planning_toast_scheduled_cleared">Programado borrado</string>
+    <string name="planning_toast_deadline_cleared">Plazo superado</string>
+    <string name="planning_toast_cleared">Planificación despejada</string>
+    <plurals name="outline_bulk_state">
+        <item quantity="one">Estado → %1$s en %2$d nota</item>
+        <item quantity="other">Estado → %1$s en %2$d notas</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled_to">
+        <item quantity="one">%1$s. Se volvió a presentar %2$d a %3$s</item>
+        <item quantity="other">%1$s. Se volvió a presentar %2$d a %3$s</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled">
+        <item quantity="one">%1$s. %2$d vuelto a presentar</item>
+        <item quantity="other">%1$s. %2$d vuelto a presentar</item>
+    </plurals>
+    <plurals name="outline_bulk_priority">
+        <item quantity="one">Prioridad → %1$s en %2$d nota</item>
+        <item quantity="other">Prioridad → %1$s en %2$d notas</item>
+    </plurals>
+    <plurals name="outline_bulk_tags">
+        <item quantity="one">Etiquetas actualizadas en %d nota</item>
+        <item quantity="other">Etiquetas actualizadas en %d notas</item>
+    </plurals>
+    <plurals name="outline_bulk_dates">
+        <item quantity="one">Fechas establecidas en %d nota</item>
+        <item quantity="other">Fechas establecidas en %d notas</item>
+    </plurals>
+    <plurals name="outline_bulk_note_added">
+        <item quantity="one">Nota agregada a %d nota</item>
+        <item quantity="other">Nota agregada a %d notas</item>
+    </plurals>
+    <plurals name="outline_bulk_org_id">
+        <item quantity="one">ID de organización generado para %d nota</item>
+        <item quantity="other">ID de organización generado para %d notas</item>
+    </plurals>
+    <string name="refile_dest_heading_missing">No se pudo encontrar el rumbo de destino</string>
+    <string name="refile_into_own_subtree">No se puede volver a archivar en su propio subárbol</string>
+    <string name="refile_snack_refiled_to">Representado a %1$s</string>
+    <string name="refile_snack_archived_to">Archivado en %1$s</string>
+    <plurals name="refile_snack_refiled_n_to">
+        <item quantity="one">Se volvió a presentar %1$d nota a %2$s</item>
+        <item quantity="other">Se volvieron a presentar %1$d notas a %2$s</item>
+    </plurals>
+    <plurals name="refile_snack_archived_n_to">
+        <item quantity="one">Nota %1$d archivada para %2$s</item>
+        <item quantity="other">%1$d notas archivadas en %2$s</item>
+    </plurals>
+    <string name="refile_snack_refiled_under">Rearchivado en %1$s › %2$s</string>
+    <plurals name="refile_snack_refiled_n_under">
+        <item quantity="one">Se volvió a presentar %1$d nota a %2$s › %3$s</item>
+        <item quantity="other">%1$d notas rearchivadas a %2$s › %3$s</item>
+    </plurals>
+    <plurals name="links_unlinked_count">
+        <item quantity="one">%d desvinculado</item>
+        <item quantity="other">%d desvinculado</item>
+    </plurals>
+    <string name="links_references_to">Referencias a</string>
+    <string name="links_tab_backlinks">Vínculos de retroceso %1$d</string>
+    <string name="links_tab_unlinked">%1$d desvinculado</string>
+    <string name="links_no_backlinks">Aún no hay vínculos de retroceso</string>
+    <string name="links_no_unlinked">No hay menciones desvinculadas</string>
+    <string name="links_tap_to_jump">Toca cualquier referencia para saltar a ella.</string>
+</resources>

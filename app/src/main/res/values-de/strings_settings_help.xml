@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_intro">Eine Handvoll Gesten und Verknüpfungen werden auf der Benutzeroberfläche nicht angezeigt. Tippen Sie auf einen Tipp, um ihn zu lesen.</string>
+    <string name="tips_expand_all">Erweitern Sie alle Tipps</string>
+    <string name="tips_collapse_all">Alle Tipps einklappen</string>
+    <string name="tips_readlink_word">Link</string>
+    <string name="tips_group_sync_saving">Synchronisieren und speichern</string>
+    <string name="tip_sync_title">Zeigen Sie die letzte synchronisierte Zeit an</string>
+    <string name="tip_sync_body">Tippen Sie auf dem Bildschirm „Notizbücher“ auf <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{check}}</ns0:g> Markieren Sie in der oberen Leiste das Häkchen, um zu sehen, wann Ihr Tresor zuletzt synchronisiert wurde.</string>
+    <string name="tip_autosave_title">Automatisches Speichern und jetzt zwei Möglichkeiten zum Speichern</string>
+    <string name="tip_autosave_body">Der Editor speichert von selbst etwa fünf Sekunden, nachdem Sie mit der Eingabe aufgehört haben. Zwei Dinge retten es auch sofort:</string>
+    <string name="tip_autosave_step_1">Tippen Sie auf <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{save}}</ns0:g> Speichern-Symbol in der oberen Leiste</string>
+    <string name="tip_autosave_step_2">Wechseln Sie in den Lesemodus</string>
+    <string name="tip_saved_title">Überprüfen Sie, wann eine Notiz zuletzt gespeichert wurde</string>
+    <string name="tip_saved_body">Während eine Notiz nicht gespeichert wurde, ändert sich die <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{save}}</ns0:g> Das Speichersymbol ist hervorgehoben. Tippen Sie darauf, um es jetzt zu speichern. Sobald es grau wird, stimmt die Notiz mit dem Inhalt auf der Festplatte überein. Wenn Sie darauf tippen, wird der Zeitpunkt der letzten Speicherung angezeigt.</string>
+    <string name="tips_group_writing">Schreiben</string>
+    <string name="tip_date_title">Geben Sie das heutige Datum oder die heutige Uhrzeit ein</string>
+    <string name="tip_date_body">Der <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{clock}}</ns0:g> Wenn Sie auf die Schaltfläche in der Formatierungssymbolleiste klicken, wird am Cursor ein inaktiver Zeitstempel für heute abgelegt. Drücken Sie lange darauf, um die Datums- und Uhrzeitauswahl zu öffnen, die bereits mit „Jetzt“ gefüllt ist.</string>
+    <string name="tip_stars_title">Wechseln Sie zwischen den Überschriftenebenen mit dem Sternchen</string>
+    <string name="tip_stars_body">Der <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{star}}</ns0:g> Klicken Sie auf die Schaltfläche in der Formatierungssymbolleiste, um eine Unterüberschrift in der nächsten Zeile zu starten, eine Ebene unter der Überschrift, in der Sie sich gerade befinden. Tippen Sie erneut, während die Überschrift noch leer ist, um sie jeweils um eine Ebene nach oben zu verschieben. Nach der obersten Ebene wird wieder eine Unterüberschrift angezeigt.</string>
+    <string name="tip_double_tap_title">Doppeltippen Sie zum Bearbeiten während des Lesens</string>
+    <string name="tip_double_tap_body">Doppeltippen Sie irgendwo in einer Notiz, die Sie gerade lesen, um direkt in den Bearbeitungsmodus zu gelangen. Es funktioniert nur in diese Richtung, sodass Sie durch ein versehentliches Tippen im Editor nicht zurückgeschickt werden.</string>
+    <string name="tip_drawers_title">Bearbeiten Sie Blöcke und Schubladen an Ort und Stelle</string>
+    <string name="tip_drawers_body">Der Vorwort-Schlüsselwortblock und alle anderen <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> oder <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> Schubladen öffnen sich jeweils in einem eigenen kleinen Editor. Tippen Sie doppelt auf eine Schlüssel-/Wertzeile, um nur diesen Block zu bearbeiten.</string>
+    <string name="tip_block_shorthand_title">Fügen Sie ein Zitat, ein Beispiel oder einen SRC-Block ein</string>
+    <string name="tip_block_shorthand_body">Geben Sie am Anfang einer Zeile oder nach einem Leerzeichen eine Abkürzung ein (in jedem Fall). Ein Chip über der Tastatur bietet die Möglichkeit, ihn gegen den Block auszutauschen, mit dem Cursor darin:</string>
+    <string name="tip_block_shorthand_step_1">&lt;q für <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_QUOTE</ns0:g></string>
+    <string name="tip_block_shorthand_step_2">&lt;e für <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_EXAMPLE</ns0:g></string>
+    <string name="tip_block_shorthand_step_3">&lt;s für <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">#+BEGIN_SRC</ns0:g>, wobei der Cursor für die Sprache bereit ist</string>
+    <string name="tip_drawer_shorthand_title">Fügen Sie eine Eigenschaften- oder Logbuch-Schublade ein</string>
+    <string name="tip_drawer_shorthand_body">Geben Sie :PRO oder :LOG (in jedem Fall) ein und tippen Sie auf den Chip über der Tastatur, um ein einzugeben <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> oder <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> Schublade, verschlossen durch <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:END:</ns0:g>, mit dem Cursor auf der leeren Zeile. Der Chip bleibt oben, wenn Sie mehr Wörter eingeben.</string>
+    <string name="tip_property_keys_title">Wählen Sie während der Eingabe Eigenschaftsschlüssel aus</string>
+    <string name="tip_property_keys_body">Innerhalb eines <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:PROPERTIES:</ns0:g> Schublade, geben Sie : am Anfang einer Zeile ein. Chips über der Tastatur bieten Eigenschaftstasten, die am häufigsten verwendet werden. Geben Sie weiter ein, um sie einzugrenzen (:c zeigt <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:CUSTOM_ID:</ns0:g>, <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:CREATED:</ns0:g>, und so weiter). Tippen Sie auf einen, um den vollständigen Schlüssel einzufügen, bereit für seinen Wert. Schlüssel, die sich bereits in der Schublade befinden, werden nicht erneut angeboten.</string>
+    <string name="tip_line_number_select_title">Wählen Sie Zeilen aus den Zeilennummern aus</string>
+    <string name="tip_line_number_select_body">Wenn Einstellungen › Notizen › Zeilennummern anzeigen aktiviert ist, können Sie die Zeilennummern im Editor verwenden, um ganze Zeilen auf einmal auszuwählen:</string>
+    <string name="tip_line_number_select_step_1">Tippen Sie auf eine Zeilennummer, um die gesamte Zeile einschließlich ihres Zeilenumbruchs auszuwählen, sodass „Ausschneiden“ sie sauber entfernt.</string>
+    <string name="tip_line_number_select_step_2">Ziehen Sie entlang der Zeilennummern nach oben oder unten, um einen Zeilenbereich auszuwählen. Ziehen Sie über den oberen oder unteren Rand hinaus, um bei der Auswahl zu scrollen.</string>
+    <string name="tips_group_outline">Gliederung</string>
+    <string name="tip_outline_view_file_title">Doppeltippen Sie unterhalb der Gliederung, um die gesamte Datei anzuzeigen</string>
+    <string name="tip_outline_view_file_body">Doppeltippen Sie in der Gliederung eines Notizbuchs auf die leere Stelle unter der letzten Überschrift, um die gesamte Datei als eine Notiz zu öffnen, genau wie bei „Datei anzeigen“ im <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{menu}}</ns0:g> Speisekarte.</string>
+    <string name="tips_group_checklists">Checklisten</string>
+    <string name="tip_checkbox_title">Tippen Sie im Lesemodus auf ein Kontrollkästchen und halten Sie es gedrückt</string>
+    <string name="tip_checkbox_body">Im Lesemodus reagiert ein Checklistenfeld auf zwei Gesten:</string>
+    <string name="tip_checkbox_step_1">Tippen Sie auf , um es auf „Fertig“ umzuschalten. Ein leeres oder in Bearbeitung befindliches Feld wird <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[X]</ns0:g>; Eine fertige Box geht zurück zu <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[ ]</ns0:g></string>
+    <string name="tip_checkbox_step_2">Tippen und halten Sie (mit einem kurzen Summton), um zu markieren, dass der Vorgang ausgeführt wird <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[-]</ns0:g>. Halten Sie die Taste erneut gedrückt, um sie wieder zu löschen <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[ ]</ns0:g></string>
+    <string name="tips_group_links">Links</string>
+    <string name="tip_link_follow_title">Tippen Sie auf einen Link, um ihm zu folgen</string>
+    <string name="tip_link_follow_body">Tippen Sie im Lesemodus auf „Beliebig“. <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{readlink}}</ns0:g> zum Ziel springen. Ein Link zu einer Überschrift öffnet diese Überschrift; Ein Link zu einer ganzen Datei öffnet die Gliederung dieser Datei. Web-, E-Mail- und Telefonlinks werden in der passenden App geöffnet. Wenn nichts mit dem Link übereinstimmt, erhalten Sie eine kurze Nachricht und bleiben, wo Sie sind.</string>
+    <string name="tip_link_build_title">Lassen Sie die Symbolleiste Links für Sie schreiben</string>
+    <string name="tip_link_build_body">Der <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> Durch Klicken auf die Schaltfläche in der Formatierungssymbolleiste wird die Linksyntax erstellt, sodass Sie niemals die Klammern eingeben müssen.</string>
+    <string name="tip_link_build_step_1">Kopieren Sie zuerst einen Link, wählen Sie dann Text aus und tippen Sie auf <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g>: Der kopierte Link wird zum Ziel und Ihr Text wird zur Beschriftung, Sie müssen nichts eingeben</string>
+    <string name="tip_link_build_step_2">Kein Link kopiert? Wählen Sie Text aus und tippen Sie auf <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> für ein <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">https://</ns0:g> Gerüst, dann fügen Sie einfach Ihre URL darüber ein, <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">https://</ns0:g> und alles</string>
+    <string name="tip_link_build_step_3">Tippen Sie auf, während nichts ausgewählt ist, um ein leeres Feld einzufügen <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">[[link][description]]</ns0:g> Vorlage</string>
+    <string name="tip_link_build_step_4">Lang drücken <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> um den gesamten Tresor live zu durchsuchen und direkt auf eine Datei oder eine Überschrift zu verlinken</string>
+    <string name="tip_link_picker_title">Durchsuchen Sie den Tresor, um einen Link zu erstellen</string>
+    <string name="tip_link_picker_body">Langes Drücken <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{link}}</ns0:g> Öffnet eine Auswahl in voller Höhe, wobei das Suchfeld bereits fokussiert ist und bei Ihrer Notizbuchliste beginnt.</string>
+    <string name="tip_link_picker_step_1">Tippen Sie, um Dateien und Überschriften live im gesamten Tresor zu filtern, oder durchsuchen Sie sie, ohne etwas zu tippen, indem Sie auf ein Notizbuch tippen, um einen Drilldown in die Überschriften durchzuführen.</string>
+    <string name="tip_link_picker_step_2">Wenn Sie auf eine Überschrift ohne Unterüberschriften tippen, wird diese sofort verknüpft. Nur eine Überschrift mit Unterüberschriften vertieft das Ganze.</string>
+    <string name="tip_link_id_title">Durch ID verknüpfen, damit es Bewegungen übersteht</string>
+    <string name="tip_link_id_body">Wenn eine Datei oder Überschrift, die Sie auswählen, eine ID (oder CUSTOM_ID) hat, bietet %1$s an, nach dieser statt nach dem Namen zu verlinken. Wählen Sie es aus: Ein ID-Link funktioniert weiterhin, nachdem das Ziel umbenannt, verschoben oder in eine andere Datei abgelegt wurde. Um jeder neuen Überschrift automatisch eine ID hinzuzufügen, aktivieren Sie „Einstellungen“ &gt; „Notizen“ &gt; „ID zu neuen Notizen hinzufügen“.</string>
+    <string name="tips_group_search">Suchen</string>
+    <string name="tip_swipe_title">Swipe-Suchergebnisse</string>
+    <string name="tip_swipe_body">Ein Suchergebnis, das eine TODO-Überschrift ist, kann gewischt werden. Wischen Sie nach rechts, um den TODO-Status zu ändern oder eine Notiz hinzuzufügen. Wischen Sie nach links, um es zu planen.</string>
+    <string name="tip_queries_title">Ändern Sie Ihre Schnellstart- und gespeicherten Abfragen</string>
+    <string name="tip_queries_body">Die Schnellstartkarten und gespeicherten Suchen sind nicht behoben. Tippen Sie auf den Stern neben dem Suchfeld, um einen Slot auf eine andere gespeicherte Suchanfrage zu verweisen oder eine neue zu speichern.</string>
+    <string name="tips_group_capture_automation">Erfassung und Automatisierung</string>
+    <string name="tip_launcher_title">Erfassen Sie über das Startbildschirmsymbol</string>
+    <string name="tip_launcher_body">Drücken Sie lange auf das Startbildschirmsymbol von %1$s, um eine Aufnahmevorlage zu öffnen, ohne zuerst die App zu öffnen.</string>
+    <string name="tip_archive_title">Aufgaben automatisch archivieren, wenn sie erledigt sind</string>
+    <string name="tip_archive_body">Aktivieren Sie die automatische Archivierung in den Einstellungen › Notizen und eine Aufgabe wird automatisch an Ihrem Archivspeicherort abgelegt, sobald sie als erledigt markiert wird, es sei denn, die Datei oder Überschrift verweist bereits auf eine andere Stelle.</string>
+    <string name="tip_archive_location_title">Wählen Sie aus, wohin eine Datei archiviert werden soll</string>
+    <string name="tip_archive_location_body">Legen Sie eine fest <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`ARCHIVE`</ns0:g> Eigenschaft in einer Überschrift oder in der obersten Eigenschaftenleiste der Datei, oder a <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`#+ARCHIVE:`</ns0:g> Linie. <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`%1$s`</ns0:g> steht für die aktuelle Datei, also <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">`%1$s_archive::`</ns0:g> Archiv <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{file:agenda.org}}</ns0:g> hinein <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">{{file:agenda.org_archive}}</ns0:g>. Der nächstgelegene gewinnt gegenüber dem Einstellungsort.</string>
+    <string name="tips_group_clocking">Uhrwerk</string>
+    <string name="tip_clock_title">Zählen Sie Ihre Zeit für eine Aufgabe</string>
+    <string name="tip_clock_body">Tippen Sie im Lesemodus auf den Uhrchip oder stempeln Sie sich auf dem Metadatenblatt einer Überschrift ein. Die Zeit geht in die Überschrift ein <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">:LOGBOOK:</ns0:g> Schublade als <ns0:g xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" id="markup">CLOCK</ns0:g> Zeile, genau so, wie Emacs es schreibt, und es läuft jeweils nur eine Uhr: Beim Einstempeln an anderer Stelle wird gefragt, bevor die letzte angehalten wird. Stoppen Sie es über die Benachrichtigung, die Schublade, das Ein-/Ausstempel-Widget oder indem Sie die Aufgabe als erledigt markieren.</string>
+    <string name="tip_clock_step_1">Einstellungen › Agenda kann ein Wischen zum Ein-/Ausstempeln festlegen</string>
+    <string name="tip_clock_step_2">Einstellungen › Durch Stempeln kann der Status der Aufgabe geändert werden, wenn Sie ein- oder ausstempeln</string>
+    <string name="bug_report_intro">Erzählen Sie uns, was passiert ist. Bis auf die Beschreibung ist alles unten optional. Mit beiden Schaltflächen wird der Bericht in Ihre Zwischenablage kopiert und dann Ihre E-Mail-App oder GitHub geöffnet. Es wird nichts abgelegt, bis Sie die E-Mail senden oder das Problem einreichen.</string>
+    <string name="bug_report_what_went_wrong">Was ist schief gelaufen?</string>
+    <string name="bug_report_steps">Schritte zur Reproduktion</string>
+    <string name="bug_report_required">erforderlich</string>
+    <string name="bug_report_optional">optional</string>
+    <string name="bug_report_description_hint">z.B. Die App stürzte ab, als ich eine gespeicherte Notiz offline öffnete</string>
+    <string name="bug_report_steps_hint">1. Öffnen Sie eine Notiz\n2. Schalten Sie den Flugmodus ein\n3. …</string>
+    <string name="bug_report_what_we_include">Was wir einschließen</string>
+    <string name="bug_report_device_info">Geräte- und App-Informationen</string>
+    <string name="bug_report_device_info_desc">Android-Version, Gerätemodell, App-Version (hilft uns bei der Reproduktion)</string>
+    <string name="bug_report_error_log">Aktuelles Fehlerprotokoll</string>
+    <string name="bug_report_error_log_desc">Nur die letzten ca. 50 Zeilen dieser Sitzung. Standardmäßig deaktiviert.</string>
+    <string name="bug_report_show_payload">Zeigen Sie genau, was gesendet wird</string>
+    <string name="bug_report_row_app_version">App-Version</string>
+    <string name="bug_report_row_build_number">Build-Nummer</string>
+    <string name="bug_report_row_android_version">Android-Version</string>
+    <string name="bug_report_row_device_model">Gerätemodell</string>
+    <string name="bug_report_row_locale">Gebietsschema</string>
+    <string name="bug_report_row_report_time">Meldezeit</string>
+    <string name="bug_report_row_error_log">Fehlerprotokoll</string>
+    <string name="bug_report_log_unavailable">Aufnahme konnte nicht durchgeführt werden (auf diesem Gerät nicht verfügbar)</string>
+    <string name="bug_report_log_empty">erfasst, aber diese Sitzung hat noch keine Protokollzeilen</string>
+    <plurals name="bug_report_log_captured">
+        <item quantity="one">%1$d Zeile wurde aus dieser Sitzung erfasst</item>
+        <item quantity="other">%1$d Zeilen wurden aus dieser Sitzung erfasst</item>
+    </plurals>
+    <string name="bug_report_never_included">nie enthalten: %1$s</string>
+    <string name="bug_report_never_included_items">Name, E-Mail, Konto-ID, Standort, Kontakte, Dateiinhalte</string>
+    <string name="bug_report_privacy">Geht direkt an den Entwickler, per E-Mail oder als GitHub-Problem, das Sie einreichen. Niemals automatisch an Google gesendet oder irgendwo abgelegt.</string>
+    <string name="bug_report_send_email">Bericht per E-Mail senden</string>
+    <string name="bug_report_opening_mail">E-Mail-App wird geöffnet…</string>
+    <string name="bug_report_open_github">Öffnen Sie ein Problem auf GitHub</string>
+    <string name="bug_report_copied_note">Die Fehlerdetails werden in Ihre Zwischenablage kopiert.</string>
+    <string name="bug_report_chooser_title">Fehlerbericht senden</string>
+    <string name="bug_report_toast_mail_opened">Habe deine Mail-App geöffnet. Bericht wurde auch in die Zwischenablage kopiert.</string>
+    <string name="bug_report_toast_no_mail">Keine Mail-App gefunden. Stattdessen wurde der Bericht in die Zwischenablage kopiert.</string>
+    <string name="bug_report_toast_github_opened">Bericht kopiert. Öffnen Sie GitHub und fügen Sie es in das Issue ein.</string>
+    <string name="bug_report_toast_no_browser">Ein Browser konnte nicht geöffnet werden. Stattdessen wurde der Bericht in die Zwischenablage kopiert.</string>
+</resources>
