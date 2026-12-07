@@ -56,6 +56,11 @@
     <string name="note_rename_confirm">Cambiar nombre</string>
     <string name="note_rename_context">Los enlaces a esta nota se actualizarán.</string>
     <string name="note_rename_hint">Título de la nota</string>
+    <string name="note_delete">Eliminar nota</string>
+    <string name="note_delete_title">¿Eliminar esta nota?</string>
+    <string name="note_delete_body">%1$s se eliminará de forma permanente. Esta acción no se puede deshacer.</string>
+    <string name="note_delete_confirm">Eliminar</string>
+    <string name="note_delete_failed">No se pudo eliminar esta nota</string>
     <string name="notes_search_title">Notas de búsqueda</string>
     <string name="notes_search_hint">Buscar notas de Markdown</string>
     <string name="notes_search_start">Escribe para buscar notas</string>

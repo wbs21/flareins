@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +43,7 @@ import com.flareins.engine.BacklinkContext
 import com.flareins.engine.Frontmatter
 import com.flareins.engine.MarkdownParser
 import com.rrajath.grove.R
+import com.rrajath.grove.ui.components.GroveDropdownMenu
 import com.rrajath.grove.ui.components.Pill
 import com.rrajath.grove.ui.components.ReadEditToggle
 import com.rrajath.grove.ui.screens.IconGlyph
@@ -63,6 +65,7 @@ fun NoteReaderScreen(
     onEdit: () -> Unit,
     onOpenNote: (String) -> Unit,
     onRename: (String) -> Unit,
+    onDelete: () -> Unit,
 ) {
     val c = MaterialTheme.grove
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -71,7 +74,9 @@ fun NoteReaderScreen(
     var outLinks by remember(path) { mutableIntStateOf(0) }
     var backLinks by remember(path) { mutableIntStateOf(0) }
     var backlinkItems by remember(path) { mutableStateOf<List<BacklinkContext>>(emptyList()) }
+    var menuOpen by remember(path) { mutableStateOf(false) }
     var renameOpen by remember(path) { mutableStateOf(false) }
+    var deleteOpen by remember(path) { mutableStateOf(false) }
     var tocOpen by remember(path) { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val headingAnchors = remember(path) { mutableStateListOf<HeadingAnchor>() }
@@ -133,7 +138,28 @@ fun NoteReaderScreen(
                 IconGlyph("☰", onClick = { tocOpen = true })
             }
             ReadEditToggle(isEditing = false, onToggle = onEdit)
-            IconGlyph("⋯", onClick = { renameOpen = true })
+            Box {
+                IconGlyph("⋯", onClick = { menuOpen = true })
+                GroveDropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.note_rename)) },
+                        onClick = {
+                            menuOpen = false
+                            renameOpen = true
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.note_delete), color = c.red) },
+                        onClick = {
+                            menuOpen = false
+                            deleteOpen = true
+                        },
+                    )
+                }
+            }
         }
 
         if (text == null) {
@@ -318,6 +344,43 @@ fun NoteReaderScreen(
             confirmButton = {
                 TextButton(onClick = { tocOpen = false }) {
                     Text(stringResource(android.R.string.ok))
+                }
+            },
+        )
+    }
+
+    if (deleteOpen) {
+        AlertDialog(
+            onDismissRequest = { deleteOpen = false },
+            containerColor = c.surface,
+            title = {
+                Text(
+                    stringResource(R.string.note_delete_title),
+                    fontFamily = PlexSans, fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp, color = c.ink,
+                )
+            },
+            text = {
+                Text(
+                    stringResource(R.string.note_delete_body, title),
+                    fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleteOpen = false
+                    onDelete()
+                }) {
+                    Text(
+                        stringResource(R.string.note_delete_confirm),
+                        color = c.red,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteOpen = false }) {
+                    Text(stringResource(R.string.action_cancel), color = c.ink2)
                 }
             },
         )

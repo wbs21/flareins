@@ -22,11 +22,13 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -69,6 +72,7 @@ import com.rrajath.grove.ui.editor.SuggestionSlotHeight
 import com.rrajath.grove.ui.editor.currentLineHighlight
 import com.rrajath.grove.ui.screens.IconGlyph
 import com.rrajath.grove.ui.theme.PlexMono
+import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
 import java.io.ByteArrayInputStream
@@ -102,6 +106,7 @@ fun NoteEditorScreen(
     onBack: () -> Unit,
     onPreview: () -> Unit,
     onRename: (String) -> Unit,
+    onDelete: () -> Unit,
     /** Set by the New note action: an untouched/empty note is deleted on leave. */
     isNew: Boolean = false,
 ) {
@@ -181,6 +186,7 @@ fun NoteEditorScreen(
     var loaded by remember(path) { mutableStateOf(false) }
     var initialText by remember(path) { mutableStateOf<String?>(null) }
     var renameOpen by remember(path) { mutableStateOf(false) }
+    var deleteOpen by remember(path) { mutableStateOf(false) }
     var menuOpen by remember(path) { mutableStateOf(false) }
     val currentTitle = if (loaded) {
         remember(path, textState.text) { noteTitleFromText(textState.text.toString(), path) }
@@ -336,6 +342,13 @@ fun NoteEditorScreen(
                                 renameOpen = true
                             },
                         )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.note_delete), color = c.red) },
+                            onClick = {
+                                menuOpen = false
+                                deleteOpen = true
+                            },
+                        )
                     }
                 }
             }
@@ -390,6 +403,43 @@ fun NoteEditorScreen(
                 )
             }
         }
+    }
+
+    if (deleteOpen) {
+        AlertDialog(
+            onDismissRequest = { deleteOpen = false },
+            containerColor = c.surface,
+            title = {
+                Text(
+                    stringResource(R.string.note_delete_title),
+                    fontFamily = PlexSans, fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp, color = c.ink,
+                )
+            },
+            text = {
+                Text(
+                    stringResource(R.string.note_delete_body, currentTitle),
+                    fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleteOpen = false
+                    onDelete()
+                }) {
+                    Text(
+                        stringResource(R.string.note_delete_confirm),
+                        color = c.red,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteOpen = false }) {
+                    Text(stringResource(R.string.action_cancel), color = c.ink2)
+                }
+            },
+        )
     }
 
     if (renameOpen) {

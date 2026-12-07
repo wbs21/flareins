@@ -82,6 +82,11 @@
     <string name="note_rename_confirm">重命名</string>
     <string name="note_rename_context">指向此笔记的链接会一并更新。</string>
     <string name="note_rename_hint">笔记标题</string>
+    <string name="note_delete">删除笔记</string>
+    <string name="note_delete_title">删除这篇笔记？</string>
+    <string name="note_delete_body">%1$s 将被永久删除，且无法恢复。</string>
+    <string name="note_delete_confirm">删除</string>
+    <string name="note_delete_failed">无法删除这篇笔记</string>
     <string name="notes_search_title">搜索笔记</string>
     <string name="notes_search_hint">搜索 Markdown 笔记</string>
     <string name="notes_search_start">输入以搜索笔记</string>

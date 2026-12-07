@@ -59,6 +59,11 @@
     <string name="note_rename_confirm">Rename</string>
     <string name="note_rename_context">Links to this note will be updated.</string>
     <string name="note_rename_hint">Note title</string>
+    <string name="note_delete">Delete note</string>
+    <string name="note_delete_title">Delete this note?</string>
+    <string name="note_delete_body">%1$s will be permanently deleted. This cannot be undone.</string>
+    <string name="note_delete_confirm">Delete</string>
+    <string name="note_delete_failed">Could not delete this note</string>
     <string name="notes_search_title">Search notes</string>
     <string name="notes_search_hint">Search Markdown notes</string>
     <string name="notes_search_start">Type to search notes</string>

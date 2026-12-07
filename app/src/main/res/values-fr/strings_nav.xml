@@ -56,6 +56,11 @@
     <string name="note_rename_confirm">Renommer</string>
     <string name="note_rename_context">Les liens vers cette note seront mis à jour.</string>
     <string name="note_rename_hint">Titre de la note</string>
+    <string name="note_delete">Supprimer la note</string>
+    <string name="note_delete_title">Supprimer cette note ?</string>
+    <string name="note_delete_body">%1$s sera définitivement supprimé. Cette action est irréversible.</string>
+    <string name="note_delete_confirm">Supprimer</string>
+    <string name="note_delete_failed">Impossible de supprimer cette note</string>
     <string name="notes_search_title">Notes de recherche</string>
     <string name="notes_search_hint">Rechercher des notes de démarque</string>
     <string name="notes_search_start">Tapez pour rechercher des notes</string>

@@ -56,6 +56,11 @@
     <string name="note_rename_confirm">名前の変更</string>
     <string name="note_rename_context">このノートへのリンクは更新されます。</string>
     <string name="note_rename_hint">ノートのタイトル</string>
+    <string name="note_delete">ノートを削除</string>
+    <string name="note_delete_title">このノートを削除しますか？</string>
+    <string name="note_delete_body">%1$s は完全に削除されます。元に戻せません。</string>
+    <string name="note_delete_confirm">削除</string>
+    <string name="note_delete_failed">ノートを削除できませんでした</string>
     <string name="notes_search_title">メモを検索する</string>
     <string name="notes_search_hint">Markdown ノートの検索</string>
     <string name="notes_search_start">入力してメモを検索します</string>

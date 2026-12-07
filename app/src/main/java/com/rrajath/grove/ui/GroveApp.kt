@@ -585,6 +585,22 @@ private fun GroveNavigation(
                                 }
                             }
                         },
+                        onDelete = {
+                            scope.launch {
+                                val deleted = withContext(Dispatchers.IO) {
+                                    runCatching { app.notesEngine.purgeNote(path) }.isSuccess
+                                }
+                                if (deleted) {
+                                    navController.popBackStack()
+                                } else {
+                                    android.widget.Toast.makeText(
+                                        app,
+                                        R.string.note_delete_failed,
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            }
+                        },
                     )
                 } else {
                     NoteReaderScreen(
@@ -602,6 +618,22 @@ private fun GroveNavigation(
                                     navController.navigate(Routes.mdNote(newPath)) {
                                         popUpTo(Routes.MD_NOTE) { inclusive = true }
                                     }
+                                }
+                            }
+                        },
+                        onDelete = {
+                            scope.launch {
+                                val deleted = withContext(Dispatchers.IO) {
+                                    runCatching { app.notesEngine.purgeNote(path) }.isSuccess
+                                }
+                                if (deleted) {
+                                    navController.popBackStack()
+                                } else {
+                                    android.widget.Toast.makeText(
+                                        app,
+                                        R.string.note_delete_failed,
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
                                 }
                             }
                         },
