@@ -39,6 +39,9 @@ class NotesFilesTest {
             "---\ntitle: Beta Title\naliases: [B, Bee]\n---\n\n# Beta\n",
         )
 
+        // Aliases and the frontmatter title must also survive an index rebuild.
+        engine.rebuild()
+
         assertEquals("Project/Alpha.md", resolveNoteLink(engine, "Project/Alpha"))
         assertEquals("Project/Alpha.md", resolveNoteLink(engine, "Alpha"))
         assertEquals("Beta.md", resolveNoteLink(engine, "Beta Title"))

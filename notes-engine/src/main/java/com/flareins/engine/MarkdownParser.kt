@@ -37,6 +37,8 @@ data class ParsedNote(
     val links: List<ParsedLink>,
     val tags: List<String>,
     val title: String?,
+    /** Frontmatter `title`, which may differ from the body H1 in [title]. */
+    val frontmatterTitle: String? = null,
     /** First local image target in the body, e.g. `attachments/photo.png`. */
     val firstImage: String? = null,
 )
@@ -73,6 +75,7 @@ object MarkdownParser {
                 links = emptyList(),
                 tags = fm.tags.sorted(),
                 title = path.substringAfterLast('/').removeSuffix(".excalidraw.md"),
+                frontmatterTitle = fm.scalarValue("title"),
                 firstImage = null,
             )
         }
@@ -253,6 +256,7 @@ object MarkdownParser {
             links = allLinks,
             tags = (fm.tags + bodyTags).toSet().sorted(),
             title = title,
+            frontmatterTitle = fm.scalarValue("title"),
             firstImage = firstImage(body),
         )
     }

@@ -86,6 +86,10 @@ data class NoteSummary(
     val updatedAt: Long = 0L,
     /** First local image target, for the Notes list thumbnail. */
     val firstImage: String? = null,
+    /** Frontmatter `aliases`, indexed so wiki-link resolution needs no file reads. */
+    val aliases: List<String> = emptyList(),
+    /** Frontmatter `title`, which may differ from the body H1 in [title]. */
+    val frontmatterTitle: String? = null,
 ) {
     val id: String get() = path
     val isExcalidraw: Boolean get() = path.endsWith(".excalidraw.md", ignoreCase = true)

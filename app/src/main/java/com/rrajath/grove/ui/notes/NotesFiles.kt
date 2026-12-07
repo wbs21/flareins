@@ -77,21 +77,16 @@ fun resolveNoteLink(
         ?.let { return it.path }
 
     notes.firstOrNull { note ->
-        note.title?.equals(target, ignoreCase = true) == true ||
-            note.title?.equals(stem, ignoreCase = true) == true
+        listOfNotNull(note.title, note.frontmatterTitle).any {
+            it.equals(target, ignoreCase = true) || it.equals(stem, ignoreCase = true)
+        }
     }?.let { return it.path }
 
-    // Frontmatter title/aliases are not in the index; read candidates only when
-    // the cheaper path/title pass found nothing.
-    for (note in notes) {
-        val front = runCatching {
-            Frontmatter.split(engine.vault.read(note.path)).first
-        }.getOrNull() ?: continue
-        if (front.scalarValue("title")?.equals(target, ignoreCase = true) == true) return note.path
-        if (front.aliases.any { it.equals(target, ignoreCase = true) || it.equals(stem, ignoreCase = true) }) {
-            return note.path
+    notes.firstOrNull { note ->
+        note.aliases.any {
+            it.equals(target, ignoreCase = true) || it.equals(stem, ignoreCase = true)
         }
-    }
+    }?.let { return it.path }
     return null
 }
 

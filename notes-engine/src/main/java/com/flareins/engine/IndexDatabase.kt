@@ -18,7 +18,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
     private var ftsAvailable = false
 
     companion object {
-        private const val SCHEMA_VERSION = "13"
+        private const val SCHEMA_VERSION = "14"
 
         fun open(path: String): IndexDatabase {
             val db = SQLiteDatabase.openOrCreateDatabase(path, null)
@@ -62,6 +62,8 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                 size INTEGER NOT NULL,
                 signature TEXT NOT NULL,
                 title TEXT,
+                aliases TEXT NOT NULL DEFAULT '[]',
+                fmTitle TEXT,
                 tags TEXT NOT NULL DEFAULT '[]',
                 preview TEXT NOT NULL DEFAULT '',
                 deleted INTEGER NOT NULL DEFAULT 0,
@@ -207,6 +209,14 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
         if (!columns.contains("firstImage")) {
             runCatching { db.execSQL("ALTER TABLE notes ADD COLUMN firstImage TEXT") }
         }
+        if (!columns.contains("aliases")) {
+            runCatching {
+                db.execSQL("ALTER TABLE notes ADD COLUMN aliases TEXT NOT NULL DEFAULT '[]'")
+            }
+        }
+        if (!columns.contains("fmTitle")) {
+            runCatching { db.execSQL("ALTER TABLE notes ADD COLUMN fmTitle TEXT") }
+        }
     }
 
     val isSchemaCompatible: Boolean get() = (getMeta("schemaVersion") ?: "") == SCHEMA_VERSION
@@ -240,8 +250,8 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
 
         db.execSQL(
             """
-            INSERT INTO notes(path, mtime, size, signature, title, tags, preview, deleted, created, firstImage, updatedAt)
-            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO notes(path, mtime, size, signature, title, aliases, fmTitle, tags, preview, deleted, created, firstImage, updatedAt)
+            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """.trimIndent(),
             arrayOf(
                 path,
@@ -249,6 +259,8 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                 signature.size,
                 signature.text,
                 parsed.title,
+                encodeTags(parsed.frontmatter.aliases),
+                parsed.frontmatterTitle,
                 encodeTags(parsed.tags),
                 notePreview(parsed.body),
                 if (parsed.frontmatter.deleted) 1 else 0,
@@ -345,7 +357,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
         if (!query.includeDeleted) conditions.add("deleted = 0")
         val where = if (conditions.isEmpty()) "" else "AND " + conditions.joinToString(" AND ")
         val sql = """
-            SELECT path, title, tags, deleted, preview, created, updatedAt, firstImage
+            SELECT path, title, aliases, fmTitle, tags, deleted, preview, created, updatedAt, firstImage
             FROM notes
             WHERE 1 = 1 $where
             ORDER BY $column $direction, path ASC
@@ -359,6 +371,8 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                     NoteSummary(
                         path = path,
                         title = cursor.str("title"),
+                        aliases = decodeTags(cursor.str("aliases") ?: "[]"),
+                        frontmatterTitle = cursor.str("fmTitle"),
                         tags = decodeTags(cursor.str("tags") ?: "[]"),
                         deleted = cursor.int("deleted") == 1,
                         preview = cursor.str("preview") ?: "",
