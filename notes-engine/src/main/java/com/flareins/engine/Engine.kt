@@ -983,6 +983,13 @@ class Engine(
     fun assets(linkedFrom: String? = null, scope: Scope = Scope.FULL): List<AssetRecord> =
         queries.assets(linkedFrom, scope)
 
+    /** True when another note still references [assetPath] via a link or embed. */
+    fun assetReferencedElsewhere(
+        assetPath: String,
+        excluding: String,
+        scope: Scope = Scope.FULL,
+    ): Boolean = queries.assetReferencedElsewhere(assetPath, excluding, scope)
+
     fun removeAsset(path: String, scope: Scope = Scope.FULL) {
         val normalized = vault.normalize(path)
         authorizeWrite(normalized, scope)

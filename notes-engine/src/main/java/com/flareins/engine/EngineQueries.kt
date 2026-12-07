@@ -39,4 +39,9 @@ internal class EngineQueries(private val engine: Engine) {
 
     fun assets(linkedFrom: String?, scope: Scope): List<AssetRecord> =
         engine.withEngineLock { index.assets(linkedFrom) }.filter { scope.canRead(it.path) }
+
+    fun assetReferencedElsewhere(assetPath: String, excluding: String, scope: Scope): Boolean =
+        engine.withEngineLock {
+            index.assetReferencedElsewhere(assetPath, excluding) { scope.canRead(it) }
+        }
 }

@@ -180,4 +180,31 @@ class NotesFilesTest {
         assertFalse(engine.vault.exists("Drop.md"))
         assertFalse(engine.vault.exists("attachments/drop.png"))
     }
+
+    @Test
+    fun `deleting a note keeps attachments another note still references`() {
+        engine.createNote("Author.md", "# Author\n")
+        engine.importAsset(
+            input = java.io.ByteArrayInputStream(byteArrayOf(3)),
+            path = "attachments/shared.png",
+            name = "shared.png",
+            linkedFrom = "Author.md",
+        )
+        engine.importAsset(
+            input = java.io.ByteArrayInputStream(byteArrayOf(4)),
+            path = "attachments/markdown.png",
+            name = "markdown.png",
+            linkedFrom = "Author.md",
+        )
+        engine.createNote(
+            "Referrer.md",
+            "# Referrer\n\n![[attachments/shared.png]]\n\n![](attachments/markdown.png)\n",
+        )
+
+        deleteNote(engine, "Author.md", deleteAttachments = true)
+
+        assertFalse(engine.vault.exists("Author.md"))
+        assertTrue(engine.vault.exists("attachments/shared.png"))
+        assertTrue(engine.vault.exists("attachments/markdown.png"))
+    }
 }

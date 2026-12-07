@@ -645,6 +645,61 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
         db.execSQL("DELETE FROM assets WHERE path = ?", arrayOf(path))
     }
 
+    /**
+     * True when a note other than [excluding] still points at [assetPath].
+     * Wiki links/embeds land in `refs`; Markdown-style links are not indexed
+     * there, so block text is scanned as a conservative fallback. A false
+     * positive only keeps a file the user asked to delete, never the reverse.
+     */
+    fun assetReferencedElsewhere(
+        assetPath: String,
+        excluding: String,
+        allowed: (String) -> Boolean,
+    ): Boolean {
+        val normalized = assetPath.removePrefix("./")
+        val name = normalized.substringAfterLast('/')
+        val candidates = linkedSetOf(normalized, name)
+        val placeholders = candidates.joinToString(", ") { "?" }
+        val refArgs = (listOf(excluding) + candidates).toTypedArray()
+        val viaRefs = query(
+            "SELECT sourcePath FROM refs WHERE sourcePath != ? AND targetPage IN ($placeholders)",
+            refArgs,
+        )?.use { cursor ->
+            var found = false
+            while (cursor.moveToNext()) {
+                val source = cursor.str("sourcePath") ?: continue
+                if (allowed(source)) {
+                    found = true
+                    break
+                }
+            }
+            found
+        } ?: false
+        if (viaRefs) return true
+
+        val patterns = candidates.map { "%" + escapeLike(it) + "%" }
+        val clause = patterns.joinToString(" OR ") { "blocks.text LIKE ? ESCAPE '\\'" }
+        val args = (listOf(excluding) + patterns).toTypedArray()
+        return query(
+            """
+            SELECT blocks.path FROM blocks
+            JOIN notes n ON n.path = blocks.path AND n.deleted = 0
+            WHERE blocks.path != ? AND ($clause)
+            """.trimIndent(),
+            args,
+        )?.use { cursor ->
+            var found = false
+            while (cursor.moveToNext()) {
+                val source = cursor.str("path") ?: continue
+                if (allowed(source)) {
+                    found = true
+                    break
+                }
+            }
+            found
+        } ?: false
+    }
+
     fun allTags(allowed: (String) -> Boolean = { true }): List<String> {
         val result = sortedSetOf<String>()
         query(

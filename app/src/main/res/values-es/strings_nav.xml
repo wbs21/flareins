@@ -57,7 +57,7 @@
     <string name="note_delete">Eliminar nota</string>
     <string name="note_delete_title">¿Eliminar esta nota?</string>
     <string name="note_delete_body">%1$s se eliminará de forma permanente. Esta acción no se puede deshacer.</string>
-    <string name="note_delete_attachments">Eliminar los archivos adjuntos</string>
+    <string name="note_delete_attachments">Eliminar archivos adjuntos no usados en otras notas</string>
     <string name="note_delete_confirm">Eliminar</string>
     <string name="note_delete_failed">No se pudo eliminar esta nota</string>
     <string name="notes_search_tags_title">Filtrar por etiqueta</string>

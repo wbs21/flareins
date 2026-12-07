@@ -233,15 +233,19 @@ private fun rewriteWikiLinks(
 /**
  * Deletes [path] from the index/vault. When [deleteAttachments] is true, files
  * imported from this note (Engine asset records linkedFrom == path) are removed
- * too; the default keeps them so a note delete never destroys a file another
- * note may also reference.
+ * too, unless another note still links to or embeds them. The default keeps
+ * every attachment.
  */
 fun deleteNote(engine: Engine, path: String, deleteAttachments: Boolean = false) {
     // Read before purge: removing the note's index row also drops its linkedFrom
     // asset rows.
     val attachments = if (deleteAttachments) engine.assets(linkedFrom = path) else emptyList()
     engine.purgeNote(path)
-    attachments.forEach { engine.removeAsset(it.path) }
+    attachments.forEach { asset ->
+        if (!engine.assetReferencedElsewhere(asset.path, excluding = path)) {
+            engine.removeAsset(asset.path)
+        }
+    }
 }
 
 /** Resolves an Obsidian image/file embed target relative to the note that contains it. */

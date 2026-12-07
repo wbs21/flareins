@@ -57,7 +57,7 @@
     <string name="note_delete">Supprimer la note</string>
     <string name="note_delete_title">Supprimer cette note ?</string>
     <string name="note_delete_body">%1$s sera définitivement supprimé. Cette action est irréversible.</string>
-    <string name="note_delete_attachments">Supprimer les fichiers joints</string>
+    <string name="note_delete_attachments">Supprimer les pièces jointes non utilisées ailleurs</string>
     <string name="note_delete_confirm">Supprimer</string>
     <string name="note_delete_failed">Impossible de supprimer cette note</string>
     <string name="notes_search_tags_title">Filtrer par tag</string>
