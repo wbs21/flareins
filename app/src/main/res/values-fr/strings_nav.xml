@@ -49,6 +49,9 @@
     <string name="note_sync_scan_invalid">QR d\'appariement invalide</string>
     <string name="note_sync_scan_failed">Échec du couplage : %1$s</string>
     <string name="note_sync_camera_denied">L\'autorisation de la caméra est requise pour scanner le QR d\'appairage</string>
+    <string name="note_link_create_title">Créer la note manquante ?</string>
+    <string name="note_link_create_body">« %1$s » n’existe pas encore. La créer maintenant ?</string>
+    <string name="note_link_create_failed">Impossible de créer cette note</string>
     <string name="note_link_missing">Note liée introuvable</string>
     <string name="note_rename">Renommer la note</string>
     <string name="note_rename_confirm">Renommer</string>

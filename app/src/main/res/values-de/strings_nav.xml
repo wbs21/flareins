@@ -49,6 +49,9 @@
     <string name="note_sync_scan_invalid">Ungültiger Kopplungs-QR</string>
     <string name="note_sync_scan_failed">Kopplung fehlgeschlagen: %1$s</string>
     <string name="note_sync_camera_denied">Zum Scannen des Kopplungs-QR ist eine Kameraerlaubnis erforderlich</string>
+    <string name="note_link_create_title">Fehlende Notiz erstellen?</string>
+    <string name="note_link_create_body">„%1$s“ existiert noch nicht. Jetzt erstellen?</string>
+    <string name="note_link_create_failed">Diese Notiz konnte nicht erstellt werden</string>
     <string name="note_link_missing">Verlinkte Notiz nicht gefunden</string>
     <string name="note_rename">Notiz umbenennen</string>
     <string name="note_rename_confirm">Umbenennen</string>

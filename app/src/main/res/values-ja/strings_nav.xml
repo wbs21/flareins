@@ -49,6 +49,9 @@
     <string name="note_sync_scan_invalid">無効なペアリング QR</string>
     <string name="note_sync_scan_failed">ペアリングに失敗しました: %1$s</string>
     <string name="note_sync_camera_denied">ペアリング QR をスキャンするにはカメラの許可が必要です</string>
+    <string name="note_link_create_title">不足しているノートを作成しますか？</string>
+    <string name="note_link_create_body">「%1$s」はまだ存在しません。今作成しますか？</string>
+    <string name="note_link_create_failed">このノートを作成できませんでした</string>
     <string name="note_link_missing">リンクされたノートが見つかりません</string>
     <string name="note_rename">メモの名前を変更する</string>
     <string name="note_rename_confirm">名前の変更</string>

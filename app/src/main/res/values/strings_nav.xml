@@ -52,6 +52,9 @@
     <string name="note_sync_scan_invalid">Invalid pairing QR</string>
     <string name="note_sync_scan_failed">Pairing failed: %1$s</string>
     <string name="note_sync_camera_denied">Camera permission is required to scan the pairing QR</string>
+    <string name="note_link_create_title">Create missing note?</string>
+    <string name="note_link_create_body">“%1$s” doesn’t exist yet. Create it now?</string>
+    <string name="note_link_create_failed">Could not create this note</string>
     <string name="note_link_missing">Linked note not found</string>
     <string name="note_rename">Rename note</string>
     <string name="note_rename_confirm">Rename</string>

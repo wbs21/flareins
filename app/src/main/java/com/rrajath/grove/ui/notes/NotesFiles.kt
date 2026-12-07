@@ -275,6 +275,44 @@ private fun rewriteWikiLinks(
 }
 
 /**
+ * Vault path a missing wiki link would create. Bare targets go next to the
+ * linking note; explicit folders stay vault-relative. Returns null for targets
+ * that are unsafe or point at a non-Markdown file.
+ */
+fun linkedNotePath(rawTarget: String, fromPath: String = ""): String? {
+    val target = rawTarget.trim()
+        .substringBefore('|')
+        .substringBefore('#')
+        .substringBefore('^')
+        .trim()
+        .removePrefix("./")
+    if (target.isEmpty()) return null
+    if (target.startsWith("/") || target.contains('\\') || target.contains(':')) return null
+    if (target.split('/').any { it.isEmpty() || it == ".." || it == "." }) return null
+    val withExtension = when {
+        target.endsWith(".md", ignoreCase = true) -> target
+        target.substringAfterLast('/').contains('.') -> return null
+        else -> "$target.md"
+    }
+    if (withExtension.contains('/')) return withExtension
+    val directory = fromPath.substringBeforeLast('/', "")
+    return if (directory.isEmpty()) withExtension else "$directory/$withExtension"
+}
+
+/**
+ * Creates the note a missing wiki link points at, unless it already exists.
+ * Returns the vault-relative path to open, or null when the target is unusable.
+ */
+fun createLinkedNote(engine: Engine, rawTarget: String, fromPath: String = ""): String? {
+    val path = linkedNotePath(rawTarget, fromPath) ?: return null
+    if (!engine.vault.exists(path)) {
+        val title = path.substringAfterLast('/').removeSuffix(".md")
+        engine.createNote(path, "# $title\n")
+    }
+    return path
+}
+
+/**
  * Deletes [path] from the index/vault. When [deleteAttachments] is true, files
  * imported from this note (Engine asset records linkedFrom == path) are removed
  * too, unless another note still links to or embeds them. The default keeps

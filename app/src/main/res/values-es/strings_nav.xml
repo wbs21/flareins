@@ -49,6 +49,9 @@
     <string name="note_sync_scan_invalid">QR de emparejamiento no válido</string>
     <string name="note_sync_scan_failed">Error de emparejamiento: %1$s</string>
     <string name="note_sync_camera_denied">Se requiere permiso de la cámara para escanear el QR de emparejamiento</string>
+    <string name="note_link_create_title">¿Crear la nota que falta?</string>
+    <string name="note_link_create_body">«%1$s» aún no existe. ¿Crearla ahora?</string>
+    <string name="note_link_create_failed">No se pudo crear esta nota</string>
     <string name="note_link_missing">Nota vinculada no encontrada</string>
     <string name="note_rename">Cambiar nombre de nota</string>
     <string name="note_rename_confirm">Cambiar nombre</string>

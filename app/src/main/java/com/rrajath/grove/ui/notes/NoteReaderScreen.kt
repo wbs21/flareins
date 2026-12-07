@@ -83,6 +83,7 @@ fun NoteReaderScreen(
     var attachmentCount by remember(path) { mutableStateOf(0) }
     var backlinkCount by remember(path) { mutableStateOf(0) }
     var danglingLinks by remember(path) { mutableStateOf<Set<String>>(emptySet()) }
+    var missingLink by remember(path) { mutableStateOf<String?>(null) }
     var tocOpen by remember(path) { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val headingAnchors = remember(path) { mutableStateListOf<HeadingAnchor>() }
@@ -230,11 +231,17 @@ fun NoteReaderScreen(
                                     runCatching { resolveNoteLink(engine, raw, path) }.getOrNull()
                                 }
                                 when {
-                                    resolved == null -> android.widget.Toast.makeText(
-                                        context,
-                                        R.string.note_link_missing,
-                                        android.widget.Toast.LENGTH_SHORT,
-                                    ).show()
+                                    resolved == null -> {
+                                        if (linkedNotePath(raw, path) == null) {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                R.string.note_link_missing,
+                                                android.widget.Toast.LENGTH_SHORT,
+                                            ).show()
+                                        } else {
+                                            missingLink = raw
+                                        }
+                                    }
                                     resolved != path -> onOpenNote(resolved)
                                 }
                             }
@@ -458,6 +465,60 @@ fun NoteReaderScreen(
             },
             contextLabel = stringResource(R.string.note_rename_context),
             placeholder = stringResource(R.string.note_rename_hint),
+        )
+    }
+
+    missingLink?.let { raw ->
+        val targetPath = linkedNotePath(raw, path)
+        AlertDialog(
+            onDismissRequest = { missingLink = null },
+            containerColor = c.surface,
+            title = {
+                Text(
+                    stringResource(R.string.note_link_create_title),
+                    fontFamily = PlexSans, fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp, color = c.ink,
+                )
+            },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.note_link_create_body,
+                        targetPath?.removeSuffix(".md") ?: raw,
+                    ),
+                    fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    missingLink = null
+                    scope.launch {
+                        val created = withContext(Dispatchers.IO) {
+                            runCatching { createLinkedNote(engine, raw, path) }.getOrNull()
+                        }
+                        if (created != null) {
+                            onOpenNote(created)
+                        } else {
+                            android.widget.Toast.makeText(
+                                context,
+                                R.string.note_link_create_failed,
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
+                }) {
+                    Text(
+                        stringResource(R.string.action_create),
+                        color = c.accent,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { missingLink = null }) {
+                    Text(stringResource(R.string.action_cancel), color = c.ink2)
+                }
+            },
         )
     }
 }

@@ -5,6 +5,7 @@ import com.flareins.engine.Engine
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -244,5 +245,40 @@ class NotesFilesTest {
         assertEquals("note", wikiTargetKey("Note|Alias"))
         assertEquals("note", wikiTargetKey("Note^block"))
         assertEquals("folder/note", wikiTargetKey("./Folder/Note.md"))
+    }
+
+    @Test
+    fun `missing wiki links create a note beside the source`() {
+        engine.createNote("Folder/Source.md", "# Source\n")
+
+        assertEquals(
+            "Folder/New Note.md",
+            createLinkedNote(engine, "New Note#Heading", fromPath = "Folder/Source.md"),
+        )
+        assertTrue(engine.vault.exists("Folder/New Note.md"))
+        assertEquals("# New Note", engine.vault.read("Folder/New Note.md").trim())
+
+        assertEquals(
+            "Elsewhere/Path.md",
+            createLinkedNote(engine, "./Elsewhere/Path.md", fromPath = "Folder/Source.md"),
+        )
+        assertTrue(engine.vault.exists("Elsewhere/Path.md"))
+    }
+
+    @Test
+    fun `missing wiki links never overwrite or escape the vault`() {
+        engine.createNote("Folder/Source.md", "# Source\n")
+        engine.createNote("Folder/Existing.md", "original\n")
+
+        assertEquals(
+            "Folder/Existing.md",
+            createLinkedNote(engine, "Existing", fromPath = "Folder/Source.md"),
+        )
+        assertEquals("original\n", engine.vault.read("Folder/Existing.md"))
+
+        assertNull(linkedNotePath("../Escape", fromPath = "Folder/Source.md"))
+        assertNull(linkedNotePath("/Absolute", fromPath = "Folder/Source.md"))
+        assertNull(linkedNotePath("picture.png", fromPath = "Folder/Source.md"))
+        assertNull(createLinkedNote(engine, "../Escape", fromPath = "Folder/Source.md"))
     }
 }

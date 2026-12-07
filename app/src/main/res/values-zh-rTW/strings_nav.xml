@@ -49,6 +49,9 @@
     <string name="note_sync_scan_invalid">配對二維碼無效</string>
     <string name="note_sync_scan_failed">配對失敗：%1$s</string>
     <string name="note_sync_camera_denied">需要相機權限才能掃描配對二維碼</string>
+    <string name="note_link_create_title">建立缺少的筆記？</string>
+    <string name="note_link_create_body">「%1$s」尚不存在，現在建立嗎？</string>
+    <string name="note_link_create_failed">無法建立此筆記</string>
     <string name="note_link_missing">找不到連結的註釋</string>
     <string name="note_rename">重新命名註釋</string>
     <string name="note_rename_confirm">重新命名</string>
