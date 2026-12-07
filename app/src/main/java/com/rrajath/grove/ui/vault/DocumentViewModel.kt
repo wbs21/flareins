@@ -279,7 +279,7 @@ class DocumentViewModel(
             pending = null
             onPendingPersisted()
         }
-        vault.save(fileName, newText, newDoc)
+        withContext(dispatchers.io) { vault.save(fileName, newText, newDoc) }
         sync.requestReindex(fileName, newText, syncReason)
     }
 
@@ -314,7 +314,7 @@ class DocumentViewModel(
                 return@withLock
             }
             _state.value = try {
-                val doc = vault.open(fileName)
+                val doc = withContext(dispatchers.io) { vault.open(fileName) }
                 if (doc == null) {
                     DocumentUiState.Error(UiText.res(R.string.document_not_found, fileName))
                 } else {
@@ -645,7 +645,7 @@ class DocumentViewModel(
         if (pending?.fileName == fileName) return false
         val live = _state.value as? DocumentUiState.Loaded ?: return false
         if (live.fileName != fileName) return false
-        val disk = vault.open(fileName) ?: return false
+        val disk = withContext(dispatchers.io) { vault.open(fileName) } ?: return false
         if (disk.text == live.document.text) return false
         dropSelectionIfChanged(fileName, disk)
         _state.value = DocumentUiState.Loaded(fileName, disk)
@@ -718,7 +718,15 @@ class DocumentViewModel(
             _snack.value = null
             // A sync or another edit changed a file since: restoring would drop it.
             // Checked before anything below lets go of the editor's buffer.
-            if (snap.guard?.any { vault.open(it.fileName)?.text != it.after } == true) {
+            val guardChanged = withContext(dispatchers.io) {
+                snap.guard?.let { guard ->
+                    for (entry in guard) {
+                        if (vault.open(entry.fileName)?.text != entry.after) return@withContext true
+                    }
+                    false
+                } ?: false
+            }
+            if (guardChanged) {
                 showToast(UiText.res(R.string.undo_file_changed))
                 return@mutate
             }
@@ -733,16 +741,26 @@ class DocumentViewModel(
                 onPendingPersisted()
             }
             snap.cancelOnUndo?.cancel()
+            val currentTexts = if (snap.files.size > 1) {
+                withContext(dispatchers.io) {
+                    snap.files.associate { (name, _) ->
+                        name to if (name == loaded.fileName) loaded.document.text else vault.open(name)?.text
+                    }
+                }
+            } else {
+                emptyMap()
+            }
             val rewrites = if (snap.files.size > 1) {
                 snap.files.mapNotNull { (name, text) ->
-                    val current = if (name == loaded.fileName) loaded.document.text else vault.open(name)?.text
-                    current?.let { FileRewrite(name, it, text) }
+                    currentTexts[name]?.let { FileRewrite(name, it, text) }
                 }
             } else {
                 emptyList()
             }
+            withContext(dispatchers.io) {
+                snap.files.forEach { (name, text) -> vault.save(name, text) }
+            }
             snap.files.forEach { (name, text) ->
-                vault.save(name, text)
                 sync.requestReindex(name, text, "undo")
             }
             followAttachments(rewrites, FollowAction.Undone)
@@ -1137,7 +1155,7 @@ class DocumentViewModel(
                     )
                     _selectedLines.value = emptySet()
                     publish(loaded.fileName, loaded.document, result.sourceDoc)
-                    if (result.destFile != loaded.fileName) vault.save(result.destFile, result.destText)
+                    if (result.destFile != loaded.fileName) withContext(dispatchers.io) { vault.save(result.destFile, result.destText) }
                     saveDoc(loaded.fileName, result.sourceText, "state set", result.sourceDoc)
                     if (result.destFile != loaded.fileName) {
                         followAttachments(
@@ -1490,7 +1508,7 @@ class DocumentViewModel(
                 remap = result.remap, uiRemap = result.remap.takeIf { result.archivedTo.isEmpty() },
             )
             result.destWrites.forEach { (file, _, after) ->
-                vault.save(file, after)
+                withContext(dispatchers.io) { vault.save(file, after) }
                 sync.requestReindex(file, after, "state set")
             }
             saveDoc(loaded.fileName, result.sourceText, "state set", result.sourceDoc)
@@ -1807,7 +1825,7 @@ class DocumentViewModel(
         val newSourceDoc = OrgParser.parse(write.sourceText, loaded.document.keywords)
         publish(loaded.fileName, loaded.document, newSourceDoc)
         if (write.destFile != loaded.fileName) {
-            vault.save(write.destFile, write.destText)
+            withContext(dispatchers.io) { vault.save(write.destFile, write.destText) }
             sync.requestReindex(write.destFile, write.destText, syncReason)
         }
         saveDoc(loaded.fileName, write.sourceText, syncReason, newSourceDoc)
@@ -1927,7 +1945,7 @@ class DocumentViewModel(
         _selectedLines.value = emptySet()
         publish(loaded.fileName, loaded.document, sourceDoc)
         destWrites.forEach { (file, _, after) ->
-            vault.save(file, after)
+            withContext(dispatchers.io) { vault.save(file, after) }
             sync.requestReindex(file, after, syncReason)
         }
         saveDoc(loaded.fileName, sourceText, syncReason, sourceDoc)
@@ -2002,7 +2020,7 @@ class DocumentViewModel(
                 )
                 _selectedLines.value = emptySet()
                 publish(loaded.fileName, loaded.document, newSourceDoc)
-                vault.save(destFile, newDestText)
+                withContext(dispatchers.io) { vault.save(destFile, newDestText) }
                 sync.requestReindex(destFile, newDestText, "refile")
                 saveDoc(loaded.fileName, newSourceText, "refile", newSourceDoc)
                 followAttachments(
