@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,10 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import kotlinx.coroutines.launch
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.flareins.engine.Engine
-import com.flareins.engine.NoteQuery
-import com.flareins.engine.NoteSort
 import com.flareins.engine.NoteSummary
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.notes.resolveAttachmentPath
@@ -72,27 +70,27 @@ fun NotesHomeScreen(
     onEditNote: (String) -> Unit,
     onNewNote: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: NotesHomeViewModel = viewModel(factory = NotesHomeViewModel.Factory),
 ) {
     val c = MaterialTheme.grove
     val noteEngine = remember { engine() }
-    val scope = rememberCoroutineScope()
-    var notes by remember { mutableStateOf<List<NoteSummary>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val notes = state.notes
+    val loading = state.loading
 
-    // Re-read on every resume so a just-discarded empty note (or a rename made
-    // in the editor) is reflected without restarting the app.
+    // Refresh as soon as this destination is composed again. ON_RESUME is
+    // delayed by the nav transition, so waiting for it would leave cached rows
+    // stale for the length of the animation.
+    LaunchedEffect(Unit) {
+        viewModel.refresh()
+    }
+
+    // The ViewModel keeps the rows cached across navigation; this refresh picks
+    // up app-internal edits and external vault changes without blanking the
+    // list. It is delayed by the nav transition, so the cached list is what the
+    // returning screen paints first.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        scope.launch {
-            val loaded = withContext(Dispatchers.IO) {
-                runCatching {
-                    val e = noteEngine
-                    e.reconcile()
-                    e.queryNotes(NoteQuery(limit = 200, sort = NoteSort.UPDATED))
-                }.getOrDefault(emptyList())
-            }
-            notes = loaded
-            loading = false
-        }
+        viewModel.refresh()
     }
 
     Box(modifier.fillMaxSize()) {
