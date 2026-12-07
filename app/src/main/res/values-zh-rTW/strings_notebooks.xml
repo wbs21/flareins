@@ -39,10 +39,10 @@
     <string name="notebooks_sync_issue">同步問題</string>
     <string name="notebooks_sync_issue_detail">同步問題：%1$s</string>
     <string name="notebooks_sync_checking">檢查同步</string>
-    <string name="notebooks_sync_checking_detail">檢查更改...</string>
+    <string name="notebooks_sync_checking_detail">檢查更改…</string>
     <string name="notebooks_sync_pulling">正在同步</string>
     <string name="notebooks_indexing">索引筆記本</string>
-    <string name="notebooks_sync_pulling_detail">正在同步 %1$s...</string>
+    <string name="notebooks_sync_pulling_detail">正在同步 %1$s…</string>
     <string name="notebooks_sync_conflicts">同步衝突</string>
     <string name="notebooks_synced">已同步</string>
     <plurals name="notebooks_synced_minutes_ago">

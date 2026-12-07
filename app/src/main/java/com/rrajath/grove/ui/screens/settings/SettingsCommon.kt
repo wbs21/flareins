@@ -183,11 +183,11 @@ internal fun RowDivider() {
 @Composable
 internal fun SettingsRow(
     label: String,
+    modifier: Modifier = Modifier,
     description: String? = null,
     descriptionContent: (@Composable () -> Unit)? = null,
     labelBadge: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
     /** False draws the label and description in `ink3` and drops [onClick]. */
     enabled: Boolean = true,
     trailing: @Composable () -> Unit,
@@ -230,9 +230,9 @@ internal fun SettingsRow(
 internal fun ToggleRow(
     label: String,
     checked: Boolean,
+    modifier: Modifier = Modifier,
     description: String? = null,
     labelBadge: (@Composable () -> Unit)? = null,
-    modifier: Modifier = Modifier,
     onToggle: (Boolean) -> Unit,
 ) {
     val c = MaterialTheme.grove

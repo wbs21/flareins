@@ -763,10 +763,10 @@ private fun IntroContent(
     onOpenBlock: (Int) -> Unit,
     /** Toggle a checklist box: `longPress` false = tap (done), true = long-press (in-progress). */
     onToggleCheckbox: (line: Int, longPress: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
     revealBodyLine: Int? = null,
     revealDone: Boolean = false,
     onRevealDone: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.grove
     val lineReveal = rememberBodyLineReveal(revealBodyLine?.takeIf { it >= 0 })

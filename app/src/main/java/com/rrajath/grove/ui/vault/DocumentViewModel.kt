@@ -393,7 +393,6 @@ class DocumentViewModel(
         }
     }
 
-    private fun missingAttachmentMessage(name: String) = UiText.res(R.string.link_not_found, name)
 
     /**
      * Opens the file [attachment] points at with the "Open with" chooser (until
@@ -518,30 +517,6 @@ class DocumentViewModel(
         }
     }
 
-    private fun findHeadlineByTitle(doc: OrgDocument, text: String): OrgHeadline? {
-        val wanted = text.trim()
-        return doc.findByTitle(wanted)
-            ?: doc.headlines.firstOrNull { it.title.equals(wanted, ignoreCase = true) }
-    }
-
-    /** Match a link's file path to an indexed notebook (exact path, then basename). */
-    private suspend fun resolveNotebook(path: String, dao: com.rrajath.grove.data.IndexDao): String? {
-        val known = dao.notebooks().map { Notebook(it.fileName, it.noteCount, it.lastModified) }
-        return matchOpenedFileToNotebook(path, known)?.fileName
-    }
-
-    /**
-     * Match a Denote identifier to the indexed notebook carrying it in its file
-     * name, anywhere in the vault (a tie goes to [currentFile]'s directory).
-     */
-    private suspend fun resolveDenote(
-        identifier: String,
-        currentFile: String,
-        dao: com.rrajath.grove.data.IndexDao,
-    ): String? {
-        val known = dao.notebooks().map { Notebook(it.fileName, it.noteCount, it.lastModified) }
-        return matchDenoteNotebook(identifier, known, currentFile.substringBeforeLast('/', ""))?.fileName
-    }
 
     // --- serialized document edits ---
 
@@ -1649,10 +1624,10 @@ class DocumentViewModel(
             val settings = settingsRepository.settings.first()
             // Offered for several headlines only when they all archive to the same place.
             val archiveTarget = (_state.value as? DocumentUiState.Loaded)?.let { loaded ->
-                sources
-                    .map { ArchiveLocation.resolve(loaded.document, it, AutoArchive.settingsFallback(settings), loaded.fileName) }
-                    .distinct()
-                    .singleOrNull()
+                val targets = sources.map {
+                    ArchiveLocation.resolve(loaded.document, it, AutoArchive.settingsFallback(settings), loaded.fileName)
+                }
+                targets.distinct().singleOrNull()
             }
             val lastUsedTarget = settings.lastRefileFile?.let { fileName ->
                 ArchiveTarget(fileName, settings.lastRefileHeadingPath.split('/').filter { it.isNotEmpty() })

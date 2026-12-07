@@ -105,7 +105,7 @@
     <string name="bug_report_never_included_items">姓名、電子郵件、帳號 ID、位置、聯絡人、文件內容</string>
     <string name="bug_report_privacy">透過電子郵件或您提交的 GitHub 問題直接發送給開發人員。從未發送到 Google 或自動歸檔到任何地方。</string>
     <string name="bug_report_send_email">透過電子郵件發送報告</string>
-    <string name="bug_report_opening_mail">開啟郵件應用程式...</string>
+    <string name="bug_report_opening_mail">開啟郵件應用程式…</string>
     <string name="bug_report_open_github">在 GitHub 上開啟問題</string>
     <string name="bug_report_copied_note">錯誤詳細資料將複製到您的剪貼簿。</string>
     <string name="bug_report_chooser_title">發送錯誤報告</string>

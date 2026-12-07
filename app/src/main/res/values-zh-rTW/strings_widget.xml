@@ -42,7 +42,7 @@
     <string name="widget_quick_add_date_weekend">這個週末</string>
     <string name="widget_quick_add_date_next_week">下週</string>
     <string name="widget_quick_add_date_none">無日期</string>
-    <string name="widget_quick_add_date_custom">自訂日期...</string>
+    <string name="widget_quick_add_date_custom">自訂日期…</string>
     <string name="widget_quick_add_priority">優先權</string>
     <string name="widget_quick_add_new_task">新任務</string>
     <string name="widget_quick_add_added">添加到%1$s</string>

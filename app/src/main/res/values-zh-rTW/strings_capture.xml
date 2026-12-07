@@ -26,7 +26,7 @@
     <string name="capture_pill_auto_created">自動建立</string>
     <string name="capture_prompt_fill_in">填寫</string>
     <string name="capture_prompt_continue">繼續</string>
-    <string name="capture_saving">正在儲存...</string>
+    <string name="capture_saving">正在儲存…</string>
     <string name="capture_nothing_to_save">沒有什麼可保存的</string>
     <string name="capture_failed">捕獲失敗</string>
     <string name="capture_attach_still_copying">文件仍在複製中</string>
@@ -44,8 +44,8 @@
     <string name="placeholder_doc_inactive_date">無效日期戳記：[日期]</string>
     <string name="placeholder_doc_iso_date">ISO 日期：YYYY-MM-DD</string>
     <string name="placeholder_doc_time">目前時間：HH:MM</string>
-    <string name="placeholder_doc_day">星期幾：星期一，...</string>
-    <string name="placeholder_doc_month">月份名稱：一月，...</string>
+    <string name="placeholder_doc_day">星期幾：星期一，…</string>
+    <string name="placeholder_doc_month">月份名稱：一月，…</string>
     <string name="placeholder_doc_year">4 位數年份</string>
     <string name="placeholder_doc_clipboard">剪貼簿內容</string>
     <string name="placeholder_doc_shared_text">共享文字</string>

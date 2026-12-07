@@ -52,7 +52,7 @@
     <string name="refile_no_subheadings">這裡沒有副標題</string>
     <string name="refile_archive">存檔</string>
     <string name="refile_last_used">上次使用的位置</string>
-    <string name="refile_new_file_row">新文件...</string>
+    <string name="refile_new_file_row">新文件…</string>
     <string name="refile_new_file_title">新文件</string>
     <string name="refile_new_file_placeholder">想法</string>
     <string name="refile_new_file_helper">使用斜線將其嵌套在資料夾中，例如工作/想法</string>

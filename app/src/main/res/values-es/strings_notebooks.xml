@@ -41,7 +41,7 @@
     <string name="notebooks_sync_issue">Problema de sincronización</string>
     <string name="notebooks_sync_issue_detail">Problema de sincronización: %1$s</string>
     <string name="notebooks_sync_checking">Comprobando sincronización</string>
-    <string name="notebooks_sync_checking_detail">Comprobando cambios...</string>
+    <string name="notebooks_sync_checking_detail">Comprobando cambios…</string>
     <string name="notebooks_sync_pulling">Sincronización</string>
     <string name="notebooks_indexing">Cuadernos indexadores</string>
     <string name="notebooks_sync_pulling_detail">Sincronizando %1$s…</string>
