@@ -886,27 +886,11 @@ internal fun GroveNavigation(
                     }
                 }
             }
-            screen(
-                Routes.REMINDER,
-                deepLinks = DeepLinks.navDeepLinks(Routes.REMINDER),
-            ) { entry ->
-                ReminderResolveScreen(
-                    fileName = entry.arguments?.getString("fileName").orEmpty(),
-                    headingPath = entry.arguments?.getString("headingPath").orEmpty(),
-                    level = entry.arguments?.getString("level")?.toIntOrNull() ?: 1,
-                    onResolved = { ref ->
-                        val clockIn = entry.arguments?.getString("clockIn") == "true"
-                        navController.navigate(
-                            Routes.note(ref.encode(), mode = "read", clockIn = clockIn)
-                        ) { popUpTo(Routes.REMINDER) { inclusive = true } }
-                    },
-                    onFailed = {
-                        navController.navigate(Routes.NOTEBOOKS) {
-                            popUpTo(Routes.REMINDER) { inclusive = true }
-                        }
-                    },
-                )
-            }
+            groveMiscGraph(
+                navController = navController,
+                runningClock = liveClock?.clock,
+                attachmentColors = groveColorsFor(settings.themeSelection.sanitized().dark),
+            )
             groveCaptureGraph(
                 navController = navController,
                 viewModel = viewModel,
@@ -915,42 +899,6 @@ internal fun GroveNavigation(
                 setCloseActivityOnExit = { closeActivityOnExit = it },
                 finishActivity = { activity?.finish() },
             )
-            screen(Routes.SYNC_LOG) {
-                SyncLogScreen(onBack = { navController.popBackStack() })
-            }
-            screen(
-                Routes.SEARCH,
-                deepLinks = DeepLinks.navDeepLinks(Routes.SEARCH),
-            ) { entry ->
-                SearchScreen(
-                    initialQuery = entry.arguments?.getString("q"),
-                    initialNotebook = entry.arguments?.getString("notebook"),
-                    onBack = { navController.popBackStack() },
-                    onOpenNote = { ref -> navController.navigate(Routes.note(ref.encode())) },
-                    onOpenTextMatch = { ref, bodyLine ->
-                        navController.navigate(Routes.note(ref.encode(), revealLine = bodyLine))
-                    },
-                    onOpenOutline = { fileName -> navController.navigate(Routes.outline(fileName, autoOpen = true)) },
-                    onShowInNotebook = { ref -> navController.navigate(Routes.outline(ref.fileName, reveal = ref.lineIndex)) },
-                    runningClock = liveClock?.clock,
-                )
-            }
-            screen(
-                Routes.AGENDA,
-                deepLinks = DeepLinks.navDeepLinks(Routes.AGENDA),
-            ) {
-                AgendaScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenNote = { ref -> navController.navigate(Routes.note(ref.encode())) },
-                    onShowInNotebook = { ref -> navController.navigate(Routes.outline(ref.fileName, reveal = ref.lineIndex)) },
-                )
-            }
-            screen(Routes.CONFLICT) { entry ->
-                ConflictScreen(
-                    notebookId = entry.arguments?.getString("notebookId").orEmpty(),
-                    onBack = { navController.popBackStack() },
-                )
-            }
             groveSettingsGraph(
                 navController = navController,
                 settings = settings,
@@ -958,14 +906,6 @@ internal fun GroveNavigation(
                 notesSyncSettings = app.notesSyncSettings,
                 whatsNewHistory = whatsNewHistory,
             )
-            screen(Routes.ATTACHMENT_VIEWER) { entry ->
-                AttachmentViewerScreen(
-                    path = entry.arguments?.getString("path").orEmpty(),
-                    title = entry.arguments?.getString("title").orEmpty(),
-                    colors = groveColorsFor(settings.themeSelection.sanitized().dark),
-                    onClose = { navController.popBackStack() },
-                )
-            }
                 }
             }
         }
