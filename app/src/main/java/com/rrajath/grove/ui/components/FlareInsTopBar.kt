@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -48,7 +49,7 @@ fun FlareInsTopBar(
 ) {
     val c = MaterialTheme.grove
     GroveTopBar(
-        modifier = modifier,
+        modifier = modifier.background(c.bg),
         leading = {
             if (showBack) {
                 IconGlyph(backArrowGlyph(), onClick = onBack)
