@@ -242,7 +242,7 @@ private fun NoteThumbnail(
     val c = MaterialTheme.grove
     val quickKey = "$notePath|$target"
     var bitmap by remember(notePath, target) {
-        mutableStateOf(NoteThumbnailCache.get(quickKey))
+        mutableStateOf(NoteThumbnailCache.get(quickKey)?.bitmap)
     }
     LaunchedEffect(notePath, target) {
         bitmap = withContext(Dispatchers.IO) {
@@ -252,17 +252,19 @@ private fun NoteThumbnail(
                 return@withContext null
             }
             val signature = engine.vault.signature(resolved)
-            val cacheKey = "$resolved|${signature?.mtimeMs}:${signature?.size}"
-            NoteThumbnailCache.get(cacheKey)?.let { cached ->
-                NoteThumbnailCache.put(quickKey, cached)
-                return@withContext cached
-            }
+            val signatureKey = "${signature?.mtimeMs}:${signature?.size}"
+            val cached = NoteThumbnailCache.get(quickKey)
+            if (cached?.signature == signatureKey) return@withContext cached.bitmap
             val bytes = runCatching { engine.vault.readBytes(resolved) }.getOrNull()
-                ?: return@withContext null
+            if (bytes == null) {
+                NoteThumbnailCache.remove(quickKey)
+                return@withContext null
+            }
             val image = runCatching { decodeThumbnail(bytes, maxPx = 192) }.getOrNull()
             if (image != null) {
-                NoteThumbnailCache.put(cacheKey, image)
-                NoteThumbnailCache.put(quickKey, image)
+                NoteThumbnailCache.put(quickKey, CachedThumbnail(signatureKey, image))
+            } else {
+                NoteThumbnailCache.remove(quickKey)
             }
             image
         }
@@ -293,8 +295,13 @@ private fun NoteThumbnail(
     }
 }
 
-/** Session thumbnail cache: keyed by attachment signature, plus a quick note/target key for instant repaint. */
-private object NoteThumbnailCache : LruCache<String, ImageBitmap>(32)
+private data class CachedThumbnail(val signature: String, val bitmap: ImageBitmap)
+
+/** Session thumbnail cache keyed by note/target, capped by approximate bitmap bytes. */
+private object NoteThumbnailCache : LruCache<String, CachedThumbnail>(8 * 1024) {
+    override fun sizeOf(key: String, value: CachedThumbnail): Int =
+        (value.bitmap.width * value.bitmap.height * 4 / 1024).coerceAtLeast(1)
+}
 
 /** Small, sampled decode so a full-resolution camera photo never lands in the list. */
 private fun decodeThumbnail(bytes: ByteArray, maxPx: Int): ImageBitmap? {
