@@ -1,6 +1,7 @@
 package com.rrajath.grove.ui.notes
 
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -198,6 +199,12 @@ fun MarkdownBody(
             }
         }
     }
+}
+
+/** Decoded reader images by target + content hash, capped by approximate bitmap bytes. */
+private object ReaderImageCache : LruCache<String, ImageBitmap>(32 * 1024) {
+    override fun sizeOf(key: String, value: ImageBitmap): Int =
+        (value.width * value.height * 4 / 1024).coerceAtLeast(1)
 }
 
 /** Decode an inline note image on IO, sampled so a full-resolution photo cannot OOM the reader. */
@@ -486,7 +493,9 @@ private fun NoteImage(target: String, load: suspend (String) -> ByteArray?) {
         bitmap = runCatching {
             withContext(Dispatchers.IO) {
                 val raw = load(target) ?: return@withContext null
-                decodeReaderImage(raw)
+                val key = "$target:${raw.size}:${raw.contentHashCode()}"
+                ReaderImageCache.get(key)?.let { return@withContext it }
+                decodeReaderImage(raw)?.also { ReaderImageCache.put(key, it) }
             }
         }.getOrNull()
         loaded = true
