@@ -12,11 +12,13 @@
     <plurals name="search_result_count">
         <item quantity="one">%d resultado</item>
         <item quantity="other">%d resultados</item>
-    </plurals>
+        <item quantity="many">%d resultados</item>
+</plurals>
     <plurals name="search_notebook_count">
         <item quantity="one">%d cuaderno</item>
         <item quantity="other">%d cuadernos</item>
-    </plurals>
+        <item quantity="many">%d cuadernos</item>
+</plurals>
     <string name="search_save_name_hint">Nombra esta búsqueda</string>
     <string name="search_save_as">Guardar como “%1$s”</string>
     <string name="search_overwrite_title">¿Sobrescribir “%1$s”?</string>
@@ -50,19 +52,23 @@
     <plurals name="search_quick_overdue_meta">
         <item quantity="one">%d pasado su fecha</item>
         <item quantity="other">%d pasó su fecha</item>
-    </plurals>
+        <item quantity="many">%d pasó su fecha</item>
+</plurals>
     <plurals name="search_quick_today_meta">
         <item quantity="one">%d programado o vencido</item>
         <item quantity="other">%d programado o vencido</item>
-    </plurals>
+        <item quantity="many">%d programado o vencido</item>
+</plurals>
     <plurals name="search_quick_open_meta">
         <item quantity="one">%d elemento TODO</item>
         <item quantity="other">%d elementos TODO</item>
-    </plurals>
+        <item quantity="many">%d elementos TODO</item>
+</plurals>
     <plurals name="search_quick_unscheduled_meta">
         <item quantity="one">%d sin fecha</item>
         <item quantity="other">%d sin fecha</item>
-    </plurals>
+        <item quantity="many">%d sin fecha</item>
+</plurals>
     <string name="search_rename_title">Cambiar nombre de búsqueda</string>
     <string name="search_rename_hint">Nombre</string>
     <string name="search_swipe_state">Estado</string>
@@ -71,7 +77,8 @@
     <plurals name="search_match_count">
         <item quantity="one">%d coincidencia</item>
         <item quantity="other">%d coincidencias</item>
-    </plurals>
+        <item quantity="many">%d coincidencias</item>
+</plurals>
     <string name="search_notebook_name_match">Coincidencia de nombre de cuaderno</string>
     <string name="search_notebook_level_match">Coincidencia a nivel de portátil</string>
 </resources>

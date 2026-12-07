@@ -24,11 +24,13 @@
     <plurals name="reminders_deadline_in_days">
         <item quantity="one">Date limite dans %1$d jour</item>
         <item quantity="other">Délai dans %1$d jours</item>
-    </plurals>
+        <item quantity="many">Délai dans %1$d jours</item>
+</plurals>
     <plurals name="reminders_deadline_in_hours">
         <item quantity="one">Date limite dans %1$d heure</item>
         <item quantity="other">Délai dans %1$d heures</item>
-    </plurals>
+        <item quantity="many">Délai dans %1$d heures</item>
+</plurals>
     <string name="reminders_channel">Rappels</string>
     <string name="reminders_action_complete">Terminé</string>
     <string name="reminders_action_reschedule">Reprogrammer</string>
@@ -38,7 +40,8 @@
     <plurals name="reminders_digest_title">
         <item quantity="one">Vous avez %1$d tâche à accomplir aujourd\'hui</item>
         <item quantity="other">Vous avez %1$d tâches à accomplir aujourd\'hui</item>
-    </plurals>
+        <item quantity="many">Vous avez %1$d tâches à accomplir aujourd\'hui</item>
+</plurals>
     <string name="reminders_digest_text">Appuyez pour voir ce qu\'il y a dans votre assiette.</string>
     <string name="reminders_task_gone">La tâche n\'existe plus</string>
     <string name="reminders_rescheduled">Tâche reprogrammée</string>
@@ -50,6 +53,7 @@
     <plurals name="reminders_permission_banner">
         <item quantity="one">%d rappel a besoin d\'une autorisation pour vous avertir</item>
         <item quantity="other">%d rappels nécessitent une autorisation pour vous avertir</item>
-    </plurals>
+        <item quantity="many">%d rappels nécessitent une autorisation pour vous avertir</item>
+</plurals>
     <string name="reminders_permission_grant">Subvention</string>
 </resources>

@@ -10,7 +10,8 @@
     <plurals name="planning_timestamp_count">
         <item quantity="one">%d horodatage</item>
         <item quantity="other">%d horodatages</item>
-    </plurals>
+        <item quantity="many">%d horodatages</item>
+</plurals>
     <string name="planning_apply_dates">Appliquer les dates</string>
     <string name="planning_preset_today">Aujourd\'hui</string>
     <string name="planning_preset_tomorrow">Demain</string>
@@ -39,23 +40,28 @@
     <plurals name="planning_units_day">
         <item quantity="one">%d jour</item>
         <item quantity="other">%d jours</item>
-    </plurals>
+        <item quantity="many">%d jours</item>
+</plurals>
     <plurals name="planning_units_week">
         <item quantity="one">%d semaine</item>
         <item quantity="other">%d semaines</item>
-    </plurals>
+        <item quantity="many">%d semaines</item>
+</plurals>
     <plurals name="planning_units_month">
         <item quantity="one">%d mois</item>
         <item quantity="other">%d mois</item>
-    </plurals>
+        <item quantity="many">%d mois</item>
+</plurals>
     <plurals name="planning_units_year">
         <item quantity="one">%d année</item>
         <item quantity="other">%d années</item>
-    </plurals>
+        <item quantity="many">%d années</item>
+</plurals>
     <plurals name="planning_units_hour">
         <item quantity="one">%d heure</item>
         <item quantity="other">%d heures</item>
-    </plurals>
+        <item quantity="many">%d heures</item>
+</plurals>
     <string name="planning_one_day">un jour</string>
     <string name="planning_one_week">une semaine</string>
     <string name="planning_one_month">un mois</string>
@@ -73,11 +79,13 @@
     <plurals name="planning_relative_in_days">
         <item quantity="one">dans %d jour</item>
         <item quantity="other">dans %d jours</item>
-    </plurals>
+        <item quantity="many">dans %d jours</item>
+</plurals>
     <plurals name="planning_relative_days_ago">
         <item quantity="one">il y a %d jours</item>
         <item quantity="other">il y a %d jours</item>
-    </plurals>
+        <item quantity="many">il y a %d jours</item>
+</plurals>
     <string name="planning_echo_every">tous les %1$s %2$s</string>
     <string name="planning_shorthand_not_understood">Pas compris, essayez \"%1$s\", \"%2$s\", \"%3$s\"</string>
     <string name="planning_insert_active_help">Insère un horodatage actif au niveau du curseur ; cela peut apparaître à l\'ordre du jour.</string>

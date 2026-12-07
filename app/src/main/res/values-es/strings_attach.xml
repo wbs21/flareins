@@ -28,11 +28,13 @@
     <plurals name="attach_copying_files">
         <item quantity="one">Copiando %1$d archivo</item>
         <item quantity="other">Copiando %1$d archivos</item>
-    </plurals>
+        <item quantity="many">Copiando %1$d archivos</item>
+</plurals>
     <plurals name="attach_copying_photos">
         <item quantity="one">Copiando %1$d foto</item>
         <item quantity="other">Copiando %1$d fotos</item>
-    </plurals>
+        <item quantity="many">Copiando %1$d fotos</item>
+</plurals>
     <string name="attach_copy_index">%1$d de %2$d</string>
     <string name="attach_copying_one">Copiando %1$s</string>
     <string name="attach_to">Adjuntar a</string>
@@ -57,39 +59,47 @@
     <plurals name="attach_files_attached">
         <item quantity="one">%1$d archivo adjunto a %2$s</item>
         <item quantity="other">%1$d archivos adjuntos a %2$s</item>
-    </plurals>
+        <item quantity="many">%1$d archivos adjuntos a %2$s</item>
+</plurals>
     <plurals name="attach_photos_attached">
         <item quantity="one">%1$d foto adjunta a %2$s</item>
         <item quantity="other">%1$d fotos adjuntas a %2$s</item>
-    </plurals>
+        <item quantity="many">%1$d fotos adjuntas a %2$s</item>
+</plurals>
     <string name="attach_saved_as">Guardado como %1$s (el nombre ya está en uso)</string>
     <string name="attach_owner_this_file">este archivo</string>
     <string name="attach_no_handler">Ninguna aplicación puede abrir este archivo</string>
     <plurals name="attach_follow_failed_undone">
         <item quantity="one">Deshecho; No se pudo mover %1$d carpeta de archivos adjuntos</item>
         <item quantity="other">Deshecho; No se pudieron mover %1$d carpetas de archivos adjuntos</item>
-    </plurals>
+        <item quantity="many">Deshecho; No se pudieron mover %1$d carpetas de archivos adjuntos</item>
+</plurals>
     <plurals name="attach_follow_failed_archived">
         <item quantity="one">Archivado; No se pudo mover %1$d carpeta de archivos adjuntos</item>
         <item quantity="other">Archivado; No se pudieron mover %1$d carpetas de archivos adjuntos</item>
-    </plurals>
+        <item quantity="many">Archivado; No se pudieron mover %1$d carpetas de archivos adjuntos</item>
+</plurals>
     <plurals name="attach_follow_failed_refiled">
         <item quantity="one">Recargado; No se pudo mover %1$d carpeta de archivos adjuntos</item>
         <item quantity="other">Recargado; No se pudieron mover %1$d carpetas de archivos adjuntos</item>
-    </plurals>
+        <item quantity="many">Recargado; No se pudieron mover %1$d carpetas de archivos adjuntos</item>
+</plurals>
     <plurals name="attach_move_failed">
         <item quantity="one">No se pudo mover %1$d carpeta de archivos adjuntos</item>
         <item quantity="other">No se pudieron mover %1$d carpetas de archivos adjuntos</item>
-    </plurals>
+        <item quantity="many">No se pudieron mover %1$d carpetas de archivos adjuntos</item>
+</plurals>
     <string name="attach_notebook_moved">Se movió %1$s a %2$s</string>
     <plurals name="attach_notebook_moved_with">
         <item quantity="one">Se movieron %2$s y %1$d carpetas adjuntas a %3$s</item>
         <item quantity="other">Se movieron las carpetas de archivos adjuntos %2$s y %1$d a %3$s</item>
-    </plurals>
+        <item quantity="many">Se movieron las carpetas de archivos adjuntos %2$s y %1$d a %3$s</item>
+</plurals>
     <plurals name="attach_notebook_moved_failed">
         <item quantity="one">Se movió %2$s; No se pudo mover %1$d carpeta de archivos adjuntos</item>
         <item quantity="other">Se movió %2$s; No se pudieron mover %1$d carpetas de archivos adjuntos</item>
-    </plurals>
+        <item quantity="many">Se movió %2$s; No se pudieron mover %1$d carpetas de archivos adjuntos</item>
+</plurals>
     <string name="attach_size_bytes">%1$d B</string>
     <string name="attach_size_kb">%1$d KB</string>
     <string name="attach_size_mb">%1$.1f MB</string>
@@ -104,7 +114,8 @@
     <plurals name="attach_move_choice_move_shared">
         <item quantity="one">En su lugar, se copia %1$d carpeta compartida con notas en %2$s.</item>
         <item quantity="other">En su lugar, se copian %1$d carpetas compartidas con notas en %2$s.</item>
-    </plurals>
+        <item quantity="many">En su lugar, se copian %1$d carpetas compartidas con notas en %2$s.</item>
+</plurals>
     <string name="attach_move_choice_only">Mover solo el cuaderno</string>
     <string name="attach_move_choice_only_body">Los archivos adjuntos permanecen en %1$s. Los enlaces en %2$s se mostrarán como faltantes.</string>
     <string name="attach_move_not_moved">No movido de ninguna manera:</string>
@@ -115,7 +126,8 @@
     <plurals name="attach_delete_notes_title">
         <item quantity="one">¿Eliminar %1$d nota?</item>
         <item quantity="other">¿Eliminar %1$d notas?</item>
-    </plurals>
+        <item quantity="many">¿Eliminar %1$d notas?</item>
+</plurals>
     <string name="attach_delete_note_title">¿Eliminar “%1$s”?</string>
     <string name="attach_delete_note_and_attachments">Eliminar notas y archivos adjuntos</string>
     <string name="attach_delete_notes_and_attachments">Eliminar notas y archivos adjuntos</string>
@@ -123,7 +135,8 @@
     <plurals name="attach_delete_detail_shared">
         <item quantity="one">%1$s. Se conserva %2$d carpeta compartida con otras notas.</item>
         <item quantity="other">%1$s. Se conservan %2$d carpetas compartidas con otras notas.</item>
-    </plurals>
+        <item quantity="many">%1$s. Se conservan %2$d carpetas compartidas con otras notas.</item>
+</plurals>
     <string name="attach_dir_notice_moving">Moviéndose…</string>
     <string name="attach_image_not_found">Imagen no encontrada: %1$s</string>
     <string name="attach_image_cant_display_named">No se puede mostrar la imagen: %1$s</string>

@@ -100,7 +100,8 @@
     <plurals name="bug_report_log_captured">
         <item quantity="one">%1$d línea capturada de esta sesión</item>
         <item quantity="other">%1$d líneas capturadas de esta sesión</item>
-    </plurals>
+        <item quantity="many">%1$d líneas capturadas de esta sesión</item>
+</plurals>
     <string name="bug_report_never_included">nunca incluido: %1$s</string>
     <string name="bug_report_never_included_items">nombre, correo electrónico, ID de cuenta, ubicación, contactos, contenido del archivo</string>
     <string name="bug_report_privacy">Va directamente al desarrollador, por correo electrónico o como un problema de GitHub que envía. Nunca enviado a Google ni archivado en ningún lugar automáticamente.</string>

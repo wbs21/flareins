@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +78,7 @@ fun NotesSyncSettingsScreen(
 ) {
     val c = MaterialTheme.grove
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val status by service.status.collectAsStateWithLifecycle()
     val connected by service.connected.collectAsStateWithLifecycle()
@@ -136,7 +138,7 @@ fun NotesSyncSettingsScreen(
                         ?: service.status.value
                     Toast.makeText(
                         context,
-                        context.getString(R.string.note_sync_scan_failed, reason),
+                        resources.getString(R.string.note_sync_scan_failed, reason),
                         Toast.LENGTH_LONG,
                     ).show()
                 }

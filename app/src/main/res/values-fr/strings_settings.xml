@@ -216,7 +216,8 @@
     <plurals name="settings_attach_move_partial">
         <item quantity="one">Les pièces jointes ont été déplacées vers %2$s. %1$d fichier est resté dans son ancien dossier.</item>
         <item quantity="other">Les pièces jointes ont été déplacées vers %2$s. %1$d fichiers sont restés dans leurs anciens dossiers.</item>
-    </plurals>
+        <item quantity="many">Les pièces jointes ont été déplacées vers %2$s. %1$d fichiers sont restés dans leurs anciens dossiers.</item>
+</plurals>
     <string name="settings_attach_move_failed">Impossible de déplacer les pièces jointes. Ils sont toujours dans leurs anciens dossiers.</string>
     <string name="settings_roam_experimental_note">Ce sont des fonctionnalités expérimentales et sont susceptibles de changer.</string>
     <string name="settings_roam_enable_hint">Ajoute des backlinks (une barre de backlinks affichant des notes faisant référence à celui-ci) et des suggestions automatiques de fichiers ou de titres au fur et à mesure que vous tapez.</string>
@@ -261,19 +262,23 @@
     <plurals name="settings_backup_count_templates">
         <item quantity="one">%1$d modèle</item>
         <item quantity="other">%1$d modèles</item>
-    </plurals>
+        <item quantity="many">%1$d modèles</item>
+</plurals>
     <plurals name="settings_backup_count_favorites">
         <item quantity="one">%1$d favori</item>
         <item quantity="other">%1$d favoris</item>
-    </plurals>
+        <item quantity="many">%1$d favoris</item>
+</plurals>
     <plurals name="settings_backup_count_searches">
         <item quantity="one">%1$d recherche enregistrée</item>
         <item quantity="other">%1$d recherches enregistrées</item>
-    </plurals>
+        <item quantity="many">%1$d recherches enregistrées</item>
+</plurals>
     <plurals name="settings_backup_count_cards">
         <item quantity="one">%1$d carte de démarrage rapide personnalisée</item>
         <item quantity="other">%1$d cartes de démarrage rapide personnalisées</item>
-    </plurals>
+        <item quantity="many">%1$d cartes de démarrage rapide personnalisées</item>
+</plurals>
     <string name="settings_backup_searches_and_cards">%1$s, %2$s</string>
     <string name="settings_sync_folder">Dossier</string>
     <string name="settings_sync_folder_none">appuyez pour choisir</string>
@@ -359,5 +364,6 @@
     <plurals name="sync_log_load_more">
         <item quantity="one">Charger plus (%1$d plus ancien)</item>
         <item quantity="other">Charger plus (%1$d plus anciens)</item>
-    </plurals>
+        <item quantity="many">Charger plus (%1$d plus anciens)</item>
+</plurals>
 </resources>

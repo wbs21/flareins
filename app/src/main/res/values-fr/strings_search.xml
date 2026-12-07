@@ -12,11 +12,13 @@
     <plurals name="search_result_count">
         <item quantity="one">%d résultat</item>
         <item quantity="other">%d résultats</item>
-    </plurals>
+        <item quantity="many">%d résultats</item>
+</plurals>
     <plurals name="search_notebook_count">
         <item quantity="one">%d bloc-notes</item>
         <item quantity="other">%d blocs-notes</item>
-    </plurals>
+        <item quantity="many">%d blocs-notes</item>
+</plurals>
     <string name="search_save_name_hint">Nommez cette recherche</string>
     <string name="search_save_as">Enregistrer sous « %1$s »</string>
     <string name="search_overwrite_title">Remplacer « %1$s » ?</string>
@@ -50,19 +52,23 @@
     <plurals name="search_quick_overdue_meta">
         <item quantity="one">%d après sa date</item>
         <item quantity="other">%d après leur date</item>
-    </plurals>
+        <item quantity="many">%d après leur date</item>
+</plurals>
     <plurals name="search_quick_today_meta">
         <item quantity="one">%d planifié ou dû</item>
         <item quantity="other">%d planifié ou dû</item>
-    </plurals>
+        <item quantity="many">%d planifié ou dû</item>
+</plurals>
     <plurals name="search_quick_open_meta">
         <item quantity="one">%d élément À FAIRE</item>
         <item quantity="other">%d éléments À FAIRE</item>
-    </plurals>
+        <item quantity="many">%d éléments À FAIRE</item>
+</plurals>
     <plurals name="search_quick_unscheduled_meta">
         <item quantity="one">%d sans date</item>
         <item quantity="other">%d sans date</item>
-    </plurals>
+        <item quantity="many">%d sans date</item>
+</plurals>
     <string name="search_rename_title">Renommer la recherche</string>
     <string name="search_rename_hint">Nom</string>
     <string name="search_swipe_state">État</string>
@@ -71,7 +77,8 @@
     <plurals name="search_match_count">
         <item quantity="one">%d correspondance</item>
         <item quantity="other">%d correspondances</item>
-    </plurals>
+        <item quantity="many">%d correspondances</item>
+</plurals>
     <string name="search_notebook_name_match">Correspondance du nom du carnet de notes</string>
     <string name="search_notebook_level_match">Correspondance au niveau du bloc-notes</string>
 </resources>

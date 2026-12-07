@@ -33,7 +33,8 @@
     <plurals name="capture_attach_files_added">
         <item quantity="one">%d fichier ajouté dans cette capture</item>
         <item quantity="other">%d fichiers ajoutés dans cette capture</item>
-    </plurals>
+        <item quantity="many">%d fichiers ajoutés dans cette capture</item>
+</plurals>
     <string name="capture_attach_marks_added">%1$s, et les %2$s ajoutés à %3$s</string>
     <string name="capture_attach_mark_tag">Balise %1$s</string>
     <string name="capture_attach_marks_both">%1$s et %2$s</string>
@@ -83,7 +84,8 @@
     <plurals name="template_unsupported_placeholders">
         <item quantity="one">Espace réservé non pris en charge : %1$s</item>
         <item quantity="other">Espaces réservés non pris en charge : %1$s</item>
-    </plurals>
+        <item quantity="many">Espaces réservés non pris en charge : %1$s</item>
+</plurals>
     <string name="template_placeholder_help_link">aide pour les espaces réservés</string>
     <string name="template_field_directory">Annuaire</string>
     <string name="template_field_filename_pattern">Modèle de nom de fichier</string>

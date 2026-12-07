@@ -3,27 +3,33 @@
     <plurals name="count_notes">
         <item quantity="one">%d nota</item>
         <item quantity="other">%d notas</item>
-    </plurals>
+        <item quantity="many">%d notas</item>
+</plurals>
     <plurals name="count_headings">
         <item quantity="one">%d encabezado</item>
         <item quantity="other">%d encabezados</item>
-    </plurals>
+        <item quantity="many">%d encabezados</item>
+</plurals>
     <plurals name="count_files">
         <item quantity="one">%d archivo</item>
         <item quantity="other">%d archivos</item>
-    </plurals>
+        <item quantity="many">%d archivos</item>
+</plurals>
     <plurals name="count_folders">
         <item quantity="one">%d carpeta</item>
         <item quantity="other">%d carpetas</item>
-    </plurals>
+        <item quantity="many">%d carpetas</item>
+</plurals>
     <plurals name="count_backlinks">
         <item quantity="one">%d vínculo de retroceso</item>
         <item quantity="other">%d vínculos de retroceso</item>
-    </plurals>
+        <item quantity="many">%d vínculos de retroceso</item>
+</plurals>
     <plurals name="count_references">
         <item quantity="one">%d referencia</item>
         <item quantity="other">%d referencias</item>
-    </plurals>
+        <item quantity="many">%d referencias</item>
+</plurals>
     <string name="action_rename">Cambiar nombre</string>
     <string name="action_delete">Eliminar</string>
     <string name="action_move_up">Subir</string>

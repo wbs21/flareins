@@ -123,7 +123,8 @@
     <plurals name="clock_resolve_title">
         <item quantity="one">Un reloj sigue corriendo</item>
         <item quantity="other">%1$d relojes todavía están funcionando</item>
-    </plurals>
+        <item quantity="many">%1$d relojes todavía están funcionando</item>
+</plurals>
     <string name="clock_resolve_since">Desde %1$s · %2$s</string>
     <string name="clock_resolve_out_now">Fuera ahora</string>
     <string name="clock_resolve_out_at_pick">Fuera en…</string>

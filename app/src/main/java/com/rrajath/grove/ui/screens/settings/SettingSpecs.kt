@@ -5,8 +5,7 @@ import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.nav.Routes
@@ -84,17 +83,13 @@ fun SettingSpec.descriptionString(res: Resources): String? = description?.let { 
 
 @Composable
 @ReadOnlyComposable
-fun SettingSpec.labelText(): String {
-    LocalConfiguration.current
-    return labelString(LocalContext.current.resources)
-}
+fun SettingSpec.labelText(): String =
+    labelString(LocalResources.current)
 
 @Composable
 @ReadOnlyComposable
-fun SettingSpec.descriptionText(): String? {
-    LocalConfiguration.current
-    return descriptionString(LocalContext.current.resources)
-}
+fun SettingSpec.descriptionText(): String? =
+    descriptionString(LocalResources.current)
 
 /**
  * Settings whose label or description contains [query] (case-insensitive), in [specs] order.

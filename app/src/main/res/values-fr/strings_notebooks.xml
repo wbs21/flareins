@@ -29,12 +29,14 @@
     <plurals name="notebooks_delete_folder_body">
         <item quantity="one">Cela supprimera définitivement %d bloc-notes et ne pourra pas être annulé. Es-tu sûr?</item>
         <item quantity="other">Cela supprimera définitivement %d blocs-notes et ne pourra pas être annulé. Es-tu sûr?</item>
-    </plurals>
+        <item quantity="many">Cela supprimera définitivement %d blocs-notes et ne pourra pas être annulé. Es-tu sûr?</item>
+</plurals>
     <string name="notebooks_delete_folder_attachments">Les pièces jointes de ce dossier sont également supprimées.</string>
     <plurals name="notebooks_delete_body">
         <item quantity="one">Cela supprimera définitivement %d note et ne pourra pas être annulé. Es-tu sûr?</item>
         <item quantity="other">Cela supprimera définitivement %d notes et ne pourra pas être annulé. Es-tu sûr?</item>
-    </plurals>
+        <item quantity="many">Cela supprimera définitivement %d notes et ne pourra pas être annulé. Es-tu sûr?</item>
+</plurals>
     <string name="notebooks_delete_body_unindexed">Cela supprimera définitivement ce bloc-notes et ne pourra pas être annulé. Es-tu sûr?</string>
     <string name="notebooks_sync_issue">Problème de synchronisation</string>
     <string name="notebooks_sync_issue_detail">Problème de synchronisation : %1$s</string>
@@ -48,12 +50,14 @@
     <plurals name="notebooks_synced_minutes_ago">
         <item quantity="one">Synchronisé il y a %d minute</item>
         <item quantity="other">Synchronisé il y a %d minutes</item>
-    </plurals>
+        <item quantity="many">Synchronisé il y a %d minutes</item>
+</plurals>
     <string name="notebooks_not_synced_yet">Pas encore synchronisé</string>
     <plurals name="notebooks_conflict_files">
         <item quantity="one">%d fichier a un conflit</item>
         <item quantity="other">%d fichiers ont des conflits</item>
-    </plurals>
+        <item quantity="many">%d fichiers ont des conflits</item>
+</plurals>
     <string name="notebooks_move_title">Déplacer %1$s</string>
     <string name="notebooks_move_currently_in">Actuellement en %1$s</string>
     <string name="notebooks_move_no_subfolders">Aucun sous-dossier ici</string>
@@ -67,17 +71,20 @@
     <plurals name="notebooks_deleted_attachments_failed">
         <item quantity="one">%1$s supprimé ; %2$d dossier de pièces jointes n\'a pas pu être supprimé</item>
         <item quantity="other">%1$s supprimé ; %2$d dossiers de pièces jointes n\'ont pas pu être supprimés</item>
-    </plurals>
+        <item quantity="many">%1$s supprimé ; %2$d dossiers de pièces jointes n\'ont pas pu être supprimés</item>
+</plurals>
     <plurals name="notebooks_folder_renamed_attachments_failed">
         <item quantity="one">Dossier renommé ; %d dossier de pièces jointes n\'a pas pu être déplacé</item>
         <item quantity="other">Dossier renommé ; %d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
-    </plurals>
+        <item quantity="many">Dossier renommé ; %d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
+</plurals>
     <string name="sync_conflict_channel">Conflits de synchronisation</string>
     <string name="sync_conflict_notification_title">Conflit de synchronisation</string>
     <plurals name="sync_conflict_notification_text">
         <item quantity="one">%1$d conflit de synchronisation trouvé</item>
         <item quantity="other">%1$d conflits de synchronisation trouvés</item>
-    </plurals>
+        <item quantity="many">%1$d conflits de synchronisation trouvés</item>
+</plurals>
     <string name="sync_failed">La synchronisation a échoué</string>
     <string name="conflict_none">Aucun conflit sur ce portable</string>
     <string name="conflict_explanation">Ce fichier a changé sur deux appareils. Syncthing a conservé la version la plus récente et a enregistré l\'autre en tant que copie de conflit. Choisissez ce que vous souhaitez conserver.</string>

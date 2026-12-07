@@ -15,7 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +38,7 @@ import com.rrajath.grove.ui.theme.grove
  */
 @Composable
 internal fun rememberSettingsSearchResults(query: String): List<SettingSpec> {
-    val res = LocalContext.current.resources
+    val res = LocalResources.current
     val configuration = LocalConfiguration.current
     return remember(query, configuration) {
         matchSettingSpecs(query, SettingSpecs.searchable) { spec ->

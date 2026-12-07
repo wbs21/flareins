@@ -33,7 +33,8 @@
     <plurals name="capture_attach_files_added">
         <item quantity="one">%d archivo agregado en esta captura</item>
         <item quantity="other">%d archivos agregados en esta captura</item>
-    </plurals>
+        <item quantity="many">%d archivos agregados en esta captura</item>
+</plurals>
     <string name="capture_attach_marks_added">%1$s, y los %2$s agregados a %3$s</string>
     <string name="capture_attach_mark_tag">%1$s etiqueta</string>
     <string name="capture_attach_marks_both">%1$s y %2$s</string>
@@ -74,7 +75,7 @@
     <string name="template_none_top_level">Ninguno (nivel superior)</string>
     <string name="template_datetree_top_level_help">Déjelo vacío para colocar el árbol de fechas en el nivel superior del archivo.</string>
     <string name="template_group_by">Entradas de grupo por</string>
-    <string name="template_group_day">dia</string>
+    <string name="template_group_day">día</string>
     <string name="template_group_week">Semana</string>
     <string name="template_group_month">Mes</string>
     <string name="template_preview">Vista previa</string>
@@ -83,7 +84,8 @@
     <plurals name="template_unsupported_placeholders">
         <item quantity="one">Marcador de posición no admitido: %1$s</item>
         <item quantity="other">Marcadores de posición no admitidos: %1$s</item>
-    </plurals>
+        <item quantity="many">Marcadores de posición no admitidos: %1$s</item>
+</plurals>
     <string name="template_placeholder_help_link">ayuda de marcador de posición</string>
     <string name="template_field_directory">Directorio</string>
     <string name="template_field_filename_pattern">Patrón de nombre de archivo</string>

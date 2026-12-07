@@ -121,9 +121,10 @@
     <string name="clock_cancel_confirm">Annulez-le</string>
     <string name="clock_clocked_in">Pointé à l\'arrivée</string>
     <plurals name="clock_resolve_title">
-        <item quantity="one">Une horloge tourne toujours</item>
+        <item quantity="one">%1$d horloge tourne toujours</item>
         <item quantity="other">%1$d horloges fonctionnent toujours</item>
-    </plurals>
+        <item quantity="many">%1$d horloges fonctionnent toujours</item>
+</plurals>
     <string name="clock_resolve_since">Depuis %1$s · %2$s</string>
     <string name="clock_resolve_out_now">Disponible maintenant</string>
     <string name="clock_resolve_out_at_pick">Dehors à…</string>

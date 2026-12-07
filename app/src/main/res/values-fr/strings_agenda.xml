@@ -50,7 +50,8 @@
     <plurals name="agenda_overdue_count">
         <item quantity="one">%d en retard</item>
         <item quantity="other">%d en retard</item>
-    </plurals>
+        <item quantity="many">%d en retard</item>
+</plurals>
     <string name="agenda_swipe_note">Remarque</string>
     <string name="agenda_swipe_scheduled">Planifié</string>
     <string name="agenda_swipe_deadline">Mort</string>
@@ -65,13 +66,16 @@
     <plurals name="agenda_meta_days_late">
         <item quantity="one">%dd de retard</item>
         <item quantity="other">%dd de retard</item>
-    </plurals>
+        <item quantity="many">%dd de retard</item>
+</plurals>
     <plurals name="agenda_meta_days_ago">
         <item quantity="one">il y a %dd</item>
         <item quantity="other">il y a %dd</item>
-    </plurals>
+        <item quantity="many">il y a %dd</item>
+</plurals>
     <plurals name="agenda_meta_in_days">
         <item quantity="one">dans %dd</item>
         <item quantity="other">dans %dd</item>
-    </plurals>
+        <item quantity="many">dans %dd</item>
+</plurals>
 </resources>

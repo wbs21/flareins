@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 fun FlareInsBackupScreen(onBack: () -> Unit) {
     val c = MaterialTheme.grove
     val context = LocalContext.current
+    val resources = LocalResources.current
     val app = context.applicationContext as GroveApplication
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
@@ -83,7 +85,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                 lastExport = VaultBackup.lastExportAt(context)
                 Toast.makeText(
                     context,
-                    context.getString(R.string.settings_backup_exported_count, count),
+                    resources.getString(R.string.settings_backup_exported_count, count),
                     Toast.LENGTH_LONG,
                 ).show()
             }.onFailure {
@@ -107,7 +109,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                 lastExport = VaultBackup.lastExportAt(context)
                 Toast.makeText(
                     context,
-                    context.getString(R.string.settings_backup_exported_count, it.files),
+                    resources.getString(R.string.settings_backup_exported_count, it.files),
                     Toast.LENGTH_LONG,
                 ).show()
             }.onFailure {
@@ -136,13 +138,13 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                 Toast.makeText(
                     context,
                     if (it.conflicts > 0) {
-                        context.getString(
+                        resources.getString(
                             R.string.settings_backup_merged_conflicts,
                             it.tasks,
                             it.conflicts,
                         )
                     } else {
-                        context.getString(R.string.settings_backup_restored, it.tasks)
+                        resources.getString(R.string.settings_backup_restored, it.tasks)
                     },
                     Toast.LENGTH_LONG,
                 ).show()
@@ -258,7 +260,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                                     app.syncManager.requestSync("restore conflicts")
                                     Toast.makeText(
                                         context,
-                                        context.getString(R.string.settings_backup_conflicts_restored, restored),
+                                        resources.getString(R.string.settings_backup_conflicts_restored, restored),
                                         Toast.LENGTH_LONG,
                                     ).show()
                                 }

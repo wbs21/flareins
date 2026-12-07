@@ -30,7 +30,8 @@
     <plurals name="outline_selected_count">
         <item quantity="one">%d sélectionné</item>
         <item quantity="other">%d sélectionné</item>
-    </plurals>
+        <item quantity="many">%d sélectionné</item>
+</plurals>
     <string name="outline_promote">Promouvoir</string>
     <string name="outline_demote">Rétrograder</string>
     <string name="outline_metadata">Métadonnées</string>
@@ -39,12 +40,14 @@
     <plurals name="outline_delete_many_title">
         <item quantity="one">Supprimer %d notes ?</item>
         <item quantity="other">Supprimer %d notes ?</item>
-    </plurals>
+        <item quantity="many">Supprimer %d notes ?</item>
+</plurals>
     <string name="outline_delete_many_body">Cela supprimera les titres et tout ce qui se trouve en dessous.</string>
     <plurals name="outline_refile_title">
         <item quantity="one">Reclasser %d note</item>
         <item quantity="other">Reclasser %d notes</item>
-    </plurals>
+        <item quantity="many">Reclasser %d notes</item>
+</plurals>
     <string name="refile_confirm">Re-archiver ici</string>
     <string name="refile_crumb_top_level_or_pick">niveau supérieur · ou choisissez une rubrique</string>
     <string name="refile_top_level">niveau supérieur</string>
@@ -82,47 +85,57 @@
     <plurals name="outline_moved_up_n">
         <item quantity="one">%d note déplacée vers le haut</item>
         <item quantity="other">%d notes déplacées vers le haut</item>
-    </plurals>
+        <item quantity="many">%d notes déplacées vers le haut</item>
+</plurals>
     <plurals name="outline_moved_up_partial">
         <item quantity="one">A augmenté de %1$d par rapport à %2$d note</item>
         <item quantity="other">Déplacé de %1$d sur %2$d notes</item>
-    </plurals>
+        <item quantity="many">Déplacé de %1$d sur %2$d notes</item>
+</plurals>
     <string name="outline_moved_down">Déplacé vers le bas</string>
     <plurals name="outline_moved_down_n">
         <item quantity="one">Déplacé vers le bas %d note</item>
         <item quantity="other">Déplacé vers le bas de %d notes</item>
-    </plurals>
+        <item quantity="many">Déplacé vers le bas de %d notes</item>
+</plurals>
     <plurals name="outline_moved_down_partial">
         <item quantity="one">Déplacé vers le bas de %1$d sur %2$d note</item>
         <item quantity="other">Déplacé vers le bas de %1$d sur %2$d notes</item>
-    </plurals>
+        <item quantity="many">Déplacé vers le bas de %1$d sur %2$d notes</item>
+</plurals>
     <string name="outline_promoted">Promu</string>
     <plurals name="outline_promoted_n">
         <item quantity="one">%d note promue</item>
         <item quantity="other">%d notes promues</item>
-    </plurals>
+        <item quantity="many">%d notes promues</item>
+</plurals>
     <plurals name="outline_promoted_partial">
         <item quantity="one">%1$d promu sur %2$d note</item>
         <item quantity="other">%1$d promus sur %2$d notes</item>
-    </plurals>
+        <item quantity="many">%1$d promus sur %2$d notes</item>
+</plurals>
     <string name="outline_demoted">Rétrogradé</string>
     <plurals name="outline_demoted_n">
         <item quantity="one">Note %d rétrogradée</item>
         <item quantity="other">%d notes rétrogradées</item>
-    </plurals>
+        <item quantity="many">%d notes rétrogradées</item>
+</plurals>
     <plurals name="outline_demoted_partial">
         <item quantity="one">%1$d rétrogradé sur %2$d note</item>
         <item quantity="other">%1$d rétrogradé sur %2$d notes</item>
-    </plurals>
+        <item quantity="many">%1$d rétrogradé sur %2$d notes</item>
+</plurals>
     <string name="outline_note_deleted">Remarque supprimée</string>
     <plurals name="outline_deleted_n">
         <item quantity="one">%d note supprimée</item>
         <item quantity="other">%d notes supprimées</item>
-    </plurals>
+        <item quantity="many">%d notes supprimées</item>
+</plurals>
     <plurals name="outline_deleted_partial">
         <item quantity="one">%1$d supprimé sur %2$d note</item>
         <item quantity="other">%1$d notes supprimées sur %2$d</item>
-    </plurals>
+        <item quantity="many">%1$d notes supprimées sur %2$d</item>
+</plurals>
     <string name="outline_move_blocked">Je ne peux pas aller plus loin</string>
     <string name="outline_promote_blocked">Déjà du top niveau</string>
     <string name="outline_demote_blocked_one">Impossible de rétrograder : il n\'y a pas de cap au-dessus pour passer en dessous</string>
@@ -137,35 +150,43 @@
     <plurals name="outline_bulk_state">
         <item quantity="one">État → %1$s sur %2$d note</item>
         <item quantity="other">État → %1$s sur %2$d notes</item>
-    </plurals>
+        <item quantity="many">État → %1$s sur %2$d notes</item>
+</plurals>
     <plurals name="outline_bulk_state_refiled_to">
         <item quantity="one">%1$s. Reclassé %2$d vers %3$s</item>
         <item quantity="other">%1$s. Reclassé %2$d vers %3$s</item>
-    </plurals>
+        <item quantity="many">%1$s. Reclassé %2$d vers %3$s</item>
+</plurals>
     <plurals name="outline_bulk_state_refiled">
         <item quantity="one">%1$s. Reclassé %2$d</item>
         <item quantity="other">%1$s. Reclassé %2$d</item>
-    </plurals>
+        <item quantity="many">%1$s. Reclassé %2$d</item>
+</plurals>
     <plurals name="outline_bulk_priority">
         <item quantity="one">Priorité → %1$s sur %2$d note</item>
         <item quantity="other">Priorité → %1$s sur %2$d notes</item>
-    </plurals>
+        <item quantity="many">Priorité → %1$s sur %2$d notes</item>
+</plurals>
     <plurals name="outline_bulk_tags">
         <item quantity="one">Balises mises à jour le %d note</item>
         <item quantity="other">Balises mises à jour sur %d notes</item>
-    </plurals>
+        <item quantity="many">Balises mises à jour sur %d notes</item>
+</plurals>
     <plurals name="outline_bulk_dates">
         <item quantity="one">Dates fixées sur %d note</item>
         <item quantity="other">Dates définies sur %d notes</item>
-    </plurals>
+        <item quantity="many">Dates définies sur %d notes</item>
+</plurals>
     <plurals name="outline_bulk_note_added">
         <item quantity="one">Note ajoutée à %d note</item>
         <item quantity="other">Note ajoutée à %d notes</item>
-    </plurals>
+        <item quantity="many">Note ajoutée à %d notes</item>
+</plurals>
     <plurals name="outline_bulk_org_id">
         <item quantity="one">ID d\'organisation généré pour %d note</item>
         <item quantity="other">ID d\'organisation généré pour %d notes</item>
-    </plurals>
+        <item quantity="many">ID d\'organisation généré pour %d notes</item>
+</plurals>
     <string name="refile_dest_heading_missing">Impossible de trouver le cap de destination</string>
     <string name="refile_into_own_subtree">Impossible de reclasser dans son propre sous-arbre</string>
     <string name="refile_snack_refiled_to">Reclassé à %1$s</string>
@@ -173,20 +194,24 @@
     <plurals name="refile_snack_refiled_n_to">
         <item quantity="one">%1$d note retransmise à %2$s</item>
         <item quantity="other">%1$d notes reclassées dans %2$s</item>
-    </plurals>
+        <item quantity="many">%1$d notes reclassées dans %2$s</item>
+</plurals>
     <plurals name="refile_snack_archived_n_to">
         <item quantity="one">Note %1$d archivée à %2$s</item>
         <item quantity="other">%1$d notes archivées dans %2$s</item>
-    </plurals>
+        <item quantity="many">%1$d notes archivées dans %2$s</item>
+</plurals>
     <string name="refile_snack_refiled_under">Reclassé à %1$s › %2$s</string>
     <plurals name="refile_snack_refiled_n_under">
         <item quantity="one">%1$d note reclassée dans %2$s › %3$s</item>
         <item quantity="other">%1$d notes reclassées dans %2$s › %3$s</item>
-    </plurals>
+        <item quantity="many">%1$d notes reclassées dans %2$s › %3$s</item>
+</plurals>
     <plurals name="links_unlinked_count">
         <item quantity="one">%d non lié</item>
         <item quantity="other">%d non lié</item>
-    </plurals>
+        <item quantity="many">%d non lié</item>
+</plurals>
     <string name="links_references_to">Références à</string>
     <string name="links_tab_backlinks">Liens retour %1$d</string>
     <string name="links_tab_unlinked">%1$d non lié</string>

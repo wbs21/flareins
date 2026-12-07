@@ -29,12 +29,14 @@
     <plurals name="notebooks_delete_folder_body">
         <item quantity="one">Esto eliminará permanentemente %d libreta y no se puede deshacer. ¿Está seguro?</item>
         <item quantity="other">Esto eliminará permanentemente %d libretas y no se puede deshacer. ¿Está seguro?</item>
-    </plurals>
+        <item quantity="many">Esto eliminará permanentemente %d libretas y no se puede deshacer. ¿Está seguro?</item>
+</plurals>
     <string name="notebooks_delete_folder_attachments">Los archivos adjuntos de esta carpeta también se eliminan.</string>
     <plurals name="notebooks_delete_body">
         <item quantity="one">Esto eliminará permanentemente %d nota y no se puede deshacer. ¿Está seguro?</item>
         <item quantity="other">Esto eliminará permanentemente %d notas y no se puede deshacer. ¿Está seguro?</item>
-    </plurals>
+        <item quantity="many">Esto eliminará permanentemente %d notas y no se puede deshacer. ¿Está seguro?</item>
+</plurals>
     <string name="notebooks_delete_body_unindexed">Esto eliminará permanentemente este cuaderno y no se podrá deshacer. ¿Está seguro?</string>
     <string name="notebooks_sync_issue">Problema de sincronización</string>
     <string name="notebooks_sync_issue_detail">Problema de sincronización: %1$s</string>
@@ -48,12 +50,14 @@
     <plurals name="notebooks_synced_minutes_ago">
         <item quantity="one">Sincronizado hace %d minutos</item>
         <item quantity="other">Sincronizado hace %d minutos</item>
-    </plurals>
+        <item quantity="many">Sincronizado hace %d minutos</item>
+</plurals>
     <string name="notebooks_not_synced_yet">Aún no sincronizado</string>
     <plurals name="notebooks_conflict_files">
         <item quantity="one">%d archivo tiene un conflicto</item>
         <item quantity="other">%d archivos tienen conflictos</item>
-    </plurals>
+        <item quantity="many">%d archivos tienen conflictos</item>
+</plurals>
     <string name="notebooks_move_title">Mover %1$s</string>
     <string name="notebooks_move_currently_in">Actualmente en %1$s</string>
     <string name="notebooks_move_no_subfolders">No hay subcarpetas aquí</string>
@@ -67,17 +71,20 @@
     <plurals name="notebooks_deleted_attachments_failed">
         <item quantity="one">%1$s eliminado; %2$d carpeta de archivos adjuntos no se pudo eliminar</item>
         <item quantity="other">%1$s eliminado; No se pudieron eliminar %2$d carpetas adjuntas</item>
-    </plurals>
+        <item quantity="many">%1$s eliminado; No se pudieron eliminar %2$d carpetas adjuntas</item>
+</plurals>
     <plurals name="notebooks_folder_renamed_attachments_failed">
         <item quantity="one">Carpeta renombrada; %d carpeta de archivos adjuntos no se pudo mover</item>
         <item quantity="other">Carpeta renombrada; No se pudieron mover %d carpetas de archivos adjuntos</item>
-    </plurals>
+        <item quantity="many">Carpeta renombrada; No se pudieron mover %d carpetas de archivos adjuntos</item>
+</plurals>
     <string name="sync_conflict_channel">Conflictos de sincronización</string>
     <string name="sync_conflict_notification_title">Conflicto de sincronización</string>
     <plurals name="sync_conflict_notification_text">
         <item quantity="one">Se encontró %1$d conflicto de sincronización</item>
         <item quantity="other">Se encontraron %1$d conflictos de sincronización</item>
-    </plurals>
+        <item quantity="many">Se encontraron %1$d conflictos de sincronización</item>
+</plurals>
     <string name="sync_failed">Error de sincronización</string>
     <string name="conflict_none">No hay conflictos en este cuaderno</string>
     <string name="conflict_explanation">Este archivo cambió en dos dispositivos. Syncthing mantuvo la versión más reciente y guardó la otra como una copia en conflicto. Elige qué conservar.</string>

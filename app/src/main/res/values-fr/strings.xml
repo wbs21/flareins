@@ -14,7 +14,8 @@
     <plurals name="search_filters_active_count">
         <item quantity="one">%d filtre actif</item>
         <item quantity="other">%d filtres actifs</item>
-    </plurals>
+        <item quantity="many">%d filtres actifs</item>
+</plurals>
     <string name="search_filters_none_active">Rien n\'a encore été filtré. Tout se voit.</string>
     <string name="search_filters_reset">Réinitialiser</string>
     <string name="search_filters_tap_again_to_exclude">(appuyez à nouveau pour exclure)</string>
@@ -32,11 +33,13 @@
     <plurals name="search_filters_load_more">
         <item quantity="one">Charger %d plus</item>
         <item quantity="other">Charger %d plus</item>
-    </plurals>
+        <item quantity="many">Charger %d plus</item>
+</plurals>
     <plurals name="search_filters_show_results">
         <item quantity="one">Afficher %d résultat</item>
         <item quantity="other">Afficher %d résultats</item>
-    </plurals>
+        <item quantity="many">Afficher %d résultats</item>
+</plurals>
     <string name="search_filters_no_matches">Aucune correspondance</string>
     <string name="search_filters_custom_range">Gamme personnalisée</string>
     <string name="search_filters_range_format">%1$s – %2$s</string>
@@ -68,7 +71,8 @@
     <plurals name="outline_whole_file_too_large">
         <item quantity="one">Trop grand pour être ouvert en entier (%1$d ligne). Ouvrez plutôt un titre.</item>
         <item quantity="other">Trop grand pour être ouvert en entier (%1$d lignes). Ouvrez plutôt un titre.</item>
-    </plurals>
+        <item quantity="many">Trop grand pour être ouvert en entier (%1$d lignes). Ouvrez plutôt un titre.</item>
+</plurals>
     <string name="backup_export">Exporter</string>
     <string name="backup_import">Importer</string>
 </resources>

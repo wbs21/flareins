@@ -28,11 +28,13 @@
     <plurals name="attach_copying_files">
         <item quantity="one">Copie de %1$d fichier</item>
         <item quantity="other">Copie de %1$d fichiers</item>
-    </plurals>
+        <item quantity="many">Copie de %1$d fichiers</item>
+</plurals>
     <plurals name="attach_copying_photos">
         <item quantity="one">Copie de %1$d photo</item>
         <item quantity="other">Copie de %1$d photos</item>
-    </plurals>
+        <item quantity="many">Copie de %1$d photos</item>
+</plurals>
     <string name="attach_copy_index">%1$d sur %2$d</string>
     <string name="attach_copying_one">Copie de %1$s</string>
     <string name="attach_to">Attacher à</string>
@@ -57,39 +59,47 @@
     <plurals name="attach_files_attached">
         <item quantity="one">%1$d fichier joint à %2$s</item>
         <item quantity="other">%1$d fichiers joints à %2$s</item>
-    </plurals>
+        <item quantity="many">%1$d fichiers joints à %2$s</item>
+</plurals>
     <plurals name="attach_photos_attached">
         <item quantity="one">%1$d photo jointe à %2$s</item>
         <item quantity="other">%1$d photos jointes à %2$s</item>
-    </plurals>
+        <item quantity="many">%1$d photos jointes à %2$s</item>
+</plurals>
     <string name="attach_saved_as">Enregistré sous %1$s (nom déjà utilisé)</string>
     <string name="attach_owner_this_file">ce fichier</string>
     <string name="attach_no_handler">Aucune application ne peut ouvrir ce fichier</string>
     <plurals name="attach_follow_failed_undone">
         <item quantity="one">Annulé ; %1$d dossier de pièces jointes n\'a pas pu être déplacé</item>
         <item quantity="other">Annulé ; %1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
-    </plurals>
+        <item quantity="many">Annulé ; %1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
+</plurals>
     <plurals name="attach_follow_failed_archived">
         <item quantity="one">Archivé ; %1$d dossier de pièces jointes n\'a pas pu être déplacé</item>
         <item quantity="other">Archivé ; %1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
-    </plurals>
+        <item quantity="many">Archivé ; %1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
+</plurals>
     <plurals name="attach_follow_failed_refiled">
         <item quantity="one">Reclassé ; %1$d dossier de pièces jointes n\'a pas pu être déplacé</item>
         <item quantity="other">Reclassé ; %1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
-    </plurals>
+        <item quantity="many">Reclassé ; %1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
+</plurals>
     <plurals name="attach_move_failed">
         <item quantity="one">%1$d dossier de pièces jointes n\'a pas pu être déplacé</item>
         <item quantity="other">%1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
-    </plurals>
+        <item quantity="many">%1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
+</plurals>
     <string name="attach_notebook_moved">Déplacé %1$s vers %2$s</string>
     <plurals name="attach_notebook_moved_with">
         <item quantity="one">Déplacement du dossier de pièces jointes %2$s et %1$d vers %3$s</item>
         <item quantity="other">Déplacement des dossiers de pièces jointes %2$s et %1$d vers %3$s</item>
-    </plurals>
+        <item quantity="many">Déplacement des dossiers de pièces jointes %2$s et %1$d vers %3$s</item>
+</plurals>
     <plurals name="attach_notebook_moved_failed">
         <item quantity="one">Déplacé %2$s ; %1$d dossier de pièces jointes n\'a pas pu être déplacé</item>
         <item quantity="other">Déplacé %2$s ; %1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
-    </plurals>
+        <item quantity="many">Déplacé %2$s ; %1$d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
+</plurals>
     <string name="attach_size_bytes">%1$d B</string>
     <string name="attach_size_kb">%1$d Ko</string>
     <string name="attach_size_mb">%1$.1f Mo</string>
@@ -104,7 +114,8 @@
     <plurals name="attach_move_choice_move_shared">
         <item quantity="one">Le dossier %1$d partagé avec les notes dans %2$s est copié à la place.</item>
         <item quantity="other">%1$d dossiers partagés avec les notes dans %2$s sont copiés à la place.</item>
-    </plurals>
+        <item quantity="many">%1$d dossiers partagés avec les notes dans %2$s sont copiés à la place.</item>
+</plurals>
     <string name="attach_move_choice_only">Déplacer le bloc-notes uniquement</string>
     <string name="attach_move_choice_only_body">Les pièces jointes restent dans %1$s. Les liens dans %2$s apparaîtront comme manquants.</string>
     <string name="attach_move_not_moved">Pas bougé de toute façon :</string>
@@ -115,7 +126,8 @@
     <plurals name="attach_delete_notes_title">
         <item quantity="one">Supprimer %1$d note ?</item>
         <item quantity="other">Supprimer %1$d notes ?</item>
-    </plurals>
+        <item quantity="many">Supprimer %1$d notes ?</item>
+</plurals>
     <string name="attach_delete_note_title">Supprimer « %1$s » ?</string>
     <string name="attach_delete_note_and_attachments">Supprimer la note et les pièces jointes</string>
     <string name="attach_delete_notes_and_attachments">Supprimer des notes et des pièces jointes</string>
@@ -123,7 +135,8 @@
     <plurals name="attach_delete_detail_shared">
         <item quantity="one">%1$s. Le dossier %2$d partagé avec d\'autres notes est conservé.</item>
         <item quantity="other">%1$s. %2$d dossiers partagés avec d\'autres notes sont conservés.</item>
-    </plurals>
+        <item quantity="many">%1$s. %2$d dossiers partagés avec d\'autres notes sont conservés.</item>
+</plurals>
     <string name="attach_dir_notice_moving">Déménager…</string>
     <string name="attach_image_not_found">Image introuvable : %1$s</string>
     <string name="attach_image_cant_display_named">Impossible d\'afficher l\'image : %1$s</string>

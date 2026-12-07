@@ -44,8 +44,8 @@ fun FlareInsTopBar(
     onBack: () -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
-    enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val c = MaterialTheme.grove
     GroveTopBar(
