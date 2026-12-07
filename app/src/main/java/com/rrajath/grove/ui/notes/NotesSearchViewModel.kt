@@ -35,6 +35,7 @@ data class NotesSearchState(
     val selectedTags: Set<String> = emptySet(),
     val tagCatalog: List<String> = emptyList(),
     val tagCounts: Map<String, Int> = emptyMap(),
+    val hasMore: Boolean = false,
 )
 
 /** Tags ordered the way the filter panel should offer them: most used first. */
@@ -57,6 +58,7 @@ class NotesSearchViewModel(
     private val engine: Engine,
     private val dispatchers: AppDispatchers,
     initialQuery: String = "",
+    private val pageSize: Int = 60,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(NotesSearchState(query = initialQuery))
@@ -66,6 +68,7 @@ class NotesSearchViewModel(
     private var refreshJob: Job? = null
     private var cache: SearchCache? = null
     private var initialFocusPending = true
+    private var allResults: List<NoteSearchResult> = emptyList()
 
     init {
         refresh()
@@ -135,13 +138,28 @@ class NotesSearchViewModel(
             _state.update { it.copy(loading = false, searched = true) }
             return
         }
+        allResults = loaded.results
         _state.update {
             it.copy(
-                results = loaded.results,
+                results = loaded.results.take(pageSize),
                 loading = false,
                 searched = true,
                 tagCatalog = loaded.tags,
                 tagCounts = loaded.counts,
+                hasMore = loaded.results.size > pageSize,
+            )
+        }
+    }
+
+    /** Reveal the next page of already-computed matches. */
+    fun showMore() {
+        val state = _state.value
+        if (!state.hasMore) return
+        val nextCount = (state.results.size + pageSize).coerceAtMost(allResults.size)
+        _state.update {
+            it.copy(
+                results = allResults.take(nextCount),
+                hasMore = nextCount < allResults.size,
             )
         }
     }
@@ -245,7 +263,7 @@ class NotesSearchViewModel(
         }
 
         return SearchLoad(
-            results = merged.values.take(60),
+            results = merged.values.toList(),
             tags = cache.tags,
             counts = cache.counts,
         )

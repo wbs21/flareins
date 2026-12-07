@@ -72,4 +72,24 @@ class NotesSearchViewModelTest {
         advanceUntilIdle()
         assertEquals(listOf("Alpha.md"), viewModel.state.value.results.map { it.path })
     }
+
+
+    @Test
+    fun `search results can reveal more than one page`() = runTest {
+        engine.createNote("Alpha.md", "# Alpha\n")
+        engine.createNote("Beta.md", "# Beta\n")
+
+        val viewModel = NotesSearchViewModel(
+            engine,
+            mainDispatcherRule.appDispatchers,
+            pageSize = 1,
+        )
+        advanceUntilIdle()
+        assertEquals(1, viewModel.state.value.results.size)
+        assertEquals(true, viewModel.state.value.hasMore)
+
+        viewModel.showMore()
+        assertEquals(2, viewModel.state.value.results.size)
+        assertEquals(false, viewModel.state.value.hasMore)
+    }
 }

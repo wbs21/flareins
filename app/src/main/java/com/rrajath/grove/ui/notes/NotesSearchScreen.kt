@@ -90,6 +90,7 @@ fun NotesSearchScreen(
     val selectedTags = state.selectedTags
     val tagCatalog = state.tagCatalog
     val tagCounts = state.tagCounts
+    val hasMore = state.hasMore
 
     LaunchedEffect(Unit) {
         // First entry starts ready to type; returning from a result keeps the
@@ -291,6 +292,23 @@ fun NotesSearchScreen(
                                 }
                             }
                             Box(Modifier.fillMaxWidth().padding(start = 16.dp).size(1.dp).background(c.line))
+                        }
+                        if (hasMore) {
+                            item(key = "notes-search-load-more") {
+                                LaunchedEffect(results.size) {
+                                    viewModel.showMore()
+                                }
+                                Box(
+                                    Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    CircularProgressIndicator(
+                                        color = c.accent,
+                                        strokeWidth = 2.dp,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
