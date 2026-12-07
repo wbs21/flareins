@@ -235,4 +235,14 @@ class NotesFilesTest {
         assertTrue(engine.vault.exists("attachments/shared.png"))
         assertTrue(engine.vault.exists("attachments/markdown.png"))
     }
+
+    @Test
+    fun `wiki target keys ignore alias heading block and extension`() {
+        assertEquals("note", wikiTargetKey("Note"))
+        assertEquals("note", wikiTargetKey("Note.md"))
+        assertEquals("note", wikiTargetKey("Note#Heading"))
+        assertEquals("note", wikiTargetKey("Note|Alias"))
+        assertEquals("note", wikiTargetKey("Note^block"))
+        assertEquals("folder/note", wikiTargetKey("./Folder/Note.md"))
+    }
 }

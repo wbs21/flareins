@@ -68,6 +68,7 @@ fun MarkdownBody(
     markdown: String,
     modifier: Modifier = Modifier,
     onWikiClick: (String) -> Unit = {},
+    danglingLinks: Set<String> = emptySet(),
     imageLoader: suspend (String) -> ByteArray? = { null },
     onHeadingLayout: ((title: String, level: Int, offset: Float) -> Unit)? = null,
 ) {
@@ -112,7 +113,12 @@ fun MarkdownBody(
                             i++
                         }
                     }
-                    Callout(label, (listOf(first) + rest).filter { it.isNotBlank() }.joinToString("\n"), onWikiClick)
+                    Callout(
+                        label,
+                        (listOf(first) + rest).filter { it.isNotBlank() }.joinToString("\n"),
+                        onWikiClick,
+                        danglingLinks,
+                    )
                 }
 
                 trimmed.startsWith("![[") && trimmed.endsWith("]]") -> {
@@ -149,6 +155,7 @@ fun MarkdownBody(
                                 color = c.ink,
                             ),
                             onWikiClick = onWikiClick,
+                            danglingLinks = danglingLinks,
                             modifier = Modifier.padding(top = if (level == 1) 2.dp else 10.dp, bottom = 4.dp),
                         )
                     }
@@ -158,12 +165,17 @@ fun MarkdownBody(
                 TASK_LINE.matches(trimmed) -> {
                     val match = TASK_LINE.matchEntire(trimmed)!!
                     val done = match.groupValues[1].equals("x", ignoreCase = true)
-                    TaskLine(done = done, text = match.groupValues[2], onWikiClick = onWikiClick)
+                    TaskLine(
+                        done = done,
+                        text = match.groupValues[2],
+                        onWikiClick = onWikiClick,
+                        danglingLinks = danglingLinks,
+                    )
                     i++
                 }
 
                 trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("+ ") -> {
-                    BulletLine(trimmed.drop(2), onWikiClick)
+                    BulletLine(trimmed.drop(2), onWikiClick, danglingLinks)
                     i++
                 }
 
@@ -193,6 +205,7 @@ fun MarkdownBody(
                             color = c.ink,
                         ),
                         onWikiClick = onWikiClick,
+                        danglingLinks = danglingLinks,
                         modifier = Modifier.padding(bottom = 2.dp),
                     )
                 }
@@ -238,7 +251,11 @@ private fun isBlockStart(trimmed: String): Boolean =
         trimmed == "***"
 
 @Composable
-private fun BulletLine(text: String, onWikiClick: (String) -> Unit) {
+private fun BulletLine(
+    text: String,
+    onWikiClick: (String) -> Unit,
+    danglingLinks: Set<String> = emptySet(),
+) {
     val c = MaterialTheme.grove
     Row(Modifier.fillMaxWidth().padding(start = 2.dp, top = 2.dp, bottom = 2.dp)) {
         Text("•", fontFamily = PlexSans, fontSize = 14.sp, color = c.green, modifier = Modifier.width(16.dp))
@@ -252,12 +269,18 @@ private fun BulletLine(text: String, onWikiClick: (String) -> Unit) {
                 color = c.ink,
             ),
             onWikiClick = onWikiClick,
+            danglingLinks = danglingLinks,
         )
     }
 }
 
 @Composable
-private fun TaskLine(done: Boolean, text: String, onWikiClick: (String) -> Unit) {
+private fun TaskLine(
+    done: Boolean,
+    text: String,
+    onWikiClick: (String) -> Unit,
+    danglingLinks: Set<String> = emptySet(),
+) {
     val c = MaterialTheme.grove
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -282,6 +305,7 @@ private fun TaskLine(done: Boolean, text: String, onWikiClick: (String) -> Unit)
                 textDecoration = if (done) TextDecoration.LineThrough else null,
             ),
             onWikiClick = onWikiClick,
+            danglingLinks = danglingLinks,
         )
     }
 }
@@ -302,7 +326,12 @@ private fun CodeBlock(code: String) {
 }
 
 @Composable
-private fun Callout(label: String, text: String, onWikiClick: (String) -> Unit) {
+private fun Callout(
+    label: String,
+    text: String,
+    onWikiClick: (String) -> Unit,
+    danglingLinks: Set<String> = emptySet(),
+) {
     val c = MaterialTheme.grove
     Row(
         Modifier
@@ -324,6 +353,7 @@ private fun Callout(label: String, text: String, onWikiClick: (String) -> Unit) 
                     color = c.ink,
                 ),
                 onWikiClick = onWikiClick,
+                danglingLinks = danglingLinks,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
@@ -340,9 +370,10 @@ private fun InlineText(
     c: GroveColors,
     style: TextStyle,
     onWikiClick: (String) -> Unit,
+    danglingLinks: Set<String> = emptySet(),
     modifier: Modifier = Modifier,
 ) {
-    val annotated = remember(text, c) { inline(text, c) }
+    val annotated = remember(text, c, danglingLinks) { inline(text, c, danglingLinks) }
     ClickableText(
         text = annotated,
         modifier = modifier,
@@ -355,7 +386,11 @@ private fun InlineText(
     )
 }
 
-private fun inline(text: String, c: GroveColors): AnnotatedString = buildAnnotatedString {
+private fun inline(
+    text: String,
+    c: GroveColors,
+    danglingLinks: Set<String> = emptySet(),
+): AnnotatedString = buildAnnotatedString {
     var i = 0
     while (i < text.length) {
         when {
@@ -406,8 +441,12 @@ private fun inline(text: String, c: GroveColors): AnnotatedString = buildAnnotat
                 if (end > i) {
                     val target = text.substring(i + 2, end).substringBefore('|')
                     val start = length
+                    val dangling = wikiTargetKey(target) in danglingLinks
                     withStyle(
-                        SpanStyle(color = c.blue, textDecoration = TextDecoration.Underline),
+                        SpanStyle(
+                            color = if (dangling) c.ink3 else c.blue,
+                            textDecoration = TextDecoration.Underline,
+                        ),
                     ) { append(target) }
                     addStringAnnotation(WIKI_TAG, target, start, length)
                     i = end + 2

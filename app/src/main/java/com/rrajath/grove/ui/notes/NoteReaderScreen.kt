@@ -82,6 +82,7 @@ fun NoteReaderScreen(
     var deleteAttachments by remember(path) { mutableStateOf(false) }
     var attachmentCount by remember(path) { mutableStateOf(0) }
     var backlinkCount by remember(path) { mutableStateOf(0) }
+    var danglingLinks by remember(path) { mutableStateOf<Set<String>>(emptySet()) }
     var tocOpen by remember(path) { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val headingAnchors = remember(path) { mutableStateListOf<HeadingAnchor>() }
@@ -92,12 +93,20 @@ fun NoteReaderScreen(
         }
         text = loaded
         if (loaded != null) {
-            val counts = withContext(Dispatchers.IO) {
-                runCatching { engine.outboundLinks(path).size to engine.backlinks(path).size }
-                    .getOrDefault(0 to 0)
+            val loaded: Pair<Pair<Int, Int>, Set<String>> = withContext(Dispatchers.IO) {
+                runCatching {
+                    val outbound = engine.outboundLinks(path)
+                    (outbound.size to engine.backlinks(path).size) to
+                        outbound.filter { it.dangling }
+                            .map { wikiTargetKey(it.targetPage) }
+                            .toSet()
+                }.getOrElse { Pair(0 to 0, emptySet<String>()) }
             }
+            val counts = loaded.first
+            val dangling = loaded.second
             outLinks = counts.first
             backLinks = counts.second
+            danglingLinks = dangling
             backlinkItems = withContext(Dispatchers.IO) {
                 runCatching { engine.backlinkContexts(path) }.getOrDefault(emptyList())
             }
@@ -230,6 +239,7 @@ fun NoteReaderScreen(
                                 }
                             }
                         },
+                        danglingLinks = danglingLinks,
                         imageLoader = { target ->
                             withContext(Dispatchers.IO) {
                                 val resolved = runCatching {

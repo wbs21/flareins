@@ -30,6 +30,21 @@ fun createNote(engine: Engine, now: LocalDateTime = LocalDateTime.now()): String
 }
 
 /**
+ * Canonical key for comparing a raw `[[target]]` with an indexed ref target.
+ * Strips alias/heading/block suffixes, the Markdown extension and case, so
+ * `[[Note#H]]`, `[[Note|alias]]` and `Note.md` all compare equal.
+ */
+internal fun wikiTargetKey(raw: String): String =
+    raw.trim()
+        .substringBefore('|')
+        .substringBefore('#')
+        .substringBefore('^')
+        .trim()
+        .removePrefix("./")
+        .removeSuffix(".md")
+        .lowercase()
+
+/**
  * Resolves an Obsidian wiki target (`[[Name]]`, `[[folder/Name]]`,
  * `[[Name#heading]]`, `[[Name|alias]]`) to a vault-relative note path. Exact
  * paths win, then the same folder, then the file name, then the H1/frontmatter
