@@ -8,6 +8,10 @@ import java.io.StringWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Pairing diagnostics that survive logcat being unavailable (some OEM builds
@@ -19,11 +23,13 @@ object LanLog {
     private val timeFormat = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
 
     @Volatile private var logFile: File? = null
+    private val writeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val writeLock = Any()
 
     fun init(context: Context) {
         if (logFile != null) return
-        val dir = File(context.filesDir, "flareins").apply { runCatching { mkdirs() } }
-        logFile = File(dir, "pairing.log")
+        // No disk access here: the first write creates the directory on IO.
+        logFile = File(File(context.filesDir, "flareins"), "pairing.log")
     }
 
     fun i(tag: String, message: String) = write("I", tag, message, null)
@@ -41,27 +47,32 @@ object LanLog {
             else -> Log.i(tag, message)
         }
         val file = logFile ?: return
-        val line = buildString {
-            append(timeFormat.format(Date()))
-            append(' ')
-            append(level)
-            append('/')
-            append(tag)
-            append(' ')
-            append(message)
-            if (error != null) {
-                append('\n')
-                append(error.stackTraceToString())
+        writeScope.launch {
+            synchronized(writeLock) {
+                val line = buildString {
+                    append(timeFormat.format(Date()))
+                    append(' ')
+                    append(level)
+                    append('/')
+                    append(tag)
+                    append(' ')
+                    append(message)
+                    if (error != null) {
+                        append('\n')
+                        append(error.stackTraceToString())
+                    }
+                    append('\n')
+                }
+                runCatching {
+                    file.parentFile?.mkdirs()
+                    if (file.length() > MAX_BYTES) {
+                        val old = File(file.parentFile, "pairing.log.1")
+                        old.delete()
+                        file.renameTo(old)
+                    }
+                    file.appendText(line)
+                }
             }
-            append('\n')
-        }
-        runCatching {
-            if (file.length() > MAX_BYTES) {
-                val old = File(file.parentFile, "pairing.log.1")
-                old.delete()
-                file.renameTo(old)
-            }
-            file.appendText(line)
         }
     }
 
