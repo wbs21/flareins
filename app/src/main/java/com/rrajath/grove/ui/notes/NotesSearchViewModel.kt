@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.flareins.engine.Engine
 import com.flareins.engine.NoteQuery
 import com.flareins.engine.NoteSort
+import com.flareins.engine.NoteSummary
 import com.rrajath.grove.AppDispatchers
 import com.rrajath.grove.ui.factory
 import kotlinx.coroutines.Job
@@ -63,6 +64,7 @@ class NotesSearchViewModel(
 
     private var searchJob: Job? = null
     private var refreshJob: Job? = null
+    private var cache: SearchCache? = null
     private var initialFocusPending = true
 
     init {
@@ -104,6 +106,7 @@ class NotesSearchViewModel(
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch {
             withContext(dispatchers.io) { runCatching { engine.reconcile() } }
+            loadCache()?.let { cache = it }
             scheduleSearch(debounce = false)
         }
     }
@@ -119,8 +122,14 @@ class NotesSearchViewModel(
     private suspend fun runSearch() {
         val snapshot = _state.value
         _state.update { it.copy(loading = true) }
+        val snapshotCache = cache ?: loadCache()
+        if (snapshotCache == null) {
+            _state.update { it.copy(loading = false, searched = true) }
+            return
+        }
+        cache = snapshotCache
         val loaded = withContext(dispatchers.io) {
-            runCatching { search(snapshot.query, snapshot.selectedTags) }.getOrNull()
+            runCatching { search(snapshot.query, snapshot.selectedTags, snapshotCache) }.getOrNull()
         }
         if (loaded == null) {
             _state.update { it.copy(loading = false, searched = true) }
@@ -137,9 +146,24 @@ class NotesSearchViewModel(
         }
     }
 
-    private fun search(query: String, selectedTags: Set<String>): SearchLoad {
+    private suspend fun loadCache(): SearchCache? = withContext(dispatchers.io) {
+        runCatching {
+            val notes = engine.queryNotes(NoteQuery(limit = 500, sort = NoteSort.UPDATED))
+            SearchCache(
+                notes = notes,
+                tags = engine.allTags(),
+                counts = notes.flatMap { it.tags }.groupingBy { it }.eachCount(),
+            )
+        }.getOrNull()
+    }
+
+    private fun search(
+        query: String,
+        selectedTags: Set<String>,
+        cache: SearchCache,
+    ): SearchLoad {
         val text = query.trim()
-        val notes = engine.queryNotes(NoteQuery(limit = 500, sort = NoteSort.UPDATED))
+        val notes = cache.notes
         val byPath = notes.associateBy { it.path }
         val allowed = notes.filter { note -> noteMatchesAllSelectedTags(note.tags, selectedTags) }
         val allowedPaths = allowed.mapTo(HashSet()) { it.path }
@@ -208,10 +232,16 @@ class NotesSearchViewModel(
 
         return SearchLoad(
             results = merged.values.take(60),
-            tags = engine.allTags(),
-            counts = notes.flatMap { it.tags }.groupingBy { it }.eachCount(),
+            tags = cache.tags,
+            counts = cache.counts,
         )
     }
+
+    private data class SearchCache(
+        val notes: List<NoteSummary>,
+        val tags: List<String>,
+        val counts: Map<String, Int>,
+    )
 
     private data class SearchLoad(
         val results: List<NoteSearchResult>,
