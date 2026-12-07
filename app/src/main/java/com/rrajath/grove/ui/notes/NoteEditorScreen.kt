@@ -75,7 +75,6 @@ import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.backArrowGlyph
-import java.io.ByteArrayInputStream
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
@@ -158,11 +157,12 @@ fun NoteEditorScreen(
                         }
                         ?: "image"
                     val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "-")
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    val input = context.contentResolver.openInputStream(uri)
                         ?: error("Cannot read image")
                     val assetPath = "attachments/${System.currentTimeMillis()}-$safe"
+                    // importAsset closes the stream; don't buffer the whole photo in RAM.
                     engine.importAsset(
-                        input = ByteArrayInputStream(bytes),
+                        input = input,
                         path = assetPath,
                         name = safe,
                         mime = context.contentResolver.getType(uri),
