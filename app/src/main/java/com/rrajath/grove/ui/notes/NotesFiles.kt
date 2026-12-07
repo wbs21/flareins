@@ -94,7 +94,9 @@ fun renameNote(engine: Engine, oldPath: String, newTitle: String): String {
     var newPath = if (dir.isEmpty()) "$base.md" else "$dir/$base.md"
     // A case-only rename is the same file on a case-insensitive store: exists()
     // would report the target present, so don't add a -2 suffix.
-    val caseOnly = newPath != oldPath && newPath.equals(oldPath, ignoreCase = true)
+    val caseOnly = newPath != oldPath &&
+        newPath.equals(oldPath, ignoreCase = true) &&
+        engine.vault.listMarkdownFiles().none { it == newPath }
     if (!caseOnly) {
         var suffix = 2
         while (newPath != oldPath && engine.vault.exists(newPath)) {
