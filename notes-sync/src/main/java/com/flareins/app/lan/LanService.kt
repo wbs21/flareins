@@ -682,6 +682,8 @@ class LanService(
                             kind = "bulk-delete-guard",
                             localHash = entry?.hash,
                             remoteHash = theirs.hash,
+                            localMtime = entry?.mtime,
+                            remoteMtime = theirs.updatedAt,
                             createdAt = now,
                             localVc = mine?.vc,
                             remoteVc = theirs.vc,
@@ -771,6 +773,8 @@ class LanService(
                                 kind = decision.type.raw,
                                 localHash = mine?.hash,
                                 remoteHash = theirs?.hash,
+                                localMtime = mine?.updatedAt,
+                                remoteMtime = theirs?.updatedAt,
                                 createdAt = now,
                                 localVc = mine?.vc,
                                 remoteVc = theirs?.vc,
@@ -1194,6 +1198,7 @@ class LanService(
             kind = "both-modified",
             localHash = entry.hash,
             remoteHash = response.hash,
+            localMtime = entry.mtime,
             createdAt = System.currentTimeMillis(),
         )
         state.addConflict(conflict)
@@ -1228,6 +1233,8 @@ class LanService(
                         kind = "pull-overwrite",
                         localHash = files.sha256Hex(engine.vault.readBytes(entry.path)),
                         remoteHash = entry.hash,
+                        localMtime = engine.vault.signature(entry.path)?.mtimeMs,
+                        remoteMtime = entry.mtime,
                         createdAt = System.currentTimeMillis(),
                     ),
                 )

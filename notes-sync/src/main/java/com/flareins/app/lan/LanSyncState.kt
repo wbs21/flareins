@@ -17,6 +17,9 @@ data class SyncConflictRecord(
     val kind: String,
     val localHash: String?,
     val remoteHash: String?,
+    /** Last-modified time of each side at capture, epoch millis. */
+    val localMtime: Long? = null,
+    val remoteMtime: Long? = null,
     val createdAt: Long,
     /** Causal metadata for deterministic conflict resolution; optional for legacy records. */
     val localVc: VectorClock? = null,
@@ -153,6 +156,8 @@ class LanSyncState(context: Context) {
                     kind = item.getString("kind"),
                     localHash = item.optString("localHash").takeIf { it.isNotEmpty() },
                     remoteHash = item.optString("remoteHash").takeIf { it.isNotEmpty() },
+                    localMtime = item.optLong("localMtime", 0L).takeIf { it > 0L },
+                    remoteMtime = item.optLong("remoteMtime", 0L).takeIf { it > 0L },
                     createdAt = item.optLong("createdAt"),
                     localVc = item.optJSONObject("localVc")?.let { VectorClock.from(it) },
                     remoteVc = item.optJSONObject("remoteVc")?.let { VectorClock.from(it) },
@@ -216,6 +221,8 @@ class LanSyncState(context: Context) {
                 put("kind", conflict.kind)
                 conflict.localHash?.let { put("localHash", it) }
                 conflict.remoteHash?.let { put("remoteHash", it) }
+                conflict.localMtime?.let { put("localMtime", it) }
+                conflict.remoteMtime?.let { put("remoteMtime", it) }
                 put("createdAt", conflict.createdAt)
                 conflict.localVc?.let { put("localVc", it.toJson()) }
                 conflict.remoteVc?.let { put("remoteVc", it.toJson()) }

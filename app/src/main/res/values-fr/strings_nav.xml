@@ -42,6 +42,12 @@
     <string name="note_sync_attachments">Synchroniser les pièces jointes</string>
     <string name="note_sync_history">Synchroniser l\'historique de récupération</string>
     <string name="note_sync_conflict_summary">%1$d conflits · %2$d modifiés · %3$d supprimés</string>
+    <string name="note_sync_conflict_view">Afficher</string>
+    <string name="note_sync_conflict_view_title">Versions en conflit</string>
+    <string name="note_sync_conflict_local">Cet appareil</string>
+    <string name="note_sync_conflict_remote">Ordinateur</string>
+    <string name="note_sync_conflict_deleted">(supprimé)</string>
+    <string name="note_sync_conflict_unavailable">(version indisponible)</string>
     <string name="note_sync_conflicts">Conflits</string>
     <string name="note_sync_no_conflicts">Aucun conflit non résolu</string>
     <string name="note_sync_keep_all_local">Tout garder en local</string>

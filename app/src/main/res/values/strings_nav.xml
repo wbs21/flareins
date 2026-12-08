@@ -44,6 +44,12 @@
     <string name="note_sync_attachments">Sync attachments</string>
     <string name="note_sync_history">Sync recovery history</string>
     <string name="note_sync_conflict_summary">%1$d conflicts · %2$d modified · %3$d deleted</string>
+    <string name="note_sync_conflict_view">View</string>
+    <string name="note_sync_conflict_view_title">Conflict versions</string>
+    <string name="note_sync_conflict_local">This device</string>
+    <string name="note_sync_conflict_remote">Computer</string>
+    <string name="note_sync_conflict_deleted">(deleted)</string>
+    <string name="note_sync_conflict_unavailable">(version unavailable)</string>
     <string name="note_sync_conflicts">Conflicts</string>
     <string name="note_sync_no_conflicts">No unresolved conflicts</string>
     <string name="note_sync_keep_all_local">Keep all local</string>

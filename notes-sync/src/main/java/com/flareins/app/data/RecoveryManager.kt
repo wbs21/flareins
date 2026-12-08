@@ -230,6 +230,64 @@ class RecoveryManager(
             RecoveryRestoreResult(restored, failedPaths.size, failedPaths.take(20))
         }
 
+    data class ConflictSides(
+        val local: String?,
+        val remote: String?,
+        val localDeleted: Boolean,
+        val remoteDeleted: Boolean,
+        val localModifiedAt: Long?,
+        val remoteModifiedAt: Long?,
+    )
+
+    /**
+     * The two versions a pending conflict would resolve to, for preview. Uses
+     * the live file when it still matches one side and the stored copy otherwise.
+     */
+    suspend fun conflictSides(record: SyncConflictRecord): ConflictSides =
+        withContext(Dispatchers.IO) {
+            val live = if (engine.vault.exists(record.path)) {
+                runCatching { engine.vault.read(record.path) }.getOrNull()
+            } else {
+                null
+            }
+            val liveHash = live?.let { sha256(it.toByteArray()) }
+            val liveModifiedAt = runCatching {
+                engine.vault.signature(record.path)?.mtimeMs
+            }.getOrNull()
+            val localCopy = record.conflictPath?.let { ConflictCopyStore.read(engine, it) }
+            val remoteCopy = record.remoteConflictPath?.let { ConflictCopyStore.read(engine, it) }
+            val localLive = live != null && liveHash == record.localHash
+            val remoteLive = live != null && liveHash == record.remoteHash
+            val local = when {
+                record.localState == FileState.DELETED -> null
+                localLive -> live
+                else -> localCopy?.text
+            }
+            val remote = when {
+                record.remoteState == FileState.DELETED -> null
+                remoteLive -> live
+                else -> remoteCopy?.text
+            }
+            ConflictSides(
+                local = local,
+                remote = remote,
+                localDeleted = record.localState == FileState.DELETED,
+                remoteDeleted = record.remoteState == FileState.DELETED,
+                localModifiedAt = when {
+                    record.localState == FileState.DELETED -> null
+                    record.localMtime != null -> record.localMtime
+                    localLive -> liveModifiedAt
+                    else -> localCopy?.createdAt
+                },
+                remoteModifiedAt = when {
+                    record.remoteState == FileState.DELETED -> null
+                    record.remoteMtime != null -> record.remoteMtime
+                    remoteLive -> liveModifiedAt
+                    else -> remoteCopy?.createdAt
+                },
+            )
+        }
+
     /**
      * Resolves a conflict with an explicit user choice. Legacy records without
      * version vectors fall back to copying the recovery copy over the live file.

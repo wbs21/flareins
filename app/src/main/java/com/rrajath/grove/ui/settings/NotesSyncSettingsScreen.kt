@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,6 +50,8 @@ import com.flareins.app.lan.LanDiscovery
 import com.flareins.app.lan.LanError
 import com.flareins.app.lan.LanService
 import com.flareins.app.lan.SyncConflictRecord
+import java.text.DateFormat
+import java.util.Date
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.rrajath.grove.R
@@ -94,6 +97,8 @@ fun NotesSyncSettingsScreen(
     var attachments by remember { mutableStateOf(settings.syncAttachmentsEnabled) }
     var history by remember { mutableStateOf(settings.historySyncEnabled) }
     var batchChoice by remember { mutableStateOf<ConflictChoice?>(null) }
+    var previewRecord by remember { mutableStateOf<SyncConflictRecord?>(null) }
+    var previewSides by remember { mutableStateOf<RecoveryManager.ConflictSides?>(null) }
     val scanPrompt = stringResource(R.string.note_sync_scan_prompt)
     val scanOptions = remember(scanPrompt) {
         ScanOptions().apply {
@@ -413,6 +418,7 @@ fun NotesSyncSettingsScreen(
                         if (index > 0) RowDivider()
                         ConflictRow(
                             record = record,
+                            onPreview = { previewRecord = record },
                             onResolve = { choice ->
                                 run {
                                     val result = conflicts.resolveConflict(record, choice)
@@ -437,6 +443,11 @@ fun NotesSyncSettingsScreen(
             }
             Box(Modifier.size(1.dp).padding(bottom = 24.dp))
         }
+    }
+
+    LaunchedEffect(previewRecord) {
+        previewSides = null
+        previewRecord?.let { record -> previewSides = conflicts.conflictSides(record) }
     }
 
     batchChoice?.let { choice ->
@@ -496,20 +507,101 @@ fun NotesSyncSettingsScreen(
             },
         )
     }
+
+    previewRecord?.let { record ->
+        val sides = previewSides
+        @Composable
+        fun sideText(text: String?, deleted: Boolean): String = when {
+            deleted -> stringResource(R.string.note_sync_conflict_deleted)
+            text != null -> text
+            else -> stringResource(R.string.note_sync_conflict_unavailable)
+        }
+        AlertDialog(
+            onDismissRequest = { previewRecord = null },
+            title = { Text(stringResource(R.string.note_sync_conflict_view_title)) },
+            text = {
+                Column(
+                    Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                ) {
+                    Text(
+                        record.path,
+                        fontFamily = PlexMono,
+                        fontSize = 11.5.sp,
+                        color = c.ink,
+                    )
+                    SectionLabel(stringResource(R.string.note_sync_conflict_local))
+                    sides?.localModifiedAt?.let { modifiedAt ->
+                        Text(
+                            formatConflictTime(modifiedAt),
+                            fontFamily = PlexMono,
+                            fontSize = 10.5.sp,
+                            color = c.ink3,
+                        )
+                    }
+                    Text(
+                        if (sides == null) stringResource(R.string.note_sync_conflict_unavailable)
+                        else sideText(sides.local, sides.localDeleted),
+                        fontFamily = PlexMono,
+                        fontSize = 11.5.sp,
+                        color = c.ink2,
+                    )
+                    SectionLabel(stringResource(R.string.note_sync_conflict_remote))
+                    sides?.remoteModifiedAt?.let { modifiedAt ->
+                        Text(
+                            formatConflictTime(modifiedAt),
+                            fontFamily = PlexMono,
+                            fontSize = 10.5.sp,
+                            color = c.ink3,
+                        )
+                    }
+                    Text(
+                        if (sides == null) stringResource(R.string.note_sync_conflict_unavailable)
+                        else sideText(sides.remote, sides.remoteDeleted),
+                        fontFamily = PlexMono,
+                        fontSize = 11.5.sp,
+                        color = c.ink2,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { previewRecord = null }) {
+                    Text(stringResource(R.string.action_close))
+                }
+            },
+        )
+    }
 }
 
+private fun formatConflictTime(modifiedAt: Long): String =
+    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+        .format(Date(modifiedAt))
+
 @Composable
-private fun ConflictRow(record: SyncConflictRecord, onResolve: (ConflictChoice) -> Unit) {
+private fun ConflictRow(
+    record: SyncConflictRecord,
+    onPreview: () -> Unit,
+    onResolve: (ConflictChoice) -> Unit,
+) {
     val c = MaterialTheme.grove
     Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 10.dp)) {
-        Text(
-            record.path,
-            fontFamily = PlexMono,
-            fontSize = 11.5.sp,
-            color = c.ink,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                record.path,
+                fontFamily = PlexMono,
+                fontSize = 11.5.sp,
+                color = c.ink,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onPreview) {
+                Text(
+                    stringResource(R.string.note_sync_conflict_view),
+                    color = c.accent,
+                    fontSize = 11.5.sp,
+                )
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             TextButton(onClick = { onResolve(ConflictChoice.KEEP_LOCAL) }) {
                 Text(stringResource(R.string.note_sync_keep_local), color = c.accent, fontSize = 12.sp)

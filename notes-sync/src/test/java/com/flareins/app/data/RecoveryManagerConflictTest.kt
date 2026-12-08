@@ -10,6 +10,7 @@ import com.flareins.engine.Engine
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -345,5 +346,48 @@ class RecoveryManagerConflictTest {
         assertEquals("remote b", engine.vault.read("b.md"))
         assertTrue(manager.conflicts().isEmpty())
         assertEquals(2, resolved.size)
+    }
+
+    @Test
+    fun `conflict sides show the live local version and stored remote copy`() = runBlocking {
+        val root = File(RuntimeEnvironment.getApplication().cacheDir, "conflict-sides-${System.nanoTime()}")
+            .apply { mkdirs() }
+        val engine = newEngine(root)
+        engine.createNote("note.md", "local version")
+        val remoteCopy = storeCopy(engine, "note.md", "remote version", "remote")
+        val manager = manager(engine, mutableListOf())
+        val conflict = record("note.md", "local version", "remote version", null, remoteCopy)
+            .copy(localMtime = 111L, remoteMtime = 222L)
+
+        val sides = manager.conflictSides(conflict)
+
+        assertEquals("local version", sides.local)
+        assertEquals("remote version", sides.remote)
+        assertFalse(sides.localDeleted)
+        assertFalse(sides.remoteDeleted)
+        assertEquals(111L, sides.localModifiedAt)
+        assertEquals(222L, sides.remoteModifiedAt)
+    }
+
+    @Test
+    fun `conflict sides flag a deleted side`() = runBlocking {
+        val root = File(RuntimeEnvironment.getApplication().cacheDir, "conflict-deleted-side-${System.nanoTime()}")
+            .apply { mkdirs() }
+        val engine = newEngine(root)
+        engine.createNote("note.md", "remote version")
+        val remoteCopy = storeCopy(engine, "note.md", "remote version", "remote")
+        val manager = manager(engine, mutableListOf())
+        val conflict = record(
+            "note.md", "", "remote version", null, remoteCopy,
+            localState = FileState.DELETED,
+        )
+
+        val sides = manager.conflictSides(conflict)
+
+        assertTrue(sides.localDeleted)
+        assertNull(sides.local)
+        assertNull(sides.localModifiedAt)
+        assertEquals("remote version", sides.remote)
+        assertTrue(sides.remoteModifiedAt != null)
     }
 }
