@@ -57,6 +57,12 @@ re-uploads the APKs to the existing release instead of failing.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
+### Changed
+- Feature freeze for the 1.0.0 baseline; dead code and stale test tooling were removed.
+- Version reset from 1.18.0 to 1.0.0.
+
 ## [1.18.0] - 2026-12-04
 
 ### Added
