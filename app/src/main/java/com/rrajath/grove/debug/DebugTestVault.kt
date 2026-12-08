@@ -51,6 +51,13 @@ object DebugTestVault {
     const val EXTRA_VAULT_SIZE = "grove_test_vault_size"
 
     /**
+     * Int extra: seed this many Markdown notes into the FlareIns notes vault
+     * (`files/flareins/vault/notes`) so perf runs can measure a large Notes
+     * list on a release-like build. Implies skipping onboarding.
+     */
+    const val EXTRA_NOTES_SIZE = "grove_test_notes_size"
+
+    /**
      * Boolean extra, with [EXTRA_VAULT_SIZE]: the large vault also carries
      * clock data for the clock perf gate. Every notebook gets a scheduled TODO
      * with logged time (Agenda rows), and the outline opens with a long,
@@ -94,6 +101,8 @@ object DebugTestVault {
         if (!intent.getBooleanExtra(EXTRA_DIRECT_VAULT, false)) return
 
         val root = File(context.getExternalFilesDir(null), VAULT_DIR).apply { mkdirs() }
+        val notesSize = intent.getIntExtra(EXTRA_NOTES_SIZE, 0)
+        if (notesSize > 0) seedNotes(context, notesSize)
         val size = intent.getIntExtra(EXTRA_VAULT_SIZE, 0)
         when {
             intent.getBooleanExtra(EXTRA_CLEANUP, false) -> DebugTestAttachments.wipe(root)
@@ -116,6 +125,24 @@ object DebugTestVault {
             }
         }
         markSeeded(root, signature)
+    }
+
+    /** Writes [count] synthetic Markdown notes for the Notes-list benchmarks. */
+    private fun seedNotes(context: Context, count: Int) {
+        val dir = File(context.filesDir, "flareins/vault/notes").apply { mkdirs() }
+        val signature = "notes:$count"
+        val marker = File(dir, SEED_MARKER)
+        if (runCatching { marker.readText() }.getOrNull() == signature) return
+        dir.listFiles()?.forEach { file ->
+            if (file.name != SEED_MARKER) file.deleteRecursively()
+        }
+        repeat(count) { index ->
+            val number = index + 1
+            File(dir, "seed-%04d.md".format(number)).writeText(
+                "# Seed note $number\n\nBody line for note $number.\n\n#seed\n",
+            )
+        }
+        marker.writeText(signature)
     }
 
     /**
