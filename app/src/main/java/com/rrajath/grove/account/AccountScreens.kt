@@ -3,6 +3,7 @@ package com.rrajath.grove.account
 import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -373,7 +374,10 @@ private fun AccountEntryDialog(
                         showAccountDatePicker(context, date) { date = it }
                     },
                 ) {
-                    Text(date.format(accountDateFormatter), fontFamily = PlexMono)
+                    Text(
+                        date.format(accountDateFormatter) + " ▾",
+                        fontFamily = PlexMono,
+                    )
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
@@ -629,7 +633,8 @@ private fun AccountTagChip(
     Box(
         Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(c.surface2)
+            .background(c.surface3)
+            .border(1.dp, c.line2, RoundedCornerShape(8.dp))
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(horizontal = 9.dp, vertical = 4.dp),
     ) {
