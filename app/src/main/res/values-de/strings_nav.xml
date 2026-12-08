@@ -98,6 +98,11 @@
     <string name="settings_backup_tasks_restore">Aufgaben zusammenführen</string>
     <string name="settings_backup_tasks_restore_desc">Führen Sie Aufgaben aus einer Backup-ZIP-Datei zusammen. Bestehende Aufgaben bleiben bestehen; gleichnamige Aufgaben werden aktualisiert.</string>
     <string name="settings_backup_all_section">Alles</string>
+    <string name="settings_backup_notes_restore">Notizen aus Backup wiederherstellen</string>
+    <string name="settings_backup_notes_restore_desc">Fügt Notizen und Anhänge aus einem vollständigen Backup hinzu. Bestehende Dateien bleiben; abweichende Versionen werden als Kopien gespeichert.</string>
+    <string name="settings_backup_notes_restore_confirm_title">Notizen wiederherstellen?</string>
+    <string name="settings_backup_notes_restore_confirm_message">Dateien aus dem Backup werden hinzugefügt. Bestehende Dateien bleiben; wenn sich eine Notiz unterscheidet, wird die Backup-Version als Kopie daneben gespeichert. Zuvor wird ein Sicherheitsbackup erstellt.</string>
+    <string name="settings_backup_notes_restored">%1$d Dateien und %2$d wiederhergestellte Kopien hinzugefügt</string>
     <string name="settings_backup_all_export">Sichern Sie alles</string>
     <string name="settings_backup_all_export_desc">Speichern Sie Aufgaben/ und Notizen/ in einer Zip-Datei.</string>
     <string name="settings_backup_restore_action">Zusammenführen</string>

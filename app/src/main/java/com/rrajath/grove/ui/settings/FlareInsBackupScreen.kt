@@ -66,6 +66,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     var working by remember { mutableStateOf(false) }
     var lastExport by remember { mutableStateOf(VaultBackup.lastExportAt(context)) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
+    var pendingNotesRestore by remember { mutableStateOf<Uri?>(null) }
     var conflictBatch by remember { mutableStateOf(VaultBackup.lastConflictBatch(context)) }
 
     suspend fun currentTasks() = withTimeoutOrNull(5_000) { app.fileStore.filterNotNull().first() }
@@ -122,6 +123,41 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) pendingRestore = uri
+    }
+
+    val pickNotesRestore = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) pendingNotesRestore = uri
+    }
+
+    fun restoreNotes(uri: Uri) {
+        scope.launch {
+            working = true
+            val result = runCatching {
+                VaultBackup.restoreNotes(context, uri, app.notesEngine)
+            }
+            working = false
+            result.onSuccess {
+                // Notes sync is LAN-based, not the notebook sync manager.
+                scope.launch { runCatching { app.notesSync.resumeLastSession() } }
+                Toast.makeText(
+                    context,
+                    resources.getString(
+                        R.string.settings_backup_notes_restored,
+                        it.added,
+                        it.copied,
+                    ),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }.onFailure {
+                Toast.makeText(
+                    context,
+                    R.string.settings_backup_restore_failed,
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
     }
 
     fun restore(uri: Uri) {
@@ -237,6 +273,27 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                         }
                     },
                 )
+                SettingsRow(
+                    label = stringResource(R.string.settings_backup_notes_restore),
+                    description = stringResource(R.string.settings_backup_notes_restore_desc),
+                    onClick = if (working) null else ({
+                        pickNotesRestore.launch(
+                            arrayOf("application/zip", "application/octet-stream", "*/*"),
+                        )
+                    }),
+                    trailing = {
+                        TextButton(
+                            onClick = {
+                                pickNotesRestore.launch(
+                                    arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                )
+                            },
+                            enabled = !working,
+                        ) {
+                            Text(stringResource(R.string.settings_backup_restore_action), color = c.accent)
+                        }
+                    },
+                )
             }
             if (conflictBatch != null) {
                 SectionLabel(stringResource(R.string.settings_backup_conflicts_section))
@@ -294,6 +351,31 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 14.dp),
             )
         }
+    }
+
+    if (pendingNotesRestore != null) {
+        AlertDialog(
+            onDismissRequest = { if (!working) pendingNotesRestore = null },
+            title = { Text(stringResource(R.string.settings_backup_notes_restore_confirm_title)) },
+            text = { Text(stringResource(R.string.settings_backup_notes_restore_confirm_message)) },
+            confirmButton = {
+                TextButton(
+                    enabled = !working,
+                    onClick = {
+                        val uri = pendingNotesRestore ?: return@TextButton
+                        pendingNotesRestore = null
+                        restoreNotes(uri)
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_backup_restore_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingNotesRestore = null }) {
+                    Text(stringResource(R.string.settings_backup_cancel))
+                }
+            },
+        )
     }
 
     if (pendingRestore != null) {
