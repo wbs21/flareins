@@ -4,12 +4,10 @@
     <string name="account_add">Ajouter une dépense</string>
     <string name="account_stats">Statistiques</string>
     <string name="account_stats_title">Statistiques</string>
-    <string name="account_period_week">Semaine</string>
     <string name="account_period_month">Mois</string>
     <string name="account_period_year">Année</string>
     <string name="account_stats_total">Total %1$s CNY</string>
     <string name="account_stats_empty">Aucune dépense sur cette période</string>
-    <string name="account_stats_back_to_now">Actuel</string>
     <string name="account_day_total">Total %1$s CNY</string>
     <string name="account_no_records">Aucune dépense</string>
     <string name="account_new_title">Nouvelle dépense</string>
@@ -25,4 +23,8 @@
     <string name="account_delete_confirm_title">Supprimer la dépense ?</string>
     <string name="account_delete_confirm_message">Supprimer %1$s CNY pour %2$s ?</string>
     <string name="account_amount_with_unit">%1$s CNY</string>
+    <string name="account_stats_count">%1$d écritures au total</string>
+    <string name="account_stats_entries">%1$d écritures</string>
+    <string name="account_stats_previous">Période précédente</string>
+    <string name="account_stats_next">Période suivante</string>
 </resources>

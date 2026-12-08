@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,7 +56,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.SegmentedControl
 import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
@@ -76,10 +74,11 @@ private data class AccountEntryTarget(
     val record: AccountRecord? = null,
 )
 
-private enum class AccountPeriod { WEEK, MONTH, YEAR }
-
 @Composable
-fun AccountHomeScreen(store: FileStore) {
+fun AccountHomeScreen(
+    store: FileStore,
+    onOpenStats: () -> Unit,
+) {
     val c = MaterialTheme.grove
     val viewModel: AccountViewModel = viewModel(
         key = "account",
@@ -89,7 +88,6 @@ fun AccountHomeScreen(store: FileStore) {
     var month by remember { mutableStateOf(YearMonth.now()) }
     var daySheet by remember { mutableStateOf<LocalDate?>(null) }
     var entry by remember { mutableStateOf<AccountEntryTarget?>(null) }
-    var statsOpen by remember { mutableStateOf(false) }
     val today = LocalDate.now()
 
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -198,7 +196,7 @@ fun AccountHomeScreen(store: FileStore) {
         }
         Spacer(Modifier.height(4.dp))
         TextButton(
-            onClick = { statsOpen = true },
+            onClick = onOpenStats,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
@@ -241,12 +239,6 @@ fun AccountHomeScreen(store: FileStore) {
         )
     }
 
-    if (statsOpen) {
-        AccountStatsDialog(
-            records = state.records,
-            onDismiss = { statsOpen = false },
-        )
-    }
 }
 
 @Composable
@@ -502,130 +494,7 @@ private fun AccountEntryDialog(
 }
 
 @Composable
-private fun AccountStatsDialog(
-    records: List<AccountRecord>,
-    onDismiss: () -> Unit,
-) {
-    val c = MaterialTheme.grove
-    val context = LocalContext.current
-    var period by remember { mutableStateOf(AccountPeriod.MONTH) }
-    var anchor by remember { mutableStateOf(LocalDate.now()) }
-    val range = remember(period, anchor) { accountPeriodRange(period, anchor) }
-    val filtered = remember(records, range) {
-        records.filter { it.date >= range.first && it.date <= range.second }
-    }
-    val total = filtered.sumOf { it.amountCents }
-    val categories = remember(filtered) {
-        filtered.groupBy { it.purpose }
-            .mapValues { (_, values) -> values.sumOf { it.amountCents } }
-            .toList()
-            .sortedWith(
-                compareByDescending<Pair<String, Long>> { it.second }
-                    .thenBy { it.first },
-            )
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_stats_title)) },
-        text = {
-            Column {
-                SegmentedControl(
-                    options = listOf(
-                        stringResource(R.string.account_period_week),
-                        stringResource(R.string.account_period_month),
-                        stringResource(R.string.account_period_year),
-                    ),
-                    selectedIndex = period.ordinal,
-                    onSelect = { period = AccountPeriod.entries[it] },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextButton(
-                        onClick = {
-                            showAccountDatePicker(context, anchor) { anchor = it }
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(
-                            accountPeriodLabel(period, range.first, range.second) + " ▾",
-                            fontFamily = PlexMono,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    TextButton(onClick = { anchor = LocalDate.now() }) {
-                        Text(
-                            stringResource(R.string.account_stats_back_to_now),
-                            fontFamily = PlexSans,
-                            fontSize = 12.sp,
-                            color = c.accent,
-                        )
-                    }
-                }
-                Text(
-                    stringResource(
-                        R.string.account_stats_total,
-                        AccountOrg.formatAmount(total),
-                    ),
-                    fontFamily = PlexMono,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
-                    color = c.ink,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-                Spacer(Modifier.height(8.dp))
-                if (categories.isEmpty()) {
-                    Text(
-                        stringResource(R.string.account_stats_empty),
-                        fontFamily = PlexSans,
-                        fontSize = 13.sp,
-                        color = c.ink3,
-                    )
-                } else {
-                    LazyColumn(Modifier.heightIn(max = 280.dp)) {
-                        items(categories, key = { it.first }) { (purpose, cents) ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                AccountTagChip(purpose)
-                                Spacer(Modifier.weight(1f))
-                                Text(
-                                    stringResource(
-                                        R.string.account_amount_with_unit,
-                                        AccountOrg.formatAmount(cents),
-                                    ),
-                                    fontFamily = PlexMono,
-                                    fontSize = 13.sp,
-                                    color = c.ink,
-                                )
-                            }
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(1.dp)
-                                    .background(c.line),
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_close))
-            }
-        },
-    )
-}
-
-@Composable
-private fun AccountTagChip(
+internal fun AccountTagChip(
     text: String,
     onClick: (() -> Unit)? = null,
 ) {
@@ -648,29 +517,6 @@ private fun AccountTagChip(
             modifier = Modifier.widthIn(max = 160.dp),
         )
     }
-}
-
-private fun accountPeriodRange(period: AccountPeriod, anchor: LocalDate): Pair<LocalDate, LocalDate> =
-    when (period) {
-        AccountPeriod.WEEK -> {
-            val start = anchor.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            start to start.plusDays(6)
-        }
-        AccountPeriod.MONTH -> {
-            val month = YearMonth.from(anchor)
-            month.atDay(1) to month.atEndOfMonth()
-        }
-        AccountPeriod.YEAR -> LocalDate.of(anchor.year, 1, 1) to LocalDate.of(anchor.year, 12, 31)
-    }
-
-private fun accountPeriodLabel(
-    period: AccountPeriod,
-    start: LocalDate,
-    end: LocalDate,
-): String = when (period) {
-    AccountPeriod.WEEK -> "${start.format(accountDateFormatter)} ~ ${end.format(accountDateFormatter)}"
-    AccountPeriod.MONTH -> YearMonth.from(start).toString()
-    AccountPeriod.YEAR -> start.year.toString()
 }
 
 private fun sanitizeAmountInput(raw: String): String {

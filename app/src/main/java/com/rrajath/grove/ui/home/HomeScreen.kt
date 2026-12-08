@@ -34,6 +34,7 @@ fun HomeScreen(
     checkinsStore: FileStore?,
     onOpenCheckin: (String) -> Unit,
     accountStore: FileStore?,
+    onOpenAccountStats: () -> Unit,
 ) {
     val c = MaterialTheme.grove
     val tab = selectedTab
@@ -60,7 +61,10 @@ fun HomeScreen(
                     if (accountStore == null) {
                         Box(Modifier.fillMaxSize())
                     } else {
-                        AccountHomeScreen(store = accountStore)
+                        AccountHomeScreen(
+                            store = accountStore,
+                            onOpenStats = onOpenAccountStats,
+                        )
                     }
                 }
                 else -> NotesHomeScreen(

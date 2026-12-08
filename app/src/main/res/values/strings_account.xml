@@ -4,12 +4,10 @@
     <string name="account_add">Add entry</string>
     <string name="account_stats">Statistics</string>
     <string name="account_stats_title">Statistics</string>
-    <string name="account_period_week">Week</string>
     <string name="account_period_month">Month</string>
     <string name="account_period_year">Year</string>
     <string name="account_stats_total">Total %1$s CNY</string>
     <string name="account_stats_empty">No entries in this period</string>
-    <string name="account_stats_back_to_now">Current</string>
     <string name="account_day_total">Total %1$s CNY</string>
     <string name="account_no_records">No entries</string>
     <string name="account_new_title">New entry</string>
@@ -25,4 +23,8 @@
     <string name="account_delete_confirm_title">Delete entry?</string>
     <string name="account_delete_confirm_message">Delete %1$s CNY for %2$s?</string>
     <string name="account_amount_with_unit">%1$s CNY</string>
+    <string name="account_stats_count">%1$d entries total</string>
+    <string name="account_stats_entries">%1$d entries</string>
+    <string name="account_stats_previous">Previous period</string>
+    <string name="account_stats_next">Next period</string>
 </resources>

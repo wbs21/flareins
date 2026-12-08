@@ -153,14 +153,16 @@ internal fun GroveNavigation(
     val backController = remember { FlareInsBackController() }
     val notesRoute = currentRoute == Routes.MD_NOTE || currentRoute == Routes.NOTES_SEARCH
     val checkinRoute = currentRoute == Routes.CHECKIN
+    val accountStatsRoute = currentRoute == Routes.ACCOUNT_STATS
     val effectiveTab = when {
         notesRoute -> 1
         checkinRoute -> 2
+        accountStatsRoute -> 3
         else -> moduleTab
     }
     val onboarding = currentRoute == Routes.ONBOARDING
     val flareInsRoute = currentRoute == Routes.HOME || onboarding || notesRoute ||
-        checkinRoute || currentRoute == Routes.SEARCH ||
+        checkinRoute || accountStatsRoute || currentRoute == Routes.SEARCH ||
         currentRoute?.startsWith("settings") == true
     val showModuleBar = flareInsRoute
     val showBarBack = showModuleBar && !onboarding && currentRoute != Routes.HOME
@@ -297,6 +299,7 @@ internal fun GroveNavigation(
         val tab = when (route) {
             Routes.MD_NOTE, Routes.NOTES_SEARCH -> 1
             Routes.CHECKIN -> 2
+            Routes.ACCOUNT_STATS -> 3
             else -> moduleTab
         }
         when (tab) {
@@ -436,6 +439,7 @@ internal fun GroveNavigation(
                 scope = scope,
             )
             groveCheckinsGraph(app = app)
+            groveAccountGraph(app = app)
             screen(Routes.ONBOARDING) {
                 FlareInsOnboardingScreen(
                     onDone = {

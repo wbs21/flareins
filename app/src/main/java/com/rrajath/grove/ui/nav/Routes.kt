@@ -36,6 +36,8 @@ object Routes {
     const val MD_NOTE = "md/{path}?mode={mode}&isNew={isNew}"
     /** One check-in project: [file] is its file name under `checkins/`. */
     const val CHECKIN = "checkin/{file}"
+    /** Full-screen accounting statistics. */
+    const val ACCOUNT_STATS = "account/stats"
     /**
      * The whole `.org` file as one note: preface, intro and every heading in one
      * Read scroll, or the entire buffer in one editor. Gated on the file's line

@@ -54,6 +54,9 @@ internal fun NavGraphBuilder.groveNotesGraph(
                         navController.navigate(Routes.checkin(fileName))
                     },
                     accountStore = accountStore,
+                    onOpenAccountStats = {
+                        navController.navigate(Routes.ACCOUNT_STATS)
+                    },
                 )
             }
             screen(Routes.MD_NOTE) { entry ->

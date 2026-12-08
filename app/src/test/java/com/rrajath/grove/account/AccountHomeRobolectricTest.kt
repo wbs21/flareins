@@ -32,14 +32,19 @@ class AccountHomeRobolectricTest {
 
     @Test
     fun `account home shows the add and stats actions`() {
+        var openedStats = false
         composeRule.setContent {
             GroveTheme {
-                AccountHomeScreen(JvmFileStore(tmp.root, skipAttachShards = true))
+                AccountHomeScreen(
+                    store = JvmFileStore(tmp.root, skipAttachShards = true),
+                    onOpenStats = { openedStats = true },
+                )
             }
         }
 
         composeRule.onNodeWithText("记一笔").assertIsDisplayed()
-        composeRule.onNodeWithText("统计").assertIsDisplayed()
+        composeRule.onNodeWithText("统计").performClick()
+        assertEquals(true, openedStats)
     }
 
     @Test

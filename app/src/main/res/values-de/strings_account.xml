@@ -4,12 +4,10 @@
     <string name="account_add">Ausgabe erfassen</string>
     <string name="account_stats">Statistiken</string>
     <string name="account_stats_title">Statistiken</string>
-    <string name="account_period_week">Woche</string>
     <string name="account_period_month">Monat</string>
     <string name="account_period_year">Jahr</string>
     <string name="account_stats_total">Gesamt %1$s CNY</string>
     <string name="account_stats_empty">Keine Ausgaben in diesem Zeitraum</string>
-    <string name="account_stats_back_to_now">Aktuell</string>
     <string name="account_day_total">Gesamt %1$s CNY</string>
     <string name="account_no_records">Keine Ausgaben</string>
     <string name="account_new_title">Neue Ausgabe</string>
@@ -25,4 +23,8 @@
     <string name="account_delete_confirm_title">Ausgabe löschen?</string>
     <string name="account_delete_confirm_message">%1$s CNY für %2$s löschen?</string>
     <string name="account_amount_with_unit">%1$s CNY</string>
+    <string name="account_stats_count">%1$d Buchungen insgesamt</string>
+    <string name="account_stats_entries">%1$d Buchungen</string>
+    <string name="account_stats_previous">Vorheriger Zeitraum</string>
+    <string name="account_stats_next">Nächster Zeitraum</string>
 </resources>
