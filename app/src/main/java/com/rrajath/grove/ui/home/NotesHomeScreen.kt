@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -34,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +60,7 @@ import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
 import com.rrajath.grove.ui.util.imageCacheBudgetKb
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 
 /**
@@ -82,6 +85,7 @@ fun NotesHomeScreen(
     val hasMore = state.hasMore
     val loadingMore = state.loadingMore
     val loadMoreFailed = state.loadMoreFailed
+    val listState = rememberLazyListState()
 
     // Refresh as soon as this destination is composed again. ON_RESUME is
     // delayed by the nav transition, so waiting for it would leave cached rows
@@ -98,6 +102,24 @@ fun NotesHomeScreen(
         viewModel.refresh()
     }
 
+    // Warm the next few thumbnails just before their rows appear. The cache
+    // check keeps repeated scrolls cheap, and work stays on the IO dispatcher.
+    LaunchedEffect(listState, notes) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+            .distinctUntilChanged()
+            .collect { lastVisible ->
+                val end = (lastVisible + THUMBNAIL_PREFETCH_ROWS).coerceAtMost(notes.lastIndex)
+                for (index in (lastVisible + 1)..end) {
+                    val note = notes[index]
+                    val target = note.firstImage ?: continue
+                    if (NoteThumbnailCache.get("${note.path}|$target") != null) continue
+                    withContext(Dispatchers.IO) {
+                        loadNoteThumbnail(noteEngine, note.path, target)
+                    }
+                }
+            }
+    }
+
     Box(modifier.fillMaxSize()) {
         when {
             loading -> {
@@ -107,7 +129,7 @@ fun NotesHomeScreen(
                 )
             }
             notes.isEmpty() -> EmptyNotes()
-            else -> LazyColumn(Modifier.fillMaxSize()) {
+            else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                 items(notes, key = { it.path }) { note ->
                     NoteRow(
                         note,
@@ -270,6 +292,32 @@ private fun NoteRow(
     }
 }
 
+/** Loads or re-decodes one list thumbnail. Call on the IO dispatcher. */
+private fun loadNoteThumbnail(engine: Engine, notePath: String, target: String): ImageBitmap? {
+    val quickKey = "$notePath|$target"
+    val resolved = resolveAttachmentPath(engine, target, notePath)
+    if (resolved == null) {
+        NoteThumbnailCache.remove(quickKey)
+        return null
+    }
+    val signature = engine.vault.signature(resolved)
+    val signatureKey = "${signature?.mtimeMs}:${signature?.size}"
+    val cached = NoteThumbnailCache.get(quickKey)
+    if (cached?.signature == signatureKey) return cached.bitmap
+    val bytes = runCatching { engine.vault.readBytes(resolved) }.getOrNull()
+    if (bytes == null) {
+        NoteThumbnailCache.remove(quickKey)
+        return null
+    }
+    val image = runCatching { decodeThumbnail(bytes, maxPx = 192) }.getOrNull()
+    if (image != null) {
+        NoteThumbnailCache.put(quickKey, CachedThumbnail(signatureKey, image))
+    } else {
+        NoteThumbnailCache.remove(quickKey)
+    }
+    return image
+}
+
 @Composable
 private fun NoteThumbnail(
     engine: Engine,
@@ -284,27 +332,7 @@ private fun NoteThumbnail(
     }
     LaunchedEffect(notePath, target) {
         bitmap = withContext(Dispatchers.IO) {
-            val resolved = resolveAttachmentPath(engine, target, notePath)
-            if (resolved == null) {
-                NoteThumbnailCache.remove(quickKey)
-                return@withContext null
-            }
-            val signature = engine.vault.signature(resolved)
-            val signatureKey = "${signature?.mtimeMs}:${signature?.size}"
-            val cached = NoteThumbnailCache.get(quickKey)
-            if (cached?.signature == signatureKey) return@withContext cached.bitmap
-            val bytes = runCatching { engine.vault.readBytes(resolved) }.getOrNull()
-            if (bytes == null) {
-                NoteThumbnailCache.remove(quickKey)
-                return@withContext null
-            }
-            val image = runCatching { decodeThumbnail(bytes, maxPx = 192) }.getOrNull()
-            if (image != null) {
-                NoteThumbnailCache.put(quickKey, CachedThumbnail(signatureKey, image))
-            } else {
-                NoteThumbnailCache.remove(quickKey)
-            }
-            image
+            loadNoteThumbnail(engine, notePath, target)
         }
     }
     Box(
@@ -339,6 +367,9 @@ internal fun clearNoteThumbnailCache() {
 }
 
 private data class CachedThumbnail(val signature: String, val bitmap: ImageBitmap)
+
+/** How many off-screen rows to warm after the last visible one. */
+private const val THUMBNAIL_PREFETCH_ROWS = 4
 
 /** Session thumbnail cache keyed by note/target, capped by approximate bitmap bytes. */
 private object NoteThumbnailCache : LruCache<String, CachedThumbnail>(
