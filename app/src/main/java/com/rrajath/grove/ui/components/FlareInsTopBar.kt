@@ -87,12 +87,16 @@ fun FlareInsTopBar(
         title = {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 SegmentedControl(
+                    // Displayed order is Notes then Tasks; the app's tab index
+                    // remains 0 = Tasks, 1 = Notes.
                     options = listOf(
-                        stringResource(R.string.nav_tasks),
                         stringResource(R.string.nav_notes),
+                        stringResource(R.string.nav_tasks),
                     ),
-                    selectedIndex = selectedTab,
-                    onSelect = { if (enabled) onSelectTab(it) },
+                    selectedIndex = if (selectedTab == 0) 1 else 0,
+                    onSelect = { index ->
+                        if (enabled) onSelectTab(if (index == 0) 1 else 0)
+                    },
                     modifier = Modifier.width(156.dp),
                 )
             }
