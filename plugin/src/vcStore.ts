@@ -11,6 +11,8 @@ interface Stored {
 export class VcStore {
   private state: Stored;
   private readonly file: string;
+  private saveTimer: NodeJS.Timeout | null = null;
+  private dirty = false;
 
   constructor(configDir: string) {
     this.file = join(configDir, "vc-state.json");
@@ -21,12 +23,60 @@ export class VcStore {
     try {
       if (existsSync(this.file)) {
         const parsed = JSON.parse(readFileSync(this.file, "utf8")) as Stored;
-        if (parsed && typeof parsed === "object" && parsed.metas && parsed.knowledge) return parsed;
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          parsed.metas &&
+          typeof parsed.metas === "object" &&
+          !Array.isArray(parsed.metas) &&
+          parsed.knowledge
+        ) {
+          const metas: Stored["metas"] = Object.create(null) as Stored["metas"];
+          for (const [path, meta] of Object.entries(parsed.metas)) {
+            if (UNSAFE_CLOCK_NODES.has(path)) continue;
+            const vc = sanitizeVectorClock(meta?.vc);
+            if (!vc) continue;
+            metas[path] = {
+              vc,
+              state: meta.state === "deleted" ? "deleted" : "live",
+              hash: typeof meta.hash === "string" ? meta.hash : "",
+            };
+          }
+          return { metas, knowledge: sanitizeVectorClock(parsed.knowledge) ?? {} };
+        }
       }
     } catch {
       // ignore corrupt state
     }
-    return { metas: {}, knowledge: {} };
+    return { metas: Object.create(null) as Stored["metas"], knowledge: {} };
+  }
+
+  /** Coalesces burst updates (for example a first large sync) into one write. */
+  private saveSoon(): void {
+    this.dirty = true;
+    if (this.saveTimer) return;
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      if (!this.dirty) return;
+      this.dirty = false;
+      try {
+        this.save();
+      } catch (error) {
+        this.dirty = true;
+        console.warn("FlareIns: failed to persist vector-clock state", error);
+      }
+    }, 200);
+  }
+
+  /** Writes any pending causal metadata; called when the LAN server stops. */
+  flush(): void {
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
+    if (!this.dirty) return;
+    this.dirty = false;
+    this.save();
   }
 
   private save(): void {
@@ -41,18 +91,21 @@ export class VcStore {
   }
 
   meta(path: string): Stored["metas"][string] | undefined {
+    if (UNSAFE_CLOCK_NODES.has(path)) return undefined;
     return this.state.metas[path];
   }
 
   set(path: string, vc: VectorClock, state: "live" | "deleted", hash: string): void {
+    if (UNSAFE_CLOCK_NODES.has(path)) return;
     this.state.metas[path] = { vc, state, hash };
     this.state.knowledge = merge(this.state.knowledge, vc);
-    this.save();
+    this.saveSoon();
   }
 
   remove(path: string): void {
+    if (UNSAFE_CLOCK_NODES.has(path)) return;
     delete this.state.metas[path];
-    this.save();
+    this.saveSoon();
   }
 
   /**
@@ -77,7 +130,7 @@ export class VcStore {
       this.state.knowledge = merge(this.state.knowledge, vc);
       changed = true;
     }
-    if (changed) this.save();
+    if (changed) this.saveSoon();
   }
 
   /** Records a local desktop write immediately, returning the selected clock. */
@@ -105,7 +158,7 @@ export class VcStore {
     this.state.metas[from] = { vc, state: "deleted", hash: "" };
     this.state.metas[to] = { vc, state: "live", hash };
     this.state.knowledge = merge(this.state.knowledge, vc);
-    this.save();
+    this.saveSoon();
     return vc;
   }
 
@@ -167,4 +220,31 @@ export function compare(a: VectorClock, b: VectorClock): CausalOrder {
 
 export function increment(vc: VectorClock, node: string): VectorClock {
   return { ...vc, [node]: (vc[node] ?? 0) + 1 };
+}
+
+const MAX_CLOCK_NODES = 64;
+const MAX_CLOCK_NODE_LENGTH = 64;
+const UNSAFE_CLOCK_NODES = new Set(["__proto__", "constructor", "prototype"]);
+
+/** Rejects oversized or malformed clocks before they are persisted or merged. */
+export function sanitizeVectorClock(value: unknown): VectorClock | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const entries = Object.entries(value);
+  if (entries.length > MAX_CLOCK_NODES) return undefined;
+  const clock: VectorClock = Object.create(null) as VectorClock;
+  for (const [node, count] of entries) {
+    if (
+      typeof node !== "string" ||
+      node.length === 0 ||
+      node.length > MAX_CLOCK_NODE_LENGTH ||
+      UNSAFE_CLOCK_NODES.has(node) ||
+      typeof count !== "number" ||
+      !Number.isSafeInteger(count) ||
+      count < 0
+    ) {
+      return undefined;
+    }
+    clock[node] = count;
+  }
+  return clock;
 }

@@ -18,6 +18,7 @@ interface HashedFile extends FileEntry {
 export const MAX_TRANSFER_FILE_BYTES = 64 * 1024 * 1024;
 
 const CONFLICT_TYPE = "flareins-conflict";
+const CONFLICT_NAME = /-conflict-\d{8}-\d{6}/;
 
 function isConflictCopy(absolute: string): boolean {
   try {
@@ -73,7 +74,7 @@ export class VaultSync {
           if (!relative.endsWith(".md") && (!includeAttachments || !relative.startsWith("attachments/"))) {
             continue;
           }
-          if (relative.endsWith(".json") && isConflictCopy(abs)) continue;
+          if (relative.endsWith(".json") && CONFLICT_NAME.test(relative) && isConflictCopy(abs)) continue;
           try {
             const stat = fs.statSync(abs);
             const cached = this.hashCache.get(abs);
@@ -136,7 +137,7 @@ export class VaultSync {
         if (!relative.endsWith(".md") && (!includeAttachments || !relative.startsWith("attachments/"))) {
           continue;
         }
-        if (relative.endsWith(".json") && (await isConflictCopyAsync(abs))) continue;
+        if (relative.endsWith(".json") && CONFLICT_NAME.test(relative) && (await isConflictCopyAsync(abs))) continue;
         try {
           const stat = await fs.promises.stat(abs);
           const cached = this.hashCache.get(abs);
@@ -387,13 +388,37 @@ export class VaultSync {
   writeConflict(relative: string, content: string | Buffer, device: string, mtime?: number): string {
     const { conflictPath, payload } = this.conflictCopy(relative, content, device, mtime);
     this.writeAtomic(conflictPath, payload, mtime);
+    this.pruneConflictCopies(relative);
     return conflictPath;
   }
 
   async writeConflictAsync(relative: string, content: string | Buffer, device: string, mtime?: number): Promise<string> {
     const { conflictPath, payload } = this.conflictCopy(relative, content, device, mtime);
     await this.writeAtomicAsync(conflictPath, payload, mtime);
+    this.pruneConflictCopies(relative);
     return conflictPath;
+  }
+
+  /** Keeps the newest conflict copies per source so a replaying client cannot fill the disk. */
+  private pruneConflictCopies(relative: string): void {
+    try {
+      const slash = relative.lastIndexOf("/");
+      const directory = slash >= 0 ? relative.slice(0, slash) : ".";
+      const name = relative.slice(slash + 1);
+      const dot = name.lastIndexOf(".");
+      const stem = dot > 0 ? name.slice(0, dot) : name;
+      const absoluteDirectory = this.resolve(directory);
+      const prefix = `${stem}-conflict-`;
+      const candidates = fs.readdirSync(absoluteDirectory)
+        .filter((name) => name.startsWith(prefix) && name.endsWith(".json"))
+        .sort()
+        .reverse();
+      for (const stale of candidates.slice(20)) {
+        try { fs.unlinkSync(path.join(absoluteDirectory, stale)); } catch {}
+      }
+    } catch {
+      // Retention cleanup must never fail the upload that created the conflict.
+    }
   }
 
   /** Converts legacy conflict Markdown copies into JSON and removes the originals. */
@@ -487,13 +512,17 @@ export class VaultSync {
     this.assertWritable(to);
     const source = this.resolve(from);
     const target = this.resolve(to);
+    let sourceStat: fs.Stats;
     try {
-      await fs.promises.access(source);
+      sourceStat = await fs.promises.lstat(source);
     } catch (error) {
       if (isMissing(error)) return;
       throw error;
     }
+    if (!sourceStat.isFile()) throw new Error("rename source is not a regular file");
     if (fs.existsSync(target)) {
+      const targetStat = await fs.promises.lstat(target);
+      if (!targetStat.isFile()) throw new Error("rename target is not a regular file");
       const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+/, "");
       const backup = path.join(this.root, ".flareins", "sync-trash", `${stamp}-rename`, to);
       ensureSafeDirectory(this.root, path.dirname(backup), "rename backup");

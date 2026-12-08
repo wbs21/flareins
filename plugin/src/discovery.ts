@@ -13,6 +13,7 @@ interface DiscoveryRequest {
 export class DiscoveryResponder {
   private socket: dgram.Socket | null = null;
   private readonly deviceName: string;
+  private readonly recentRequests = new Map<string, number[]>();
   private resolveStartup: ((ready: boolean) => void) | null = null;
 
   constructor(
@@ -30,6 +31,7 @@ export class DiscoveryResponder {
     this.socket = socket;
     socket.on("message", (message, remote) => {
       try {
+        if (!this.allowRequest(remote.address)) return;
         const request = JSON.parse(message.toString("utf8")) as DiscoveryRequest;
         if (
           request.app !== "flareins" ||
@@ -86,7 +88,28 @@ export class DiscoveryResponder {
   stop(): void {
     try { this.socket?.close(); } catch {}
     this.socket = null;
+    this.recentRequests.clear();
     this.resolveStartup?.(false);
     this.resolveStartup = null;
+  }
+
+  /** Small per-source budget so discovery cannot be used as a UDP reflector. */
+  private allowRequest(address: string, now = Date.now()): boolean {
+    let hits = this.recentRequests.get(address);
+    if (!hits) {
+      hits = [];
+      this.recentRequests.set(address, hits);
+    }
+    const cutoff = now - 10_000;
+    while (hits.length > 0 && hits[0] <= cutoff) hits.shift();
+    if (hits.length >= 20) return false;
+    hits.push(now);
+    if (this.recentRequests.size > 512) {
+      for (const [key, values] of this.recentRequests) {
+        if (values.length === 0 || values[values.length - 1] <= cutoff) this.recentRequests.delete(key);
+      }
+      if (this.recentRequests.size > 512) this.recentRequests.clear();
+    }
+    return true;
   }
 }

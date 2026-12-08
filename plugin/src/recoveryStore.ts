@@ -218,14 +218,15 @@ export class RecoveryStore {
     content: string,
     createdAt: number,
     device?: string,
-    sourceId?: string
+    sourceId?: string,
+    purge = true
   ): Promise<HistoryEntry> {
     if (!content.trim()) throw new Error("empty recovery snapshot");
     if (Buffer.byteLength(content, "utf8") > MAX_RECOVERY_SNAPSHOT_BYTES) {
       throw new Error("recovery snapshot exceeds size limit");
     }
     const timestamp = normalizeTimestamp(createdAt);
-    await this.purgeExpiredAsync();
+    if (purge) await this.purgeExpiredAsync();
     const normalized = this.normalize(relative);
     const directory = this.directory(normalized);
     ensureSafeDirectory(this.vaultRoot, directory, "recovery");

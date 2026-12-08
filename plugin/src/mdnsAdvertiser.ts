@@ -13,6 +13,7 @@ const TYPE_TXT = 16;
 const TYPE_SRV = 33;
 const CLASS_IN = 1;
 const CLASS_CACHE_FLUSH = 0x8001;
+const MAX_QUESTIONS = 32;
 
 interface Question {
   name: string;
@@ -73,15 +74,20 @@ function parseQuestions(msg: Buffer): { id: number; questions: Question[] } {
   const id = msg.readUInt16BE(0);
   const qdcount = msg.readUInt16BE(4);
   const questions: Question[] = [];
+  const seen = new Set<string>();
   let cursor = 12;
-  for (let i = 0; i < qdcount && cursor < msg.length; i++) {
+  for (let i = 0; i < qdcount && cursor < msg.length && questions.length < MAX_QUESTIONS; i++) {
     try {
       const parsed = decodeName(msg, cursor);
       cursor = parsed.next;
       if (cursor + 4 > msg.length) break;
       const type = msg.readUInt16BE(cursor);
       cursor += 4; // skip qtype + qclass
-      questions.push({ name: parsed.name.toLowerCase(), type });
+      const name = parsed.name.toLowerCase();
+      const key = `${type}\u0000${name}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      questions.push({ name, type });
     } catch {
       break;
     }

@@ -47,6 +47,7 @@ const MAX_SVG_BYTES = 32 * 1024 * 1024;
 const MAX_EMBEDDED_IMAGE_CHARS = 8 * 1024 * 1024;
 const MAX_TOTAL_EMBEDDED_IMAGE_CHARS = 16 * 1024 * 1024;
 const MAX_COORDINATE = 1_000_000;
+const SAFE_IMAGE_DATA_URL = /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp);base64,/i;
 
 /** Generates and caches lightweight SVG previews for Excalidraw markdown files. */
 export class ExcalidrawPreviewGenerator {
@@ -196,7 +197,7 @@ function renderElement(
         !dataUrl ||
         dataUrl.length > MAX_EMBEDDED_IMAGE_CHARS ||
         dataUrl.length > budget.embeddedImageChars ||
-        !dataUrl.startsWith("data:image/")
+        !SAFE_IMAGE_DATA_URL.test(dataUrl)
       ) {
         return `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#f3f3f3" stroke="#999"${opacity}${transform}/>`;
       }

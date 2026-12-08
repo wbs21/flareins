@@ -360,6 +360,7 @@ try {
     "device-confirmation-v1",
     "clocks-v1",
     "chunks-v1",
+    "rename-v1",
   ]);
   const causalPath = "journals/causal.md";
   const causalInitial = "- causal initial\n";
@@ -465,6 +466,73 @@ try {
   assert.equal(chunkEnd.type, "fileUploadResult");
   assert.ok(chunkEnd.type === "fileUploadResult" && chunkEnd.accepted);
   assert.equal(fs.readFileSync(path.join(vault, chunkedPath), "utf8"), chunkedText);
+
+  const oversizedTransfer = await causal.request({
+    type: "fileChunkStart",
+    path: "journals/oversized-chunk.md",
+    transferId: "oversized-chunk-1",
+    size: 4,
+    total: 2,
+    hash: createHash("sha256").update("abcd").digest("hex"),
+    mtime: Date.now(),
+    encoding: "utf8",
+  });
+  assert.equal(oversizedTransfer.type, "fileChunkAck");
+  const oversizedChunk = await causal.request({
+    type: "fileChunk",
+    transferId: "oversized-chunk-1",
+    index: 0,
+    data: Buffer.from("abcde").toString("base64"),
+  });
+  assert.equal(oversizedChunk.type, "fileChunkAck");
+  assert.ok(oversizedChunk.type === "fileChunkAck" && !oversizedChunk.accepted);
+
+  const duplicateStart = await causal.request({
+    type: "fileChunkStart",
+    path: "journals/duplicate-chunk.md",
+    transferId: "duplicate-chunk-1",
+    size: 1,
+    total: 1,
+    hash: createHash("sha256").update("x").digest("hex"),
+    mtime: Date.now(),
+    encoding: "utf8",
+  });
+  assert.equal(duplicateStart.type, "fileChunkAck");
+  const duplicateRetry = await causal.request({
+    type: "fileChunkStart",
+    path: "journals/duplicate-chunk.md",
+    transferId: "duplicate-chunk-1",
+    size: 1,
+    total: 1,
+    hash: createHash("sha256").update("x").digest("hex"),
+    mtime: Date.now(),
+    encoding: "utf8",
+  });
+  assert.equal(duplicateRetry.type, "error");
+
+  fs.mkdirSync(path.join(vault, "journals/archive"), { recursive: true });
+  fs.writeFileSync(path.join(vault, "journals/archive/keep.md"), "- keep\n");
+  const renameToDirectory = await causal.request({
+    type: "fileRename",
+    from: "journals/from-mobile.md",
+    to: "journals/archive",
+    baseHash: createHash("sha256").update(replacementText).digest("hex"),
+    mtime: Date.now(),
+  });
+  assert.equal(renameToDirectory.type, "error");
+  assert.equal(fs.readFileSync(path.join(vault, "journals/archive/keep.md"), "utf8"), "- keep\n");
+  assert.equal(fs.readFileSync(path.join(vault, "journals/from-mobile.md"), "utf8"), replacementText);
+
+  fs.mkdirSync(path.join(vault, "journals/source-directory"), { recursive: true });
+  const renameDirectorySource = await causal.request({
+    type: "fileRename",
+    from: "journals/source-directory",
+    to: "journals/renamed-directory.md",
+    baseHash: null as unknown as string,
+    mtime: Date.now(),
+  });
+  assert.equal(renameDirectorySource.type, "error");
+  assert.equal(fs.existsSync(path.join(vault, "journals/source-directory")), true);
   causal.close();
 
   const deletion = await modern.request({
@@ -633,9 +701,91 @@ try {
     });
     assert.ok(pairAck.type === "pairKeyAck" && pairAck.ok);
     assert.equal(pairingCode, "");
+    // The same first session may still use its original code after pairing
+    // clears the QR code; it stays bound to the key captured at accept time.
+    const pairPong = await pairRequestMessage({ type: "ping" });
+    assert.equal(pairPong.type, "pong");
     pairSocket.destroy();
   } finally {
     await pairServer.stop();
+  }
+
+  // Regression: after the one-time code is cleared, an empty code must never
+  // become a usable session key. Only a frame addressed by a permanent key id
+  // may authenticate.
+  const permanentSecret = "b".repeat(48);
+  const permanentKid = keyId(permanentSecret);
+  const emptyCodeServer = new LanServer({
+    port: 0,
+    discoveryPort: 0,
+    syncCode: "",
+    currentSyncCode: () => "",
+    vaultRoot: vault,
+    deviceName: "Empty Code E2E",
+    pairing: {
+      isTrusted: () => false,
+      requestApproval: async () => true,
+    },
+    permanentSecrets: () => [{ clientId: "trusted-phone", secret: permanentSecret }],
+  });
+  try {
+    await emptyCodeServer.start();
+
+    const legacySocket = net.createConnection({ host: "127.0.0.1", port: emptyCodeServer.port });
+    legacySocket.on("error", () => {});
+    let legacyBytes = 0;
+    legacySocket.on("data", (chunk) => { legacyBytes += chunk.length; });
+    await new Promise<void>((resolve) => legacySocket.once("connect", resolve));
+    const legacyClosed = new Promise<void>((resolve) => legacySocket.once("close", () => resolve()));
+    legacySocket.write(sealFrame({
+      type: "hello",
+      version: 1,
+      challenge: "empty-code",
+      capabilities: [],
+    }, sessionKey("")));
+    await Promise.race([
+      legacyClosed,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("empty-code handshake was accepted")), 2000)),
+    ]);
+    assert.equal(legacyBytes, 0);
+
+    const kidDecoder = new FrameDecoder(
+      sessionKey(permanentSecret),
+      undefined,
+      undefined,
+      (id) => id === permanentKid
+        ? { key: sessionKey(permanentSecret), secret: permanentSecret, kid: permanentKid }
+        : undefined,
+    );
+    const kidSocket = net.createConnection({ host: "127.0.0.1", port: emptyCodeServer.port });
+    kidSocket.on("error", () => {});
+    await new Promise<void>((resolve) => kidSocket.once("connect", resolve));
+    const kidHello = new Promise<Message>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("permanent-key handshake timed out")), 2000);
+      kidSocket.on("data", (chunk) => {
+        try {
+          const messages = kidDecoder.push(chunk as Buffer) as Message[];
+          if (messages.length > 0) {
+            clearTimeout(timer);
+            resolve(messages[0]);
+          }
+        } catch (error) {
+          clearTimeout(timer);
+          reject(error);
+        }
+      });
+    });
+    kidSocket.write(sealFrame({
+      type: "hello",
+      version: 1,
+      challenge: "permanent-key",
+      capabilities: [],
+    }, sessionKey(permanentSecret), undefined, permanentKid));
+    const kidResponse = await kidHello;
+    assert.equal(kidResponse.type, "helloResponse");
+    kidSocket.destroy();
+  } finally {
+    await emptyCodeServer.stop();
   }
   console.log("binary sync e2e: OK");
 } finally {

@@ -1,7 +1,7 @@
 import { App, Modal, Notice, Plugin, Setting } from "obsidian";
 import QRCode from "qrcode/lib/browser";
 import { randomBytes } from "node:crypto";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { LanServer } from "./src/lanServer.js";
 import type { PairingRequest } from "./src/lanServer.js";
@@ -12,7 +12,7 @@ import {
   type FlareInsSettings,
 } from "./src/settings.js";
 import { validateSyncCode } from "./src/syncCode.js";
-import { codeTag } from "./src/protocol.js";
+import { codeTag, isValidPermanentKey } from "./src/protocol.js";
 import { resolvedDeviceName } from "./src/deviceName.js";
 import { selectLanAddress } from "./src/lanAddress.js";
 import { ExcalidrawPreviewGenerator, isExcalidrawPath } from "./src/excalidrawPreview.js";
@@ -20,6 +20,7 @@ import { VaultSync } from "./src/vaultSync.js";
 
 const AUTO_PORT = 0;
 const PAIRING_TTL_MS = 5 * 60 * 1000;
+const MAX_LOG_BYTES = 512 * 1024;
 
 function generatePairingCode(): string {
   return `qr-${randomBytes(18).toString("base64url")}`;
@@ -118,6 +119,7 @@ class PairingQrModal extends Modal {
       contentEl.createEl("p", { text: `Could not render the QR code: ${String(error)}` });
       return;
     }
+    if (this.closed) return;
     const image = contentEl.createDiv();
     image.innerHTML = svg;
     contentEl.createEl("p", { text: `${this.host}:${this.port} · ${this.device}` });
@@ -158,6 +160,7 @@ export default class FlareInsPlugin extends Plugin {
   private status = "Idle";
   private pairingQrModal: PairingQrModal | null = null;
   private pairingCodeTimer: number | undefined;
+  private pairingQrBusy = false;
   private readonly statusListeners = new Set<(status: string) => void>();
 
   private debugLog(message: string): void {
@@ -166,7 +169,17 @@ export default class FlareInsPlugin extends Plugin {
     try {
       const base = this.vaultRoot();
       if (base) {
-        appendFileSync(join(base, ".obsidian/plugins/flareins-companion/flareins.log"), `${line}\n`);
+        const logPath = join(base, ".obsidian/plugins/flareins-companion/flareins.log");
+        try {
+          if (statSync(logPath).size > MAX_LOG_BYTES) {
+            const previous = `${logPath}.1`;
+            try { rmSync(previous, { force: true }); } catch {}
+            renameSync(logPath, previous);
+          }
+        } catch {
+          // No log file yet, or rotation failed; append below either way.
+        }
+        appendFileSync(logPath, `${line}\n`);
       }
     } catch {
       // Logging must never break pairing.
@@ -214,7 +227,14 @@ export default class FlareInsPlugin extends Plugin {
     const vaultRoot = this.vaultRoot();
     if (vaultRoot) {
       this.previewGenerator = new ExcalidrawPreviewGenerator(vaultRoot);
-      new VaultSync(vaultRoot).migrateConflictCopies();
+      this.app.workspace.onLayoutReady(() => {
+        if (this.disposed) return;
+        try {
+          new VaultSync(vaultRoot).migrateConflictCopies();
+        } catch (error) {
+          console.warn("FlareIns: failed to migrate legacy conflict copies", error);
+        }
+      });
       this.registerEvent(this.app.vault.on("create", (file) => this.schedulePreview(file.path, true)));
       this.registerEvent(this.app.vault.on("modify", (file) => this.schedulePreview(file.path)));
       this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
@@ -224,9 +244,13 @@ export default class FlareInsPlugin extends Plugin {
       }));
       this.registerEvent(this.app.vault.on("delete", (file) => {
         this.previewGenerator?.delete(file.path);
-        // Record a causal tombstone now; relying only on the next file-list
-        // request loses deletions that happen between two syncs.
-        this.lan?.recordLocalDelete(file.path);
+        // A raw atomic replace/rename can surface as a delete event for a path
+        // that is still present. Only record a tombstone when the file is gone.
+        void this.app.vault.adapter.exists(file.path).then((exists) => {
+          if (!exists && !this.disposed) this.lan?.recordLocalDelete(file.path);
+        }).catch(() => {
+          if (!this.disposed) this.lan?.recordLocalDelete(file.path);
+        });
       }));
       if (this.settings.generateExcalidrawPreviews) void this.refreshExcalidrawPreviews();
     }
@@ -270,6 +294,18 @@ export default class FlareInsPlugin extends Plugin {
 
   /** Desktop side of QR-only pairing: show a 2-minute address + temporary code. */
   async openPairingQr(): Promise<void> {
+    if (this.pairingQrBusy) return;
+    this.pairingQrBusy = true;
+    try {
+      await this.openPairingQrInternal();
+    } catch (error) {
+      this.reportError("show pairing QR", error);
+    } finally {
+      this.pairingQrBusy = false;
+    }
+  }
+
+  private async openPairingQrInternal(): Promise<void> {
     const host = selectLanAddress();
     this.debugLog(`openPairingQr host=${host ?? "none"}`);
     if (!host) {
@@ -323,7 +359,7 @@ export default class FlareInsPlugin extends Plugin {
     this.settings.syncCode = "";
     this.settings.syncCodeIssuedAt = 0;
     this.settings.syncCodeExpiresAt = Date.now();
-    void this.saveSettings();
+    void this.saveSettings().catch((error) => this.reportSettingsError(error));
     if (closeModal && this.pairingQrModal) {
       const modal = this.pairingQrModal;
       this.pairingQrModal = null;
@@ -404,7 +440,7 @@ export default class FlareInsPlugin extends Plugin {
           // reconnect from its cached address even if mDNS is filtered.
           if (this.settings.lanPort !== lan.port) {
             this.settings.lanPort = lan.port;
-            void this.saveSettings();
+            void this.saveSettings().catch((error) => this.reportSettingsError(error));
           }
           new Notice(`FlareIns LAN listening on ${lan.port}`);
           return;
@@ -610,11 +646,14 @@ export default class FlareInsPlugin extends Plugin {
         typeof device?.clientId === "string" && device.clientId.length > 0 && device.clientId.length <= 256 &&
         typeof device.deviceName === "string" && device.deviceName.length <= 256 &&
         typeof device.host === "string" && device.host.length <= 256 &&
-        Number.isFinite(device.approvedAt) && device.approvedAt >= 0
+        Number.isFinite(device.approvedAt) && device.approvedAt >= 0 &&
+        (!device.permanentKey ||
+          (typeof device.permanentKey === "string" && isValidPermanentKey(device.permanentKey)))
       )
       : [];
-    // Once a device is paired, the companion must be listening when Obsidian opens.
-    if (settings.pairedDevices.some((device) => !!device.permanentKey)) settings.autoStart = true;
+    // Once a device is paired, the auto-start toggle still controls whether the
+    // companion listens after Obsidian restarts; only a fresh QR pairing starts
+    // the server immediately.
     settings.syncCodeIssuedAt = Number.isFinite(settings.syncCodeIssuedAt) ? settings.syncCodeIssuedAt : 0;
     settings.syncCodeExpiresAt = Number.isFinite(settings.syncCodeExpiresAt) ? settings.syncCodeExpiresAt : 0;
     settings.lanPort = Number.isInteger(settings.lanPort) && settings.lanPort > 0 && settings.lanPort <= 65535

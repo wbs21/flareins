@@ -73,9 +73,9 @@ export function keyId(secret: string): string {
   return `p:${createHash("sha256").update(`flareins-key-id|${secret}`, "utf8").digest("hex").slice(0, 8)}`;
 }
 
-/** A permanent pairing key is at least 128 bits of hex. */
+/** A permanent pairing key is 128-512 bits of hex. */
 export function isValidPermanentKey(value: string): boolean {
-  return value.length >= 32 && /^[0-9a-fA-F]+$/.test(value);
+  return value.length >= 32 && value.length <= 128 && /^[0-9a-fA-F]+$/.test(value);
 }
 
 /** Desktop proves it holds the sync code: SHA256(challenge || syncCode) hex. */
@@ -144,7 +144,6 @@ export class FrameDecoder {
   private frameBytes = 0;
   private frameLength: number | null = null;
   private maxFrameBytes: number;
-  private readonly defaultKey: Buffer;
   private activeKid: string | undefined;
   private keyResolver: (kid?: string) => KeyEntry | undefined;
 
@@ -154,8 +153,8 @@ export class FrameDecoder {
     private aad?: string,
     keyResolver?: (kid?: string) => KeyEntry | undefined,
   ) {
-    this.defaultKey = key;
-    this.keyResolver = keyResolver ?? (() => undefined);
+    this.keyResolver = keyResolver ?? ((kid) =>
+      kid ? undefined : { key, secret: "", kid: "" });
     this.maxFrameBytes = validMaxFrameBytes(maxFrameBytes);
   }
 
@@ -214,10 +213,8 @@ export class FrameDecoder {
       }
       // Every frame resolves its own key: a legacy frame selects the current
       // discovery code, a kid frame selects that peer's permanent key.
-      const entry = this.keyResolver(kid) ?? (kid === undefined
-        ? { key: this.defaultKey, secret: "", kid: undefined }
-        : undefined);
-      if (!entry) throw new Error("unknown key id");
+      const entry = this.keyResolver(kid);
+      if (!entry) throw new Error(kid === undefined ? "no usable session key" : "unknown key id");
       this.activeKid = kid;
       out.push(openFrame(combined, entry.key, this.aad));
       this.header = Buffer.alloc(0);

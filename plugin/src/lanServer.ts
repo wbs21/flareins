@@ -1,5 +1,5 @@
 import net from "node:net";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   CAPABILITY_HISTORY,
   CAPABILITY_ATTACHMENTS,
@@ -30,7 +30,7 @@ import { DiscoveryResponder } from "./discovery.js";
 import { MAX_TRANSFER_FILE_BYTES, VaultSync } from "./vaultSync.js";
 import { AuthRateLimiter } from "./rateLimiter.js";
 import { MAX_RECOVERY_SNAPSHOT_BYTES, RecoveryStore } from "./recoveryStore.js";
-import { compare, merge, VcStore } from "./vcStore.js";
+import { compare, merge, sanitizeVectorClock, VcStore } from "./vcStore.js";
 import { join } from "node:path";
 
 export interface PairingRequest {
@@ -71,20 +71,28 @@ const MAX_PENDING_MESSAGES = 16;
 const MAX_PENDING_BYTES = 16 * 1024 * 1024;
 const MAX_CONNECTIONS = 16;
 const MAX_HANDSHAKE_FRAME_BYTES = 64 * 1024;
+const HANDSHAKE_TIMEOUT_MS = 15_000;
+const MAX_BUFFERED_TRANSFER_BYTES = 2 * MAX_TRANSFER_FILE_BYTES;
+const MUTATING_MESSAGE_TYPES: ReadonlySet<Message["type"]> = new Set([
+  "requestFileList",
+  "fileUpload",
+  "fileDelete",
+  "fileRename",
+  "fileChunkEnd",
+  "historyPush",
+]);
 
 /** TCP server with AES-GCM framing; advertises over Bonjour (DNS-SD). */
 export class LanServer {
   private server: net.Server | null = null;
   private advertiser: MdnsAdvertiser | null = null;
   private discovery: DiscoveryResponder | null = null;
-  private get key(): Buffer {
-    return sessionKey(this.options.currentSyncCode?.() ?? this.options.syncCode);
-  }
   private readonly sync: VaultSync;
   private readonly recovery: RecoveryStore;
   private readonly vc: VcStore;
   private readonly rateLimiter = new AuthRateLimiter();
   private readonly sockets = new Set<net.Socket>();
+  private mutationQueue: Promise<void> = Promise.resolve();
   private readonly socketCrypto = new Map<net.Socket, {
     key: Buffer;
     kid?: string;
@@ -189,6 +197,11 @@ export class LanServer {
     this.actualPort = 0;
     for (const socket of this.sockets) socket.destroy();
     this.sockets.clear();
+    try {
+      this.vc.flush();
+    } catch (error) {
+      this.options.onDebug?.(`vector-clock flush failed: ${String((error as Error).message ?? error)}`);
+    }
     if (server?.listening) {
       await new Promise<void>((resolve) => {
         const timeout = setTimeout(() => {
@@ -241,7 +254,11 @@ export class LanServer {
     // the one-time code before the pairKeyAck is sent; recomputing this.key
     // afterwards would encrypt the ack with a different key than the client
     // handshook with, and the phone would fail with AEADBadTagException.
-    const connectionKey = this.key;
+    // With no live code, kid-less frames get a random key that nobody can
+    // derive, so an empty/expired code can never become an authentication key.
+    const initialCode = this.options.currentSyncCode?.() ?? this.options.syncCode;
+    const codeUsable = !!initialCode && !this.options.codeExpired?.();
+    const connectionKey = codeUsable ? sessionKey(initialCode) : randomBytes(32);
     const keysByKid = new Map<string, KeyEntry>();
     for (const { secret } of this.options.permanentSecrets?.() ?? []) {
       const id = keyId(secret);
@@ -253,9 +270,11 @@ export class LanServer {
       undefined,
       (kid) => {
         if (kid) return keysByKid.get(kid);
-        const code = this.options.currentSyncCode?.() ?? this.options.syncCode;
-        if (!code || this.options.codeExpired?.()) return undefined;
-        return { key: sessionKey(code), secret: code, kid: "" };
+        // A connection accepted while the short-lived code was live stays bound
+        // to that code for its lifetime (pairing may clear it before the first
+        // sync). A connection accepted without a live code never gets a
+        // kid-less key, so sessionKey("") can never authenticate.
+        return codeUsable ? { key: connectionKey, secret: initialCode!, kid: "" } : undefined;
       },
     );
     let authenticated = false;
@@ -270,13 +289,19 @@ export class LanServer {
     const transfers = new Map<string, {
       path: string; total: number; hash: string; size: number; mtime: number;
       encoding: string; baseHash?: string; vc?: VectorClock; parts: Map<number, Buffer>;
+      receivedBytes: number;
     }>();
+    const transferStats = { bytes: 0 };
     let activeAad: string | undefined;
     let clientDeviceName: string | undefined;
     let clientDeviceId = "";
     const pending: Message[] = [];
     let pendingBytes = 0;
     let pairingAbort: AbortController | null = null;
+    const handshakeDeadline = setTimeout(() => {
+      if (!authenticated) socket.destroy();
+    }, HANDSHAKE_TIMEOUT_MS);
+    handshakeDeadline.unref?.();
 
     const send = (message: Message) => {
       if (socket.destroyed) return;
@@ -308,7 +333,7 @@ export class LanServer {
         send({ type: "pairKeyAck", ok: true });
         return;
       }
-      await this.route(
+      const routeMessage = () => this.route(
         message,
         send,
         supportsAttachments,
@@ -318,8 +343,14 @@ export class LanServer {
         supportsRename,
         supportsChunks,
         transfers,
+        transferStats,
         send
       );
+      if (MUTATING_MESSAGE_TYPES.has(message.type)) {
+        await this.withMutationLock(routeMessage);
+      } else {
+        await routeMessage();
+      }
     };
 
     const sendError = (error: unknown) => {
@@ -379,7 +410,8 @@ export class LanServer {
         });
     };
 
-    socket.on("data", async (chunk) => {
+    const handleData = async (chunk: Buffer): Promise<void> => {
+      if (socket.destroyed) return;
       let frames: unknown[];
       try {
         frames = decoder.push(chunk);
@@ -399,16 +431,20 @@ export class LanServer {
               send({ type: "error", detail: "handshake required" });
               return;
             }
-            if (this.options.codeExpired?.() &&
-                !(this.options.permanentSecrets?.().length ?? 0)) {
-              send({ type: "error", detail: "connection code expired" });
+            const handshakeEntry = decoder.kid ? keysByKid.get(decoder.kid) : undefined;
+            const currentCode = this.options.currentSyncCode?.() ?? this.options.syncCode;
+            if (
+              decoder.kid
+                ? !handshakeEntry
+                : (!initialCode || this.options.codeExpired?.() || currentCode !== initialCode)
+            ) {
+              // A kid-less handshake is only valid while the short-lived code is
+              // alive and still current. Never fall back to sessionKey("") after
+              // pairing clears it.
               socket.end();
               return;
             }
-            const code = this.options.currentSyncCode?.() ?? this.options.syncCode;
-            const handshakeSecret = decoder.kid
-              ? keysByKid.get(decoder.kid)?.secret ?? code
-              : code;
+            const handshakeSecret = handshakeEntry?.secret ?? initialCode!;
             const expected = challengeResponse(message.challenge, handshakeSecret);
             if (message.version !== PROTOCOL_VERSION) {
               send({ type: "error", detail: "unsupported protocol version" });
@@ -434,6 +470,7 @@ export class LanServer {
               ],
             });
             authenticated = true;
+            clearTimeout(handshakeDeadline);
             decoder.setMaxFrameBytes(MAX_FRAME_BYTES);
             this.rateLimiter.recordSuccess(remoteKey);
             supportsAttachments = message.capabilities?.includes(CAPABILITY_ATTACHMENTS) ?? false;
@@ -506,15 +543,41 @@ export class LanServer {
           sendError(error);
         }
       }
+    };
+
+    // Serialize frames per socket. A single large upload or a burst of chunks
+    // can otherwise re-enter the async handler and process messages out of order.
+    let inboundQueue: Promise<void> = Promise.resolve();
+    socket.on("data", (chunk) => {
+      inboundQueue = inboundQueue
+        .then(() => handleData(chunk))
+        .catch((error) => {
+          sendError(error);
+          socket.destroy();
+        });
     });
 
     socket.on("close", () => {
+      clearTimeout(handshakeDeadline);
       pairingAbort?.abort();
       pairingAbort = null;
       decoder.reset();
     });
     // Idle timeout keeps the LAN surface small.
     socket.setTimeout(60_000, () => socket.destroy());
+  }
+
+  /** Serializes disk mutations so two paired devices cannot lost-update a path. */
+  private async withMutationLock<T>(operation: () => Promise<T>): Promise<T> {
+    const previous = this.mutationQueue;
+    let release!: () => void;
+    this.mutationQueue = new Promise<void>((resolve) => { release = resolve; });
+    await previous.catch(() => undefined);
+    try {
+      return await operation();
+    } finally {
+      release();
+    }
   }
 
   private async route(
@@ -529,7 +592,9 @@ export class LanServer {
     transfers: Map<string, {
       path: string; total: number; hash: string; size: number; mtime: number;
       encoding: string; baseHash?: string; vc?: VectorClock; parts: Map<number, Buffer>;
+      receivedBytes: number;
     }> = new Map(),
+    transferStats: { bytes: number } = { bytes: 0 },
     sendChunkAck: (message: Message) => void = () => undefined
   ): Promise<void> {
     if ((message as { type?: string }).type === "query") {
@@ -541,6 +606,15 @@ export class LanServer {
         throw new Error("history sync is disabled");
       }
     };
+    const clock = (message as { vc?: unknown }).vc;
+    if (clock !== undefined) {
+      const sanitized = sanitizeVectorClock(clock);
+      if (!sanitized) {
+        send({ type: "error", detail: "invalid vector clock" });
+        return;
+      }
+      (message as { vc?: VectorClock }).vc = sanitized;
+    }
     switch (message.type) {
       case "requestFileList": {
         const allFiles = await this.sync.listAsync(true);
@@ -583,6 +657,14 @@ export class LanServer {
           send({ type: "error", detail: "rename sync not supported by client" });
           break;
         }
+        if ((isAttachmentPath(message.from) || isAttachmentPath(message.to)) && !supportsAttachments) {
+          send({ type: "error", detail: "attachment sync not supported by client" });
+          break;
+        }
+        if (!message.vc && typeof message.baseHash !== "string") {
+          send({ type: "error", detail: "invalid rename base hash" });
+          break;
+        }
         const fromHash = await this.sync.hashAsync(message.from);
         const local = this.localCausalState(message.from, fromHash);
         const accepted = message.vc
@@ -613,16 +695,44 @@ export class LanServer {
           send({ type: "error", detail: "chunked transfer not supported by client" });
           break;
         }
-        if (message.total < 1 || message.total > 4096 || message.size > MAX_TRANSFER_FILE_BYTES) {
+        if (isAttachmentPath(message.path) && !supportsAttachments) {
+          send({ type: "error", detail: "attachment sync not supported by client" });
+          break;
+        }
+        if (
+          typeof message.transferId !== "string" ||
+          message.transferId.length === 0 ||
+          message.transferId.length > 128 ||
+          transfers.has(message.transferId)
+        ) {
+          send({ type: "error", detail: "invalid chunked transfer id" });
+          break;
+        }
+        if (
+          !Number.isSafeInteger(message.total) ||
+          message.total < 1 ||
+          message.total > 4096 ||
+          !Number.isSafeInteger(message.size) ||
+          message.size < 0 ||
+          message.size > MAX_TRANSFER_FILE_BYTES ||
+          !encodingMatchesPath(message.path, message.encoding)
+        ) {
           send({ type: "error", detail: "invalid chunked transfer" });
           break;
         }
         transfers.set(message.transferId, {
           path: message.path, total: message.total, hash: message.hash, size: message.size,
           mtime: message.mtime, encoding: message.encoding, baseHash: message.baseHash,
-          vc: message.vc, parts: new Map(),
+          vc: message.vc, parts: new Map(), receivedBytes: 0,
         });
-        if (transfers.size > 16) transfers.delete(transfers.keys().next().value as string);
+        if (transfers.size > 16) {
+          const oldest = transfers.keys().next().value as string | undefined;
+          if (oldest !== undefined) {
+            const stale = transfers.get(oldest);
+            if (stale) transferStats.bytes = Math.max(0, transferStats.bytes - stale.receivedBytes);
+            transfers.delete(oldest);
+          }
+        }
         sendChunkAck({
           type: "fileChunkAck",
           transferId: message.transferId,
@@ -637,11 +747,29 @@ export class LanServer {
           sendChunkAck({ type: "fileChunkAck", transferId: message.transferId, index: message.index, accepted: false });
           break;
         }
-        if (message.index < 0 || message.index >= transfer.total || transfer.parts.has(message.index)) {
+        if (
+          !Number.isSafeInteger(message.index) ||
+          message.index < 0 ||
+          message.index >= transfer.total ||
+          transfer.parts.has(message.index) ||
+          typeof message.data !== "string"
+        ) {
           sendChunkAck({ type: "fileChunkAck", transferId: message.transferId, index: message.index, accepted: false });
           break;
         }
-        transfer.parts.set(message.index, Buffer.from(message.data, "base64"));
+        const chunk = Buffer.from(message.data, "base64");
+        // Bound every transfer by its declared size so a malformed or hostile
+        // client cannot accumulate far more than the 64 MiB file limit in RAM.
+        if (
+          transfer.receivedBytes + chunk.length > transfer.size ||
+          transferStats.bytes + chunk.length > MAX_BUFFERED_TRANSFER_BYTES
+        ) {
+          sendChunkAck({ type: "fileChunkAck", transferId: message.transferId, index: message.index, accepted: false });
+          break;
+        }
+        transfer.parts.set(message.index, chunk);
+        transfer.receivedBytes += chunk.length;
+        transferStats.bytes += chunk.length;
         sendChunkAck({ type: "fileChunkAck", transferId: message.transferId, index: message.index, accepted: true });
         break;
       }
@@ -652,6 +780,7 @@ export class LanServer {
           break;
         }
         transfers.delete(message.transferId);
+        transferStats.bytes = Math.max(0, transferStats.bytes - transfer.receivedBytes);
         if (transfer.parts.size !== transfer.total) {
           send({ type: "error", detail: "incomplete chunked transfer" });
           break;
@@ -715,6 +844,13 @@ export class LanServer {
           break;
         }
         const binary = message.encoding === "base64";
+        const encodedTooLarge = binary
+          ? message.content.length > Math.ceil((MAX_TRANSFER_FILE_BYTES * 4) / 3) + 4
+          : Buffer.byteLength(message.content, "utf8") > MAX_TRANSFER_FILE_BYTES;
+        if (encodedTooLarge) {
+          send({ type: "error", detail: `file exceeds transfer limit: ${message.path}` });
+          break;
+        }
         const content = binary
           ? Buffer.from(message.content, "base64")
           : Buffer.from(message.content, "utf8");
@@ -868,6 +1004,7 @@ export class LanServer {
       case "historyPush": {
         requireHistory();
         let accepted = 0;
+        await this.recovery.purgeExpiredAsync();
         for (const snapshot of message.snapshots.slice(0, 20)) {
           if (Buffer.byteLength(snapshot.content, "utf8") > MAX_RECOVERY_SNAPSHOT_BYTES) {
             continue;
@@ -880,7 +1017,8 @@ export class LanServer {
               snapshot.content,
               snapshot.createdAt,
               snapshot.device,
-              snapshot.id
+              snapshot.id,
+              false
             );
             accepted++;
           } catch {

@@ -1,1 +1,25 @@
-[{"id":"flareins-companion","version":"0.4.0","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.5.0","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.6.0","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.6.1","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.6.2","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.6.3","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.6.4","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.6.5","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.0","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.1","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.2","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.3","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.4","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.5","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.6","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.7","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.7.8","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.8.0","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.8.1","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.8.2","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.8.3","minAppVersion":"1.5.0"},{"id":"flareins-companion","version":"0.8.4","minAppVersion":"1.5.0"}]
+{
+  "0.4.0": "1.5.0",
+  "0.5.0": "1.5.0",
+  "0.6.0": "1.5.0",
+  "0.6.1": "1.5.0",
+  "0.6.2": "1.5.0",
+  "0.6.3": "1.5.0",
+  "0.6.4": "1.5.0",
+  "0.6.5": "1.5.0",
+  "0.7.0": "1.5.0",
+  "0.7.1": "1.5.0",
+  "0.7.2": "1.5.0",
+  "0.7.3": "1.5.0",
+  "0.7.4": "1.5.0",
+  "0.7.5": "1.5.0",
+  "0.7.6": "1.5.0",
+  "0.7.7": "1.5.0",
+  "0.7.8": "1.5.0",
+  "0.8.0": "1.5.0",
+  "0.8.1": "1.5.0",
+  "0.8.2": "1.5.0",
+  "0.8.3": "1.5.0",
+  "0.8.4": "1.5.0",
+  "0.8.5": "1.5.0"
+}
