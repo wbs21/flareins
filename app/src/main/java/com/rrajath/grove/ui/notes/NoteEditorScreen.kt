@@ -81,12 +81,18 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+private const val SAVE_RETRY_INITIAL_MS = 2_000L
+private const val SAVE_RETRY_MAX_MS = 30_000L
 
 private val NOTE_DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
@@ -194,19 +200,20 @@ fun NoteEditorScreen(
     var backlinkCount by remember(path) { mutableStateOf(0) }
     var menuOpen by remember(path) { mutableStateOf(false) }
     var saveFailed by remember(path) { mutableStateOf(false) }
+    val saveLock = remember(path) { Mutex() }
     val currentTitle = if (loaded) {
         remember(path, textState.text) { noteTitleFromText(textState.text.toString(), path) }
     } else {
         path.substringAfterLast('/').removeSuffix(".md")
     }
 
-    suspend fun saveNow(): Boolean {
+    suspend fun saveNow(): Boolean = saveLock.withLock {
         val value = textState.text.toString()
         val saved = withContext(Dispatchers.IO) {
             runCatching { engine.updateNote(path, value) }.isSuccess
         }
         saveFailed = !saved
-        return saved
+        saved
     }
 
     /** Returns false when leaving would discard unsaved edits. */
@@ -261,6 +268,18 @@ fun NoteEditorScreen(
             .drop(1)
             .debounce(600)
             .collectLatest { saveNow() }
+    }
+
+    // A failed write is retried with exponential backoff while the editor stays
+    // open, so a transient storage error heals without hammering the vault.
+    LaunchedEffect(path, saveFailed) {
+        if (!saveFailed) return@LaunchedEffect
+        var wait = SAVE_RETRY_INITIAL_MS
+        while (true) {
+            delay(wait)
+            if (saveNow()) break
+            wait = (wait * 2).coerceAtMost(SAVE_RETRY_MAX_MS)
+        }
     }
 
     BackHandler { leave() }
