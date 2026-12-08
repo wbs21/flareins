@@ -53,6 +53,7 @@ import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.PlexSerif
 import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.ui.util.imageCacheBudgetKb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -226,7 +227,9 @@ internal fun clearReaderImageCache() {
 }
 
 /** Decoded reader images by resolved path + file signature, capped by approximate bitmap bytes. */
-private object ReaderImageCache : LruCache<String, ImageBitmap>(32 * 1024) {
+private object ReaderImageCache : LruCache<String, ImageBitmap>(
+    imageCacheBudgetKb(divisor = 8, floorKb = 8L * 1024, ceilingKb = 64L * 1024),
+) {
     override fun sizeOf(key: String, value: ImageBitmap): Int =
         (value.width * value.height * 4 / 1024).coerceAtLeast(1)
 }

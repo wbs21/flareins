@@ -56,6 +56,7 @@ import com.rrajath.grove.ui.notes.resolveAttachmentPath
 import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.ui.util.imageCacheBudgetKb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -340,7 +341,9 @@ internal fun clearNoteThumbnailCache() {
 private data class CachedThumbnail(val signature: String, val bitmap: ImageBitmap)
 
 /** Session thumbnail cache keyed by note/target, capped by approximate bitmap bytes. */
-private object NoteThumbnailCache : LruCache<String, CachedThumbnail>(8 * 1024) {
+private object NoteThumbnailCache : LruCache<String, CachedThumbnail>(
+    imageCacheBudgetKb(divisor = 32, floorKb = 2L * 1024, ceilingKb = 16L * 1024),
+) {
     override fun sizeOf(key: String, value: CachedThumbnail): Int =
         (value.bitmap.width * value.bitmap.height * 4 / 1024).coerceAtLeast(1)
 }
