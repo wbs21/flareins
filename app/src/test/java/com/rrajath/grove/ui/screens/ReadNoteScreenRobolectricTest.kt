@@ -65,6 +65,15 @@ class ReadNoteScreenRobolectricTest {
         }
     }
 
+    /** Wait for the reveal scroll to settle, not merely for the node to exist. */
+    private fun awaitRevealedLineDisplayed() {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runCatching {
+                composeRule.onNodeWithTag("revealed_body_line").assertIsDisplayed()
+            }.isSuccess
+        }
+    }
+
     @Test
     fun rendersTheHeadingAndBodyText() {
         content(NoteRef("reading-list.org", lineOf(OrgFixtures.READING_LIST, "How leaves work")))
@@ -162,10 +171,7 @@ class ReadNoteScreenRobolectricTest {
 
         content(NoteRef("long-reveal.org", heading.lineIndex), revealBodyLine = targetBodyLine)
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("revealed_body_line").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithTag("revealed_body_line").assertIsDisplayed()
+        awaitRevealedLineDisplayed()
         composeRule.onNodeWithText("Target matched line at the bottom.", substring = true).assertIsDisplayed()
     }
 
@@ -189,10 +195,7 @@ class ReadNoteScreenRobolectricTest {
 
         content(NoteRef("events-reveal.org", heading.lineIndex), revealBodyLine = targetBodyLine)
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("revealed_body_line").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithTag("revealed_body_line").assertIsDisplayed()
+        awaitRevealedLineDisplayed()
         composeRule.onNodeWithText("Second visible body line.", substring = true).assertIsDisplayed()
     }
 
@@ -213,10 +216,7 @@ class ReadNoteScreenRobolectricTest {
 
         content(NoteRef("kw-reveal.org", heading.lineIndex), revealBodyLine = targetBodyLine)
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("revealed_body_line").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithTag("revealed_body_line").assertIsDisplayed()
+        awaitRevealedLineDisplayed()
         composeRule.onNodeWithText("Secret keyword target", substring = true).assertIsDisplayed()
     }
 
@@ -234,10 +234,7 @@ class ReadNoteScreenRobolectricTest {
 
         content(NoteRef("intro-reveal.org", com.rrajath.grove.org.INTRO_LINE_INDEX), revealBodyLine = 1)
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("revealed_body_line").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithTag("revealed_body_line").assertIsDisplayed()
+        awaitRevealedLineDisplayed()
         composeRule.onNodeWithText("Matched intro line here.", substring = true).assertIsDisplayed()
     }
 
