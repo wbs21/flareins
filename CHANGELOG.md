@@ -57,11 +57,21 @@ re-uploads the APKs to the existing release instead of failing.
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-08
+## [1.0.0] - 2026-12-09
+
+### Added
+- FlareIns 1.0.0 baseline: tasks, notes, check-ins and simple accounting in one local-first app.
+- Check-in projects and accounting follow the selected SAF vault and are included in local backups.
+- Four icon-only top tabs, a full-screen accounting statistics page, and a seven-language UI.
 
 ### Changed
-- Feature freeze for the 1.0.0 baseline; dead code and stale test tooling were removed.
+- Feature freeze for the 1.0.0 baseline; superseded Bloom onboarding/settings-search paths and dead sync shims were removed.
 - Version reset from 1.18.0 to 1.0.0.
+- About now credits the open-source Bloom project.
+
+### Fixed
+- First check-in/accounting writes on SAF, unreadable-library handling, backup restore prerequisites, oversized entries, and old safety-copy pruning.
+- Top-bar navigation now flushes unsaved editor content before switching tabs, searching or opening Settings.
 
 ## [1.18.0] - 2026-12-04
 

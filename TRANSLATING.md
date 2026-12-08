@@ -39,14 +39,14 @@ Bloom is an org-mode notes app for Android. Thanks for helping people use it in 
 
 - Your translations reach the code through a pull request that Weblate opens; the maintainer merges it, usually weekly and always before a release.
 - A language ships in Bloom once its **core screens** (navigation, notebooks, editor, capture, search, agenda, widgets) are about 95% translated. Settings and help text can follow later. Until then your work is kept and ships the moment it crosses the line.
-- Once shipped, Android 13 and newer list it under Settings > System > Languages > App languages > Bloom. On older Android versions, Bloom follows the phone's language.
+- Once shipped, Android 13 and newer list it under Settings > System > Languages > App languages > FlareIns. On older Android versions, Bloom follows the phone's language.
 - Every translator is credited in git history, and in the release notes of the version where their language first ships.
 
 ## Testing your translation
 
 1. Open the latest Weblate pull request on GitHub: https://github.com/rrajath/bloom/pulls (author "weblate").
 2. Open its "Checks" tab, then the build run, then download the `app-debug` artifact (you need a free GitHub account). Install the APK. It installs **next to** the regular Bloom app as a separate debug app with its own empty notes folder, so it won't touch your notes.
-3. Switch the debug app to your language. On Android 13 or newer: Android Settings > System > Languages > App languages > Bloom Debug, then pick your language. On older Android versions, change the phone's language (Settings > System > Languages). With a computer and `adb`, this also works: `adb shell cmd locale set-app-locales com.rrajath.grove.debug --locales de` (use your language code).
+3. Switch the debug app to your language. On Android 13 or newer: Android Settings > System > Languages > App languages > FlareIns Debug, then pick your language. On older Android versions, change the phone's language (Settings > System > Languages). With a computer and `adb`, this also works: `adb shell cmd locale set-app-locales com.flareins.app.debug --locales de` (use your language code).
 4. Look for text that's cut off, overlapping, odd in context, or still English. Fix it in Weblate. If the problem is the app's layout rather than your text, leave a comment on the string.
 
 ## Reviewers

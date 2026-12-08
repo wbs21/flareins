@@ -330,7 +330,7 @@ androidComponents {
 
     // The "Performance" build. Both plugin-derived variants install under their
     // own applicationId, so benchmarking or profile generation on a phone never
-    // replaces (or fails against) the production com.rrajath.grove install, and
+    // replaces (or fails against) the production com.flareins.app install, and
     // the perf build sits next to release and debug. Its launcher label comes
     // from src/benchmarkRelease and src/nonMinifiedRelease. Keep in sync with
     // BenchmarkVault.TARGET_PACKAGE; scripts/perf-benchmark.sh greps for this
