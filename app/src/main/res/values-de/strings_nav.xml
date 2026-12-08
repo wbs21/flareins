@@ -42,6 +42,12 @@
     <string name="note_sync_history">Wiederherstellungsverlauf synchronisieren</string>
     <string name="note_sync_conflicts">Konflikte</string>
     <string name="note_sync_no_conflicts">Keine ungelösten Konflikte</string>
+    <string name="note_sync_keep_all_local">Alle lokal behalten</string>
+    <string name="note_sync_keep_all_remote">Alle vom Desktop behalten</string>
+    <string name="note_sync_resolve_all_title">Alle Konflikte lösen?</string>
+    <string name="note_sync_resolve_all_body">„%1$s“ auf %2$d Konflikte anwenden? Für jeden wird ein Sicherheitsbackup erstellt.</string>
+    <string name="note_sync_resolve_all_done">%1$d Konflikte gelöst</string>
+    <string name="note_sync_resolve_all_confirm">Lösen</string>
     <string name="note_sync_keep_local">Lokal behalten</string>
     <string name="note_sync_keep_remote">Remote behalten</string>
     <string name="note_sync_keep_both">Beide behalten</string>

@@ -320,4 +320,30 @@ class RecoveryManagerConflictTest {
         assertFalse(engine.vault.exists(localCopy))
         assertTrue(manager.conflicts().isEmpty())
     }
+
+    @Test
+    fun `batch resolution applies the choice to every conflict`() = runBlocking {
+        val root = File(RuntimeEnvironment.getApplication().cacheDir, "batch-resolve-${System.nanoTime()}")
+            .apply { mkdirs() }
+        val engine = newEngine(root)
+        engine.createNote("a.md", "local a")
+        engine.createNote("b.md", "local b")
+        val localA = storeCopy(engine, "a.md", "local a", "local")
+        val remoteA = storeCopy(engine, "a.md", "remote a", "remote")
+        val localB = storeCopy(engine, "b.md", "local b", "local")
+        val remoteB = storeCopy(engine, "b.md", "remote b", "remote")
+        val resolved = mutableListOf<FileMeta>()
+        val manager = manager(engine, resolved)
+        val a = record("a.md", "local a", "remote a", localA, remoteA)
+        val b = record("b.md", "local b", "remote b", localB, remoteB)
+
+        val result = manager.resolveConflicts(listOf(a, b), ConflictChoice.KEEP_REMOTE)
+
+        assertEquals(2, result.restored)
+        assertEquals(emptyList<String>(), result.failedPaths)
+        assertEquals("remote a", engine.vault.read("a.md"))
+        assertEquals("remote b", engine.vault.read("b.md"))
+        assertTrue(manager.conflicts().isEmpty())
+        assertEquals(2, resolved.size)
+    }
 }

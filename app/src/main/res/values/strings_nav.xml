@@ -45,6 +45,12 @@
     <string name="note_sync_history">Sync recovery history</string>
     <string name="note_sync_conflicts">Conflicts</string>
     <string name="note_sync_no_conflicts">No unresolved conflicts</string>
+    <string name="note_sync_keep_all_local">Keep all local</string>
+    <string name="note_sync_keep_all_remote">Keep all from desktop</string>
+    <string name="note_sync_resolve_all_title">Resolve all conflicts?</string>
+    <string name="note_sync_resolve_all_body">Apply “%1$s” to %2$d conflicts? A safety backup is created for each.</string>
+    <string name="note_sync_resolve_all_done">Resolved %1$d conflicts</string>
+    <string name="note_sync_resolve_all_confirm">Resolve</string>
     <string name="note_sync_keep_local">Keep local</string>
     <string name="note_sync_keep_remote">Keep remote</string>
     <string name="note_sync_keep_both">Keep both</string>

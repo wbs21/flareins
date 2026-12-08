@@ -43,6 +43,12 @@
     <string name="note_sync_history">Synchroniser l\'historique de récupération</string>
     <string name="note_sync_conflicts">Conflits</string>
     <string name="note_sync_no_conflicts">Aucun conflit non résolu</string>
+    <string name="note_sync_keep_all_local">Tout garder en local</string>
+    <string name="note_sync_keep_all_remote">Tout garder sur le bureau</string>
+    <string name="note_sync_resolve_all_title">Résoudre tous les conflits ?</string>
+    <string name="note_sync_resolve_all_body">Appliquer « %1$s » à %2$d conflits ? Une sauvegarde de sécurité est créée pour chacun.</string>
+    <string name="note_sync_resolve_all_done">%1$d conflits résolus</string>
+    <string name="note_sync_resolve_all_confirm">Résoudre</string>
     <string name="note_sync_keep_local">Garder le local</string>
     <string name="note_sync_keep_remote">Garder le distant</string>
     <string name="note_sync_keep_both">Garder les deux</string>

@@ -43,6 +43,12 @@
     <string name="note_sync_history">Sincronizar el historial de recuperación</string>
     <string name="note_sync_conflicts">Conflictos</string>
     <string name="note_sync_no_conflicts">No hay conflictos sin resolver</string>
+    <string name="note_sync_keep_all_local">Mantener todo local</string>
+    <string name="note_sync_keep_all_remote">Mantener todo del escritorio</string>
+    <string name="note_sync_resolve_all_title">¿Resolver todos los conflictos?</string>
+    <string name="note_sync_resolve_all_body">¿Aplicar «%1$s» a %2$d conflictos? Se crea una copia de seguridad para cada uno.</string>
+    <string name="note_sync_resolve_all_done">Se resolvieron %1$d conflictos</string>
+    <string name="note_sync_resolve_all_confirm">Resolver</string>
     <string name="note_sync_keep_local">Mantener local</string>
     <string name="note_sync_keep_remote">Mantener remoto</string>
     <string name="note_sync_keep_both">Mantener ambos</string>

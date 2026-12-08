@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -90,6 +91,7 @@ fun NotesSyncSettingsScreen(
     var background by remember { mutableStateOf(settings.lanBackgroundSyncEnabled) }
     var attachments by remember { mutableStateOf(settings.syncAttachmentsEnabled) }
     var history by remember { mutableStateOf(settings.historySyncEnabled) }
+    var batchChoice by remember { mutableStateOf<ConflictChoice?>(null) }
     val scanPrompt = stringResource(R.string.note_sync_scan_prompt)
     val scanOptions = remember(scanPrompt) {
         ScanOptions().apply {
@@ -352,6 +354,33 @@ fun NotesSyncSettingsScreen(
             }
 
             SectionLabel(stringResource(R.string.note_sync_conflicts))
+            if (conflictRecords.isNotEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(
+                        onClick = { batchChoice = ConflictChoice.KEEP_LOCAL },
+                        enabled = !busy,
+                    ) {
+                        Text(
+                            stringResource(R.string.note_sync_keep_all_local),
+                            color = c.accent,
+                            fontSize = 12.sp,
+                        )
+                    }
+                    TextButton(
+                        onClick = { batchChoice = ConflictChoice.KEEP_REMOTE },
+                        enabled = !busy,
+                    ) {
+                        Text(
+                            stringResource(R.string.note_sync_keep_all_remote),
+                            color = c.accent,
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
+            }
             SettingsGroup {
                 if (conflictRecords.isEmpty()) {
                     SettingsRow(
@@ -387,6 +416,64 @@ fun NotesSyncSettingsScreen(
             }
             Box(Modifier.size(1.dp).padding(bottom = 24.dp))
         }
+    }
+
+    batchChoice?.let { choice ->
+        val label = stringResource(
+            if (choice == ConflictChoice.KEEP_LOCAL) {
+                R.string.note_sync_keep_all_local
+            } else {
+                R.string.note_sync_keep_all_remote
+            },
+        )
+        AlertDialog(
+            onDismissRequest = { if (!busy) batchChoice = null },
+            title = { Text(stringResource(R.string.note_sync_resolve_all_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.note_sync_resolve_all_body,
+                        label,
+                        conflictRecords.size,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        val records = conflictRecords
+                        batchChoice = null
+                        run {
+                            val result = conflicts.resolveConflicts(records, choice)
+                            if (result.failedPaths.isNotEmpty()) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.note_sync_conflict_failed,
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    resources.getString(
+                                        R.string.note_sync_resolve_all_done,
+                                        records.size,
+                                    ),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.note_sync_resolve_all_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { batchChoice = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 
