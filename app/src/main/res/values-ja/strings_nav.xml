@@ -12,6 +12,10 @@
     <string name="note_attach_failed">その画像を添付できませんでした</string>
     <string name="note_image_missing">画像が見つかりません: %1$s</string>
     <string name="note_toc">内容</string>
+    <plurals name="note_backlinks_more">
+        <item quantity="other">他に%1$d件のバックリンクを表示</item>
+    </plurals>
+    <string name="note_backlinks_less">バックリンクを折りたたむ</string>
     <string name="note_backlinks">バックリンク</string>
     <string name="note_refs">%1$d 個のリンク · %2$d 個のバックリンク</string>
     <string name="note_empty_body">このメモは空です。</string>

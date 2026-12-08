@@ -37,6 +37,10 @@
     <string name="note_attach_failed">无法附加该图片</string>
     <string name="note_image_missing">找不到图片：%1$s</string>
     <string name="note_toc">目录</string>
+    <plurals name="note_backlinks_more">
+        <item quantity="other">再显示 %1$d 条反链</item>
+    </plurals>
+    <string name="note_backlinks_less">收起反链</string>
     <string name="note_backlinks">反向链接</string>
     <string name="note_refs">%1$d 个链接 · %2$d 个反向链接</string>
     <string name="note_empty_body">这篇笔记是空的。</string>

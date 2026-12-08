@@ -12,6 +12,12 @@
     <string name="note_attach_failed">No se pudo adjuntar esa imagen</string>
     <string name="note_image_missing">Imagen no encontrada: %1$s</string>
     <string name="note_toc">Contenidos</string>
+    <plurals name="note_backlinks_more">
+        <item quantity="one">Mostrar %1$d enlace entrante más</item>
+        <item quantity="many">Mostrar %1$d enlaces entrantes más</item>
+        <item quantity="other">Mostrar %1$d enlaces entrantes más</item>
+    </plurals>
+    <string name="note_backlinks_less">Mostrar menos enlaces entrantes</string>
     <string name="note_backlinks">Vínculos de retroceso</string>
     <string name="note_refs">%1$d vínculos · %2$d vínculos de retroceso</string>
     <string name="note_empty_body">Esta nota está vacía.</string>

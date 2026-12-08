@@ -12,6 +12,12 @@
     <string name="note_attach_failed">Impossible de joindre cette image</string>
     <string name="note_image_missing">Image introuvable : %1$s</string>
     <string name="note_toc">Contenu</string>
+    <plurals name="note_backlinks_more">
+        <item quantity="one">Afficher %1$d autre rétrolien</item>
+        <item quantity="many">Afficher %1$d autres rétroliens</item>
+        <item quantity="other">Afficher %1$d autres rétroliens</item>
+    </plurals>
+    <string name="note_backlinks_less">Afficher moins de rétroliens</string>
     <string name="note_backlinks">Liens retour</string>
     <string name="note_refs">%1$d liens · %2$d backlinks</string>
     <string name="note_empty_body">Cette note est vide.</string>

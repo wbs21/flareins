@@ -84,6 +84,7 @@ fun NoteReaderScreen(
     var backlinkCount by remember(path) { mutableStateOf(0) }
     var danglingLinks by remember(path) { mutableStateOf<Set<String>>(emptySet()) }
     var missingLink by remember(path) { mutableStateOf<String?>(null) }
+    var allBacklinksShown by remember(path) { mutableStateOf(false) }
     var tocOpen by remember(path) { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val headingAnchors = remember(path) { mutableStateListOf<HeadingAnchor>() }
@@ -282,7 +283,9 @@ fun NoteReaderScreen(
                         color = c.ink2,
                         modifier = Modifier.padding(top = 26.dp, bottom = 6.dp),
                     )
-                    backlinkItems.take(20).forEach { backlink ->
+                    val visibleBacklinks =
+                        if (allBacklinksShown) backlinkItems else backlinkItems.take(20)
+                    visibleBacklinks.forEach { backlink ->
                         Column(
                             Modifier
                                 .fillMaxWidth()
@@ -317,6 +320,24 @@ fun NoteReaderScreen(
                                     modifier = Modifier.padding(top = 2.dp),
                                 )
                             }
+                        }
+                    }
+                    if (backlinkItems.size > 20) {
+                        TextButton(onClick = { allBacklinksShown = !allBacklinksShown }) {
+                            Text(
+                                if (allBacklinksShown) {
+                                    stringResource(R.string.note_backlinks_less)
+                                } else {
+                                    pluralStringResource(
+                                        R.plurals.note_backlinks_more,
+                                        backlinkItems.size - 20,
+                                        backlinkItems.size - 20,
+                                    )
+                                },
+                                fontFamily = PlexSans,
+                                fontSize = 13.sp,
+                                color = c.accent,
+                            )
                         }
                     }
                 }

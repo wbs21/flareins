@@ -12,6 +12,10 @@
     <string name="note_attach_failed">無法附加該影像</string>
     <string name="note_image_missing">未找到圖片：%1$s</string>
     <string name="note_toc">內容</string>
+    <plurals name="note_backlinks_more">
+        <item quantity="other">再顯示 %1$d 條反向連結</item>
+    </plurals>
+    <string name="note_backlinks_less">收合反向連結</string>
     <string name="note_backlinks">反向連結</string>
     <string name="note_refs">%1$d 個連結 · %2$d 個反向鏈接</string>
     <string name="note_empty_body">此註釋為空。</string>
