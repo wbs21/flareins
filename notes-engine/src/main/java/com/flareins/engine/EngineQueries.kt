@@ -10,8 +10,8 @@ internal class EngineQueries(private val engine: Engine) {
     fun queryBlocks(query: BlockQuery, scope: Scope): List<BlockSummary> =
         engine.withEngineLock { index.blockSummaries(query) { scope.canRead(it) } }
 
-    fun searchText(text: String, scope: Scope): List<SearchHit> =
-        engine.withEngineLock { index.search(text, { scope.canRead(it) }, scope.readPrefixes) }
+    fun searchText(text: String, scope: Scope, limit: Int): List<SearchHit> =
+        engine.withEngineLock { index.search(text, { scope.canRead(it) }, scope.readPrefixes, limit) }
 
     fun backlinks(page: String, scope: Scope): List<LinkRef> =
         engine.withEngineLock { index.backlinks(page) { scope.canRead(it) } }

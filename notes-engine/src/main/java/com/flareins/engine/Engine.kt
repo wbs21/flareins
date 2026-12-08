@@ -915,9 +915,13 @@ class Engine(
     fun queryBlocks(query: BlockQuery = BlockQuery(), scope: Scope = Scope.FULL): List<BlockSummary> =
         queries.queryBlocks(query, scope)
 
-    /** L1 local FTS5 search (offline available). Trigram tokenizer supports CJK substrings ≥3 chars. */
-    fun searchText(text: String, scope: Scope = Scope.FULL): List<SearchHit> =
-        queries.searchText(text, scope)
+    /**
+     * L1 local FTS5 search (offline available). Trigram tokenizer supports CJK
+     * substrings ≥3 chars. At most one hit per note; [limit] caps the number of
+     * notes, not matching blocks.
+     */
+    fun searchText(text: String, scope: Scope = Scope.FULL, limit: Int = 50): List<SearchHit> =
+        queries.searchText(text, scope, limit)
 
     fun backlinks(page: String, scope: Scope = Scope.FULL): List<LinkRef> =
         queries.backlinks(page, scope)

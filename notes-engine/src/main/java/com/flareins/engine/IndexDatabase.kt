@@ -503,9 +503,12 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
         text: String,
         allowed: (String) -> Boolean,
         readPrefixes: List<String> = emptyList(),
+        limit: Int = 50,
     ): List<SearchHit> {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return emptyList()
+        val max = limit.coerceAtLeast(1)
+        val seenPaths = HashSet<String>()
         // Trigram FTS needs three characters; shorter queries fall back to LIKE.
         val useFts = ftsAvailable && trimmed.length >= 3
 
@@ -527,6 +530,9 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                 while (cursor.moveToNext()) {
                     val path = cursor.str("path") ?: continue
                     if (!allowed(path)) continue
+                    // One hit per note: several matching blocks in one note must
+                    // not crowd every other note out of the result cap.
+                    if (!seenPaths.add(path)) continue
                     result.add(
                         SearchHit(
                             blockID = cursor.str("blockID") ?: "",
@@ -536,6 +542,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                             score = cursor.dbl("score"),
                         )
                     )
+                    if (result.size >= max) break
                 }
             }
         } else {
@@ -553,6 +560,7 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                 while (cursor.moveToNext()) {
                     val path = cursor.str("path") ?: continue
                     if (!allowed(path)) continue
+                    if (!seenPaths.add(path)) continue
                     result.add(
                         SearchHit(
                             blockID = cursor.str("blockID") ?: "",
@@ -562,10 +570,11 @@ class IndexDatabase private constructor(private val db: SQLiteDatabase) : Closea
                             score = cursor.dbl("score"),
                         )
                     )
+                    if (result.size >= max) break
                 }
             }
         }
-        return result.take(50)
+        return result
     }
 
     fun backlinks(page: String, allowed: (String) -> Boolean): List<LinkRef> {

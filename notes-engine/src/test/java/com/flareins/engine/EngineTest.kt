@@ -479,6 +479,22 @@ class EngineTest {
     }
 
     @Test
+    fun searchTextReturnsDistinctNotesBeyondFiftyBlocks() {
+        engine.createNote("multi.md", "needle one\n\nneedle two\n")
+        repeat(60) { index ->
+            engine.createNote("bulk-$index.md", "needle body $index\n")
+        }
+
+        val hits = engine.searchText("needle", limit = 100)
+        assertEquals(61, hits.size)
+        assertEquals(61, hits.map { it.path }.toSet().size)
+        assertEquals(1, hits.count { it.path == "multi.md" })
+
+        // The default cap still applies when callers do not ask for more.
+        assertEquals(50, engine.searchText("needle").size)
+    }
+
+    @Test
     fun queryFilterAndPagination() {
         repeat(5) { engine.appendBlock("第 $it 条 #tag${it % 2}", page = "journals/2026-11-29.md") }
         assertEquals(1, engine.queryNotes(NoteQuery(limit = 1)).size)

@@ -47,6 +47,9 @@ internal fun orderedNoteSearchTags(catalog: List<String>, counts: Map<String, In
             .thenBy { it.lowercase() },
     )
 
+/** Upper bound on notes contributed by the full-text pass; the UI pages the merged list. */
+private const val SEARCH_TEXT_NOTE_LIMIT = 5_000
+
 /** A note matches when it carries every selected tag; multiple tags are ANDed. */
 internal fun noteMatchesAllSelectedTags(noteTags: List<String>, selected: Set<String>): Boolean =
     selected.all { wanted -> noteTags.any { it.equals(wanted, ignoreCase = true) } }
@@ -261,7 +264,7 @@ class NotesSearchViewModel(
                             .joinToString(" "),
                     )
                 }
-            engine.searchText(text).forEach { hit ->
+            engine.searchText(text, limit = SEARCH_TEXT_NOTE_LIMIT).forEach { hit ->
                 if (hit.path !in allowedPaths || hit.path in merged) return@forEach
                 val note = byPath[hit.path]
                 add(
