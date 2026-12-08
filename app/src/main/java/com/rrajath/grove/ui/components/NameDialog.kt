@@ -8,11 +8,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -55,6 +59,12 @@ internal fun NameDialog(
     allowBlank: Boolean = false,
 ) {
     val c = MaterialTheme.grove
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+        keyboard?.show()
+    }
     var name by remember {
         mutableStateOf(filenameSuffix?.let { initial.removeSuffix(it) } ?: initial)
     }
@@ -88,7 +98,9 @@ internal fun NameDialog(
                         { Text(it, fontFamily = PlexMono, color = c.ink3) }
                     },
                     textStyle = TextStyle(fontFamily = PlexMono, color = c.ink),
-                    modifier = Modifier.testTag("name_dialog_field"),
+                    modifier = Modifier
+                        .testTag("name_dialog_field")
+                        .focusRequester(focusRequester),
                 )
                 // Below the field rather than in supportingText, which M3 insets
                 // 16dp; this keeps the hint flush with the field's start edge.
