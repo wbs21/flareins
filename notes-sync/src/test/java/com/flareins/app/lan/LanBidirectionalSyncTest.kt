@@ -1,6 +1,7 @@
 package com.flareins.app.lan
 
 import com.flareins.app.data.NotesSyncSettings
+import com.flareins.app.data.RecoveryManager
 import com.flareins.engine.Engine
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -724,4 +725,73 @@ class LanBidirectionalSyncTest {
 
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    @Test
+    fun keepBothResolutionConvergesAfterTheNextSync() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val root = File(context.cacheDir, "keep-both-e2e-${System.nanoTime()}").apply { mkdirs() }
+        val engine = Engine(
+            vaultRoot = File(root, "vault"),
+            indexFile = File(root, "index/index.sqlite"),
+        )
+        val code = "keep-both-e2e"
+        val path = "pages/both.md"
+        val original = "original"
+        val remoteEdit = "remote edit"
+        val localEdit = "local edit"
+        engine.createNote(path, original)
+        val remote = mutableMapOf(path to original)
+        val server = TestSyncServer(code, remote)
+        server.start()
+
+        val settings = NotesSyncSettings(context)
+        settings.syncCode = code
+        settings.lanFirstConnectStartedAt = 0
+        settings.lanFirstConnectDurationMs = 0
+        val state = LanSyncState(context)
+        state.saveBase(emptyMap())
+        state.clearConflicts()
+        val service = LanService(context, { engine }, settings)
+
+        try {
+            val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            service.connectAndSync(peer)
+            server.disconnectClient()
+            Thread.sleep(100)
+
+            remote[path] = remoteEdit
+            engine.updateNote(path, localEdit)
+            val conflicted = service.connectAndSync(peer)
+            assertEquals(1, conflicted.conflicts)
+            val conflict = state.loadConflicts().single()
+
+            val recovery = RecoveryManager(
+                context = context,
+                engineProvider = { engine },
+            )
+            val applied = recovery.resolveConflict(conflict, ConflictChoice.KEEP_BOTH)
+            assertEquals(emptyList<String>(), applied.failedPaths)
+            // The conflict pass leaves the remote version live; keep-both saves
+            // the local copy as a visible note beside it.
+            assertEquals(remoteEdit, engine.vault.read(path).trim())
+            val visible = engine.vault.listMarkdownFiles().single { it.contains("(conflict") }
+            assertTrue(engine.vault.read(visible).contains(localEdit))
+            assertTrue(state.loadConflicts().isEmpty())
+
+            server.disconnectClient()
+            Thread.sleep(100)
+            service.connectAndSync(peer)
+
+            assertEquals(remoteEdit, remote[path])
+            assertTrue(remote.getValue(visible).contains(localEdit))
+        } finally {
+            service.disconnect()
+            service.stopDiscovery()
+            server.close()
+            state.clearConflicts()
+            state.saveBase(emptyMap())
+            engine.close()
+            root.deleteRecursively()
+        }
+    }
 }
