@@ -107,7 +107,10 @@ class AttachControllerRobolectricTest {
             controller.pending = PendingAttach("Files", isFile = false, id = null, titlePath = listOf("Lunch"), lineIndex = 0, cursor = textState.selection.start)
             controller.onPickerResult(listOf(picked("receipt.pdf")))
         }
-        settleUntil { textState.text.contains("[[attachment:receipt.pdf]]") }
+        settleUntil {
+            textState.text.contains("[[attachment:receipt.pdf]]") &&
+                controller.toast?.message?.english() == "Attached to Lunch"
+        }
 
         val doc = OrgParser.parse(textState.text.toString())
         val id = doc.headlines.single().properties["ID"]!!
@@ -329,7 +332,10 @@ class AttachControllerRobolectricTest {
         assertFalse(File(vaultDir, "data").exists())
 
         ready = true
-        settleUntil { textState.text.contains("[[attachment:b.jpg]]") }
+        settleUntil {
+            textState.text.contains("[[attachment:b.jpg]]") &&
+                controller.toast?.message?.english() == "2 photos attached to Lunch"
+        }
         assertTrue(File(vaultDir, "data/AB/12345/a.jpg").isFile)
         assertTrue(textState.text.toString(), textState.text.contains(":END:\n[[attachment:a.jpg]]\n[[attachment:b.jpg]]\nbody"))
         assertEquals("2 photos attached to Lunch", controller.toast?.message?.english())
@@ -709,7 +715,10 @@ class AttachControllerRobolectricTest {
             c.pending = PendingAttach("Files", isFile = true, id = null, titlePath = emptyList(), lineIndex = -1, cursor = 14, onDisk = true)
             c.onPickerResult(listOf(picked("receipt.pdf")))
         }
-        settleUntil { textState.text.contains("receipt.pdf]]") }
+        settleUntil {
+            textState.text.contains("receipt.pdf]]") &&
+                c.toast?.message?.english() == "Attached to capture.org"
+        }
 
         val id = OrgParser.parse(target.readText()).fileOwner().id!!
         val rel = "data/${id.take(2)}/${id.drop(2)}/receipt.pdf"
