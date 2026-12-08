@@ -1,7 +1,7 @@
 # Part 2 of Journey 16: reopen Bloom without re-seeding, open the navigation
 # drawer, assert the clock card shows the task clocked in from the reminder
 # notification, and clock out so the emulator is left clean.
-appId: ${APP_ID || 'com.rrajath.grove.debug'}
+appId: ${APP_ID || 'com.flareins.app.debug'}
 ---
 - runFlow: launch-direct-vault.yaml
 - tapOn:

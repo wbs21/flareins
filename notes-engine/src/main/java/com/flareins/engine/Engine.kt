@@ -1203,9 +1203,6 @@ class Engine(
         private val BLOCK_ID_AT_END_REGEX = Regex("\\s\\^[A-Za-z0-9][A-Za-z0-9_-]*\\s*$")
         private val SCHEDULED_DATE_PATTERN = Regex("\\d{4}-\\d{2}-\\d{2}")
         private val HEADING_PREFIX_REGEX = Regex("^#{1,6}\\s+")
-
-        private fun metadataSuffix(line: String): String =
-            METADATA_SUFFIX_REGEX.find(line)?.value ?: ""
         /** Removes/replaces a metadata token without collapsing leading indentation. */
         private fun replaceMetadataToken(line: String, regex: Regex, replacement: String): String {
             val indent = line.takeWhile { it == ' ' || it == '\t' }

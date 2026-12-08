@@ -21,10 +21,8 @@
     <string name="sync_error_version_mismatch">Protocol version mismatch</string>
     <string name="sync_error_pairing_denied">Device pairing was declined</string>
     <string name="sync_error_pairing_timeout">Waiting for device confirmation timed out</string>
-    <string name="sync_error_timed_out">Timed out</string>
     <string name="sync_error_cancelled">Cancelled</string>
     <string name="sync_error_sync_failed">Sync failed</string>
-    <string name="sync_error_not_connected">Not connected</string>
     <string name="sync_error_encryption">Encryption failed</string>
     <string name="sync_error_truncated">Truncated frame</string>
 </resources>

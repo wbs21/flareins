@@ -22,10 +22,8 @@
     <string name="sync_error_version_mismatch">プロトコルバージョンの不一致</string>
     <string name="sync_error_pairing_denied">デバイスのペアリングが拒否されました</string>
     <string name="sync_error_pairing_timeout">デバイスの確認の待機がタイムアウトになりました</string>
-    <string name="sync_error_timed_out">タイムアウトしました</string>
     <string name="sync_error_cancelled">キャンセルされました</string>
     <string name="sync_error_sync_failed">同期に失敗しました</string>
-    <string name="sync_error_not_connected">接続されていません</string>
     <string name="sync_error_encryption">暗号化に失敗しました</string>
     <string name="sync_error_truncated">切り取られたフレーム</string>
 </resources>

@@ -24,14 +24,8 @@
 
     <!-- Leaving a new note whose heading is still empty. -->
     <string name="editor_discard_blank_title">Discard note?</string>
-    <string name="editor_discard_blank_body">This note needs a heading before it can be saved. Leaving now will discard it, including any text you\'ve added.</string>
-    <string name="editor_keep_editing">Keep Editing</string>
     <!-- Saving a note whose heading is empty. -->
-    <string name="editor_add_heading_title">Add a heading</string>
-    <string name="editor_add_heading_body">Please give this note a heading before saving.</string>
     <!-- Leaving the editor with unsaved changes. -->
-    <string name="editor_unsaved_title">Save changes?</string>
-    <string name="editor_unsaved_note_body">This note has unsaved changes.</string>
 
     <!-- Region editor (edits one part of a note on its own). Title bar labels, one per part. -->
     <!-- The text of a file before its first heading. -->

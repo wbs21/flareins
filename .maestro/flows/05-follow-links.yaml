@@ -10,7 +10,7 @@
 #
 # links-far.org is the cross-file target: a file-level :ID:, plus "Far Heading"
 # carrying both :ID: and :CUSTOM_ID:.
-appId: ${APP_ID || 'com.rrajath.grove.debug'}
+appId: ${APP_ID || 'com.flareins.app.debug'}
 tags:
   - e2e
   - smoke

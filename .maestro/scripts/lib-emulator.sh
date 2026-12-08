@@ -8,7 +8,7 @@
 
 die() { echo "error: $*" >&2; exit 1; }
 
-PKG="com.rrajath.grove.debug"
+PKG="com.flareins.app.debug"
 VAULT="/storage/emulated/0/Android/data/$PKG/files/testvault"
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"

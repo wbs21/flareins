@@ -1,6 +1,5 @@
 package com.flareins.app.data
 
-import com.flareins.app.lan.LanSyncState
 import com.flareins.engine.Engine
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -16,9 +15,6 @@ import java.util.Locale
  */
 object ConflictCopyStore {
     private const val TYPE = "flareins-conflict"
-    private val MOBILE_COPY = Regex("""-conflict-mobile-(\d{8}-\d{6})(?:-\d+)?(?=\.[^./]+$)""")
-    private val DESKTOP_COPY = Regex("""-conflict-[A-Za-z0-9_-]+-(\d{8}T\d{6})(?:\d+)?Z?(?:-\d+)?(?=\.[^./]+$)""")
-    private val LEGACY_PREFIX = Regex("""^\d+-(?:local|remote)-""")
 
     data class Payload(
         val sourcePath: String,
@@ -32,8 +28,6 @@ object ConflictCopyStore {
     ) {
         val text: String get() = String(content, Charsets.UTF_8)
     }
-
-    data class Migration(val converted: Int, val failed: Int)
 
     /** Same directory as the source, original name + conflict timestamp, `.json` extension. */
     fun pathFor(
@@ -114,78 +108,4 @@ object ConflictCopyStore {
         }.getOrNull()
     }
 
-    /**
-     * Converts legacy `-conflict-mobile-*` / `-conflict-<device>-*` Markdown
-     * copies into the new JSON form and removes the originals from the vault.
-     */
-    fun migrateLegacy(engine: Engine, syncState: LanSyncState): Migration {
-        val markdown = engine.vault.listMarkdownFiles()
-        var converted = 0
-        var failed = 0
-        for (path in markdown) {
-            val source = legacySource(path, markdown) ?: continue
-            runCatching {
-                val createdAt = runCatching {
-                    engine.vault.signature(path)?.mtimeMs
-                }.getOrNull() ?: System.currentTimeMillis()
-                val side = if (path.contains("-remote-")) "remote" else "local"
-                val legacyStamp = MOBILE_COPY.find(path)?.groupValues?.get(1)
-                    ?: DESKTOP_COPY.find(path)?.groupValues?.get(1)
-                val conflictAt = legacyStamp?.let { value ->
-                    val pattern = if (value.contains('T')) "yyyyMMdd'T'HHmmss" else "yyyyMMdd-HHmmss"
-                    runCatching { SimpleDateFormat(pattern, Locale.US).parse(value)?.time }.getOrNull()
-                } ?: createdAt
-                val target = pathFor(source, { candidate ->
-                    engine.vault.exists(candidate) || candidate in markdown
-                }, conflictAt)
-                write(
-                    engine = engine,
-                    sourcePath = source,
-                    targetPath = target,
-                    content = engine.vault.read(path).toByteArray(Charsets.UTF_8),
-                    encoding = "utf8",
-                    createdAt = createdAt,
-                    side = side,
-                    kind = "migrated",
-                )
-                syncState.replaceConflictPath(path, target)
-                engine.vault.remove(path)
-                converted++
-            }.getOrElse {
-                failed++
-            }
-        }
-        if (converted > 0) engine.reconcile()
-        return Migration(converted, failed)
-    }
-
-    private fun legacySource(path: String, all: List<String>): String? {
-        val slash = path.lastIndexOf('/')
-        val directory = if (slash >= 0) path.substring(0, slash + 1) else ""
-        val name = path.substringAfterLast('/')
-        val dot = name.lastIndexOf('.')
-        val stem = if (dot > 0) name.substring(0, dot) else name
-        val extension = if (dot > 0) name.substring(dot) else ""
-        for (pattern in listOf(MOBILE_COPY, DESKTOP_COPY)) {
-            val cleaned = pattern.replace(stem, "")
-            if (cleaned != stem) return "$directory$cleaned$extension"
-        }
-        if (path.contains("/conflicts/") && LEGACY_PREFIX.containsMatchIn(stem)) {
-            val cleaned = LEGACY_PREFIX.replace(stem, "")
-            all.firstOrNull { it.substringAfterLast('/') == "$cleaned$extension" }?.let { return it }
-            return "$directory$cleaned$extension"
-        }
-        return null
-    }
-
-    fun listCopies(engine: Engine): List<String> = engine.vault.listFiles()
-        .asSequence()
-        .map { it.path }
-        .filter { it.endsWith(".json", ignoreCase = true) }
-        .filter { path ->
-            runCatching {
-                JSONObject(engine.vault.read(path)).optString("type") == TYPE
-            }.getOrDefault(false)
-        }
-        .toList()
 }

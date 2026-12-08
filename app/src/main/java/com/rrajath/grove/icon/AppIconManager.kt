@@ -18,7 +18,7 @@ object AppIconManager {
     const val DEFAULT_ALIAS = ".IconDefault"
 
     // Alias classes resolve against the manifest package, not the applicationId:
-    // in debug builds packageName is "com.rrajath.grove.debug" (applicationIdSuffix)
+    // in debug builds packageName is "com.flareins.app.debug" (applicationIdSuffix)
     // while the alias class stays "com.rrajath.grove.IconDefault".
     private const val MANIFEST_PACKAGE = "com.rrajath.grove"
 

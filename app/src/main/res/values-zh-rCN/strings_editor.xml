@@ -9,12 +9,6 @@
     <string name="editor_stale_overwrite">覆盖</string>
     <string name="editor_stale_reload">重新加载</string>
     <string name="editor_discard_blank_title">丢弃笔记？</string>
-    <string name="editor_discard_blank_body">此笔记需要有标题才能保存。现在离开将丢弃此笔记，包括你已添加的内容。</string>
-    <string name="editor_keep_editing">继续编辑</string>
-    <string name="editor_add_heading_title">添加标题</string>
-    <string name="editor_add_heading_body">保存前请先为此笔记填写标题。</string>
-    <string name="editor_unsaved_title">保存更改？</string>
-    <string name="editor_unsaved_note_body">此笔记有未保存的更改。</string>
     <string name="editor_region_intro">开头内容</string>
     <string name="editor_region_preface">文件头</string>
     <string name="editor_region_properties">属性</string>

@@ -40,11 +40,6 @@ class Vault(
     fun archivePath(forDate: java.util.Date = java.util.Date()): String =
         "${config.archiveDirectory}/${format(forDate, "yyyy-MM")}.md"
 
-    fun pagePath(named: String): String {
-        val clean = if (named.endsWith(".md")) named else "$named.md"
-        return if (clean.contains("/")) clean else "${config.pagesDirectory}/$clean"
-    }
-
     fun exists(relative: String): Boolean = backend.exists(normalize(relative))
 
     fun read(relative: String): String = backend.read(normalize(relative))

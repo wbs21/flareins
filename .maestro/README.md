@@ -55,7 +55,7 @@ Covered: `*Heading` / bare-fuzzy / `#custom-id` / `id:` heading (same file);
 Not a plain Maestro YAML flow — `scripts/sync-conflict-notifications.sh`. It
 simulates Syncthing dropping `*.sync-conflict-<ts>-<device>.org` copies
 directly into the debug test vault (`adb shell` writes into
-`/storage/emulated/0/Android/data/com.rrajath.grove.debug/files/testvault`,
+`/storage/emulated/0/Android/data/com.flareins.app.debug/files/testvault`,
 which `adb shell` can read/write without root), triggers a sync pass via a
 small Maestro flow (pull-to-refresh on the Notebooks list), and asserts
 `SyncManager`'s posted notification via `adb shell dumpsys notification`.
@@ -152,7 +152,7 @@ MAESTRO_SERIAL=emulator-5554 .maestro/scripts/run-targeted-journeys.sh
 
 ## The test-vault hook
 
-Flows launch the debug build (`com.rrajath.grove.debug`) — or `benchmarkRelease` (`com.rrajath.grove.perf`) for the release smoke gate — with two intent extras:
+Flows launch the debug build (`com.flareins.app.debug`) — or `benchmarkRelease` (`com.rrajath.grove.perf`) for the release smoke gate — with two intent extras:
 
 ```
 --ez grove_test_direct_vault true    # vault = <app external files>/testvault, no SAF picker
@@ -213,7 +213,7 @@ It only ever targets `emulator-*` serials; a physical device is refused even if
 it is the only one connected. Reports and screenshots go to
 `build/release-smoke/`.
 
-Every flow's `appId` is `${APP_ID || 'com.rrajath.grove.debug'}`, so the same
+Every flow's `appId` is `${APP_ID || 'com.flareins.app.debug'}`, so the same
 YAML runs on the debug build by default and on the perf build with
 `-e APP_ID=com.rrajath.grove.perf`. Flows that `adb push` into the debug
 package's directories (attachments, ignore list, sync conflicts) only work on

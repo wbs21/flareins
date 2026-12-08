@@ -20,7 +20,7 @@
 #   .maestro/scripts/ignore-list-settings.sh
 set -euo pipefail
 
-PKG=com.rrajath.grove.debug
+PKG=com.flareins.app.debug
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VAULT="/storage/emulated/0/Android/data/$PKG/files/testvault"
 

@@ -66,35 +66,22 @@
     <string name="settings_share_picker_confirm_file">Share to this file</string>
     <!-- Settings hub: one row per settings page (title + one-line summary). Each title is also that page's top bar title. -->
     <string name="settings_page_appearance_title">Look and Feel</string>
-    <string name="settings_page_appearance_summary">Theme, app icon, text size, date language</string>
     <string name="settings_page_notebooks_title">Notebooks</string>
-    <string name="settings_page_notebooks_summary">File icons, folder flattening, display names, sort order</string>
     <string name="settings_page_capture_templates_title">Capture Templates</string>
-    <string name="settings_page_capture_templates_summary">Quick-capture targets and shortcuts</string>
     <string name="settings_page_sync_title">Sync</string>
-    <string name="settings_page_sync_summary">Folder, auto-sync, sync log</string>
     <string name="settings_page_notes_title">Notes</string>
     <!-- TODO is an org-mode keyword; keep it as is. -->
-    <string name="settings_page_notes_summary">TODO keywords, priorities, note display</string>
     <string name="settings_page_agenda_title">Agenda</string>
-    <string name="settings_page_agenda_summary">Swipe actions, deadline warnings, start of week</string>
     <!-- Org clocking (time tracking, Emacs' org-clock). -->
     <string name="settings_page_clocking_title">Clocking</string>
-    <string name="settings_page_clocking_summary">Clock states, notification, Notebooks banner</string>
     <string name="settings_page_widget_title">Widget</string>
-    <string name="settings_page_widget_summary">Home-screen Agenda widget: content, transparency, size</string>
     <string name="settings_page_reminders_title">Reminders</string>
     <!-- SCHEDULED and DEADLINE are org-mode keywords; keep them as is. -->
-    <string name="settings_page_reminders_summary">Notifications for SCHEDULED/DEADLINE</string>
     <!-- Org-roam style features. -->
     <string name="settings_page_roam_title">Roam Features</string>
-    <string name="settings_page_roam_summary">Backlinks and link suggestions while typing</string>
     <string name="settings_page_attachments_title">Attachments</string>
-    <string name="settings_page_attachments_summary">Photo size, default image width</string>
     <string name="settings_page_sharing_title">Sharing</string>
-    <string name="settings_page_sharing_summary">Where shared content lands, link titles</string>
     <string name="settings_page_backup_title">Backup</string>
-    <string name="settings_page_backup_summary">Export/import your preferences</string>
     <string name="settings_page_bug_report_title">Report a bug</string>
     <string name="settings_page_bug_report_summary">Send an email or create an issue on GitHub</string>
     <string name="settings_page_tips_title">Tips &amp; Tricks</string>
@@ -105,21 +92,15 @@
     <!-- "New badges" are the dots marking features the user hasn't seen yet. -->
     <string name="settings_page_developer_summary">Reset New badges and other debug actions</string>
     <!-- Pill next to a settings page that may still change a lot. -->
-    <string name="settings_badge_experimental">Experimental</string>
     <!-- Pill next to a settings page whose feature is an early preview. -->
     <string name="settings_badge_preview">Preview</string>
     <!-- Note at the top of a settings page whose feature is an early preview. -->
     <string name="settings_preview_note">Early preview. Expect changes as this feature develops.</string>
     <!-- Settings search: placeholder in the search field at the top of the Settings hub. -->
-    <string name="settings_search_placeholder">Search settings</string>
     <!-- Settings search: shown when nothing matches. %1$s = what the user typed. -->
-    <string name="settings_search_no_results">No settings match “%1$s”</string>
     <!-- Settings search: the result for the Backup page's Export and Import buttons. -->
     <string name="settings_search_backup_label">Export or import settings</string>
     <!-- Section headers on the Settings hub. Shown in capitals; write them in normal case. -->
-    <string name="settings_section_help">Help</string>
-    <string name="settings_section_about">About</string>
-    <string name="settings_section_developer">Developer</string>
     <!-- About row. %1$s = version name, e.g. 1.16.0. -->
     <string name="settings_about_version">Version %1$s</string>
 

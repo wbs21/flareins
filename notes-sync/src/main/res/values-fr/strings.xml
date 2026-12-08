@@ -22,10 +22,8 @@
     <string name="sync_error_version_mismatch">Incompatibilité de version du protocole</string>
     <string name="sync_error_pairing_denied">Le couplage de l\'appareil a été refusé</string>
     <string name="sync_error_pairing_timeout">L\'attente de confirmation de l\'appareil a expiré</string>
-    <string name="sync_error_timed_out">Délai expiré</string>
     <string name="sync_error_cancelled">Annulé</string>
     <string name="sync_error_sync_failed">La synchronisation a échoué</string>
-    <string name="sync_error_not_connected">Non connecté</string>
     <string name="sync_error_encryption">Le cryptage a échoué</string>
     <string name="sync_error_truncated">Cadre tronqué</string>
 </resources>

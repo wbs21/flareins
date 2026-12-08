@@ -4,7 +4,7 @@
 # "* <text>" to the bottom of inbox.org) -> type a heading -> Save -> the editor
 # closes -> the new heading is findable in Search -> after a relaunch it is
 # in inbox.org's Outline (read from the file).
-appId: ${APP_ID || 'com.rrajath.grove.debug'}
+appId: ${APP_ID || 'com.flareins.app.debug'}
 tags:
   - e2e
   - smoke

@@ -22,10 +22,8 @@
     <string name="sync_error_version_mismatch">Nichtübereinstimmung der Protokollversion</string>
     <string name="sync_error_pairing_denied">Die Gerätekopplung wurde abgelehnt</string>
     <string name="sync_error_pairing_timeout">Zeitüberschreitung beim Warten auf Gerätebestätigung</string>
-    <string name="sync_error_timed_out">Zeitüberschreitung</string>
     <string name="sync_error_cancelled">Abgesagt</string>
     <string name="sync_error_sync_failed">Die Synchronisierung ist fehlgeschlagen</string>
-    <string name="sync_error_not_connected">Nicht verbunden</string>
     <string name="sync_error_encryption">Die Verschlüsselung ist fehlgeschlagen</string>
     <string name="sync_error_truncated">Abgeschnittener Rahmen</string>
 </resources>

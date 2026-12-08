@@ -40,9 +40,6 @@ class NotesSyncSettings(context: Context) {
         get() = prefs.getStringSet(KEY_BLOCKED_DEVICES, emptySet())?.toSet() ?: emptySet()
         set(value) { prefs.edit().putStringSet(KEY_BLOCKED_DEVICES, value).apply() }
 
-    fun blockDevice(name: String) { blockedDevices = blockedDevices + name }
-    fun unblockDevice(name: String) { blockedDevices = blockedDevices - name }
-
     var lastLanPeerName: String
         get() = prefs.getString(KEY_PEER_NAME, "") ?: ""
         set(value) { prefs.edit().putString(KEY_PEER_NAME, value).apply() }

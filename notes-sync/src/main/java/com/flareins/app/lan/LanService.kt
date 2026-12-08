@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
-import android.net.NetworkCapabilities
 import android.os.Build
 import com.flareins.app.data.NotesSyncSettings
 import com.flareins.app.data.SyncAuditStore
@@ -272,59 +271,6 @@ class LanService(
         disconnectUnlocked()
         discovery.clearSuppressions()
         startDiscovery()
-    }
-
-    suspend fun diagnose(): List<LanDiagnostic> = withContext(Dispatchers.IO) {
-        val result = mutableListOf<LanDiagnostic>()
-        val network = localNetworkStatus()
-        result += LanDiagnostic(
-            DiagnosticCheck.NETWORK,
-            if (network.first) DiagnosticStatus.PASSED else DiagnosticStatus.FAILED,
-            network.second,
-        )
-        val paired = settings.hasPairedKey
-        val codeError = if (paired) null else SyncCodePolicy.validate(settings.syncCode)
-        result += LanDiagnostic(
-            DiagnosticCheck.CODE,
-            if (codeError == null) DiagnosticStatus.PASSED else DiagnosticStatus.FAILED,
-            codeError,
-        )
-        val peers = _peers.value
-        result += LanDiagnostic(
-            DiagnosticCheck.DISCOVERY,
-            if (peers.isNotEmpty() || isConnected) DiagnosticStatus.PASSED else DiagnosticStatus.WARNING,
-            peers.firstOrNull()?.name,
-        )
-        val target = currentPeer ?: savedPeer() ?: peers.firstOrNull()
-        result += LanDiagnostic(
-            DiagnosticCheck.DEVICE,
-            if (target != null) DiagnosticStatus.PASSED else DiagnosticStatus.FAILED,
-            target?.name,
-        )
-        if (isConnected) {
-            result += LanDiagnostic(DiagnosticCheck.HANDSHAKE, DiagnosticStatus.PASSED)
-        } else if (target == null || codeError != null) {
-            result += LanDiagnostic(DiagnosticCheck.HANDSHAKE, DiagnosticStatus.FAILED)
-        } else {
-            val probe = LanConnection(
-                target.host,
-                target.port,
-                settings.syncCode,
-                settings.lanClientId,
-                localDeviceName,
-                requestDeviceConfirmation = false,
-                historySyncEnabled = settings.historySyncEnabled,
-                permanentKey = target?.name?.let { settings.permanentKeyFor(it) },
-            )
-            val handshake = runCatching { probe.open(timeoutMs = 2_500) }
-            probe.close()
-            result += LanDiagnostic(
-                DiagnosticCheck.HANDSHAKE,
-                if (handshake.isSuccess) DiagnosticStatus.PASSED else DiagnosticStatus.FAILED,
-                handshake.exceptionOrNull()?.let(::friendlyError),
-            )
-        }
-        result
     }
 
     fun clearConflicts() {
@@ -869,44 +815,6 @@ class LanService(
         )
     }
 
-    /** Notifies connected peers about a local rename. */
-    fun broadcastRename(from: String, to: String) {
-        val conn = connection ?: return
-        if (!conn.serverCapabilities.contains(LanProtocol.CAPABILITY_RENAME)) return
-        persistenceScope.launch {
-            runCatching {
-                operationMutex.withLock {
-                    val clock = metaStore.nextClock(settings.lanClientId)
-                    val signature = engine.vault.signature(to)
-                    if (signature != null) {
-                        val hash = files.sha256Hex(engine.vault.readBytes(to))
-                        metaStore.tombstone(from, clock, settings.lanClientId, System.currentTimeMillis())
-                        metaStore.set(
-                            FileMeta(
-                                path = to,
-                                state = FileState.LIVE,
-                                vc = clock,
-                                hash = hash,
-                                size = signature.size,
-                                updatedBy = settings.lanClientId,
-                                updatedAt = System.currentTimeMillis(),
-                                renamedFrom = from,
-                            ),
-                        )
-                    }
-                    conn.request(
-                        Message.FileRename(
-                            from = from,
-                            to = to,
-                            baseHash = "",
-                            mtime = System.currentTimeMillis(),
-                            vc = clock,
-                        ),
-                    )
-                }
-            }
-        }
-    }
 
     private fun applyRemoteRename(message: Message.FileRename) {
         if (!engine.vault.exists(message.from)) return
@@ -1478,11 +1386,5 @@ class LanService(
         )
     }
 
-    private fun localNetworkStatus(): Pair<Boolean, String?> {
-        val manager = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val capabilities = manager.activeNetwork?.let(manager::getNetworkCapabilities)
-        val lanTransport = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true ||
-            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
-        return lanTransport to if (lanTransport) null else "Connect to the same Wi-Fi or Ethernet network"
-    }
+
 }

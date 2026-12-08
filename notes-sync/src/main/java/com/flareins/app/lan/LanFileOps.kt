@@ -6,14 +6,11 @@ import com.flareins.app.data.SyncStateDirs
 import com.flareins.engine.Engine
 import java.io.File
 import java.net.URLConnection
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.UUID
 
 /** Vault access for LAN sync: manifests, safety copies, hashes and conflict names. */
 class LanFileOps(
@@ -125,34 +122,6 @@ class LanFileOps(
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    fun copyVerified(source: File, destination: File) {
-        destination.parentFile?.mkdirs()
-        val temporary = File(destination.parentFile, ".${destination.name}-${UUID.randomUUID()}.tmp")
-        try {
-            source.inputStream().use { input ->
-                temporary.outputStream().use { output -> input.copyTo(output) }
-            }
-            if (source.length() != temporary.length() || sha256Hex(source) != sha256Hex(temporary)) {
-                throw IllegalStateException("copy verification failed: ${destination.name}")
-            }
-            try {
-                Files.move(
-                    temporary.toPath(),
-                    destination.toPath(),
-                    StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE,
-                )
-            } catch (_: Exception) {
-                Files.move(
-                    temporary.toPath(),
-                    destination.toPath(),
-                    StandardCopyOption.REPLACE_EXISTING,
-                )
-            }
-        } finally {
-            temporary.delete()
-        }
-    }
 
     fun stamp(): String =
         SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())

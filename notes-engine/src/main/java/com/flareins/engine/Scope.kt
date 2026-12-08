@@ -13,9 +13,6 @@ class Scope(
         /** Full access to the entire vault. Used by the main App only. */
         val FULL = Scope("full", listOf(""), listOf(""))
 
-        /** Read-only access to the whole vault. */
-        val READ_ALL = Scope("readAll", listOf(""), emptyList())
-
         private fun normalize(prefixes: List<String>): List<String> =
             prefixes.map { it.trim('/') }.filter { !it.contains("..") }
 

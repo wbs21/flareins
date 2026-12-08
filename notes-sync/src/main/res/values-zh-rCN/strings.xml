@@ -21,10 +21,8 @@
     <string name="sync_error_version_mismatch">协议版本不匹配</string>
     <string name="sync_error_pairing_denied">设备配对被拒绝</string>
     <string name="sync_error_pairing_timeout">等待设备确认超时</string>
-    <string name="sync_error_timed_out">超时</string>
     <string name="sync_error_cancelled">已取消</string>
     <string name="sync_error_sync_failed">同步失败</string>
-    <string name="sync_error_not_connected">未连接</string>
     <string name="sync_error_encryption">加密失败</string>
     <string name="sync_error_truncated">帧数据不完整</string>
 </resources>

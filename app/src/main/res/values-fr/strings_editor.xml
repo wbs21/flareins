@@ -9,12 +9,6 @@
     <string name="editor_stale_overwrite">Écraser</string>
     <string name="editor_stale_reload">Recharger</string>
     <string name="editor_discard_blank_title">Supprimer la note ?</string>
-    <string name="editor_discard_blank_body">Cette note a besoin d\'un en-tête avant de pouvoir être enregistrée. Quitter maintenant le supprimera, y compris tout texte que vous avez ajouté.</string>
-    <string name="editor_keep_editing">Continuer à modifier</string>
-    <string name="editor_add_heading_title">Ajouter un titre</string>
-    <string name="editor_add_heading_body">Veuillez donner un titre à cette note avant de l\'enregistrer.</string>
-    <string name="editor_unsaved_title">Enregistrer les modifications ?</string>
-    <string name="editor_unsaved_note_body">Cette note comporte des modifications non enregistrées.</string>
     <string name="editor_region_intro">Introduction</string>
     <string name="editor_region_preface">Préface</string>
     <string name="editor_region_properties">Propriétés</string>

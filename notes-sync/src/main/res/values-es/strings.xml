@@ -22,10 +22,8 @@
     <string name="sync_error_version_mismatch">La versión del protocolo no coincide</string>
     <string name="sync_error_pairing_denied">Se rechazó el emparejamiento del dispositivo</string>
     <string name="sync_error_pairing_timeout">Se agotó el tiempo de espera de confirmación del dispositivo</string>
-    <string name="sync_error_timed_out">Tiempo agotado</string>
     <string name="sync_error_cancelled">Cancelado</string>
     <string name="sync_error_sync_failed">Error de sincronización</string>
-    <string name="sync_error_not_connected">No conectado</string>
     <string name="sync_error_encryption">Error de cifrado</string>
     <string name="sync_error_truncated">marco truncado</string>
 </resources>

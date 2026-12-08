@@ -119,10 +119,8 @@
     <string name="settings_backup_notes_restore_desc">Adds notes and attachments from a full backup. Existing files stay; different versions are saved as copies.</string>
     <string name="settings_backup_notes_restore_confirm_title">Restore notes?</string>
     <string name="settings_backup_notes_restore_confirm_message">Files from the backup will be added. Existing files stay; when a note differs, the backup version is saved beside it as a copy. A safety backup is written first.</string>
-    <string name="settings_backup_notes_restored_skipped">Added %1$d files, kept %2$d copies, skipped %3$d</string>
     <string name="settings_backup_notes_skipped_title">Some backup entries were skipped</string>
     <string name="settings_backup_notes_skipped_summary">Added %1$d · copies %2$d · unchanged %3$d · skipped %4$d</string>
-    <string name="settings_backup_notes_skipped_body">%1$d entries were skipped:\n%2$s</string>
     <string name="settings_backup_notes_restored">Added %1$d files and %2$d restored copies</string>
     <string name="settings_backup_all_export">Back up everything</string>
     <string name="settings_backup_all_export_desc">Save tasks/, checkins/, account/ and notes/ in one zip.</string>
@@ -201,16 +199,8 @@
     <string name="flareins_onboarding_choose">Choose a folder</string>
     <string name="flareins_onboarding_use_app_storage">Use app storage</string>
     <string name="flareins_onboarding_app_storage_desc">Keep everything inside FlareIns. You can change this later in Settings.</string>
-    <string name="onboarding_tagline">Your org-mode notes, at home on your phone.</string>
     <!-- Small tag next to the Syncthing setup card's title. -->
-    <string name="onboarding_recommended">Recommended</string>
-    <string name="onboarding_syncthing_title">Sync with Syncthing</string>
-    <string name="onboarding_step_install">Install Syncthing on this phone and your laptop</string>
-    <string name="onboarding_step_share">Share your org folder between the two devices</string>
     <!-- %1$s is the app name. -->
-    <string name="onboarding_step_point">Point %1$s at that folder below: sync is automatic</string>
-    <string name="onboarding_choose_folder">Choose a local folder</string>
-    <string name="onboarding_later">I\'ll set this up later</string>
 
     <!-- Drawer card for the running org clock: this label above the heading's title, with the time so far.
          Written in normal case; the app shows it in capitals. -->

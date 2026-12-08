@@ -3,7 +3,6 @@ package com.flareins.app.lan
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -244,14 +243,6 @@ class LanProtocolTest {
                 setOf(local),
             )?.name,
         )
-    }
-
-    @Test
-    fun connectionCodePolicyRejectsWeakValues() {
-        assertNotNull(SyncCodePolicy.validate("12345678"))
-        assertNotNull(SyncCodePolicy.validate("aaaaaaaa"))
-        assertNotNull(SyncCodePolicy.validate("short"))
-        assertNull(SyncCodePolicy.validate("orchid-lan-4826"))
     }
 
     @Test

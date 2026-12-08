@@ -1085,11 +1085,6 @@ class SettingsRepository(
         editSettings { it[Keys.ignoreListImportCheckDone] = true }
     }
 
-    /** Debug only (Settings › Developer): flip the one-time import-check flag back to re-trigger it. */
-    suspend fun setIgnoreListImportCheckDone(value: Boolean) {
-        editSettings { it[Keys.ignoreListImportCheckDone] = value }
-    }
-
     suspend fun setIgnoreListImportedFromFile(value: Boolean) {
         editSettings { it[Keys.ignoreListImportedFromFile] = value }
     }

@@ -2,7 +2,7 @@
 # external `adb push` modified reading-list.org on disk. Make a local edit,
 # tap Save, assert the stale-file conflict banner appears, tap Reload, and
 # assert the external content is now loaded in the editor.
-appId: ${APP_ID || 'com.rrajath.grove.debug'}
+appId: ${APP_ID || 'com.flareins.app.debug'}
 ---
 - extendedWaitUntil:
     visible:

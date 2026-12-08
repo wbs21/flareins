@@ -10,12 +10,12 @@
 # A commit is exported into a temporary directory (git archive) and built there,
 # so the working copy is never touched. Commits from before the Performance
 # variant existed are refused: their benchmark build installs as
-# com.rrajath.grove, the production app's ID.
+# com.flareins.app, the production app's ID.
 
 set -euo pipefail
 
 PERF_PACKAGE="com.rrajath.grove.perf"
-PROD_PACKAGE="com.rrajath.grove"
+PROD_PACKAGE="com.flareins.app"
 BENCH_PKG="com.rrajath.grove.macrobenchmark"
 VARIANT_FILES=(
   "app/build.gradle.kts"

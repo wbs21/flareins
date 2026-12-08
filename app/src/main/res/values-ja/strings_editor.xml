@@ -9,12 +9,6 @@
     <string name="editor_stale_overwrite">上書き</string>
     <string name="editor_stale_reload">リロード</string>
     <string name="editor_discard_blank_title">メモを破棄しますか?</string>
-    <string name="editor_discard_blank_body">このメモを保存するには見出しが必要です。今すぐ終了すると、追加したテキストも含めて破棄されます。</string>
-    <string name="editor_keep_editing">編集を続ける</string>
-    <string name="editor_add_heading_title">見出しを追加する</string>
-    <string name="editor_add_heading_body">保存する前に、このメモに見出しを付けてください。</string>
-    <string name="editor_unsaved_title">変更を保存しますか?</string>
-    <string name="editor_unsaved_note_body">このメモには保存されていない変更があります。</string>
     <string name="editor_region_intro">イントロ</string>
     <string name="editor_region_preface">序文</string>
     <string name="editor_region_properties">プロパティ</string>

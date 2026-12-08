@@ -23,7 +23,7 @@ class ExampleInstrumentedTest {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         assertTrue(
             "unexpected package ${appContext.packageName}",
-            appContext.packageName.removeSuffix(".debug") == "com.rrajath.grove",
+            appContext.packageName.removeSuffix(".debug") == "com.flareins.app",
         )
     }
 }

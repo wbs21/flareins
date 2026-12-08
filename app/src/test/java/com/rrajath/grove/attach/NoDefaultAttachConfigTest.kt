@@ -16,12 +16,12 @@ class NoDefaultAttachConfigTest {
     private val appDir: File =
         File("app").takeIf { File(it, "src/main").isDirectory } ?: File(".")
 
-    private val literal = Regex("""\bAttachConfig\.Default\b|\bAttachConfig\s*\(|\bFixedAttachConfigSource\s*\(""")
+    private val literal = Regex("""\bAttachConfig\.Default\b|\bAttachConfig\s*\(""")
 
     /** Files allowed to name a config, keyed by path under `src/main/java/com/rrajath/grove/`. */
     private val allowed = mapOf(
         "attach/AttachConfig.kt" to "defines it",
-        "attach/AttachConfigSource.kt" to "the stand-in before settings load, and the fixed source's default",
+        "attach/AttachConfigSource.kt" to "the stand-in before settings load",
         "ui/editor/AttachController.kt" to "fallback with no app (previews), where no store resolves anything",
     )
 

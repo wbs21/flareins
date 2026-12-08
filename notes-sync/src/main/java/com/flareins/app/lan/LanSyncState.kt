@@ -176,14 +176,6 @@ class LanSyncState(context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    /** Rewrites legacy conflict-copy paths after migration to JSON. */
-    fun replaceConflictPath(from: String, to: String) = synchronized(lock) {
-        val updated = loadConflicts().map { record ->
-            if (record.conflictPath == from) record.copy(conflictPath = to) else record
-        }
-        if (updated.isNotEmpty()) saveConflicts(updated)
-    }
-
     fun addConflict(conflict: SyncConflictRecord) = synchronized(lock) {
         val conflicts = (loadConflicts() + conflict)
             .distinctBy { listOf(it.path, it.conflictPath, it.kind, it.localHash, it.remoteHash) }

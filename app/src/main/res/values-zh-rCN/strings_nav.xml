@@ -16,14 +16,6 @@
     <string name="nav_open_file_failed">无法在 %1$s 中打开该文件。</string>
     <string name="nav_capture_saved_file">已保存“%1$s”</string>
     <string name="nav_capture_visit_file">查看文件</string>
-    <string name="onboarding_tagline">在手机上轻松使用 org-mode 笔记。</string>
-    <string name="onboarding_recommended">推荐</string>
-    <string name="onboarding_syncthing_title">使用 Syncthing 同步</string>
-    <string name="onboarding_step_install">在手机和电脑上安装 Syncthing</string>
-    <string name="onboarding_step_share">在两台设备之间共享你的 org 文件夹</string>
-    <string name="onboarding_step_point">在下方将 %1$s 指向该文件夹即可自动同步</string>
-    <string name="onboarding_choose_folder">选择本地文件夹</string>
-    <string name="onboarding_later">稍后设置</string>
     <string name="nav_clocked_in">计时中</string>
     <string name="nav_clock_out">结束计时</string>
     <string name="nav_clock_cancel">取消</string>
@@ -139,10 +131,8 @@
     <string name="settings_backup_notes_restore_desc">从完整备份中添加笔记和附件。现有文件保留；不同版本会另存为副本。</string>
     <string name="settings_backup_notes_restore_confirm_title">恢复笔记？</string>
     <string name="settings_backup_notes_restore_confirm_message">将添加备份中的文件。现有文件保留；笔记内容不同时，备份版本会另存为副本。操作前会先创建安全备份。</string>
-    <string name="settings_backup_notes_restored_skipped">已添加 %1$d 个文件，保留 %2$d 个副本，跳过 %3$d 个</string>
     <string name="settings_backup_notes_skipped_title">部分备份条目已跳过</string>
     <string name="settings_backup_notes_skipped_summary">新增 %1$d · 副本 %2$d · 未变 %3$d · 跳过 %4$d</string>
-    <string name="settings_backup_notes_skipped_body">已跳过 %1$d 个条目：\n%2$s</string>
     <string name="settings_backup_notes_restored">已添加 %1$d 个文件和 %2$d 个恢复副本</string>
     <string name="settings_backup_all_export">备份全部</string>
     <string name="settings_backup_all_export_desc">将 tasks/、checkins/、account/ 和 notes/ 保存到一个 zip。</string>

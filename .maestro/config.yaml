@@ -1,6 +1,6 @@
 # Maestro workspace config for Bloom (test-suite milestone M5).
 #
-# Flows run against the DEBUG build (com.rrajath.grove.debug) so the debug-only
+# Flows run against the DEBUG build (com.flareins.app.debug) so the debug-only
 # test-vault hook is available: `--ez grove_test_direct_vault true` points the
 # vault at an app-owned directory with no SAF picker, and `--ez grove_test_seed
 # true` fills it from the bundled .org fixtures (assets/fixtures/, copied from

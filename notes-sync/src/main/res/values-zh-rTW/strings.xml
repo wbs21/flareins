@@ -22,10 +22,8 @@
     <string name="sync_error_version_mismatch">協定版本不匹配</string>
     <string name="sync_error_pairing_denied">設備配對被拒絕</string>
     <string name="sync_error_pairing_timeout">等待設備確認超時</string>
-    <string name="sync_error_timed_out">超時</string>
     <string name="sync_error_cancelled">取消</string>
     <string name="sync_error_sync_failed">同步失敗</string>
-    <string name="sync_error_not_connected">未連接</string>
     <string name="sync_error_encryption">加密失敗</string>
     <string name="sync_error_truncated">截斷的框架</string>
 </resources>

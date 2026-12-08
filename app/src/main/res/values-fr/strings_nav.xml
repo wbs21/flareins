@@ -118,10 +118,8 @@
     <string name="settings_backup_notes_restore_desc">Ajoute les notes et pièces jointes d’une sauvegarde complète. Les fichiers existants restent ; les versions différentes sont enregistrées comme copies.</string>
     <string name="settings_backup_notes_restore_confirm_title">Restaurer les notes ?</string>
     <string name="settings_backup_notes_restore_confirm_message">Les fichiers de la sauvegarde seront ajoutés. Les fichiers existants restent ; si une note diffère, la version de la sauvegarde est enregistrée à côté sous forme de copie. Une sauvegarde de sécurité est d’abord créée.</string>
-    <string name="settings_backup_notes_restored_skipped">Ajout de %1$d fichiers, %2$d copies conservées, %3$d ignorés</string>
     <string name="settings_backup_notes_skipped_title">Certaines entrées de la sauvegarde ont été ignorées</string>
     <string name="settings_backup_notes_skipped_summary">Ajoutés %1$d · copies %2$d · inchangés %3$d · ignorés %4$d</string>
-    <string name="settings_backup_notes_skipped_body">%1$d entrées ont été ignorées :\n%2$s</string>
     <string name="settings_backup_notes_restored">Ajout de %1$d fichiers et %2$d copies restaurées</string>
     <string name="settings_backup_all_export">Sauvegardez tout</string>
     <string name="settings_backup_all_export_desc">Enregistrez tasks/, checkins/, account/ et notes/ dans un seul zip.</string>
@@ -185,14 +183,6 @@
     <string name="flareins_onboarding_choose">Choisissez un dossier</string>
     <string name="flareins_onboarding_use_app_storage">Utiliser le stockage des applications</string>
     <string name="flareins_onboarding_app_storage_desc">Gardez tout dans FlareIns. Vous pourrez modifier cela ultérieurement dans Paramètres.</string>
-    <string name="onboarding_tagline">Vos notes en mode organisation, chez vous sur votre téléphone.</string>
-    <string name="onboarding_recommended">Recommandé</string>
-    <string name="onboarding_syncthing_title">Synchroniser avec Syncthing</string>
-    <string name="onboarding_step_install">Installez Syncthing sur ce téléphone et votre ordinateur portable</string>
-    <string name="onboarding_step_share">Partagez votre dossier organisationnel entre les deux appareils</string>
-    <string name="onboarding_step_point">Pointez %1$s sur ce dossier ci-dessous : la synchronisation est automatique</string>
-    <string name="onboarding_choose_folder">Choisissez un dossier local</string>
-    <string name="onboarding_later">Je configurerai ça plus tard</string>
     <string name="nav_clocked_in">Pointé à l\'arrivée</string>
     <string name="nav_clock_out">Pointage</string>
     <string name="nav_clock_cancel">Annuler</string>

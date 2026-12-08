@@ -114,10 +114,8 @@
     <string name="settings_backup_notes_restore_desc">從完整備份中加入筆記與附件。現有檔案保留；不同版本會另存為副本。</string>
     <string name="settings_backup_notes_restore_confirm_title">還原筆記？</string>
     <string name="settings_backup_notes_restore_confirm_message">將加入備份中的檔案。現有檔案保留；筆記內容不同時，備份版本會另存為副本。操作前會先建立安全備份。</string>
-    <string name="settings_backup_notes_restored_skipped">已加入 %1$d 個檔案，保留 %2$d 個副本，略過 %3$d 個</string>
     <string name="settings_backup_notes_skipped_title">部分備份項目已略過</string>
     <string name="settings_backup_notes_skipped_summary">新增 %1$d · 副本 %2$d · 未變 %3$d · 略過 %4$d</string>
-    <string name="settings_backup_notes_skipped_body">已略過 %1$d 個項目：\n%2$s</string>
     <string name="settings_backup_notes_restored">已加入 %1$d 個檔案和 %2$d 個還原副本</string>
     <string name="settings_backup_all_export">備份一切</string>
     <string name="settings_backup_all_export_desc">將 tasks/、checkins/、account/ 和 notes/ 儲存到一個 zip。</string>
@@ -181,14 +179,6 @@
     <string name="flareins_onboarding_choose">選擇一個資料夾</string>
     <string name="flareins_onboarding_use_app_storage">使用應用程式存儲</string>
     <string name="flareins_onboarding_app_storage_desc">將所有內容保存在 FlareIns 內。您可以稍後在“設定”中更改此設定。</string>
-    <string name="onboarding_tagline">您在家中透過手機進行組織模式筆記。</string>
-    <string name="onboarding_recommended">推薦</string>
-    <string name="onboarding_syncthing_title">與 Syncthing 同步</string>
-    <string name="onboarding_step_install">在這款手機和您的筆記型電腦上安裝 Syncthing</string>
-    <string name="onboarding_step_share">在兩個裝置之間共用您的組織資料夾</string>
-    <string name="onboarding_step_point">將 %1$s 指向下面的資料夾：自動同步</string>
-    <string name="onboarding_choose_folder">選擇本機資料夾</string>
-    <string name="onboarding_later">我稍後會進行設置</string>
     <string name="nav_clocked_in">已打卡上班</string>
     <string name="nav_clock_out">打卡下班</string>
     <string name="nav_clock_cancel">取消</string>

@@ -32,11 +32,6 @@ interface AttachConfigSource {
 fun AttachConfigSource.onConfigChange(scope: CoroutineScope, action: (AttachConfig) -> Unit): Job =
     scope.launch { config.filterNotNull().drop(1).collect { action(it) } }
 
-/** A fixed config: tests and previews. */
-class FixedAttachConfigSource(config: AttachConfig = AttachConfig.Default) : AttachConfigSource {
-    override val config: StateFlow<AttachConfig?> = MutableStateFlow<AttachConfig?>(config).asStateFlow()
-}
-
 /** The config from Settings § Attachments: [folders] is the stored attachment folder. */
 class SettingsAttachConfigSource(folders: Flow<String>, scope: CoroutineScope) : AttachConfigSource {
     private val state = MutableStateFlow<AttachConfig?>(null)

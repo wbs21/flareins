@@ -71,12 +71,6 @@ import kotlinx.coroutines.launch
 
 
 
-/** Favorites scoped to [fileName], for resolving each row's ★ by customId rather than raw line index. */
-private fun favoritesFor(
-    favorites: List<com.rrajath.grove.data.FavoriteNote>,
-    fileName: String,
-): List<com.rrajath.grove.data.FavoriteNote> = favorites.filter { it.fileName == fileName }
-
 /**
  * A projection of [com.rrajath.grove.ui.editor.EditorUiState] carrying only what
  * the NOTE route needs to decide *whether* a pending (unsaved) edit exists —
@@ -327,9 +321,6 @@ internal fun GroveNavigation(
     val newBadges = remember(newBadgeState) { NewBadges(newBadgeState) { ids -> onFeaturesSeen(ids) } }
 
     val whatsNewHistory by viewModel.whatsNewHistory.collectAsStateWithLifecycle()
-    // A dot on Settings › About › What's New while the running build carries changes the user
-    // hasn't opened the screen for; opening it stamps the build seen (also killing the launch modal).
-    val whatsNewHasUnseen = settings.lastSeenChangelogBuild != com.rrajath.grove.BuildConfig.VERSION_CODE
     LaunchedEffect(Unit) { viewModel.loadWhatsNewHistory() }
     // Resolve today's daily note while the drawer is opening, so a tap on its Dailies
     // row finds the note already parsed (DailyNoteLookup) and renders at once.
