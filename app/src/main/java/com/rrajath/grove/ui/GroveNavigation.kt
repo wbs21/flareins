@@ -148,6 +148,9 @@ internal fun GroveNavigation(
     val scope = rememberCoroutineScope()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    // Stable State object so destinations can observe route changes even when
+    // NavHost reuses their composition instead of disposing it.
+    val currentRouteState = rememberUpdatedState(currentRoute)
     // The module switch lives above the NavHost so it survives every route.
     var moduleTab by rememberSaveable { mutableIntStateOf(0) }
     val backController = remember { FlareInsBackController() }
@@ -419,6 +422,7 @@ internal fun GroveNavigation(
                 app = app,
                 viewModel = viewModel,
                 moduleTab = { moduleTab },
+                currentRoute = currentRouteState,
                 scope = scope,
             )
             screen(Routes.ONBOARDING) {
