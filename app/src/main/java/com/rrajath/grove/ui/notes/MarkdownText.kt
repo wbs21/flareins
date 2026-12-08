@@ -63,13 +63,19 @@ import kotlinx.coroutines.withContext
  * implementation; Obsidian keeps the file, FlareIns just renders the common
  * shapes without rewriting a byte.
  */
+/**
+ * A note image whose bytes are read lazily: a decoded bitmap already in
+ * [ReaderImageCache] is reused without touching the file again.
+ */
+class MarkdownImage(val cacheKey: String, val read: suspend () -> ByteArray?)
+
 @Composable
 fun MarkdownBody(
     markdown: String,
     modifier: Modifier = Modifier,
     onWikiClick: (String) -> Unit = {},
     danglingLinks: Set<String> = emptySet(),
-    imageLoader: suspend (String) -> ByteArray? = { null },
+    imageLoader: suspend (String) -> MarkdownImage? = { null },
     onHeadingLayout: ((title: String, level: Int, offset: Float) -> Unit)? = null,
 ) {
     val c = MaterialTheme.grove
@@ -525,16 +531,16 @@ private fun inline(
 }
 
 @Composable
-private fun NoteImage(target: String, load: suspend (String) -> ByteArray?) {
+private fun NoteImage(target: String, load: suspend (String) -> MarkdownImage?) {
     var bitmap by remember(target) { mutableStateOf<ImageBitmap?>(null) }
     var loaded by remember(target) { mutableStateOf(false) }
     LaunchedEffect(target) {
         bitmap = runCatching {
             withContext(Dispatchers.IO) {
-                val raw = load(target) ?: return@withContext null
-                val key = "$target:${raw.size}:${raw.contentHashCode()}"
-                ReaderImageCache.get(key)?.let { return@withContext it }
-                decodeReaderImage(raw)?.also { ReaderImageCache.put(key, it) }
+                val image = load(target) ?: return@withContext null
+                ReaderImageCache.get(image.cacheKey)?.let { return@withContext it }
+                val raw = image.read() ?: return@withContext null
+                decodeReaderImage(raw)?.also { ReaderImageCache.put(image.cacheKey, it) }
             }
         }.getOrNull()
         loaded = true

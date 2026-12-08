@@ -252,8 +252,14 @@ fun NoteReaderScreen(
                             withContext(Dispatchers.IO) {
                                 val resolved = runCatching {
                                     resolveAttachmentPath(engine, target, path)
+                                }.getOrNull() ?: return@withContext null
+                                val signature = runCatching {
+                                    engine.vault.signature(resolved)
                                 }.getOrNull()
-                                resolved?.let { runCatching { engine.vault.readBytes(it) }.getOrNull() }
+                                val cacheKey = signature?.let { "$resolved|${it.text}" } ?: resolved
+                                MarkdownImage(cacheKey) {
+                                    runCatching { engine.vault.readBytes(resolved) }.getOrNull()
+                                }
                             }
                         },
                         onHeadingLayout = { headingTitle, level, offset ->
