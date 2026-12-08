@@ -119,4 +119,23 @@ class NotesSearchViewModelTest {
         assertFalse(viewModel.state.value.failed)
         assertEquals(listOf("Alpha.md"), viewModel.state.value.results.map { it.path })
     }
+
+    @Test
+    fun `tag browsing pages through more than sixty notes`() = runTest {
+        repeat(70) { index ->
+            engine.createNote("bulk-$index.md", "# Bulk $index\n\n#bulk\n")
+        }
+
+        val viewModel = NotesSearchViewModel(engine, mainDispatcherRule.appDispatchers)
+        advanceUntilIdle()
+        viewModel.toggleTag("bulk")
+        advanceUntilIdle()
+
+        assertEquals(60, viewModel.state.value.results.size)
+        assertTrue(viewModel.state.value.hasMore)
+
+        viewModel.showMore()
+        assertEquals(70, viewModel.state.value.results.size)
+        assertEquals(false, viewModel.state.value.hasMore)
+    }
 }

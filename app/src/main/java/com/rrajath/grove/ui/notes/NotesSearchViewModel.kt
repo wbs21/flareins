@@ -232,7 +232,7 @@ class NotesSearchViewModel(
         }
 
         if (text.isEmpty()) {
-            allowed.take(60).forEach { note ->
+            allowed.forEach { note ->
                 add(
                     note.path,
                     note.preview
@@ -252,7 +252,6 @@ class NotesSearchViewModel(
                         note.path.contains(text, ignoreCase = true) ||
                         note.tags.any { it.contains(text, ignoreCase = true) }
                 }
-                .take(40)
                 .forEach { note ->
                     add(
                         note.path,
