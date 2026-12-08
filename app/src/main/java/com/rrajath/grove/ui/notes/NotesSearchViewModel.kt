@@ -11,6 +11,7 @@ import com.rrajath.grove.AppDispatchers
 import com.rrajath.grove.ui.factory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -79,9 +80,27 @@ class NotesSearchViewModel(
     private var allResults: List<NoteSearchResult> = emptyList()
     /** Empty-query browse list; result rows are built a page at a time. */
     private var browseNotes: List<NoteSummary>? = null
+    private var changeJob: Job? = null
+
+    private val onEngineChanged: () -> Unit = {
+        // A note saved, synced or reconciled elsewhere invalidates this cache.
+        // Coalesce autosave bursts into one reload.
+        changeJob?.cancel()
+        changeJob = viewModelScope.launch {
+            delay(1_000)
+            cache = null
+            scheduleSearch(debounce = false)
+        }
+    }
 
     init {
         refresh()
+        engine.addChangeListener(onEngineChanged)
+    }
+
+    override fun onCleared() {
+        engine.removeChangeListener(onEngineChanged)
+        super.onCleared()
     }
 
     /** True only for the first composition of this back stack entry. */

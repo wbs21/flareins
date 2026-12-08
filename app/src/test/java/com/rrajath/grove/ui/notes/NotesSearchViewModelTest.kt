@@ -4,6 +4,7 @@ import android.app.Application
 import com.flareins.engine.Engine
 import com.rrajath.grove.testing.support.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -137,5 +138,19 @@ class NotesSearchViewModelTest {
         viewModel.showMore()
         assertEquals(70, viewModel.state.value.results.size)
         assertEquals(false, viewModel.state.value.hasMore)
+    }
+
+    @Test
+    fun `engine changes refresh the search cache`() = runTest {
+        engine.createNote("Alpha.md", "# Alpha\n")
+        val viewModel = NotesSearchViewModel(engine, mainDispatcherRule.appDispatchers)
+        advanceUntilIdle()
+        assertEquals(1, viewModel.state.value.results.size)
+
+        engine.createNote("Beta.md", "# Beta\n")
+        advanceTimeBy(1_100)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.results.any { it.path == "Beta.md" })
     }
 }
