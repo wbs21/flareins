@@ -112,6 +112,7 @@
     <string name="settings_backup_notes_restore_confirm_message">Dateien aus dem Backup werden hinzugefügt. Bestehende Dateien bleiben; wenn sich eine Notiz unterscheidet, wird die Backup-Version als Kopie daneben gespeichert. Zuvor wird ein Sicherheitsbackup erstellt.</string>
     <string name="settings_backup_notes_restored_skipped">%1$d Dateien hinzugefügt, %2$d Kopien behalten, %3$d übersprungen</string>
     <string name="settings_backup_notes_skipped_title">Einige Backup-Einträge wurden übersprungen</string>
+    <string name="settings_backup_notes_skipped_summary">Hinzugefügt %1$d · Kopien %2$d · unverändert %3$d · übersprungen %4$d</string>
     <string name="settings_backup_notes_skipped_body">%1$d Einträge wurden übersprungen:\n%2$s</string>
     <string name="settings_backup_notes_restored">%1$d Dateien und %2$d wiederhergestellte Kopien hinzugefügt</string>
     <string name="settings_backup_all_export">Sichern Sie alles</string>

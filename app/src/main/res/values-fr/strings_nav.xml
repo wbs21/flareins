@@ -114,6 +114,7 @@
     <string name="settings_backup_notes_restore_confirm_message">Les fichiers de la sauvegarde seront ajoutés. Les fichiers existants restent ; si une note diffère, la version de la sauvegarde est enregistrée à côté sous forme de copie. Une sauvegarde de sécurité est d’abord créée.</string>
     <string name="settings_backup_notes_restored_skipped">Ajout de %1$d fichiers, %2$d copies conservées, %3$d ignorés</string>
     <string name="settings_backup_notes_skipped_title">Certaines entrées de la sauvegarde ont été ignorées</string>
+    <string name="settings_backup_notes_skipped_summary">Ajoutés %1$d · copies %2$d · inchangés %3$d · ignorés %4$d</string>
     <string name="settings_backup_notes_skipped_body">%1$d entrées ont été ignorées :\n%2$s</string>
     <string name="settings_backup_notes_restored">Ajout de %1$d fichiers et %2$d copies restaurées</string>
     <string name="settings_backup_all_export">Sauvegardez tout</string>

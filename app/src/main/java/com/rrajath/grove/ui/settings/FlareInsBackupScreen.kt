@@ -8,6 +8,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -67,7 +69,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     var lastExport by remember { mutableStateOf(VaultBackup.lastExportAt(context)) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
     var pendingNotesRestore by remember { mutableStateOf<Uri?>(null) }
-    var skippedRestorePaths by remember { mutableStateOf<List<String>>(emptyList()) }
+    var restoreDetail by remember { mutableStateOf<VaultBackup.NotesRestoreResult?>(null) }
     var conflictBatch by remember { mutableStateOf(VaultBackup.lastConflictBatch(context)) }
 
     suspend fun currentTasks() = withTimeoutOrNull(5_000) { app.fileStore.filterNotNull().first() }
@@ -143,7 +145,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                 // Notes sync is LAN-based, not the notebook sync manager.
                 scope.launch { runCatching { app.notesSync.resumeLastSession() } }
                 if (it.skippedPaths.isNotEmpty()) {
-                    skippedRestorePaths = it.skippedPaths
+                    restoreDetail = it
                 } else {
                     Toast.makeText(
                         context,
@@ -358,21 +360,31 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         }
     }
 
-    if (skippedRestorePaths.isNotEmpty()) {
+    restoreDetail?.let { detail ->
         AlertDialog(
-            onDismissRequest = { skippedRestorePaths = emptyList() },
+            onDismissRequest = { restoreDetail = null },
             title = { Text(stringResource(R.string.settings_backup_notes_skipped_title)) },
             text = {
-                Text(
-                    stringResource(
-                        R.string.settings_backup_notes_skipped_body,
-                        skippedRestorePaths.size,
-                        skippedRestorePaths.joinToString("\n"),
-                    ),
-                )
+                Column {
+                    Text(
+                        stringResource(
+                            R.string.settings_backup_notes_skipped_summary,
+                            detail.added,
+                            detail.copied,
+                            detail.unchanged,
+                            detail.skipped,
+                        ),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        detail.skippedPaths.joinToString("\n"),
+                        fontFamily = PlexMono,
+                        fontSize = 11.sp,
+                    )
+                }
             },
             confirmButton = {
-                TextButton(onClick = { skippedRestorePaths = emptyList() }) {
+                TextButton(onClick = { restoreDetail = null }) {
                     Text(stringResource(R.string.action_ok))
                 }
             },

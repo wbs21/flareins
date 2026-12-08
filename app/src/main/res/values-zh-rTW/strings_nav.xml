@@ -110,6 +110,7 @@
     <string name="settings_backup_notes_restore_confirm_message">將加入備份中的檔案。現有檔案保留；筆記內容不同時，備份版本會另存為副本。操作前會先建立安全備份。</string>
     <string name="settings_backup_notes_restored_skipped">已加入 %1$d 個檔案，保留 %2$d 個副本，略過 %3$d 個</string>
     <string name="settings_backup_notes_skipped_title">部分備份項目已略過</string>
+    <string name="settings_backup_notes_skipped_summary">新增 %1$d · 副本 %2$d · 未變 %3$d · 略過 %4$d</string>
     <string name="settings_backup_notes_skipped_body">已略過 %1$d 個項目：\n%2$s</string>
     <string name="settings_backup_notes_restored">已加入 %1$d 個檔案和 %2$d 個還原副本</string>
     <string name="settings_backup_all_export">備份一切</string>
