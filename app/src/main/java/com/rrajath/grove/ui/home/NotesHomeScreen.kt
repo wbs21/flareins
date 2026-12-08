@@ -75,6 +75,7 @@ fun NotesHomeScreen(
     onEditNote: (String) -> Unit,
     onNewNote: () -> Unit,
     modifier: Modifier = Modifier,
+    visible: Boolean = true,
     viewModel: NotesHomeViewModel = viewModel(factory = NotesHomeViewModel.Factory),
 ) {
     val c = MaterialTheme.grove
@@ -87,19 +88,15 @@ fun NotesHomeScreen(
     val loadMoreFailed = state.loadMoreFailed
     val listState = rememberLazyListState()
 
-    // Refresh as soon as this destination is composed again. ON_RESUME is
-    // delayed by the nav transition, so waiting for it would leave cached rows
-    // stale for the length of the animation.
+    // Refresh on a fresh composition and whenever HOME becomes the visible
+    // destination again. Returning from the note editor can reuse this
+    // composition without restarting LaunchedEffect(Unit), which left newly
+    // saved notes invisible until a tab switch.
     LaunchedEffect(Unit) {
         viewModel.refresh()
     }
-
-    // The ViewModel keeps the rows cached across navigation; this refresh picks
-    // up app-internal edits and external vault changes without blanking the
-    // list. It is delayed by the nav transition, so the cached list is what the
-    // returning screen paints first.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        viewModel.refresh()
+    LaunchedEffect(visible) {
+        if (visible) viewModel.refresh()
     }
 
     // Warm the next few thumbnails just before their rows appear. The cache

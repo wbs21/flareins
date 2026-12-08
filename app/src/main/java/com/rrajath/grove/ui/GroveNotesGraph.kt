@@ -1,5 +1,7 @@
 package com.rrajath.grove.ui
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
@@ -25,7 +27,8 @@ internal fun NavGraphBuilder.groveNotesGraph(
     moduleTab: () -> Int,
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
-            screen(Routes.HOME) {
+            screen(Routes.HOME) { entry ->
+                val lifecycleState by entry.lifecycle.currentStateFlow.collectAsStateWithLifecycle()
                 HomeScreen(
                     notesEngine = { app.notesEngine },
                     onOpenTask = { ref ->
@@ -45,6 +48,7 @@ internal fun NavGraphBuilder.groveNotesGraph(
                         }
                     },
                     selectedTab = moduleTab(),
+                    visible = lifecycleState == androidx.lifecycle.Lifecycle.State.RESUMED,
                 )
             }
             screen(Routes.MD_NOTE) { entry ->
