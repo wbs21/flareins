@@ -25,6 +25,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,6 +70,7 @@ import kotlinx.coroutines.withContext
  * and editing are wired in the next step; this screen proves the storage split
  * and gives the top-bar tab something real to render.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotesHomeScreen(
     engine: () -> Engine,
@@ -85,6 +88,7 @@ fun NotesHomeScreen(
     val hasMore = state.hasMore
     val loadingMore = state.loadingMore
     val loadMoreFailed = state.loadMoreFailed
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     // Refresh on a fresh composition and whenever HOME becomes the visible
@@ -115,6 +119,11 @@ fun NotesHomeScreen(
     }
 
     Box(modifier.fillMaxSize()) {
+        PullToRefreshBox(
+            isRefreshing = refreshing,
+            onRefresh = { viewModel.refresh() },
+            modifier = Modifier.fillMaxSize(),
+        ) {
         when {
             loading -> {
                 CircularProgressIndicator(
@@ -167,6 +176,7 @@ fun NotesHomeScreen(
                     }
                 }
             }
+        }
         }
         Box(
             Modifier

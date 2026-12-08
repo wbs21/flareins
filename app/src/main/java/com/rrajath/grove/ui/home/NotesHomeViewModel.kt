@@ -44,6 +44,9 @@ class NotesHomeViewModel(
     private val _state = MutableStateFlow(NotesHomeState())
     val state: StateFlow<NotesHomeState> = _state.asStateFlow()
 
+    private val _refreshing = MutableStateFlow(false)
+    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
     private var refreshJob: Job? = null
     private var loadMoreJob: Job? = null
     private var nextOffset = 0
@@ -94,21 +97,26 @@ class NotesHomeViewModel(
         loadMoreJob = null
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch {
-            val quick = withContext(dispatchers.io) {
-                runCatching { query(offset = 0) }.getOrNull()
-            }
-            if (quick != null) publishFirstPage(quick)
+            _refreshing.value = true
+            try {
+                val quick = withContext(dispatchers.io) {
+                    runCatching { query(offset = 0) }.getOrNull()
+                }
+                if (quick != null) publishFirstPage(quick)
 
-            val reconciled = withContext(dispatchers.io) {
-                runCatching {
-                    engine.reconcile()
-                    query(offset = 0)
-                }.getOrNull()
-            }
-            if (reconciled != null) {
-                publishFirstPage(reconciled)
-            } else {
-                _state.update { it.copy(loading = false) }
+                val reconciled = withContext(dispatchers.io) {
+                    runCatching {
+                        engine.reconcile()
+                        query(offset = 0)
+                    }.getOrNull()
+                }
+                if (reconciled != null) {
+                    publishFirstPage(reconciled)
+                } else {
+                    _state.update { it.copy(loading = false) }
+                }
+            } finally {
+                _refreshing.value = false
             }
         }
     }
