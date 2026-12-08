@@ -126,6 +126,7 @@
     <string name="settings_backup_notes_restore_desc">从完整备份中添加笔记和附件。现有文件保留；不同版本会另存为副本。</string>
     <string name="settings_backup_notes_restore_confirm_title">恢复笔记？</string>
     <string name="settings_backup_notes_restore_confirm_message">将添加备份中的文件。现有文件保留；笔记内容不同时，备份版本会另存为副本。操作前会先创建安全备份。</string>
+    <string name="settings_backup_notes_restored_skipped">已添加 %1$d 个文件，保留 %2$d 个副本，跳过 %3$d 个</string>
     <string name="settings_backup_notes_restored">已添加 %1$d 个文件和 %2$d 个恢复副本</string>
     <string name="settings_backup_all_export">备份全部</string>
     <string name="settings_backup_all_export_desc">将 tasks/ 和 notes/ 保存到一个 zip。</string>

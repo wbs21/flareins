@@ -97,7 +97,8 @@ class VaultBackupTest {
 
             assertEquals(2, result.added)
             assertEquals(1, result.copied)
-            assertEquals(1, result.skipped)
+            assertEquals(1, result.unchanged)
+            assertEquals(0, result.skipped)
             assertEquals("current version", target.vault.read("Existing.md"))
             val copy = target.vault.listMarkdownFiles().single { it.contains("(restored") }
             assertEquals("backup version", target.vault.read(copy))
@@ -128,6 +129,7 @@ class VaultBackupTest {
             assertEquals(1, result.skipped)
             assertEquals(0, result.added)
             assertEquals(0, result.copied)
+            assertEquals(0, result.unchanged)
             assertTrue(!File(root, "escape.md").exists())
         } finally {
             engine.close()

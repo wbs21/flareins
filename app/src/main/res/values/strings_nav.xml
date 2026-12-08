@@ -106,6 +106,7 @@
     <string name="settings_backup_notes_restore_desc">Adds notes and attachments from a full backup. Existing files stay; different versions are saved as copies.</string>
     <string name="settings_backup_notes_restore_confirm_title">Restore notes?</string>
     <string name="settings_backup_notes_restore_confirm_message">Files from the backup will be added. Existing files stay; when a note differs, the backup version is saved beside it as a copy. A safety backup is written first.</string>
+    <string name="settings_backup_notes_restored_skipped">Added %1$d files, kept %2$d copies, skipped %3$d</string>
     <string name="settings_backup_notes_restored">Added %1$d files and %2$d restored copies</string>
     <string name="settings_backup_all_export">Back up everything</string>
     <string name="settings_backup_all_export_desc">Save tasks/ and notes/ in one zip.</string>

@@ -141,15 +141,21 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             result.onSuccess {
                 // Notes sync is LAN-based, not the notebook sync manager.
                 scope.launch { runCatching { app.notesSync.resumeLastSession() } }
-                Toast.makeText(
-                    context,
+                val message = if (it.skipped > 0) {
+                    resources.getString(
+                        R.string.settings_backup_notes_restored_skipped,
+                        it.added,
+                        it.copied,
+                        it.skipped,
+                    )
+                } else {
                     resources.getString(
                         R.string.settings_backup_notes_restored,
                         it.added,
                         it.copied,
-                    ),
-                    Toast.LENGTH_LONG,
-                ).show()
+                    )
+                }
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             }.onFailure {
                 Toast.makeText(
                     context,

@@ -240,6 +240,9 @@ object VaultBackup {
     data class NotesRestoreResult(
         val added: Int,
         val copied: Int,
+        /** Existing files whose bytes already matched the backup. */
+        val unchanged: Int,
+        /** Entries rejected for an unsafe path or a write failure. */
         val skipped: Int,
         val safetyBackup: File? = null,
     )
@@ -284,6 +287,7 @@ object VaultBackup {
     suspend fun restoreNotesZip(input: InputStream, notes: Engine): NotesRestoreResult {
         var added = 0
         var copied = 0
+        var unchanged = 0
         var skipped = 0
         val stamp = SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date())
         ZipInputStream(input).use { zip ->
@@ -303,7 +307,7 @@ object VaultBackup {
                             writeRestoredFile(notes, relative, bytes)
                             added++
                         }
-                        notes.vault.readBytes(relative).contentEquals(bytes) -> skipped++
+                        notes.vault.readBytes(relative).contentEquals(bytes) -> unchanged++
                         else -> {
                             writeRestoredFile(notes, restoredCopyPath(notes, relative, stamp), bytes)
                             copied++
@@ -313,7 +317,7 @@ object VaultBackup {
             }
         }
         notes.reconcile()
-        return NotesRestoreResult(added, copied, skipped)
+        return NotesRestoreResult(added, copied, unchanged, skipped)
     }
 
     private fun isSafeRestorePath(path: String): Boolean {
