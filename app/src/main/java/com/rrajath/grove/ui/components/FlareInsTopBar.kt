@@ -1,11 +1,13 @@
 package com.rrajath.grove.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.screens.IconGlyph
@@ -36,7 +40,8 @@ val LocalFlareInsBackController = staticCompositionLocalOf<FlareInsBackControlle
 
 /**
  * The one top bar FlareIns keeps at the top of every screen: brand (or back),
- * the Tasks/Notes switch, and the today/search/settings actions. It never
+ * the Tasks/Notes switch, and the search action. The brand doubles as the
+ * Settings entry. It never
  * leaves its slot, so switching modules or entering a note never moves it.
  */
 @Composable
@@ -57,14 +62,26 @@ fun FlareInsTopBar(
             if (showBack) {
                 IconGlyph(backArrowGlyph(), onClick = onBack)
             } else {
-                Icon(
-                    painter = painterResource(R.drawable.ic_flareins_mark),
-                    contentDescription = stringResource(R.string.app_name),
-                    tint = c.ink,
-                    modifier = Modifier
-                        .padding(start = 14.dp)
-                        .size(26.dp),
-                )
+                Box(
+                    Modifier
+                        .padding(start = 6.dp)
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(
+                            enabled = enabled,
+                            role = Role.Button,
+                            onClickLabel = stringResource(R.string.nav_settings),
+                            onClick = onSettings,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_flareins_mark),
+                        contentDescription = stringResource(R.string.app_name),
+                        tint = c.ink,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
             }
         },
         title = {
@@ -87,11 +104,6 @@ fun FlareInsTopBar(
                     if (selectedTab == 0) R.string.search_tasks else R.string.search_notes,
                 ),
                 onClick = { if (enabled) onSearch() },
-            )
-            IconGlyph(
-                settingsIcon(),
-                contentDescription = stringResource(R.string.nav_settings),
-                onClick = { if (enabled) onSettings() },
             )
         },
     )
