@@ -57,7 +57,7 @@
     <string name="note_rename_failed">Diese Notiz konnte nicht umbenannt werden</string>\n    <string name="note_rename_confirm">Umbenennen</string>
     <string name="note_rename_context">Die Links zu dieser Notiz werden aktualisiert.</string>
     <string name="note_rename_hint">Titel der Notiz</string>
-    <string name="note_delete">Notiz löschen</string>
+    <string name="notes_load_more_retry">Erneut versuchen</string>\n    <string name="note_delete">Notiz löschen</string>
     <string name="note_delete_title">Diese Notiz löschen?</string>
     <string name="note_delete_body">%1$s wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</string>
     <string name="note_delete_attachments">Nicht anderweitig verwendete Anhänge löschen</string>

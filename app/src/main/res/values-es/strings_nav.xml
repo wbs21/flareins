@@ -57,7 +57,7 @@
     <string name="note_rename_failed">No se pudo cambiar el nombre de esta nota</string>\n    <string name="note_rename_confirm">Cambiar nombre</string>
     <string name="note_rename_context">Los enlaces a esta nota se actualizarán.</string>
     <string name="note_rename_hint">Título de la nota</string>
-    <string name="note_delete">Eliminar nota</string>
+    <string name="notes_load_more_retry">Reintentar</string>\n    <string name="note_delete">Eliminar nota</string>
     <string name="note_delete_title">¿Eliminar esta nota?</string>
     <string name="note_delete_body">%1$s se eliminará de forma permanente. Esta acción no se puede deshacer.</string>
     <string name="note_delete_attachments">Eliminar archivos adjuntos no usados en otras notas</string>

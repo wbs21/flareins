@@ -23,6 +23,8 @@ data class NotesHomeState(
     val loading: Boolean = true,
     val hasMore: Boolean = false,
     val loadingMore: Boolean = false,
+    /** A page query failed; wait for an explicit retry instead of looping. */
+    val loadMoreFailed: Boolean = false,
 )
 
 /**
@@ -34,6 +36,8 @@ class NotesHomeViewModel(
     private val engine: Engine,
     private val dispatchers: AppDispatchers,
     private val pageSize: Int = 200,
+    /** Test seam for a failing page query; production always reads the engine. */
+    private val queryNotes: (NoteQuery) -> List<NoteSummary> = { engine.queryNotes(it) },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(NotesHomeState())
@@ -76,14 +80,14 @@ class NotesHomeViewModel(
     fun loadMore() {
         if (refreshJob?.isActive == true || loadMoreJob?.isActive == true) return
         val current = _state.value
-        if (!current.hasMore || current.loadingMore) return
+        if (!current.hasMore || current.loadingMore || current.loadMoreFailed) return
         loadMoreJob = viewModelScope.launch {
-            _state.update { it.copy(loadingMore = true) }
+            _state.update { it.copy(loadingMore = true, loadMoreFailed = false) }
             val page = withContext(dispatchers.io) {
                 runCatching { query(offset = nextOffset) }.getOrNull()
             }
             if (page == null) {
-                _state.update { it.copy(loadingMore = false) }
+                _state.update { it.copy(loadingMore = false, loadMoreFailed = true) }
                 return@launch
             }
             nextOffset += page.size
@@ -93,9 +97,17 @@ class NotesHomeViewModel(
                     notes = state.notes + page.filterNot { it.path in existing },
                     hasMore = page.size == pageSize,
                     loadingMore = false,
+                    loadMoreFailed = false,
                 )
             }
         }
+    }
+
+    /** Clears a failed page attempt so the footer can try again. */
+    fun retryLoadMore() {
+        if (!_state.value.loadMoreFailed) return
+        _state.update { it.copy(loadMoreFailed = false) }
+        loadMore()
     }
 
     private fun publishFirstPage(page: List<NoteSummary>) {
@@ -108,7 +120,7 @@ class NotesHomeViewModel(
     }
 
     private fun query(offset: Int): List<NoteSummary> =
-        engine.queryNotes(NoteQuery(limit = pageSize, offset = offset, sort = NoteSort.UPDATED))
+        queryNotes(NoteQuery(limit = pageSize, offset = offset, sort = NoteSort.UPDATED))
 
     companion object {
         val Factory = factory { NotesHomeViewModel(it.notesEngine, it.dispatchers) }

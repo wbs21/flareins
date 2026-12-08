@@ -57,7 +57,7 @@
     <string name="note_rename_failed">Impossible de renommer cette note</string>\n    <string name="note_rename_confirm">Renommer</string>
     <string name="note_rename_context">Les liens vers cette note seront mis à jour.</string>
     <string name="note_rename_hint">Titre de la note</string>
-    <string name="note_delete">Supprimer la note</string>
+    <string name="notes_load_more_retry">Réessayer</string>\n    <string name="note_delete">Supprimer la note</string>
     <string name="note_delete_title">Supprimer cette note ?</string>
     <string name="note_delete_body">%1$s sera définitivement supprimé. Cette action est irréversible.</string>
     <string name="note_delete_attachments">Supprimer les pièces jointes non utilisées ailleurs</string>

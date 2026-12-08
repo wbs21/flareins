@@ -27,6 +27,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -79,6 +80,7 @@ fun NotesHomeScreen(
     val loading = state.loading
     val hasMore = state.hasMore
     val loadingMore = state.loadingMore
+    val loadMoreFailed = state.loadMoreFailed
 
     // Refresh as soon as this destination is composed again. ON_RESUME is
     // delayed by the nav transition, so waiting for it would leave cached rows
@@ -116,18 +118,34 @@ fun NotesHomeScreen(
                 }
                 if (hasMore) {
                     item(key = "notes-load-more") {
-                        LaunchedEffect(notes.size, loadingMore) {
-                            if (!loadingMore) viewModel.loadMore()
-                        }
-                        Box(
-                            Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            CircularProgressIndicator(
-                                color = c.accent,
-                                strokeWidth = 2.dp,
-                                modifier = Modifier.size(18.dp),
-                            )
+                        if (loadMoreFailed) {
+                            Box(
+                                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                TextButton(onClick = { viewModel.retryLoadMore() }) {
+                                    Text(
+                                        stringResource(R.string.notes_load_more_retry),
+                                        fontFamily = PlexSans,
+                                        fontSize = 13.sp,
+                                        color = c.accent,
+                                    )
+                                }
+                            }
+                        } else {
+                            LaunchedEffect(notes.size, loadingMore) {
+                                if (!loadingMore) viewModel.loadMore()
+                            }
+                            Box(
+                                Modifier.fillMaxWidth().padding(vertical = 18.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator(
+                                    color = c.accent,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                     }
                 }

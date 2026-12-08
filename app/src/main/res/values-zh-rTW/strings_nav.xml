@@ -57,7 +57,7 @@
     <string name="note_rename_failed">無法重新命名此筆記</string>\n    <string name="note_rename_confirm">重新命名</string>
     <string name="note_rename_context">此註解的連結將會被更新。</string>
     <string name="note_rename_hint">註釋標題</string>
-    <string name="note_delete">刪除筆記</string>
+    <string name="notes_load_more_retry">重試</string>\n    <string name="note_delete">刪除筆記</string>
     <string name="note_delete_title">刪除這篇筆記？</string>
     <string name="note_delete_body">%1$s 將被永久刪除，且無法復原。</string>
     <string name="note_delete_attachments">刪除未被其他筆記使用的附件</string>

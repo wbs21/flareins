@@ -78,4 +78,46 @@ class NotesHomeViewModelTest {
         assertEquals(3, notes.map { it.path }.toSet().size)
         assertFalse(viewModel.state.value.hasMore)
     }
+
+    @Test
+    fun `a failed page waits for an explicit retry instead of looping`() = runTest {
+        engine.createNote("Alpha.md", "# Alpha\n")
+        engine.createNote("Beta.md", "# Beta\n")
+        engine.createNote("Gamma.md", "# Gamma\n")
+
+        var failNextPages = false
+        val viewModel = NotesHomeViewModel(
+            engine,
+            mainDispatcherRule.appDispatchers,
+            pageSize = 2,
+            queryNotes = { query ->
+                if (failNextPages && query.offset > 0) error("page unavailable")
+                engine.queryNotes(query)
+            },
+        )
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.hasMore)
+
+        failNextPages = true
+        viewModel.loadMore()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.loadMoreFailed)
+        assertTrue(viewModel.state.value.hasMore)
+        val cached = viewModel.state.value.notes
+
+        // The footer used to call loadMore again as soon as loadingMore dropped,
+        // hammering a broken query. Another call must be a no-op until retry.
+        viewModel.loadMore()
+        advanceUntilIdle()
+        assertEquals(cached, viewModel.state.value.notes)
+        assertTrue(viewModel.state.value.loadMoreFailed)
+
+        failNextPages = false
+        viewModel.retryLoadMore()
+        advanceUntilIdle()
+        assertEquals(3, viewModel.state.value.notes.size)
+        assertFalse(viewModel.state.value.loadMoreFailed)
+        assertFalse(viewModel.state.value.hasMore)
+    }
 }
