@@ -4,6 +4,7 @@ import android.app.Application
 import com.flareins.engine.Engine
 import com.rrajath.grove.testing.support.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -119,5 +120,22 @@ class NotesHomeViewModelTest {
         assertEquals(3, viewModel.state.value.notes.size)
         assertFalse(viewModel.state.value.loadMoreFailed)
         assertFalse(viewModel.state.value.hasMore)
+    }
+
+    @Test
+    fun `visible list refreshes after an engine mutation`() = runTest {
+        engine.createNote("Alpha.md", "# Alpha\n")
+        val viewModel = NotesHomeViewModel(engine, mainDispatcherRule.appDispatchers)
+        advanceUntilIdle()
+        assertEquals(1, viewModel.state.value.notes.size)
+
+        viewModel.setVisible(true)
+        advanceUntilIdle()
+        engine.createNote("Beta.md", "# Beta\n")
+        advanceTimeBy(700)
+        advanceUntilIdle()
+
+        assertEquals(2, viewModel.state.value.notes.size)
+        assertTrue(viewModel.state.value.notes.any { it.path == "Beta.md" })
     }
 }

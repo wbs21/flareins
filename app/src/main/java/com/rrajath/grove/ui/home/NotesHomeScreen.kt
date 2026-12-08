@@ -96,7 +96,7 @@ fun NotesHomeScreen(
         viewModel.refresh()
     }
     LaunchedEffect(visible) {
-        if (visible) viewModel.refresh()
+        viewModel.setVisible(visible)
     }
 
     // Warm the next few thumbnails just before their rows appear. The cache

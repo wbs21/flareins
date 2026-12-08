@@ -33,6 +33,8 @@ class Engine(
     val vault = if (backend == null) Vault(vaultRoot, config) else Vault(vaultRoot, config, backend)
     private val index: IndexDatabase
     private val lock = ReentrantLock()
+    private val changeListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
     private val registeredScopes: List<Scope>
     private val recoveryBase = recoveryRoot ?: vaultRoot
     val recoveryRoot: File get() = recoveryBase
@@ -67,6 +69,7 @@ class Engine(
     fun rebuild(scope: Scope = Scope.FULL) = lock.withLock {
         index.clearAll()
         reconcileUnlocked(scope)
+        noteChanged()
     }
 
     private fun reconcileUnlocked(scope: Scope) {
@@ -140,6 +143,7 @@ class Engine(
             recovery.snapshot(path, vault.read(path))
             vault.remove(path)
             index.removeNote(path)
+            noteChanged()
         }
     }
 
@@ -215,6 +219,7 @@ class Engine(
                 }
             }
         }
+        if (removed > 0) noteChanged()
         removed
     }
 
@@ -994,6 +999,7 @@ class Engine(
                 vault.remove(normalized)
                 throw e
             }
+            noteChanged()
             asset
         }
     }
@@ -1014,6 +1020,7 @@ class Engine(
         lock.withLock {
             if (vault.exists(normalized)) vault.remove(normalized)
             index.removeAsset(normalized)
+            noteChanged()
         }
     }
 
@@ -1086,6 +1093,23 @@ class Engine(
 
     // MARK: - Private
 
+    /**
+     * Registers a callback fired after a successful note or asset mutation.
+     * Listeners must return quickly (schedule work; do not block) because they
+     * run synchronously with the mutation.
+     */
+    fun addChangeListener(listener: () -> Unit) {
+        changeListeners.addIfAbsent(listener)
+    }
+
+    fun removeChangeListener(listener: () -> Unit) {
+        changeListeners.remove(listener)
+    }
+
+    private fun noteChanged() {
+        changeListeners.forEach { listener -> runCatching { listener() } }
+    }
+
     private fun writePageUnlocked(path: String, content: String) {
         val previous = if (vault.exists(path)) vault.read(path) else null
         if (previous != null && previous != content) recovery.snapshot(path, previous)
@@ -1096,6 +1120,7 @@ class Engine(
             val signature = vault.signature(path)
                 ?: throw EngineError(EngineError.Code.IO_FAILED, "cannot stat $path after write")
             index.replaceNote(path, signature, parsed)
+            noteChanged()
         } catch (error: Exception) {
             // Keep file and index consistent if the index write fails.
             runCatching {

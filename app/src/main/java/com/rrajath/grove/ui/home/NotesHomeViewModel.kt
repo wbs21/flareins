@@ -10,6 +10,7 @@ import com.flareins.engine.NoteSummary
 import com.rrajath.grove.AppDispatchers
 import com.rrajath.grove.ui.factory
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,9 +47,35 @@ class NotesHomeViewModel(
     private var refreshJob: Job? = null
     private var loadMoreJob: Job? = null
     private var nextOffset = 0
+    private var visible = false
+    private var changeRefreshJob: Job? = null
+
+    private val onEngineChanged: () -> Unit = {
+        if (visible) {
+            // Autosave can fire this repeatedly; coalesce into one refresh.
+            changeRefreshJob?.cancel()
+            changeRefreshJob = viewModelScope.launch {
+                delay(600)
+                refresh()
+            }
+        }
+    }
 
     init {
         refresh()
+        engine.addChangeListener(onEngineChanged)
+    }
+
+    /** Called by the screen when HOME becomes visible or leaves. */
+    fun setVisible(value: Boolean) {
+        if (visible == value) return
+        visible = value
+        if (value) refresh()
+    }
+
+    override fun onCleared() {
+        engine.removeChangeListener(onEngineChanged)
+        super.onCleared()
     }
 
     fun refresh() {

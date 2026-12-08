@@ -415,6 +415,21 @@ class EngineTest {
     }
 
     @Test
+    fun changeListenersFireAfterMutations() {
+        var calls = 0
+        val listener: () -> Unit = { calls++ }
+        engine.addChangeListener(listener)
+        try {
+            engine.createNote("pages/Listen.md", "one")
+            engine.updateNote("pages/Listen.md", "two")
+            engine.purgeNote("pages/Listen.md")
+            assertTrue(calls >= 3)
+        } finally {
+            engine.removeChangeListener(listener)
+        }
+    }
+
+    @Test
     fun createNoteIfAbsentRefusesToOverwrite() {
         assertTrue(engine.createNoteIfAbsent("pages/Unique.md", "first"))
         assertEquals("first", engine.vault.read("pages/Unique.md"))
