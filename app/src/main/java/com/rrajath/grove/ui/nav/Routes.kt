@@ -34,6 +34,8 @@ object Routes {
      * addresses Bloom's Org task documents.
      */
     const val MD_NOTE = "md/{path}?mode={mode}&isNew={isNew}"
+    /** One check-in project: [file] is its file name under `checkins/`. */
+    const val CHECKIN = "checkin/{file}"
     /**
      * The whole `.org` file as one note: preface, intro and every heading in one
      * Read scroll, or the entire buffer in one editor. Gated on the file's line
@@ -145,6 +147,9 @@ object Routes {
         (revealLine?.let { "&revealLine=$it" } ?: "") +
         (if (focus) "&focus=true" else "") +
         (if (titleFirst) "&titleFirst=true" else "")
+
+    fun checkin(fileName: String) = "checkin/${encode(fileName)}"
+
     fun mdNote(path: String, edit: Boolean = false, isNew: Boolean = false) =
         // i18n: navigation route, never translate
         "md/${encode(path)}?mode=${if (edit) "edit" else "read"}&isNew=$isNew"

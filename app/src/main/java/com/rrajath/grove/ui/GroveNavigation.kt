@@ -152,10 +152,16 @@ internal fun GroveNavigation(
     var moduleTab by rememberSaveable { mutableIntStateOf(0) }
     val backController = remember { FlareInsBackController() }
     val notesRoute = currentRoute == Routes.MD_NOTE || currentRoute == Routes.NOTES_SEARCH
-    val effectiveTab = if (notesRoute) 1 else moduleTab
+    val checkinRoute = currentRoute == Routes.CHECKIN
+    val effectiveTab = when {
+        notesRoute -> 1
+        checkinRoute -> 2
+        else -> moduleTab
+    }
     val onboarding = currentRoute == Routes.ONBOARDING
     val flareInsRoute = currentRoute == Routes.HOME || onboarding || notesRoute ||
-        currentRoute == Routes.SEARCH || currentRoute?.startsWith("settings") == true
+        checkinRoute || currentRoute == Routes.SEARCH ||
+        currentRoute?.startsWith("settings") == true
     val showModuleBar = flareInsRoute
     val showBarBack = showModuleBar && !onboarding && currentRoute != Routes.HOME
     // Read mode's breadcrumb "Notebooks" segment (see popToNotebooksHome).
@@ -288,8 +294,16 @@ internal fun GroveNavigation(
     fun openSearchForModule() {
         val route = routeNow()
         if (route == Routes.ONBOARDING) return
-        val tab = if (route == Routes.MD_NOTE || route == Routes.NOTES_SEARCH) 1 else moduleTab
-        if (tab == 0) navController.navigate(Routes.search()) else navController.navigate(Routes.notesSearch())
+        val tab = when (route) {
+            Routes.MD_NOTE, Routes.NOTES_SEARCH -> 1
+            Routes.CHECKIN -> 2
+            else -> moduleTab
+        }
+        when (tab) {
+            0 -> navController.navigate(Routes.search())
+            1 -> navController.navigate(Routes.notesSearch())
+            // Check-ins have no search surface.
+        }
     }
 
     fun openSettingsFromBar() {
@@ -421,6 +435,7 @@ internal fun GroveNavigation(
                 moduleTab = { moduleTab },
                 scope = scope,
             )
+            groveCheckinsGraph(app = app)
             screen(Routes.ONBOARDING) {
                 FlareInsOnboardingScreen(
                     onDone = {

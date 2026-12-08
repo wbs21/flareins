@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,28 +88,47 @@ fun FlareInsTopBar(
         title = {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 SegmentedControl(
-                    // Displayed order is Notes then Tasks; the app's tab index
-                    // remains 0 = Tasks, 1 = Notes.
+                    // Displayed order is Notes, Tasks, Check-ins; the app's tab
+                    // indices remain 0 = Tasks, 1 = Notes, 2 = Check-ins.
                     options = listOf(
                         stringResource(R.string.nav_notes),
                         stringResource(R.string.nav_tasks),
+                        stringResource(R.string.nav_checkins),
                     ),
-                    selectedIndex = if (selectedTab == 0) 1 else 0,
-                    onSelect = { index ->
-                        if (enabled) onSelectTab(if (index == 0) 1 else 0)
+                    selectedIndex = when (selectedTab) {
+                        0 -> 1
+                        1 -> 0
+                        else -> 2
                     },
-                    modifier = Modifier.width(156.dp),
+                    onSelect = { index ->
+                        if (enabled) {
+                            onSelectTab(
+                                when (index) {
+                                    0 -> 1
+                                    1 -> 0
+                                    else -> 2
+                                },
+                            )
+                        }
+                    },
+                    modifier = Modifier.widthIn(max = 240.dp).fillMaxWidth(),
                 )
             }
         },
         actions = {
-            IconGlyph(
-                searchIcon(),
-                contentDescription = stringResource(
-                    if (selectedTab == 0) R.string.search_tasks else R.string.search_notes,
-                ),
-                onClick = { if (enabled) onSearch() },
-            )
+            if (selectedTab != 2) {
+                IconGlyph(
+                    searchIcon(),
+                    contentDescription = stringResource(
+                        if (selectedTab == 0) R.string.search_tasks else R.string.search_notes,
+                    ),
+                    onClick = { if (enabled) onSearch() },
+                )
+            } else {
+                // Keep the segmented control in the same place: check-ins have
+                // no search, but the action slot still holds its width.
+                Box(Modifier.size(44.dp))
+            }
         },
     )
 }

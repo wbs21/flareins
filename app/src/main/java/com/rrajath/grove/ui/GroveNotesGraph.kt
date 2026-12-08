@@ -1,5 +1,7 @@
 package com.rrajath.grove.ui
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
@@ -26,6 +28,7 @@ internal fun NavGraphBuilder.groveNotesGraph(
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
             screen(Routes.HOME) {
+                val checkinsStore by app.checkinsStore.collectAsStateWithLifecycle()
                 HomeScreen(
                     notesEngine = { app.notesEngine },
                     onOpenTask = { ref ->
@@ -45,6 +48,10 @@ internal fun NavGraphBuilder.groveNotesGraph(
                         }
                     },
                     selectedTab = moduleTab(),
+                    checkinsStore = checkinsStore,
+                    onOpenCheckin = { fileName ->
+                        navController.navigate(Routes.checkin(fileName))
+                    },
                 )
             }
             screen(Routes.MD_NOTE) { entry ->

@@ -36,6 +36,10 @@ object WritePathRegistry {
             exempt = "deleteDir/moveDir on attachment directories only; they hold no .org files",
         ),
         WriteSite(
+            "checkin/CheckinRepository.kt", calls = 7,
+            tests = listOf("CheckinRepositoryTest"),
+        ),
+        WriteSite(
             "capture/RoamNodeSuggest.kt", calls = 3,
             harness = listOf("roam: append to an existing node"),
             tests = listOf("RoamNodeSuggestTest"),

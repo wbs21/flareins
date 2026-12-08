@@ -1,6 +1,8 @@
 package com.rrajath.grove.vault
 
 import com.flareins.engine.Engine
+import com.rrajath.grove.checkin.CheckinOrg
+import com.rrajath.grove.checkin.CheckinProject
 import com.rrajath.grove.testing.TestGroveApplication
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
@@ -13,6 +15,7 @@ import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.time.LocalDate
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -30,15 +33,32 @@ class VaultBackupTest {
             val notesRoot = File(root, "notes").apply { mkdirs() }
             val engine = Engine(notesRoot, File(root, "index/notes.sqlite"))
             engine.createNote("hello.md", "# Hello\nbody")
+            val checkinsRoot = File(root, "checkins").apply { mkdirs() }
+            val checkins = JvmFileStore(checkinsRoot)
+            checkins.write(
+                "reading.org",
+                CheckinOrg.render(
+                    CheckinProject(
+                        fileName = "reading.org",
+                        title = "Reading",
+                        description = "",
+                        order = 1,
+                        archived = false,
+                        dates = listOf(LocalDate.of(2026, 12, 8)),
+                    ),
+                ),
+            )
             val output = ByteArrayOutputStream()
 
             val result = VaultBackup.writeZip(
                 output,
                 JvmFileStore(tasksRoot),
                 engine,
+                checkins,
             )
 
             assertEquals(1, result.tasks)
+            assertEquals(1, result.checkins)
             assertEquals(1, result.notes)
             val entries = mutableMapOf<String, String>()
             ZipInputStream(ByteArrayInputStream(output.toByteArray())).use { zip ->
@@ -48,6 +68,7 @@ class VaultBackupTest {
                 }
             }
             assertEquals("* TODO buy milk\n", entries["tasks/inbox.org"])
+            assertTrue(entries.containsKey("checkins/reading.org"))
             assertEquals("# Hello\nbody", entries["notes/hello.md"])
             assertTrue(entries.containsKey("backup-manifest.json"))
 
@@ -68,6 +89,75 @@ class VaultBackupTest {
             assertEquals("* TODO buy milk\n", File(tasksRoot, "inbox.org").readText())
             assertTrue(File(tasksRoot, "later.org").exists())
             engine.close()
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `checkins are backed up and restored with the larger count per day`() = runBlocking {
+        val root = File(System.getProperty("java.io.tmpdir"), "flareins-checkins-backup-${System.nanoTime()}")
+            .apply { mkdirs() }
+        try {
+            val tasksRoot = File(root, "tasks").apply { mkdirs() }
+            File(tasksRoot, "inbox.org").writeText("* TODO buy milk\n")
+            val checkinsRoot = File(root, "checkins").apply { mkdirs() }
+            val checkins = JvmFileStore(checkinsRoot)
+            val day = LocalDate.of(2026, 12, 8)
+            val older = day.minusDays(1)
+            checkins.write(
+                "reading.org",
+                CheckinOrg.render(
+                    CheckinProject(
+                        fileName = "reading.org",
+                        title = "Reading",
+                        description = "30 minutes",
+                        order = 1,
+                        archived = false,
+                        dates = listOf(day, day, day, older),
+                    ),
+                ),
+            )
+            val output = ByteArrayOutputStream()
+
+            val exportedFiles = VaultBackup.writeTasksZip(output, JvmFileStore(tasksRoot), checkins)
+
+            assertEquals(2, exportedFiles)
+            val entries = mutableMapOf<String, String>()
+            ZipInputStream(ByteArrayInputStream(output.toByteArray())).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    entries[entry.name] = zip.readBytes().toString(Charsets.UTF_8)
+                }
+            }
+            assertTrue(entries.containsKey("checkins/reading.org"))
+
+            // Current state has fewer check-ins on the same day; restore keeps
+            // the larger count instead of summing the two sides.
+            checkins.write(
+                "reading.org",
+                CheckinOrg.render(
+                    CheckinProject(
+                        fileName = "reading.org",
+                        title = "Reading",
+                        description = "30 minutes",
+                        order = 1,
+                        archived = false,
+                        dates = listOf(day),
+                    ),
+                ),
+            )
+            val restored = VaultBackup.restoreTasksZip(
+                ByteArrayInputStream(output.toByteArray()),
+                JvmFileStore(tasksRoot),
+                checkins = checkins,
+            )
+
+            assertEquals(1, restored.checkins)
+            val merged = CheckinOrg.parse("reading.org", checkins.read("reading.org"))
+            assertEquals(3, merged.countsByDay()[day])
+            assertEquals(1, merged.countsByDay()[older])
+            assertEquals("Reading", merged.title)
         } finally {
             root.deleteRecursively()
         }

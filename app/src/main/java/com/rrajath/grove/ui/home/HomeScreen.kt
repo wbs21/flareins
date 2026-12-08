@@ -12,7 +12,9 @@ import com.flareins.engine.Engine
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.ui.agenda.AgendaViewModel
 import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.checkin.CheckinsHomeScreen
 import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.vault.FileStore
 
 /**
  * FlareIns home content: the state-based task list and the notes list. The
@@ -28,6 +30,8 @@ fun HomeScreen(
     onEditNote: (String) -> Unit,
     onNewNote: () -> Unit,
     selectedTab: Int,
+    checkinsStore: FileStore?,
+    onOpenCheckin: (String) -> Unit,
 ) {
     val c = MaterialTheme.grove
     val tab = selectedTab
@@ -40,6 +44,16 @@ fun HomeScreen(
                     onOpenTask = onOpenTask,
                     onNewTask = onNewTask,
                 )
+                2 -> {
+                    if (checkinsStore == null) {
+                        Box(Modifier.fillMaxSize())
+                    } else {
+                        CheckinsHomeScreen(
+                            store = checkinsStore,
+                            onOpenProject = onOpenCheckin,
+                        )
+                    }
+                }
                 else -> NotesHomeScreen(
                     engine = notesEngine,
                     onOpenNote = onOpenNote,

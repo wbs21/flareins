@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_checkins">打卡</string>
+    <string name="checkins_empty">还没有打卡项目</string>
+    <string name="checkins_new_project">新建打卡项目</string>
+    <string name="checkins_edit_project">编辑打卡项目</string>
+    <string name="checkins_name">名称</string>
+    <string name="checkins_note">说明</string>
+    <string name="checkins_edit">编辑</string>
+    <string name="checkins_archive">归档</string>
+    <string name="checkins_unarchive">取消归档</string>
+    <string name="checkins_archived">已归档</string>
+    <string name="checkins_show_archived">显示已归档</string>
+    <string name="checkins_hide_archived">隐藏已归档</string>
+    <string name="checkins_delete_project_title">删除打卡项目？</string>
+    <string name="checkins_delete_project_body">%1$s 及其全部打卡记录将被删除。</string>
+    <string name="checkins_total_count">共 %1$d 次</string>
+    <string name="checkins_add">打卡</string>
+    <string name="checkins_delete_checkin_title">删除打卡？</string>
+    <string name="checkins_delete_once">删除一次</string>
+    <string name="checkins_delete_all">全部删除（%1$d）</string>
+</resources>

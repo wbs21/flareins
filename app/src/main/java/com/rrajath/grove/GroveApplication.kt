@@ -123,6 +123,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
     val vaultRoot: File by lazy { File(filesDir, "flareins/vault").apply { mkdirs() } }
     val tasksRoot: File by lazy { File(vaultRoot, "tasks").apply { mkdirs() } }
     val notesRoot: File by lazy { File(vaultRoot, "notes").apply { mkdirs() } }
+    val checkinsRoot: File by lazy { File(vaultRoot, "checkins").apply { mkdirs() } }
 
     /** The user-picked SAF vault, or null for the app-private default. */
     val vaultLocation: VaultLocation.Stored by lazy { VaultLocation.load(this) }
@@ -412,6 +413,31 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
                     rootDocIdOverride = safTasksDoc,
                 )
                 else -> JvmFileStore(tasksRoot, ignore, attachRoots = attachRoots)
+            }?.let(::LineEndingFileStore)
+        }.stateIn(appScope, SharingStarted.Eagerly, null)
+    }
+
+    /**
+     * The check-in library: one Org file per project under `checkins/`. Local
+     * only, like tasks; not part of the notes LAN sync. Uses app storage even
+     * with a SAF task/notes vault for now.
+     */
+    val checkinsStore: StateFlow<FileStore?> by lazy {
+        combine(
+            settingsRepository.settings.map { it.ignoreList }.distinctUntilChanged(),
+            TestVaultHook.root,
+            attachConfigSource.config,
+        ) { ignoreListText, testRoot, attachConfig ->
+            val ignore = IgnorePatterns(ignoreListText)
+            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it) }
+            when {
+                attachRoots == null -> null
+                testRoot != null -> JvmFileStore(
+                    File(testRoot, "checkins"),
+                    ignore,
+                    attachRoots = attachRoots,
+                )
+                else -> JvmFileStore(checkinsRoot, ignore, attachRoots = attachRoots)
             }?.let(::LineEndingFileStore)
         }.stateIn(appScope, SharingStarted.Eagerly, null)
     }

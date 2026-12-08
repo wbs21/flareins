@@ -74,6 +74,8 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
 
     suspend fun currentTasks() = withTimeoutOrNull(5_000) { app.fileStore.filterNotNull().first() }
 
+    suspend fun currentCheckins() = withTimeoutOrNull(5_000) { app.checkinsStore.filterNotNull().first() }
+
     val createTasksBackup = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
@@ -82,7 +84,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             working = true
             val result = runCatching {
                 val tasks = currentTasks() ?: error("Tasks are not ready")
-                VaultBackup.exportTasks(context, uri, tasks)
+                VaultBackup.exportTasks(context, uri, tasks, currentCheckins())
             }
             working = false
             result.onSuccess { count ->
@@ -106,7 +108,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             working = true
             val result = runCatching {
                 val tasks = currentTasks()
-                VaultBackup.export(context, uri, tasks, app.notesEngine)
+                VaultBackup.export(context, uri, tasks, app.notesEngine, currentCheckins())
             }
             working = false
             result.onSuccess {
@@ -172,7 +174,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             working = true
             val result = runCatching {
                 val tasks = currentTasks() ?: error("Tasks are not ready")
-                VaultBackup.restoreTasks(context, uri, tasks)
+                VaultBackup.restoreTasks(context, uri, tasks, currentCheckins())
             }
             working = false
             result.onSuccess {
@@ -184,10 +186,15 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                         resources.getString(
                             R.string.settings_backup_merged_conflicts,
                             it.tasks,
+                            it.checkins,
                             it.conflicts,
                         )
                     } else {
-                        resources.getString(R.string.settings_backup_restored, it.tasks)
+                        resources.getString(
+                            R.string.settings_backup_restored,
+                            it.tasks,
+                            it.checkins,
+                        )
                     },
                     Toast.LENGTH_LONG,
                 ).show()
@@ -444,7 +451,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
 
 private fun tasksName(): String =
     // i18n: file name, not UI copy
-    "flareins-tasks-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.zip"
+    "flareins-tasks-checkins-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.zip"
 
 private fun fullName(): String =
     // i18n: file name, not UI copy
