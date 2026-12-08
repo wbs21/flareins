@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -91,5 +92,31 @@ class NotesSearchViewModelTest {
         viewModel.showMore()
         assertEquals(2, viewModel.state.value.results.size)
         assertEquals(false, viewModel.state.value.hasMore)
+    }
+
+    @Test
+    fun `search failure offers a retry and recovers`() = runTest {
+        engine.createNote("Alpha.md", "# Alpha\n")
+
+        var fail = true
+        val viewModel = NotesSearchViewModel(
+            engine,
+            mainDispatcherRule.appDispatchers,
+            queryNotes = { query ->
+                if (fail) error("index unavailable")
+                engine.queryNotes(query)
+            },
+        )
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.failed)
+        assertFalse(viewModel.state.value.loading)
+        assertTrue(viewModel.state.value.results.isEmpty())
+
+        fail = false
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.state.value.failed)
+        assertEquals(listOf("Alpha.md"), viewModel.state.value.results.map { it.path })
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -91,6 +92,7 @@ fun NotesSearchScreen(
     val tagCatalog = state.tagCatalog
     val tagCounts = state.tagCounts
     val hasMore = state.hasMore
+    val failed = state.failed
 
     LaunchedEffect(Unit) {
         // First entry starts ready to type; returning from a result keeps the
@@ -213,6 +215,25 @@ fun NotesSearchScreen(
                         color = c.ink3,
                         modifier = Modifier.align(Alignment.Center),
                     )
+                    failed -> Column(
+                        Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            stringResource(R.string.notes_search_failed),
+                            fontFamily = PlexSans,
+                            fontSize = 13.sp,
+                            color = c.ink3,
+                        )
+                        TextButton(onClick = { viewModel.retry() }) {
+                            Text(
+                                stringResource(R.string.notes_load_more_retry),
+                                fontFamily = PlexSans,
+                                fontSize = 13.sp,
+                                color = c.accent,
+                            )
+                        }
+                    }
                     results.isEmpty() -> Text(
                         stringResource(R.string.notes_search_empty),
                         fontFamily = PlexSans,

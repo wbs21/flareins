@@ -99,7 +99,7 @@
     <string name="notes_search_title">搜索笔记</string>
     <string name="notes_search_hint">搜索 Markdown 笔记</string>
     <string name="notes_search_start">输入以搜索笔记</string>
-    <string name="notes_search_empty">没有匹配的笔记</string>
+    <string name="notes_search_failed">无法搜索笔记</string>\n    <string name="notes_search_empty">没有匹配的笔记</string>
     <string name="search_tasks">搜索任务</string>
     <string name="search_notes">搜索笔记</string>
     <string name="settings_storage">存储</string>

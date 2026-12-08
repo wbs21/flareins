@@ -74,7 +74,7 @@
     <string name="notes_search_title">搜尋筆記</string>
     <string name="notes_search_hint">搜尋 Markdown 筆記</string>
     <string name="notes_search_start">輸入搜尋筆記</string>
-    <string name="notes_search_empty">沒有相符的註釋</string>
+    <string name="notes_search_failed">無法搜尋筆記</string>\n    <string name="notes_search_empty">沒有相符的註釋</string>
     <string name="search_tasks">搜尋任務</string>
     <string name="search_notes">搜尋筆記</string>
     <string name="settings_storage">儲存</string>

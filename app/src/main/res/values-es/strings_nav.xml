@@ -76,7 +76,7 @@
     <string name="notes_search_title">Notas de búsqueda</string>
     <string name="notes_search_hint">Buscar notas de Markdown</string>
     <string name="notes_search_start">Escribe para buscar notas</string>
-    <string name="notes_search_empty">Ninguna nota coincide</string>
+    <string name="notes_search_failed">No se pudieron buscar las notas</string>\n    <string name="notes_search_empty">Ninguna nota coincide</string>
     <string name="search_tasks">Tareas de búsqueda</string>
     <string name="search_notes">Notas de búsqueda</string>
     <string name="settings_storage">Almacenamiento</string>

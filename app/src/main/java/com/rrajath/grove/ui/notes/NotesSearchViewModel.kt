@@ -36,6 +36,8 @@ data class NotesSearchState(
     val tagCatalog: List<String> = emptyList(),
     val tagCounts: Map<String, Int> = emptyMap(),
     val hasMore: Boolean = false,
+    /** The index could not be read; retry instead of showing "no results". */
+    val failed: Boolean = false,
 )
 
 /** Tags ordered the way the filter panel should offer them: most used first. */
@@ -59,6 +61,9 @@ class NotesSearchViewModel(
     private val dispatchers: AppDispatchers,
     initialQuery: String = "",
     private val pageSize: Int = 60,
+    /** Test seams; production reads the engine. */
+    private val queryNotes: (NoteQuery) -> List<NoteSummary> = { engine.queryNotes(it) },
+    private val loadAllTags: () -> List<String> = { engine.allTags() },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(NotesSearchState(query = initialQuery))
@@ -124,10 +129,10 @@ class NotesSearchViewModel(
 
     private suspend fun runSearch() {
         val snapshot = _state.value
-        _state.update { it.copy(loading = true) }
+        _state.update { it.copy(loading = true, failed = false) }
         val snapshotCache = cache ?: loadCache()
         if (snapshotCache == null) {
-            _state.update { it.copy(loading = false, searched = true) }
+            _state.update { it.copy(loading = false, searched = true, failed = true) }
             return
         }
         cache = snapshotCache
@@ -135,7 +140,7 @@ class NotesSearchViewModel(
             runCatching { search(snapshot.query, snapshot.selectedTags, snapshotCache) }.getOrNull()
         }
         if (loaded == null) {
-            _state.update { it.copy(loading = false, searched = true) }
+            _state.update { it.copy(loading = false, searched = true, failed = true) }
             return
         }
         allResults = loaded.results
@@ -147,8 +152,15 @@ class NotesSearchViewModel(
                 tagCatalog = loaded.tags,
                 tagCounts = loaded.counts,
                 hasMore = loaded.results.size > pageSize,
+                failed = false,
             )
         }
+    }
+
+    /** Retry after the index could not be read. */
+    fun retry() {
+        cache = null
+        refresh()
     }
 
     /** Reveal the next page of already-computed matches. */
@@ -174,7 +186,7 @@ class NotesSearchViewModel(
             val notes = buildList {
                 var offset = 0
                 while (true) {
-                    val page = engine.queryNotes(
+                    val page = queryNotes(
                         NoteQuery(limit = 500, offset = offset, sort = NoteSort.UPDATED),
                     )
                     if (page.isEmpty()) break
@@ -185,7 +197,7 @@ class NotesSearchViewModel(
             }.distinctBy { it.path }
             SearchCache(
                 notes = notes,
-                tags = engine.allTags(),
+                tags = loadAllTags(),
                 counts = notes.flatMap { it.tags }.groupingBy { it }.eachCount(),
             )
         }.getOrNull()

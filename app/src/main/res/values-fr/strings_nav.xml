@@ -76,7 +76,7 @@
     <string name="notes_search_title">Notes de recherche</string>
     <string name="notes_search_hint">Rechercher des notes de démarque</string>
     <string name="notes_search_start">Tapez pour rechercher des notes</string>
-    <string name="notes_search_empty">Aucune note ne correspond</string>
+    <string name="notes_search_failed">Impossible de rechercher dans les notes</string>\n    <string name="notes_search_empty">Aucune note ne correspond</string>
     <string name="search_tasks">Tâches de recherche</string>
     <string name="search_notes">Notes de recherche</string>
     <string name="settings_storage">Stockage</string>

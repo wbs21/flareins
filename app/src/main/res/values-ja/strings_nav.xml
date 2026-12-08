@@ -75,7 +75,7 @@
     <string name="notes_search_title">メモを検索する</string>
     <string name="notes_search_hint">Markdown ノートの検索</string>
     <string name="notes_search_start">入力してメモを検索します</string>
-    <string name="notes_search_empty">一致するノートはありません</string>
+    <string name="notes_search_failed">ノートを検索できませんでした</string>\n    <string name="notes_search_empty">一致するノートはありません</string>
     <string name="search_tasks">タスクの検索</string>
     <string name="search_notes">メモを検索する</string>
     <string name="settings_storage">ストレージ</string>

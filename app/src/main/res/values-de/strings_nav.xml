@@ -75,7 +75,7 @@
     <string name="notes_search_title">Notizen durchsuchen</string>
     <string name="notes_search_hint">Durchsuchen Sie Markdown-Notizen</string>
     <string name="notes_search_start">Geben Sie ein, um nach Notizen zu suchen</string>
-    <string name="notes_search_empty">Keine Notizen stimmen überein</string>
+    <string name="notes_search_failed">Notizen konnten nicht durchsucht werden</string>\n    <string name="notes_search_empty">Keine Notizen stimmen überein</string>
     <string name="search_tasks">Suchaufgaben</string>
     <string name="search_notes">Notizen durchsuchen</string>
     <string name="settings_storage">Lagerung</string>

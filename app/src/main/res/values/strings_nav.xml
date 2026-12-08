@@ -78,7 +78,7 @@
     <string name="notes_search_title">Search notes</string>
     <string name="notes_search_hint">Search Markdown notes</string>
     <string name="notes_search_start">Type to search notes</string>
-    <string name="notes_search_empty">No notes match</string>
+    <string name="notes_search_failed">Could not search notes</string>\n    <string name="notes_search_empty">No notes match</string>
     <string name="search_tasks">Search tasks</string>
     <string name="search_notes">Search notes</string>
     <string name="settings_storage">Storage</string>
