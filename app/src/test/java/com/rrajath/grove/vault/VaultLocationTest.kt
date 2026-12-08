@@ -25,14 +25,38 @@ class VaultLocationTest {
         val root = Uri.parse(
             "content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FFlareIns",
         )
-        VaultLocation.save(context, SafVaultRoots(root, "primary:Documents/FlareIns/tasks", "primary:Documents/FlareIns/notes"))
+        VaultLocation.save(
+            context,
+            SafVaultRoots(
+                root = root,
+                tasksDocId = "primary:Documents/FlareIns/tasks",
+                notesDocId = "primary:Documents/FlareIns/notes",
+                checkinsDocId = "primary:Documents/FlareIns/checkins",
+            ),
+        )
 
         val stored = VaultLocation.load(context)
         assertTrue(stored.isCustom)
         assertEquals(root, stored.root)
         assertEquals("primary:Documents/FlareIns/tasks", stored.tasksDocId)
         assertEquals("primary:Documents/FlareIns/notes", stored.notesDocId)
+        assertEquals("primary:Documents/FlareIns/checkins", stored.checkinsDocId)
         assertEquals("FlareIns", SafVault.displayName(root))
+
+        VaultLocation.saveCheckinsDocId(context, "primary:Documents/FlareIns/checkins2")
+        assertEquals("primary:Documents/FlareIns/checkins2", VaultLocation.load(context).checkinsDocId)
+
+        VaultLocation.save(
+            context,
+            SafVaultRoots(
+                root = root,
+                tasksDocId = "primary:Documents/FlareIns/tasks",
+                notesDocId = "primary:Documents/FlareIns/notes",
+            ),
+        )
+        val legacy = VaultLocation.load(context)
+        assertTrue(legacy.isCustom)
+        assertNull(legacy.checkinsDocId)
 
         VaultLocation.clear(context)
         val empty = VaultLocation.load(context)
@@ -40,5 +64,6 @@ class VaultLocationTest {
         assertNull(empty.root)
         assertNull(empty.tasksDocId)
         assertNull(empty.notesDocId)
+        assertNull(empty.checkinsDocId)
     }
 }

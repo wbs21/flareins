@@ -102,7 +102,7 @@
     <string name="search_notes">Search notes</string>
     <string name="settings_storage">Storage</string>
     <string name="settings_vault_folder">Vault folder</string>
-    <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/</string>
+    <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/ + checkins/</string>
     <string name="settings_vault_app_storage">App storage</string>
     <string name="settings_vault_reset">Use app storage</string>
     <string name="settings_vault_restart_title">Restart required</string>

@@ -97,7 +97,7 @@
     <string name="search_notes">搜尋筆記</string>
     <string name="settings_storage">儲存</string>
     <string name="settings_vault_folder">保管庫資料夾</string>
-    <string name="settings_vault_folder_desc">%1$s · 任務/ + 註/</string>
+    <string name="settings_vault_folder_desc">%1$s · 任務/ + 註/ + 打卡/</string>
     <string name="settings_vault_app_storage">應用程式存儲</string>
     <string name="settings_vault_reset">使用應用程式存儲</string>
     <string name="settings_vault_restart_title">需要重新啟動</string>

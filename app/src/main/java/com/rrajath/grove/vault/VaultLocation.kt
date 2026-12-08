@@ -13,11 +13,14 @@ object VaultLocation {
     private const val KEY_ROOT = "root_uri"
     private const val KEY_TASKS = "tasks_doc_id"
     private const val KEY_NOTES = "notes_doc_id"
+    private const val KEY_CHECKINS = "checkins_doc_id"
 
     data class Stored(
         val root: Uri?,
         val tasksDocId: String?,
         val notesDocId: String?,
+        /** Null for vaults saved before check-ins moved into the SAF tree. */
+        val checkinsDocId: String? = null,
     ) {
         val isCustom: Boolean
             get() = root != null && !tasksDocId.isNullOrBlank() && !notesDocId.isNullOrBlank()
@@ -29,6 +32,7 @@ object VaultLocation {
             root = prefs.getString(KEY_ROOT, null)?.let(Uri::parse),
             tasksDocId = prefs.getString(KEY_TASKS, null),
             notesDocId = prefs.getString(KEY_NOTES, null),
+            checkinsDocId = prefs.getString(KEY_CHECKINS, null),
         )
     }
 
@@ -38,6 +42,15 @@ object VaultLocation {
             .putString(KEY_ROOT, roots.root.toString())
             .putString(KEY_TASKS, roots.tasksDocId)
             .putString(KEY_NOTES, roots.notesDocId)
+            .putString(KEY_CHECKINS, roots.checkinsDocId)
+            .commit()
+    }
+
+    /** Persists the lazily-created `checkins/` document id for an existing SAF vault. */
+    fun saveCheckinsDocId(context: Context, docId: String) {
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_CHECKINS, docId)
             .commit()
     }
 

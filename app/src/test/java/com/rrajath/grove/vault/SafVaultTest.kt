@@ -18,7 +18,75 @@ import java.io.File
 class SafVaultTest {
 
     @Test
-    fun `prepare creates scoped task and note trees under the picked root`() = runBlocking {
+    fun `ensureChild creates a missing check-ins folder in an existing vault`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<GroveApplication>()
+        val root = File(context.cacheDir, "saf-existing-vault-${System.nanoTime()}").apply { mkdirs() }
+        File(root, "tasks").mkdirs()
+        File(root, "notes").mkdirs()
+        FakeDocumentsProvider.install(root)
+        try {
+            val id = SafVault.ensureChild(context, FakeDocumentsProvider.treeUri(), "checkins")
+
+            assertNotNull(id)
+            assertEquals("${FakeDocumentsProvider.ROOT_ID}/checkins", id)
+            assertTrue(File(root, "checkins").isDirectory)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `vault migration carries check-ins in both directions`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<GroveApplication>()
+        val root = File(context.cacheDir, "saf-checkin-migration-${System.nanoTime()}").apply { mkdirs() }
+        val privateRoot = File(context.cacheDir, "private-checkin-migration-${System.nanoTime()}")
+        FakeDocumentsProvider.install(root)
+        try {
+            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri())!!
+            val tasks = File(privateRoot, "tasks").apply { mkdirs() }
+            val notes = File(privateRoot, "notes").apply { mkdirs() }
+            val checkins = File(privateRoot, "checkins").apply { mkdirs() }
+            File(tasks, "inbox.org").writeText("* TODO private\n")
+            File(notes, "Hello.md").writeText("# Hello\n")
+            File(checkins, "reading.org").writeText("#+TITLE: Reading\n- [2026-12-08]\n")
+
+            assertTrue(
+                VaultMigration.privateToSaf(context, roots, tasks, notes, checkins),
+            )
+            assertEquals("* TODO private\n", File(root, "tasks/inbox.org").readText())
+            assertEquals("# Hello\n", File(root, "notes/Hello.md").readText())
+            assertEquals(
+                "#+TITLE: Reading\n- [2026-12-08]\n",
+                File(root, "checkins/reading.org").readText(),
+            )
+
+            val restoredRoot = File(privateRoot, "restored")
+            val restoredTasks = File(restoredRoot, "tasks")
+            val restoredNotes = File(restoredRoot, "notes")
+            val restoredCheckins = File(restoredRoot, "checkins")
+            assertTrue(
+                VaultMigration.safToPrivate(
+                    context,
+                    roots,
+                    restoredTasks,
+                    restoredNotes,
+                    restoredCheckins,
+                ),
+            )
+            assertEquals("* TODO private\n", File(restoredTasks, "inbox.org").readText())
+            assertEquals("# Hello\n", File(restoredNotes, "Hello.md").readText())
+            assertEquals(
+                "#+TITLE: Reading\n- [2026-12-08]\n",
+                File(restoredCheckins, "reading.org").readText(),
+            )
+        } finally {
+            root.deleteRecursively()
+            privateRoot.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `prepare creates scoped task, note and check-in trees under the picked root`() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<GroveApplication>()
         val root = File(context.cacheDir, "saf-vault-${System.nanoTime()}").apply { mkdirs() }
         FakeDocumentsProvider.install(root)
@@ -27,8 +95,10 @@ class SafVaultTest {
             assertNotNull(roots)
             assertEquals("${FakeDocumentsProvider.ROOT_ID}/tasks", roots!!.tasksDocId)
             assertEquals("${FakeDocumentsProvider.ROOT_ID}/notes", roots.notesDocId)
+            assertEquals("${FakeDocumentsProvider.ROOT_ID}/checkins", roots.checkinsDocId)
             assertTrue(File(root, "tasks").isDirectory)
             assertTrue(File(root, "notes").isDirectory)
+            assertTrue(File(root, "checkins").isDirectory)
 
             val tasks = SafFileStore(
                 context,

@@ -101,7 +101,7 @@
     <string name="search_notes">Notas de búsqueda</string>
     <string name="settings_storage">Almacenamiento</string>
     <string name="settings_vault_folder">Carpeta de bóveda</string>
-    <string name="settings_vault_folder_desc">%1$s · tareas/ + notas/</string>
+    <string name="settings_vault_folder_desc">%1$s · tareas/ + notas/ + checkins/</string>
     <string name="settings_vault_app_storage">Almacenamiento de aplicaciones</string>
     <string name="settings_vault_reset">Usar almacenamiento de aplicaciones</string>
     <string name="settings_vault_restart_title">Reiniciar requerido</string>

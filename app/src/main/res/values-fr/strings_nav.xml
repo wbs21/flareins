@@ -101,7 +101,7 @@
     <string name="search_notes">Notes de recherche</string>
     <string name="settings_storage">Stockage</string>
     <string name="settings_vault_folder">Dossier du coffre-fort</string>
-    <string name="settings_vault_folder_desc">%1$s · tâches/ + notes/</string>
+    <string name="settings_vault_folder_desc">%1$s · tâches/ + notes/ + checkins/</string>
     <string name="settings_vault_app_storage">Stockage d\'applications</string>
     <string name="settings_vault_reset">Utiliser le stockage des applications</string>
     <string name="settings_vault_restart_title">Redémarrage requis</string>

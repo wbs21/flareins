@@ -56,9 +56,11 @@ import com.rrajath.grove.vault.JvmFileStore
 import com.rrajath.grove.vault.LineEndingFileStore
 import com.rrajath.grove.vault.SafFileStore
 import com.rrajath.grove.vault.SafNoteVaultBackend
+import com.rrajath.grove.vault.SafVault
 import com.rrajath.grove.vault.TestVaultHook
 import com.rrajath.grove.vault.Vault
 import com.rrajath.grove.vault.VaultLocation
+import com.rrajath.grove.vault.VaultMigration
 import com.rrajath.grove.widget.CaptureNotification
 import com.rrajath.grove.widget.ClockWidget
 import com.rrajath.grove.widget.LedgerWidget
@@ -417,10 +419,15 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
         }.stateIn(appScope, SharingStarted.Eagerly, null)
     }
 
+    /** Cached after a legacy SAF vault gets its lazily-created `checkins/` child. */
+    @Volatile
+    private var safCheckinsDocId: String? = null
+
     /**
      * The check-in library: one Org file per project under `checkins/`. Local
-     * only, like tasks; not part of the notes LAN sync. Uses app storage even
-     * with a SAF task/notes vault for now.
+     * only, like tasks; not part of the notes LAN sync. Follows the task/notes
+     * vault: a SAF vault gets its own `checkins/` subtree, otherwise the
+     * app-private vault is used.
      */
     val checkinsStore: StateFlow<FileStore?> by lazy {
         combine(
@@ -430,6 +437,8 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
         ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
             val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it) }
+            val location = vaultLocation
+            val safRoot = location.root
             when {
                 attachRoots == null -> null
                 testRoot != null -> JvmFileStore(
@@ -437,6 +446,43 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
                     ignore,
                     attachRoots = attachRoots,
                 )
+                safRoot != null -> {
+                    val docId = safCheckinsDocId
+                        ?: location.checkinsDocId?.takeIf { it.isNotBlank() }
+                        ?: withContext(Dispatchers.IO) {
+                            SafVault.ensureChild(this@GroveApplication, safRoot, "checkins")
+                                ?.also { created ->
+                                    VaultLocation.saveCheckinsDocId(this@GroveApplication, created)
+                                    // A SAF vault saved before check-ins moved into
+                                    // the tree still has its projects in app storage.
+                                    if (location.checkinsDocId.isNullOrBlank()) {
+                                        VaultMigration.copyPrivateInto(
+                                            SafFileStore(
+                                                context = this@GroveApplication,
+                                                treeUri = safRoot,
+                                                ignore = ignore,
+                                                attachRoots = attachRoots,
+                                                rootDocIdOverride = created,
+                                            ),
+                                            checkinsRoot,
+                                        )
+                                    }
+                                }
+                        }
+                    if (docId == null) {
+                        // The SAF tree is unreadable; keep check-ins usable locally.
+                        JvmFileStore(checkinsRoot, ignore, attachRoots = attachRoots)
+                    } else {
+                        safCheckinsDocId = docId
+                        SafFileStore(
+                            context = this@GroveApplication,
+                            treeUri = safRoot,
+                            ignore = ignore,
+                            attachRoots = attachRoots,
+                            rootDocIdOverride = docId,
+                        )
+                    }
+                }
                 else -> JvmFileStore(checkinsRoot, ignore, attachRoots = attachRoots)
             }?.let(::LineEndingFileStore)
         }.stateIn(appScope, SharingStarted.Eagerly, null)

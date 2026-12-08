@@ -99,7 +99,7 @@
     <string name="search_notes">Notizen durchsuchen</string>
     <string name="settings_storage">Lagerung</string>
     <string name="settings_vault_folder">Tresorordner</string>
-    <string name="settings_vault_folder_desc">%1$s · Aufgaben/ + Notizen/</string>
+    <string name="settings_vault_folder_desc">%1$s · Aufgaben/ + Notizen/ + Check-ins/</string>
     <string name="settings_vault_app_storage">App-Speicher</string>
     <string name="settings_vault_reset">Nutzen Sie den App-Speicher</string>
     <string name="settings_vault_restart_title">Neustart erforderlich</string>

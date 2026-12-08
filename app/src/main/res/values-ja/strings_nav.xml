@@ -98,7 +98,7 @@
     <string name="search_notes">メモを検索する</string>
     <string name="settings_storage">ストレージ</string>
     <string name="settings_vault_folder">ボールトフォルダ</string>
-    <string name="settings_vault_folder_desc">%1$s · タスク/ + メモ/</string>
+    <string name="settings_vault_folder_desc">%1$s · タスク/ + メモ/ + チェックイン/</string>
     <string name="settings_vault_app_storage">アプリのストレージ</string>
     <string name="settings_vault_reset">アプリのストレージを使用する</string>
     <string name="settings_vault_restart_title">再起動が必要です</string>

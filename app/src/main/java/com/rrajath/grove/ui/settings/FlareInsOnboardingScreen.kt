@@ -83,7 +83,13 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
             working = true
             val roots = SafVault.prepare(context, uri)
             val copied = roots != null &&
-                VaultMigration.privateToSaf(context, roots, app.tasksRoot, app.notesRoot)
+                VaultMigration.privateToSaf(
+                    context,
+                    roots,
+                    app.tasksRoot,
+                    app.notesRoot,
+                    app.checkinsRoot,
+                )
             if (roots == null || !copied) {
                 working = false
                 Toast.makeText(context, R.string.settings_vault_failed, Toast.LENGTH_LONG).show()
@@ -105,11 +111,14 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
             val tasks = stored.tasksDocId
             val notes = stored.notesDocId
             if (root != null && tasks != null && notes != null) {
+                val checkins = stored.checkinsDocId
+                    ?: SafVault.ensureChild(context, root, "checkins")
                 VaultMigration.safToPrivate(
                     context,
-                    SafVaultRoots(root, tasks, notes),
+                    SafVaultRoots(root, tasks, notes, checkins),
                     app.tasksRoot,
                     app.notesRoot,
+                    app.checkinsRoot,
                 )
             }
             VaultLocation.clear(context)

@@ -16,6 +16,7 @@ object VaultMigration {
         roots: SafVaultRoots,
         tasksRoot: File,
         notesRoot: File,
+        checkinsRoot: File,
     ): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             copyPrivateInto(
@@ -36,6 +37,17 @@ object VaultMigration {
                 ),
                 notesRoot,
             )
+            roots.checkinsDocId?.takeIf { it.isNotBlank() }?.let { checkinsDocId ->
+                copyPrivateInto(
+                    SafFileStore(
+                        context,
+                        roots.root,
+                        skipAttachShards = false,
+                        rootDocIdOverride = checkinsDocId,
+                    ),
+                    checkinsRoot,
+                )
+            }
             true
         }.getOrDefault(false)
     }
@@ -45,6 +57,7 @@ object VaultMigration {
         roots: SafVaultRoots,
         tasksRoot: File,
         notesRoot: File,
+        checkinsRoot: File,
     ): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             copySafInto(
@@ -65,11 +78,23 @@ object VaultMigration {
                 ),
                 notesRoot,
             )
+            roots.checkinsDocId?.takeIf { it.isNotBlank() }?.let { checkinsDocId ->
+                copySafInto(
+                    SafFileStore(
+                        context,
+                        roots.root,
+                        skipAttachShards = false,
+                        rootDocIdOverride = checkinsDocId,
+                    ),
+                    checkinsRoot,
+                )
+            }
             true
         }.getOrDefault(false)
     }
 
-    private suspend fun copyPrivateInto(store: SafFileStore, sourceRoot: File) {
+    /** Non-destructively copies missing private files into an already-scoped store. */
+    internal suspend fun copyPrivateInto(store: SafFileStore, sourceRoot: File) {
         if (!sourceRoot.isDirectory) return
         sourceRoot.walkTopDown()
             .onEnter { it == sourceRoot || !it.name.startsWith(".") }

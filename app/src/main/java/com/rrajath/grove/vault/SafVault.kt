@@ -7,20 +7,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The user-picked tree plus the document ids of its `tasks/` and `notes/`
- * children. Both stores keep the original tree URI (so the picker's persisted
- * permission applies) and start at their own child document id.
+ * The user-picked tree plus the document ids of its `tasks/`, `notes/` and
+ * `checkins/` children. Each store keeps the original tree URI (so the
+ * picker's persisted permission applies) and starts at its own child document
+ * id. [checkinsDocId] is nullable for vaults saved before check-ins moved into
+ * the SAF tree; the application creates and persists it on first use.
  */
 data class SafVaultRoots(
     val root: Uri,
     val tasksDocId: String,
     val notesDocId: String,
+    val checkinsDocId: String? = null,
 )
 
 /**
- * Creates/uses `tasks/` and `notes/` inside a user-picked tree and returns
- * their document ids. A scoped [SafFileStore] starts at one of those ids, so
- * the task store and notes backend never walk the other subtree.
+ * Creates/uses `tasks/`, `notes/` and `checkins/` inside a user-picked tree and
+ * returns their document ids. A scoped [SafFileStore] starts at one of those
+ * ids, so each store never walks the other subtrees.
  */
 object SafVault {
     private const val MIME_DIR = DocumentsContract.Document.MIME_TYPE_DIR
@@ -31,9 +34,24 @@ object SafVault {
             val rootDocId = DocumentsContract.getTreeDocumentId(root)
             val tasks = childDocId(context, root, rootDocId, "tasks") ?: return@runCatching null
             val notes = childDocId(context, root, rootDocId, "notes") ?: return@runCatching null
-            SafVaultRoots(root = root, tasksDocId = tasks, notesDocId = notes)
+            val checkins = childDocId(context, root, rootDocId, "checkins") ?: return@runCatching null
+            SafVaultRoots(
+                root = root,
+                tasksDocId = tasks,
+                notesDocId = notes,
+                checkinsDocId = checkins,
+            )
         }.getOrNull()
     }
+
+    /** Resolves or creates one child folder under an already-picked tree. */
+    suspend fun ensureChild(context: Context, root: Uri, name: String): String? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val rootDocId = DocumentsContract.getTreeDocumentId(root)
+                childDocId(context, root, rootDocId, name)
+            }.getOrNull()
+        }
 
     fun displayName(uri: Uri?): String {
         if (uri == null) return ""

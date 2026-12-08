@@ -122,7 +122,7 @@
     <string name="search_notes">搜索笔记</string>
     <string name="settings_storage">存储</string>
     <string name="settings_vault_folder">仓库文件夹</string>
-    <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/</string>
+    <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/ + checkins/</string>
     <string name="settings_vault_app_storage">应用存储</string>
     <string name="settings_vault_reset">使用应用存储</string>
     <string name="settings_vault_restart_title">需要重启</string>
