@@ -58,6 +58,7 @@
     <string name="note_link_create_failed">このノートを作成できませんでした</string>
     <string name="note_link_missing">リンクされたノートが見つかりません</string>
     <string name="note_rename">メモの名前を変更する</string>
+    <string name="note_save_failed">このノートを保存できませんでした</string>
     <string name="note_rename_failed">このノートの名前を変更できませんでした</string>\n    <string name="note_rename_confirm">名前の変更</string>
     <string name="note_rename_context">このノートへのリンクは更新されます。</string>
     <string name="note_rename_hint">ノートのタイトル</string>

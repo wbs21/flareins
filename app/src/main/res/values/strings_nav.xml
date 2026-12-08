@@ -62,6 +62,7 @@
     <string name="note_link_create_failed">Could not create this note</string>
     <string name="note_link_missing">Linked note not found</string>
     <string name="note_rename">Rename note</string>
+    <string name="note_save_failed">Could not save this note</string>
     <string name="note_rename_failed">Could not rename this note</string>\n    <string name="note_rename_confirm">Rename</string>
     <string name="note_rename_context">Links to this note will be updated.</string>
     <string name="note_rename_hint">Note title</string>

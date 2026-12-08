@@ -58,6 +58,7 @@
     <string name="note_link_create_failed">無法建立此筆記</string>
     <string name="note_link_missing">找不到連結的註釋</string>
     <string name="note_rename">重新命名註釋</string>
+    <string name="note_save_failed">無法儲存此筆記</string>
     <string name="note_rename_failed">無法重新命名此筆記</string>\n    <string name="note_rename_confirm">重新命名</string>
     <string name="note_rename_context">此註解的連結將會被更新。</string>
     <string name="note_rename_hint">註釋標題</string>

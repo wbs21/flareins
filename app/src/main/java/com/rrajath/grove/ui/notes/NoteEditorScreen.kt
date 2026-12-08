@@ -206,21 +206,35 @@ fun NoteEditorScreen(
         }
     }
 
-    suspend fun finishEditing() {
+    /** Returns false when leaving would discard unsaved edits. */
+    suspend fun finishEditing(): Boolean {
         val value = textState.text.toString()
-        if (isNew && (value.isBlank() || value == initialText)) {
+        return if (isNew && (value.isBlank() || value == initialText)) {
             // A new note that never got content is discarded, not saved as an
             // "Untitled" file.
             withContext(Dispatchers.IO) {
                 runCatching { engine.deleteNote(path) }
             }
+            true
         } else {
             saveNow()
         }
     }
 
+    fun notifySaveFailed() {
+        android.widget.Toast.makeText(
+            context,
+            R.string.note_save_failed,
+            android.widget.Toast.LENGTH_SHORT,
+        ).show()
+    }
+
     val backController = LocalFlareInsBackController.current
-    val leave: () -> Unit = { scope.launch { finishEditing(); onBack() } }
+    val leave: () -> Unit = {
+        scope.launch {
+            if (finishEditing()) onBack() else notifySaveFailed()
+        }
+    }
     DisposableEffect(backController) {
         backController?.handler = leave
         onDispose {
@@ -274,9 +288,10 @@ fun NoteEditorScreen(
                         if (isNew && (value.isBlank() || value == initialText)) {
                             finishEditing()
                             onBack()
-                        } else {
-                            saveNow()
+                        } else if (saveNow()) {
                             onPreview()
+                        } else {
+                            notifySaveFailed()
                         }
                     }
                 },

@@ -59,6 +59,7 @@
     <string name="note_link_create_failed">Diese Notiz konnte nicht erstellt werden</string>
     <string name="note_link_missing">Verlinkte Notiz nicht gefunden</string>
     <string name="note_rename">Notiz umbenennen</string>
+    <string name="note_save_failed">Diese Notiz konnte nicht gespeichert werden</string>
     <string name="note_rename_failed">Diese Notiz konnte nicht umbenannt werden</string>\n    <string name="note_rename_confirm">Umbenennen</string>
     <string name="note_rename_context">Die Links zu dieser Notiz werden aktualisiert.</string>
     <string name="note_rename_hint">Titel der Notiz</string>

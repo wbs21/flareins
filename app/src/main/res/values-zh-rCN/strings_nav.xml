@@ -83,6 +83,7 @@
     <string name="note_link_create_failed">无法创建此笔记</string>
     <string name="note_link_missing">找不到链接的笔记</string>
     <string name="note_rename">重命名笔记</string>
+    <string name="note_save_failed">无法保存此笔记</string>
     <string name="note_rename_failed">无法重命名此笔记</string>\n    <string name="note_rename_confirm">重命名</string>
     <string name="note_rename_context">指向此笔记的链接会一并更新。</string>
     <string name="note_rename_hint">笔记标题</string>

@@ -60,6 +60,7 @@
     <string name="note_link_create_failed">No se pudo crear esta nota</string>
     <string name="note_link_missing">Nota vinculada no encontrada</string>
     <string name="note_rename">Cambiar nombre de nota</string>
+    <string name="note_save_failed">No se pudo guardar esta nota</string>
     <string name="note_rename_failed">No se pudo cambiar el nombre de esta nota</string>\n    <string name="note_rename_confirm">Cambiar nombre</string>
     <string name="note_rename_context">Los enlaces a esta nota se actualizarán.</string>
     <string name="note_rename_hint">Título de la nota</string>
