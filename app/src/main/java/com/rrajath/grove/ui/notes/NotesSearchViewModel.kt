@@ -77,6 +77,8 @@ class NotesSearchViewModel(
     private var cache: SearchCache? = null
     private var initialFocusPending = true
     private var allResults: List<NoteSearchResult> = emptyList()
+    /** Empty-query browse list; result rows are built a page at a time. */
+    private var browseNotes: List<NoteSummary>? = null
 
     init {
         refresh()
@@ -147,6 +149,7 @@ class NotesSearchViewModel(
             return
         }
         allResults = loaded.results
+        browseNotes = loaded.browse
         _state.update {
             it.copy(
                 results = loaded.results.take(pageSize),
@@ -154,7 +157,7 @@ class NotesSearchViewModel(
                 searched = true,
                 tagCatalog = loaded.tags,
                 tagCounts = loaded.counts,
-                hasMore = loaded.results.size > pageSize,
+                hasMore = (loaded.browse?.size ?: loaded.results.size) > pageSize,
                 failed = false,
             )
         }
@@ -172,6 +175,18 @@ class NotesSearchViewModel(
         // While a new query/tag selection is running, the footer still belongs
         // to the previous result set; don't reveal another page of it.
         if (state.loading || !state.hasMore) return
+        val browse = browseNotes
+        if (browse != null) {
+            val next = (state.results.size + pageSize).coerceAtMost(browse.size)
+            val page = browse.subList(state.results.size, next).map(::browseResult)
+            _state.update {
+                it.copy(
+                    results = state.results + page,
+                    hasMore = next < browse.size,
+                )
+            }
+            return
+        }
         val nextCount = (state.results.size + pageSize).coerceAtMost(allResults.size)
         _state.update {
             it.copy(
@@ -179,6 +194,17 @@ class NotesSearchViewModel(
                 hasMore = nextCount < allResults.size,
             )
         }
+    }
+
+    private fun browseResult(note: NoteSummary): NoteSearchResult {
+        val title = note.title?.takeIf { it.isNotBlank() }
+            ?: note.path.substringAfterLast('/').removeSuffix(".md")
+        val snippet = note.preview.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it != title }
+            .take(2)
+            .joinToString(" ")
+        return NoteSearchResult(path = note.path, title = title, snippet = snippet, tags = note.tags)
     }
 
     private suspend fun loadCache(): SearchCache? = withContext(dispatchers.io) {
@@ -232,17 +258,12 @@ class NotesSearchViewModel(
         }
 
         if (text.isEmpty()) {
-            allowed.forEach { note ->
-                add(
-                    note.path,
-                    note.preview
-                        .lineSequence()
-                        .map { it.trim() }
-                        .filter { it.isNotEmpty() && it != titleOf(note.path) }
-                        .take(2)
-                        .joinToString(" "),
-                )
-            }
+            return SearchLoad(
+                results = allowed.take(pageSize).map(::browseResult),
+                tags = cache.tags,
+                counts = cache.counts,
+                browse = allowed,
+            )
         } else {
             // Title/path/tag matches first, so a note named after the query is
             // not buried under body matches.
@@ -295,6 +316,8 @@ class NotesSearchViewModel(
         val results: List<NoteSearchResult>,
         val tags: List<String>,
         val counts: Map<String, Int>,
+        /** Non-null for an empty query: rows are built page by page. */
+        val browse: List<NoteSummary>? = null,
     )
 
     companion object {
