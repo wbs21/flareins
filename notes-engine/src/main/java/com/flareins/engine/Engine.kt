@@ -98,6 +98,20 @@ class Engine(
         lock.withLock { writePageUnlocked(path, content) }
     }
 
+    /**
+     * Creates [path] only when no file exists yet. Returns false and writes
+     * nothing otherwise, so a concurrent sync or screen cannot be overwritten
+     * between an existence check and a create.
+     */
+    fun createNoteIfAbsent(path: String, content: String, scope: Scope = Scope.FULL): Boolean =
+        lock.withLock {
+            authorizeWrite(path, scope)
+            val normalized = vault.normalize(path)
+            if (vault.exists(normalized)) return@withLock false
+            writePageUnlocked(normalized, content)
+            true
+        }
+
     fun updateNote(path: String, content: String, scope: Scope = Scope.FULL) {
         authorizeWrite(path, scope)
         if (!vault.exists(path)) throw EngineError(EngineError.Code.NOTE_NOT_FOUND, path)

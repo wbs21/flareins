@@ -281,4 +281,16 @@ class NotesFilesTest {
         assertNull(linkedNotePath("picture.png", fromPath = "Folder/Source.md"))
         assertNull(createLinkedNote(engine, "../Escape", fromPath = "Folder/Source.md"))
     }
+
+    @Test
+    fun `notes created in the same minute get unique paths`() {
+        val now = java.time.LocalDateTime.of(2026, 12, 8, 10, 30)
+        val first = createNote(engine, now)
+        val second = createNote(engine, now)
+
+        assertEquals("2026-12-08-1030.md", first)
+        assertEquals("2026-12-08-1030-2.md", second)
+        assertTrue(engine.vault.exists(first))
+        assertTrue(engine.vault.exists(second))
+    }
 }

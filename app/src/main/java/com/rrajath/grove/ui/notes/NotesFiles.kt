@@ -17,15 +17,14 @@ import java.util.Locale
  */
 fun createNote(engine: Engine, now: LocalDateTime = LocalDateTime.now()): String {
     val stem = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm", Locale.US))
+    // i18n: default note body written to disk, not UI copy
+    val content = "---\ntitle: Untitled\ncreated: ${now.toLocalDate()}\n---\n\n# Untitled\n\n"
     var path = "$stem.md"
     var suffix = 2
-    while (engine.vault.exists(path)) {
+    while (!engine.createNoteIfAbsent(path, content)) {
         path = "$stem-$suffix.md"
         suffix++
     }
-    // i18n: default note body written to disk, not UI copy
-    val content = "---\ntitle: Untitled\ncreated: ${now.toLocalDate()}\n---\n\n# Untitled\n\n"
-    engine.createNote(path, content)
     return path
 }
 
@@ -308,10 +307,8 @@ fun linkedNotePath(rawTarget: String, fromPath: String = ""): String? {
  */
 fun createLinkedNote(engine: Engine, rawTarget: String, fromPath: String = ""): String? {
     val path = linkedNotePath(rawTarget, fromPath) ?: return null
-    if (!engine.vault.exists(path)) {
-        val title = path.substringAfterLast('/').removeSuffix(".md")
-        engine.createNote(path, "# $title\n")
-    }
+    val title = path.substringAfterLast('/').removeSuffix(".md")
+    engine.createNoteIfAbsent(path, "# $title\n")
     return path
 }
 
@@ -362,9 +359,7 @@ fun openOrCreateDailyNote(
     day: java.time.LocalDate = java.time.LocalDate.now(),
 ): String {
     val path = "$day.md"
-    if (!engine.vault.exists(path)) {
-        val content = "---\ntitle: $day\ncreated: $day\n---\n\n# $day\n\n"
-        engine.createNote(path, content)
-    }
+    val content = "---\ntitle: $day\ncreated: $day\n---\n\n# $day\n\n"
+    engine.createNoteIfAbsent(path, content)
     return path
 }

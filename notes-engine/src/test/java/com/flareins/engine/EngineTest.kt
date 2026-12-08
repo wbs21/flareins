@@ -415,6 +415,14 @@ class EngineTest {
     }
 
     @Test
+    fun createNoteIfAbsentRefusesToOverwrite() {
+        assertTrue(engine.createNoteIfAbsent("pages/Unique.md", "first"))
+        assertEquals("first", engine.vault.read("pages/Unique.md"))
+        assertFalse(engine.createNoteIfAbsent("pages/Unique.md", "second"))
+        assertEquals("first", engine.vault.read("pages/Unique.md"))
+    }
+
+    @Test
     fun orphanPagesExcludeLinkedPages() {
         engine.createNote("pages/Orphan.md", "---\ntags: []\n---\n没有关系")
         engine.createNote("pages/Source.md", "---\ntags: []\n---\n- 链接 [[Target]]")
