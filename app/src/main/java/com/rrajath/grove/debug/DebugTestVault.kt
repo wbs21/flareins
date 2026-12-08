@@ -5,9 +5,15 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import com.flareins.app.data.ConflictCopyStore
+import com.flareins.app.lan.ConflictType
+import com.flareins.app.lan.FileState
+import com.flareins.app.lan.LanSyncState
+import com.flareins.app.lan.SyncConflictRecord
 import com.rrajath.grove.GroveApplication
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.vault.TestVaultHook
 import java.io.File
@@ -78,6 +84,13 @@ object DebugTestVault {
     const val EXTRA_ASSET_NOTE = "grove_test_asset_note"
 
     /**
+     * Boolean extra: seed two modify-modify conflicts with their remote JSON
+     * copies, so the sync settings screen can exercise batch resolution on a
+     * device without a live desktop.
+     */
+    const val EXTRA_CONFLICTS = "grove_test_conflicts"
+
+    /**
      * Boolean extra, with [EXTRA_VAULT_SIZE]: the large vault also carries
      * clock data for the clock perf gate. Every notebook gets a scheduled TODO
      * with logged time (Agenda rows), and the outline opens with a long,
@@ -130,6 +143,7 @@ object DebugTestVault {
             )
         }
         if (intent.getBooleanExtra(EXTRA_ASSET_NOTE, false)) seedAssetNote(context)
+        if (intent.getBooleanExtra(EXTRA_CONFLICTS, false)) seedConflicts(context)
         val size = intent.getIntExtra(EXTRA_VAULT_SIZE, 0)
         when {
             intent.getBooleanExtra(EXTRA_CLEANUP, false) -> DebugTestAttachments.wipe(root)
@@ -153,6 +167,51 @@ object DebugTestVault {
         }
         markSeeded(root, signature)
     }
+
+    /** Seeds two pending conflicts whose remote versions are stored beside the notes. */
+    private fun seedConflicts(context: Context) {
+        val app = context.applicationContext as? GroveApplication ?: return
+        val engine = app.notesEngine
+        val state = LanSyncState(context)
+        state.clearConflicts()
+        val now = System.currentTimeMillis()
+        listOf("conflict-one", "conflict-two").forEachIndexed { index, stem ->
+            val path = "$stem.md"
+            val local = "# $stem\n\nlocal $index\n"
+            val remote = "# $stem\n\nremote $index\n"
+            engine.createNoteIfAbsent(path, local)
+            val remoteCopy = ConflictCopyStore.pathFor(path, engine.vault::exists, now)
+            ConflictCopyStore.write(
+                engine = engine,
+                sourcePath = path,
+                targetPath = remoteCopy,
+                content = remote.toByteArray(),
+                side = "remote",
+                createdAt = now,
+            )
+            state.addConflict(
+                SyncConflictRecord(
+                    path = path,
+                    conflictPath = null,
+                    remoteConflictPath = remoteCopy,
+                    kind = "modify-modify",
+                    localHash = sha256(local),
+                    remoteHash = sha256(remote),
+                    createdAt = now,
+                    localState = FileState.LIVE,
+                    remoteState = FileState.LIVE,
+                    conflictType = ConflictType.MODIFY_MODIFY,
+                ),
+            )
+        }
+        // The service may have loaded the old list before this seed ran.
+        app.notesSync.refreshConflicts()
+    }
+
+    private fun sha256(text: String): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(text.toByteArray())
+            .joinToString("") { "%02x".format(it) }
 
     /** Seeds a delete-attachments scenario through the real notes engine. */
     private fun seedAssetNote(context: Context) {
