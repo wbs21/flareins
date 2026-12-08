@@ -45,10 +45,13 @@ class AccountOrgTest {
     }
 
     @Test
-    fun `normalize purpose replaces spaces and colons`() {
+    fun `normalize purpose removes edges and converts only internal separators`() {
         assertEquals("午餐-同事", AccountOrg.normalizePurpose(" 午餐：同事 "))
         assertEquals("a-b-c", AccountOrg.normalizePurpose("a : b   c"))
         assertEquals("早餐", AccountOrg.normalizePurpose(":早餐:"))
+        assertEquals("早餐-午餐", AccountOrg.normalizePurpose("早餐::午餐"))
+        assertEquals("早餐-午餐", AccountOrg.normalizePurpose("早餐 ： 午餐"))
+        assertEquals("-早餐-", AccountOrg.normalizePurpose(" : -早餐- : "))
         assertEquals("", AccountOrg.normalizePurpose(" :  "))
     }
 

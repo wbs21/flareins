@@ -35,7 +35,7 @@ object AccountOrg {
     private val HEADING = Regex("""^\*+\s+\[([a-z0-9]{8})]\s+(\d{4}-\d{2}-\d{2})(?:\s+(.*))?$""")
     private val TAGS = Regex("""(?:^|\s):([^:\s]+(?::[^:\s]+)*):\s*$""")
     private val AMOUNT = Regex("""^\s*:AMOUNT:\s*(.+?)\s*$""")
-    private val SPACE_OR_COLON = Regex("""[\s\u00a0\u3000:：]+""")
+    private val SPACE_OR_COLON = Regex("""[\s\u00a0\u2007\u202f\u3000:：]+""")
     private val DASH_RUN = Regex("""-+""")
 
     fun parse(text: String): List<AccountRecord> {
@@ -115,14 +115,19 @@ object AccountOrg {
         return merged
     }
 
-    /** Spaces and colons become `-`; runs collapse, and the tag is length-limited. */
+    /**
+     * Removes leading/trailing spaces and colons, converts only the internal
+     * ones to `-`, collapses runs, and length-limits the tag.
+     */
     fun normalizePurpose(raw: String): String =
-        raw.trim()
+        raw.trim { it.isPurposeEdge() }
             .replace(SPACE_OR_COLON, "-")
             .replace(DASH_RUN, "-")
-            .trim('-')
             .take(MAX_PURPOSE_LENGTH)
-            .trim('-')
+
+    private fun Char.isPurposeEdge(): Boolean =
+        isWhitespace() || this == '\u00a0' || this == '\u2007' ||
+            this == '\u202f' || this == '\u3000' || this == ':' || this == '：'
 
     /** Parses a yuan amount with up to two decimals into cents. */
     fun parseAmountToCents(raw: String): Long? {
