@@ -53,6 +53,8 @@ class RecoveryManagerConflictTest {
         remote: String,
         localCopy: String?,
         remoteCopy: String?,
+        localState: FileState = FileState.LIVE,
+        remoteState: FileState = FileState.LIVE,
     ): SyncConflictRecord {
         val conflict = SyncConflictRecord(
             path = path,
@@ -62,8 +64,8 @@ class RecoveryManagerConflictTest {
             localHash = sha256(local),
             remoteHash = sha256(remote),
             createdAt = System.currentTimeMillis(),
-            localState = FileState.LIVE,
-            remoteState = FileState.LIVE,
+            localState = localState,
+            remoteState = remoteState,
             conflictType = ConflictType.MODIFY_MODIFY,
         )
         LanSyncState(RuntimeEnvironment.getApplication()).addConflict(conflict)
@@ -198,5 +200,124 @@ class RecoveryManagerConflictTest {
         assertEquals("local version", engine.vault.read("note.md"))
         assertTrue(manager.conflicts().isEmpty())
         assertEquals(sha256("local version"), resolved.single { it.path == "note.md" }.hash)
+    }
+
+    @Test
+    fun `keep both saves the local copy when the live note is already remote`() = runBlocking {
+        val root = File(RuntimeEnvironment.getApplication().cacheDir, "keep-both-remote-${System.nanoTime()}")
+            .apply { mkdirs() }
+        val engine = newEngine(root)
+        // A pull already wrote the remote version over the note.
+        engine.createNote("note.md", "remote version")
+        val localCopy = storeCopy(engine, "note.md", "local version", "local")
+        val remoteCopy = storeCopy(engine, "note.md", "remote version", "remote")
+        val resolved = mutableListOf<FileMeta>()
+        val manager = manager(engine, resolved)
+
+        val result = manager.resolveConflict(
+            record("note.md", "local version", "remote version", localCopy, remoteCopy),
+            ConflictChoice.KEEP_BOTH,
+        )
+
+        assertEquals(emptyList<String>(), result.failedPaths)
+        assertEquals("remote version", engine.vault.read("note.md"))
+        val copy = engine.vault.listMarkdownFiles().single { it.contains("(conflict") }
+        assertTrue(engine.vault.read(copy).contains("local version"))
+        assertFalse(engine.vault.exists(localCopy))
+        assertFalse(engine.vault.exists(remoteCopy))
+        assertTrue(manager.conflicts().isEmpty())
+        assertEquals(2, resolved.size)
+    }
+
+    @Test
+    fun `keeping remote when the remote side deleted removes the live note`() = runBlocking {
+        val root = File(RuntimeEnvironment.getApplication().cacheDir, "remote-deleted-${System.nanoTime()}")
+            .apply { mkdirs() }
+        val engine = newEngine(root)
+        engine.createNote("note.md", "local version")
+        val localCopy = storeCopy(engine, "note.md", "local version", "local")
+        val resolved = mutableListOf<FileMeta>()
+        val manager = manager(engine, resolved)
+
+        val result = manager.resolveConflict(
+            record(
+                "note.md", "local version", "", localCopy, null,
+                remoteState = FileState.DELETED,
+            ),
+            ConflictChoice.KEEP_REMOTE,
+        )
+
+        assertEquals(emptyList<String>(), result.failedPaths)
+        assertFalse(engine.vault.exists("note.md"))
+        assertFalse(engine.vault.exists(localCopy))
+        assertTrue(manager.conflicts().isEmpty())
+    }
+
+    @Test
+    fun `keeping local when the local side deleted removes the live note`() = runBlocking {
+        val root = File(RuntimeEnvironment.getApplication().cacheDir, "local-deleted-${System.nanoTime()}")
+            .apply { mkdirs() }
+        val engine = newEngine(root)
+        engine.createNote("note.md", "remote version")
+        val remoteCopy = storeCopy(engine, "note.md", "remote version", "remote")
+        val resolved = mutableListOf<FileMeta>()
+        val manager = manager(engine, resolved)
+
+        val result = manager.resolveConflict(
+            record(
+                "note.md", "", "remote version", null, remoteCopy,
+                localState = FileState.DELETED,
+            ),
+            ConflictChoice.KEEP_LOCAL,
+        )
+
+        assertEquals(emptyList<String>(), result.failedPaths)
+        assertFalse(engine.vault.exists("note.md"))
+        assertFalse(engine.vault.exists(remoteCopy))
+        assertTrue(manager.conflicts().isEmpty())
+    }
+
+    @Test
+    fun `keep both after a local delete keeps the surviving remote note`() = runBlocking {
+        val root = File(RuntimeEnvironment.getApplication().cacheDir, "both-local-deleted-${System.nanoTime()}")
+            .apply { mkdirs() }
+        val engine = newEngine(root)
+        engine.createNote("note.md", "remote version")
+        val remoteCopy = storeCopy(engine, "note.md", "remote version", "remote")
+        val resolved = mutableListOf<FileMeta>()
+        val manager = manager(engine, resolved)
+
+        val result = manager.resolveConflict(
+            record(
+                "note.md", "", "remote version", null, remoteCopy,
+                localState = FileState.DELETED,
+            ),
+            ConflictChoice.KEEP_BOTH,
+        )
+
+        assertEquals(emptyList<String>(), result.failedPaths)
+        assertEquals("remote version", engine.vault.read("note.md"))
+        assertTrue(engine.vault.listMarkdownFiles().none { it.contains("(conflict") })
+        assertFalse(engine.vault.exists(remoteCopy))
+        assertTrue(manager.conflicts().isEmpty())
+    }
+
+    @Test
+    fun `bulk restore writes copies back and removes them`() = runBlocking {
+        val root = File(RuntimeEnvironment.getApplication().cacheDir, "bulk-restore-${System.nanoTime()}")
+            .apply { mkdirs() }
+        val engine = newEngine(root)
+        engine.createNote("note.md", "live version")
+        val localCopy = storeCopy(engine, "note.md", "local version", "local")
+        val resolved = mutableListOf<FileMeta>()
+        val manager = manager(engine, resolved)
+        val conflict = record("note.md", "local version", "remote version", localCopy, null)
+
+        val result = manager.restoreConflicts(listOf(conflict))
+
+        assertEquals(1, result.restored)
+        assertEquals("local version", engine.vault.read("note.md"))
+        assertFalse(engine.vault.exists(localCopy))
+        assertTrue(manager.conflicts().isEmpty())
     }
 }

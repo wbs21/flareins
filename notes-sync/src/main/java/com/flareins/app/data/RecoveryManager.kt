@@ -184,6 +184,7 @@ class RecoveryManager(
             val failedPaths = mutableListOf<String>()
             val restoredConflicts = mutableListOf<SyncConflictRecord>()
             val syncState = LanSyncState(appContext)
+            val metaStore = SyncMetaStore(appContext)
             val syncBase = syncState.loadBase()
             conflicts.forEach { conflict ->
                 val sourcePath = conflict.conflictPath ?: run {
@@ -205,6 +206,14 @@ class RecoveryManager(
                         syncBase.remove(conflict.path)
                     } else {
                         syncBase[conflict.path] = conflict.remoteHash
+                    }
+                    // The content now lives at conflict.path again; leaving the
+                    // JSON copies behind would only accumulate vault clutter.
+                    listOfNotNull(conflict.conflictPath, conflict.remoteConflictPath).forEach { copy ->
+                        runCatching {
+                            if (engine.vault.exists(copy)) engine.vault.remove(copy)
+                        }
+                        metaStore.remove(copy)
                     }
                 } catch (error: CancellationException) {
                     throw error
