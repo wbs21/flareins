@@ -347,4 +347,6 @@
         <item quantity="other">Charger plus (%1$d plus anciens)</item>
         <item quantity="many">Charger plus (%1$d plus anciens)</item>
 </plurals>
+    <string name="settings_about_bloom">Bloom open source</string>
+    <string name="settings_about_bloom_desc">FlareIns est construit sur le projet open source Bloom.</string>
 </resources>

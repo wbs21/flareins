@@ -347,4 +347,6 @@
     <string name="settings_clock_card_placement_notebooks">Cuadernos</string>
     <string name="settings_clock_card_placement_sidebar">Barra lateral</string>
     <string name="settings_clock_card_placement_both">ambos</string>
+    <string name="settings_about_bloom">Bloom de código abierto</string>
+    <string name="settings_about_bloom_desc">FlareIns se basa en el proyecto de código abierto Bloom.</string>
 </resources>

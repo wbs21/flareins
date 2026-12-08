@@ -341,4 +341,6 @@
     <string name="settings_clock_live_updates_off">已关闭。开启后会在状态栏以计时器显示正在运行的时钟</string>
     <string name="settings_clock_live_updates_on">已开启</string>
     <string name="settings_clock_live_updates_turn_on">开启</string>
+    <string name="settings_about_bloom">开源项目 Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns 基于开源项目 Bloom 构建。</string>
 </resources>

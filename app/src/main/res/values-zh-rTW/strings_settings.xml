@@ -341,4 +341,6 @@
     <string name="settings_clock_card_placement_notebooks">筆記型電腦</string>
     <string name="settings_clock_card_placement_sidebar">側邊欄</string>
     <string name="settings_clock_card_placement_both">兩者都</string>
+    <string name="settings_about_bloom">開源專案 Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns 基於開源專案 Bloom 建構。</string>
 </resources>

@@ -508,4 +508,6 @@
     <string name="settings_clock_card_placement_sidebar">Sidebar</string>
     <!-- Choice of settings_clock_card_placement: Notebooks banner and sidebar card. -->
     <string name="settings_clock_card_placement_both">Both</string>
+    <string name="settings_about_bloom">Open-source Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns is built on the open-source Bloom project.</string>
 </resources>

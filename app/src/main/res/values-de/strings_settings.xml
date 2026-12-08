@@ -341,4 +341,6 @@
     <string name="settings_clock_card_placement_notebooks">Notizbücher</string>
     <string name="settings_clock_card_placement_sidebar">Seitenleiste</string>
     <string name="settings_clock_card_placement_both">Beides</string>
+    <string name="settings_about_bloom">Open-Source Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns basiert auf dem Open-Source-Projekt Bloom.</string>
 </resources>

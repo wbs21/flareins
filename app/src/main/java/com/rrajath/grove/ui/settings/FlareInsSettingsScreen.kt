@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.flareins.app.data.NotesSyncSettings
 import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.GroveApplication
@@ -278,6 +279,22 @@ fun FlareInsSettingsScreen(
                 SettingsRow(
                     label = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME),
                     trailing = {},
+                )
+                RowDivider()
+                SettingsRow(
+                    label = stringResource(R.string.settings_about_bloom),
+                    description = stringResource(R.string.settings_about_bloom_desc),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_VIEW,
+                                    "https://github.com/rrajath/bloom".toUri(),
+                                ),
+                            )
+                        }
+                    },
+                    trailing = { Chevron() },
                 )
             }
         }

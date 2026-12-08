@@ -341,4 +341,6 @@
     <string name="settings_clock_card_placement_notebooks">ノート</string>
     <string name="settings_clock_card_placement_sidebar">サイドバー</string>
     <string name="settings_clock_card_placement_both">両方</string>
+    <string name="settings_about_bloom">オープンソース Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns はオープンソースプロジェクト Bloom を基にしています。</string>
 </resources>
