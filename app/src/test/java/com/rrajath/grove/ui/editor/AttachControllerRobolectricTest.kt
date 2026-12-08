@@ -30,6 +30,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -65,15 +66,24 @@ class AttachControllerRobolectricTest {
     private val vaultDir by lazy { tmp.newFolder("vault") }
     private val store by lazy { JvmFileStore(vaultDir, skipAttachShards = true) }
     private var attachConfig = AttachConfig.Default
+    private val managerJob = SupervisorJob()
+
     private val manager by lazy {
         AttachmentCopyManager(
-            scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
+            scope = CoroutineScope(managerJob + Dispatchers.Main),
             io = Dispatchers.IO,
             store = { store },
             opener = { uri -> File(Uri.parse(uri).path!!).inputStream() },
             fallback = { null },
             notify = {},
         )
+    }
+
+    @After
+    fun cancelManagerScope() {
+        // Otherwise an attach coroutine finishing after the test is reported as
+        // an uncaught exception against whichever test runs next.
+        managerJob.cancel()
     }
 
     /** Runs the paused main looper (the manager resumes there) until [done] or 5 s pass. */
