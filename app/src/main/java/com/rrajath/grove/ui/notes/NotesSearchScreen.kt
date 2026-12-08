@@ -27,6 +27,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,6 +71,7 @@ import com.rrajath.grove.ui.util.backArrowGlyph
  * plus a title/path/tag pass so short queries still find notes. Separate from
  * Bloom's Org search, which stays on the Tasks tab.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotesSearchScreen(
     engine: Engine,
@@ -93,6 +96,7 @@ fun NotesSearchScreen(
     val tagCounts = state.tagCounts
     val hasMore = state.hasMore
     val failed = state.failed
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         // First entry starts ready to type; returning from a result keeps the
@@ -202,7 +206,12 @@ fun NotesSearchScreen(
                 }
             }
 
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = { viewModel.pullRefresh() },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
+                Box(Modifier.fillMaxSize()) {
                 when {
                     loading && results.isEmpty() -> CircularProgressIndicator(
                         color = c.accent,
@@ -332,6 +341,7 @@ fun NotesSearchScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }

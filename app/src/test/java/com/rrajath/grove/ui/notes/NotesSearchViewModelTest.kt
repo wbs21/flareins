@@ -153,4 +153,19 @@ class NotesSearchViewModelTest {
 
         assertTrue(viewModel.state.value.results.any { it.path == "Beta.md" })
     }
+
+    @Test
+    fun `pull refresh picks up an externally written note`() = runTest {
+        engine.createNote("Alpha.md", "# Alpha\n")
+        val viewModel = NotesSearchViewModel(engine, mainDispatcherRule.appDispatchers)
+        advanceUntilIdle()
+        assertEquals(1, viewModel.state.value.results.size)
+
+        // Bypass the engine (as a sync or external writer would).
+        engine.vault.write("# External\n", "external.md")
+        viewModel.pullRefresh()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.results.any { it.path == "external.md" })
+    }
 }

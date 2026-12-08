@@ -73,6 +73,9 @@ class NotesSearchViewModel(
     private val _state = MutableStateFlow(NotesSearchState(query = initialQuery))
     val state: StateFlow<NotesSearchState> = _state.asStateFlow()
 
+    private val _refreshing = MutableStateFlow(false)
+    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
     private var searchJob: Job? = null
     private var refreshJob: Job? = null
     private var cache: SearchCache? = null
@@ -179,6 +182,22 @@ class NotesSearchViewModel(
                 hasMore = (loaded.browse?.size ?: loaded.results.size) > pageSize,
                 failed = false,
             )
+        }
+    }
+
+    /** Pull-to-refresh: reconcile, drop the cache and rerun the current search. */
+    fun pullRefresh() {
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
+            _refreshing.value = true
+            try {
+                withContext(dispatchers.io) { runCatching { engine.reconcile() } }
+                searchJob?.cancel()
+                cache = null
+                runSearch()
+            } finally {
+                _refreshing.value = false
+            }
         }
     }
 
