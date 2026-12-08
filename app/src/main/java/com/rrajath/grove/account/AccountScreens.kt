@@ -275,7 +275,7 @@ private fun AccountDayDialog(
                     )
                     Spacer(Modifier.height(6.dp))
                     LazyColumn(Modifier.heightIn(max = 280.dp)) {
-                        items(records, key = { it.id }) { record ->
+                        items(records) { record ->
                             Row(
                                 Modifier
                                     .fillMaxWidth()

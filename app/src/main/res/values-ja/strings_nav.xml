@@ -145,7 +145,7 @@
     <string name="settings_backup_failed">バックアップをエクスポートできませんでした</string>
     <string name="settings_backup_note">zip には tasks/、checkins/、account/、notes/、およびマニフェストが含まれています。タスクの復元は現在のタスクにマージされ、チェックインは日ごとの多い件数を保持し、家計簿は記録 ID でマージされます。ノートは変更されません。</string>
     <string name="settings_backup_row">バックアップとエクスポート</string>
-    <string name="settings_backup_row_desc">タスクとメモを zip として保存</string>
+    <string name="settings_backup_row_desc">タスク、チェックイン、家計簿、メモを zip として保存</string>
     <string name="settings_notes_sync">メモの同期</string>
     <string name="settings_notes_sync_options">ペアリングと同期</string>
     <string name="settings_notes_sync_device">コンピューター</string>
@@ -176,7 +176,7 @@
     <string name="flareins_onboarding_tagline">タスクとメモを携帯電話にまとめて保存できます。</string>
     <string name="flareins_onboarding_recommended">推奨</string>
     <string name="flareins_onboarding_vault_title">保管庫を選択してください</string>
-    <string name="flareins_onboarding_vault_desc">タスクとメモは、このフォルダー内のtasks/とnotes/に存在します。クラウドには何もアップロードされません。</string>
+    <string name="flareins_onboarding_vault_desc">タスク、メモ、チェックイン、家計簿はこのフォルダ内の tasks/、notes/、checkins/、account/ に保存されます。クラウドにはアップロードされません。</string>
     <string name="flareins_onboarding_choose">フォルダーを選択してください</string>
     <string name="flareins_onboarding_use_app_storage">アプリのストレージを使用する</string>
     <string name="flareins_onboarding_app_storage_desc">すべてを FlareIns 内に保管してください。これは後から「設定」で変更できます。</string>

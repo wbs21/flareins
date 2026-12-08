@@ -29,10 +29,6 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
     private val _state = MutableStateFlow(AccountState())
     val state: StateFlow<AccountState> = _state.asStateFlow()
 
-    init {
-        refresh()
-    }
-
     fun refresh() {
         viewModelScope.launch { reload() }
     }

@@ -55,6 +55,27 @@ class CheckinOrgTest {
     }
 
     @Test
+    fun `merge keeps the filename as the title fallback`() {
+        val current = """
+            * 2026-12
+            - [2026-12-08]
+        """.trimIndent()
+        val backup = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-08]
+        """.trimIndent()
+
+        val merged = CheckinOrg.parse(
+            "reading.org",
+            CheckinOrg.mergeMax(backup, current, "reading.org"),
+        )
+
+        assertEquals("reading", merged.title)
+        assertEquals(2, merged.countsByDay()[day1])
+    }
+
+    @Test
     fun `merge keeps the larger count per day`() {
         val current = "current.org" to """
             * 2026-12

@@ -102,6 +102,8 @@ class VaultBackupTest {
                 restoreStream,
                 JvmFileStore(tasksRoot),
                 conflictRoot = conflicts,
+                checkins = checkins,
+                account = account,
             )
             assertEquals(1, restored.tasks)
             assertEquals(1, restored.conflicts)
@@ -138,6 +140,7 @@ class VaultBackupTest {
                     ),
                 ),
             )
+            checkins.write("stray.txt", "not a check-in project")
             val output = ByteArrayOutputStream()
 
             val exportedFiles = VaultBackup.writeTasksZip(output, JvmFileStore(tasksRoot), checkins)
@@ -151,6 +154,7 @@ class VaultBackupTest {
                 }
             }
             assertTrue(entries.containsKey("checkins/reading.org"))
+            assertTrue("checkins/stray.txt" !in entries)
 
             // Current state has fewer check-ins on the same day; restore keeps
             // the larger count instead of summing the two sides.
@@ -211,6 +215,7 @@ class VaultBackupTest {
                     ),
                 ),
             )
+            backupAccount.write("stray.txt", "not part of the account book")
             val output = ByteArrayOutputStream()
             VaultBackup.writeTasksZip(
                 output,
@@ -218,6 +223,15 @@ class VaultBackupTest {
                 checkins = null,
                 account = backupAccount,
             )
+            val entries = mutableSetOf<String>()
+            ZipInputStream(ByteArrayInputStream(output.toByteArray())).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    entries += entry.name
+                }
+            }
+            assertTrue(entries.contains("account/account.org"))
+            assertTrue("account/stray.txt" !in entries)
 
             val restored = VaultBackup.restoreTasksZip(
                 ByteArrayInputStream(output.toByteArray()),

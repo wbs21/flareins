@@ -15,11 +15,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -94,7 +96,7 @@ fun CheckinsHomeScreen(
     val active = state.projects.filterNot { it.archived }
     val archived = state.projects.filter { it.archived }
 
-    Box(Modifier.fillMaxSize().background(c.bg)) {
+    Box(Modifier.fillMaxSize().navigationBarsPadding().background(c.bg)) {
         Column(Modifier.fillMaxSize()) {
             if (archived.isNotEmpty()) {
                 Row(
@@ -134,11 +136,11 @@ fun CheckinsHomeScreen(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 96.dp),
                 ) {
-                    items(active, key = { it.fileName }) { project ->
+                    itemsIndexed(active, key = { _, project -> project.fileName }) { index, project ->
                         ProjectRow(
                             project = project,
-                            canMoveUp = active.indexOf(project) > 0,
-                            canMoveDown = active.indexOf(project) in 0 until active.lastIndex,
+                            canMoveUp = index > 0,
+                            canMoveDown = index < active.lastIndex,
                             onOpen = { onOpenProject(project.fileName) },
                             onEdit = { editing = project },
                             onArchive = { viewModel.setArchived(project, true) },
@@ -367,7 +369,7 @@ private fun CheckinProjectDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    minLines = 2,
+                    singleLine = true,
                     label = { Text(stringResource(R.string.checkins_note)) },
                 )
             }
@@ -444,6 +446,7 @@ fun CheckinDetailScreen(
     Column(
         Modifier
             .fillMaxSize()
+            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {

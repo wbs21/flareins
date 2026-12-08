@@ -23,10 +23,6 @@ class CheckinsViewModel(private val repository: CheckinRepository) : ViewModel()
     private val _state = MutableStateFlow(CheckinsState())
     val state: StateFlow<CheckinsState> = _state.asStateFlow()
 
-    init {
-        refresh()
-    }
-
     fun refresh() {
         viewModelScope.launch { reload() }
     }

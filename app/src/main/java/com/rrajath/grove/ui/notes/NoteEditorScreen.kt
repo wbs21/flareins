@@ -240,9 +240,9 @@ fun NoteEditorScreen(
     }
 
     val backController = LocalFlareInsBackController.current
-    val leave: () -> Unit = {
+    val leave: (() -> Unit) -> Unit = { after ->
         scope.launch {
-            if (finishEditing()) onBack() else notifySaveFailed()
+            if (finishEditing()) after() else notifySaveFailed()
         }
     }
     DisposableEffect(backController) {
@@ -282,7 +282,7 @@ fun NoteEditorScreen(
         }
     }
 
-    BackHandler { leave() }
+    BackHandler { leave(onBack) }
 
     Column(
         Modifier

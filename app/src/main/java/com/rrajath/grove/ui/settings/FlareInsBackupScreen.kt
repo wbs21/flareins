@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +48,7 @@ import com.rrajath.grove.vault.VaultBackup
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -64,7 +64,6 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val app = context.applicationContext as GroveApplication
-    val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
     var lastExport by remember { mutableStateOf(VaultBackup.lastExportAt(context)) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
@@ -82,11 +81,13 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        app.appScope.launch(Dispatchers.Main) {
             working = true
             val result = runCatching {
                 val tasks = currentTasks() ?: error("Tasks are not ready")
-                VaultBackup.exportTasks(context, uri, tasks, currentCheckins(), currentAccount())
+                val checkins = currentCheckins() ?: error("Check-ins are not ready")
+                val account = currentAccount() ?: error("Accounting is not ready")
+                VaultBackup.exportTasks(context, uri, tasks, checkins, account)
             }
             working = false
             result.onSuccess { count ->
@@ -106,17 +107,19 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        app.appScope.launch(Dispatchers.Main) {
             working = true
             val result = runCatching {
-                val tasks = currentTasks()
+                val tasks = currentTasks() ?: error("Tasks are not ready")
+                val checkins = currentCheckins() ?: error("Check-ins are not ready")
+                val account = currentAccount() ?: error("Accounting is not ready")
                 VaultBackup.export(
                     context,
                     uri,
                     tasks,
                     app.notesEngine,
-                    currentCheckins(),
-                    currentAccount(),
+                    checkins,
+                    account,
                 )
             }
             working = false
@@ -146,7 +149,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     }
 
     fun restoreNotes(uri: Uri) {
-        scope.launch {
+        app.appScope.launch(Dispatchers.Main) {
             working = true
             val result = runCatching {
                 VaultBackup.restoreNotes(context, uri, app.notesEngine)
@@ -154,7 +157,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             working = false
             result.onSuccess {
                 // Notes sync is LAN-based, not the notebook sync manager.
-                scope.launch { runCatching { app.notesSync.resumeLastSession() } }
+                app.appScope.launch { runCatching { app.notesSync.resumeLastSession() } }
                 if (it.skippedPaths.isNotEmpty()) {
                     restoreDetail = it
                 } else {
@@ -179,7 +182,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     }
 
     fun restore(uri: Uri) {
-        scope.launch {
+        app.appScope.launch(Dispatchers.Main) {
             working = true
             val result = runCatching {
                 val tasks = currentTasks() ?: error("Tasks are not ready")
@@ -336,19 +339,31 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                             VaultBackup.conflictCount(conflictBatch),
                         ),
                         onClick = if (working) null else ({
-                            scope.launch {
+                            app.appScope.launch(Dispatchers.Main) {
                                 working = true
                                 val tasks = currentTasks()
-                                val restored = if (tasks != null) {
-                                    VaultBackup.restoreConflicts(context, tasks)
-                                } else 0
+                                val restored = runCatching {
+                                    if (tasks != null) {
+                                        VaultBackup.restoreConflicts(context, tasks)
+                                    } else {
+                                        0
+                                    }
+                                }
                                 working = false
                                 conflictBatch = VaultBackup.lastConflictBatch(context)
-                                if (restored > 0) {
-                                    app.syncManager.requestSync("restore conflicts")
+                                restored.onSuccess { count ->
+                                    if (count > 0) {
+                                        app.syncManager.requestSync("restore conflicts")
+                                        Toast.makeText(
+                                            context,
+                                            resources.getString(R.string.settings_backup_conflicts_restored, count),
+                                            Toast.LENGTH_LONG,
+                                        ).show()
+                                    }
+                                }.onFailure {
                                     Toast.makeText(
                                         context,
-                                        resources.getString(R.string.settings_backup_conflicts_restored, restored),
+                                        R.string.settings_backup_restore_failed,
                                         Toast.LENGTH_LONG,
                                     ).show()
                                 }

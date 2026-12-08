@@ -453,20 +453,28 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
                         ?: withContext(Dispatchers.IO) {
                             SafVault.ensureChild(this@GroveApplication, safRoot, "checkins")
                                 ?.also { created ->
-                                    VaultLocation.saveCheckinsDocId(this@GroveApplication, created)
                                     // A SAF vault saved before check-ins moved into
                                     // the tree still has its projects in app storage.
-                                    if (location.checkinsDocId.isNullOrBlank()) {
-                                        VaultMigration.copyPrivateInto(
-                                            SafFileStore(
-                                                context = this@GroveApplication,
-                                                treeUri = safRoot,
-                                                ignore = ignore,
-                                                attachRoots = attachRoots,
-                                                rootDocIdOverride = created,
-                                            ),
-                                            checkinsRoot,
-                                        )
+                                    val copied = if (location.checkinsDocId.isNullOrBlank()) {
+                                        runCatching {
+                                            VaultMigration.copyPrivateInto(
+                                                SafFileStore(
+                                                    context = this@GroveApplication,
+                                                    treeUri = safRoot,
+                                                    ignore = ignore,
+                                                    attachRoots = attachRoots,
+                                                    rootDocIdOverride = created,
+                                                ),
+                                                checkinsRoot,
+                                            )
+                                        }.isSuccess
+                                    } else {
+                                        true
+                                    }
+                                    // Persist only after a successful migration; a
+                                    // retry on the next launch can still copy.
+                                    if (copied) {
+                                        VaultLocation.saveCheckinsDocId(this@GroveApplication, created)
                                     }
                                 }
                         }
@@ -520,20 +528,26 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
                         ?: withContext(Dispatchers.IO) {
                             SafVault.ensureChild(this@GroveApplication, safRoot, "account")
                                 ?.also { created ->
-                                    VaultLocation.saveAccountDocId(this@GroveApplication, created)
                                     // A SAF vault saved before accounting moved into
                                     // the tree still has its book in app storage.
-                                    if (location.accountDocId.isNullOrBlank()) {
-                                        VaultMigration.copyPrivateInto(
-                                            SafFileStore(
-                                                context = this@GroveApplication,
-                                                treeUri = safRoot,
-                                                ignore = ignore,
-                                                attachRoots = attachRoots,
-                                                rootDocIdOverride = created,
-                                            ),
-                                            accountRoot,
-                                        )
+                                    val copied = if (location.accountDocId.isNullOrBlank()) {
+                                        runCatching {
+                                            VaultMigration.copyPrivateInto(
+                                                SafFileStore(
+                                                    context = this@GroveApplication,
+                                                    treeUri = safRoot,
+                                                    ignore = ignore,
+                                                    attachRoots = attachRoots,
+                                                    rootDocIdOverride = created,
+                                                ),
+                                                accountRoot,
+                                            )
+                                        }.isSuccess
+                                    } else {
+                                        true
+                                    }
+                                    if (copied) {
+                                        VaultLocation.saveAccountDocId(this@GroveApplication, created)
                                     }
                                 }
                         }

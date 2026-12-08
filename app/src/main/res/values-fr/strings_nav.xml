@@ -148,7 +148,7 @@
     <string name="settings_backup_failed">Impossible d\'exporter la sauvegarde</string>
     <string name="settings_backup_note">Le zip contient tasks/, checkins/, account/, notes/ et un manifeste. La restauration des tâches fusionne avec les tâches en cours ; les suivis conservent le plus grand nombre par jour ; la comptabilité fusionne par ID d’écriture ; les notes ne sont jamais touchées.</string>
     <string name="settings_backup_row">Sauvegarde et exportation</string>
-    <string name="settings_backup_row_desc">Enregistrez les tâches et les notes sous forme de zip</string>
+    <string name="settings_backup_row_desc">Enregistrez tâches, suivis, comptabilité et notes sous forme de zip</string>
     <string name="settings_notes_sync">Synchronisation des notes</string>
     <string name="settings_notes_sync_options">Appairage et synchronisation</string>
     <string name="settings_notes_sync_device">Ordinateur</string>
@@ -179,7 +179,7 @@
     <string name="flareins_onboarding_tagline">Tâches et notes, ensemble, sur votre téléphone.</string>
     <string name="flareins_onboarding_recommended">Recommandé</string>
     <string name="flareins_onboarding_vault_title">Choisissez votre coffre-fort</string>
-    <string name="flareins_onboarding_vault_desc">Les tâches et les notes résideront dans les tâches/ et notes/ à l\'intérieur de ce dossier. Rien n\'est téléchargé sur un cloud.</string>
+    <string name="flareins_onboarding_vault_desc">Les tâches, notes, suivis et la comptabilité vivront dans tasks/, notes/, checkins/ et account/ dans ce dossier. Rien n’est envoyé dans le cloud.</string>
     <string name="flareins_onboarding_choose">Choisissez un dossier</string>
     <string name="flareins_onboarding_use_app_storage">Utiliser le stockage des applications</string>
     <string name="flareins_onboarding_app_storage_desc">Gardez tout dans FlareIns. Vous pourrez modifier cela ultérieurement dans Paramètres.</string>

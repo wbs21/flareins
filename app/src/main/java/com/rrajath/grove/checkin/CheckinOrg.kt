@@ -79,9 +79,13 @@ object CheckinOrg {
     }
 
     /** Restore merge: keep the larger count for each date, never sum. */
-    fun mergeMax(backupText: String, currentText: String): String {
+    fun mergeMax(
+        backupText: String,
+        currentText: String,
+        fileName: String = "current.org",
+    ): String {
         val backup = parse("backup.org", backupText)
-        val current = parse("current.org", currentText)
+        val current = parse(fileName, currentText)
         val counts = current.dates.groupingBy { it }.eachCount().toMutableMap()
         backup.dates.groupingBy { it }.eachCount().forEach { (date, count) ->
             counts[date] = maxOf(counts[date] ?: 0, count)

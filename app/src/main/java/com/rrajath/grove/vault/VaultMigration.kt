@@ -6,8 +6,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * One-time, non-destructive merge when the user switches vault roots. Existing
- * files at the destination always win; only missing files are copied.
+ * One-time merge when the user switches vault roots. App storage → SAF only
+ * fills missing files, so the picked folder's existing files win. SAF → app
+ * storage copies the SAF version over the local copy, making the vault the
+ * source of truth when switching back.
  */
 object VaultMigration {
 

@@ -55,7 +55,9 @@ internal fun NavGraphBuilder.groveNotesGraph(
                     },
                     accountStore = accountStore,
                     onOpenAccountStats = {
-                        navController.navigate(Routes.ACCOUNT_STATS)
+                        navController.navigate(Routes.ACCOUNT_STATS) {
+                            launchSingleTop = true
+                        }
                     },
                 )
             }

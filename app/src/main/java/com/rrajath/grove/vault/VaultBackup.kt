@@ -35,6 +35,9 @@ object VaultBackup {
     )
 
     private const val PREFS = "flareins_backup"
+    /** Reject oversized single entries / archives instead of loading them into memory. */
+    private const val MAX_BACKUP_ENTRY_BYTES = 64L * 1024 * 1024
+    private const val MAX_BACKUP_TOTAL_BYTES = 512L * 1024 * 1024
     private const val KEY_LAST = "last_export_at"
     private const val KEY_CONFLICT_BATCH = "merge_conflict_batch"
 
@@ -89,7 +92,7 @@ object VaultBackup {
             }
             if (checkins != null) {
                 for (entry in checkins.list()) {
-                    if (entry.name.startsWith(".") || entry.name.contains("/.")) continue
+                    if (!entry.name.endsWith(".org", ignoreCase = true)) continue
                     val bytes = readFile(checkins, entry.name)
                     zip.putNextEntry(ZipEntry("checkins/${entry.name}"))
                     zip.write(bytes)
@@ -99,7 +102,7 @@ object VaultBackup {
             }
             if (account != null) {
                 for (entry in account.list()) {
-                    if (entry.name.startsWith(".") || entry.name.contains("/.")) continue
+                    if (entry.name != AccountOrg.FILE_NAME) continue
                     val bytes = readFile(account, entry.name)
                     zip.putNextEntry(ZipEntry("account/${entry.name}"))
                     zip.write(bytes)
@@ -108,7 +111,7 @@ object VaultBackup {
                 }
             }
             for (entry in notes.vault.listFiles()) {
-                val bytes = runCatching { notes.vault.readBytes(entry.path) }.getOrNull() ?: continue
+                val bytes = notes.vault.readBytes(entry.path)
                 zip.putNextEntry(ZipEntry("notes/${entry.path}"))
                 zip.write(bytes)
                 zip.closeEntry()
@@ -175,7 +178,7 @@ object VaultBackup {
             }
             if (checkins != null) {
                 for (entry in checkins.list()) {
-                    if (entry.name.startsWith(".") || entry.name.contains("/.")) continue
+                    if (!entry.name.endsWith(".org", ignoreCase = true)) continue
                     val bytes = readFile(checkins, entry.name)
                     zip.putNextEntry(ZipEntry("checkins/${entry.name}"))
                     zip.write(bytes)
@@ -185,7 +188,7 @@ object VaultBackup {
             }
             if (account != null) {
                 for (entry in account.list()) {
-                    if (entry.name.startsWith(".") || entry.name.contains("/.")) continue
+                    if (entry.name != AccountOrg.FILE_NAME) continue
                     val bytes = readFile(account, entry.name)
                     zip.putNextEntry(ZipEntry("account/${entry.name}"))
                     zip.write(bytes)
@@ -231,6 +234,7 @@ object VaultBackup {
         ).also { file ->
             file.outputStream().use { writeTasksZip(it, tasks, checkins, account) }
         }
+        pruneSafetyBackups(directory, "tasks-checkins-account-before-restore-")
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         val conflictRoot = File(context.filesDir, "flareins/merge-conflicts/$stamp")
         val result = input.use { restoreTasksZip(it, tasks, safety, conflictRoot, checkins, account) }
@@ -257,6 +261,12 @@ object VaultBackup {
         if (entries.tasks.isEmpty() && entries.checkins.isEmpty() && entries.account.isEmpty()) {
             error("Backup has no tasks/, checkins/ or account/ files")
         }
+        if (entries.checkins.isNotEmpty() && checkins == null) {
+            error("Check-in library is not ready")
+        }
+        if (entries.account.isNotEmpty() && account == null) {
+            error("Account library is not ready")
+        }
 
         var restored = 0
         var conflicts = 0
@@ -277,6 +287,7 @@ object VaultBackup {
         var checkinsRestored = 0
         if (checkins != null) {
             for ((relative, bytes) in entries.checkins) {
+                if (!relative.endsWith(".org", ignoreCase = true)) continue
                 val backupText = bytes.toString(Charsets.UTF_8)
                 val existing = runCatching {
                     checkins.read(relative)
@@ -284,7 +295,7 @@ object VaultBackup {
                 val merged = if (existing.isBlank()) {
                     backupText
                 } else {
-                    CheckinOrg.mergeMax(backupText, existing)
+                    CheckinOrg.mergeMax(backupText, existing, relative)
                 }
                 writeFile(checkins, relative, merged.toByteArray(Charsets.UTF_8))
                 checkinsRestored++
@@ -293,6 +304,7 @@ object VaultBackup {
         var accountRecords = 0
         if (account != null) {
             for ((relative, bytes) in entries.account) {
+                if (relative != AccountOrg.FILE_NAME) continue
                 val backupText = bytes.toString(Charsets.UTF_8)
                 val existing = runCatching {
                     account.read(relative)
@@ -339,6 +351,7 @@ object VaultBackup {
         val tasks = mutableListOf<Pair<String, ByteArray>>()
         val checkins = mutableListOf<Pair<String, ByteArray>>()
         val account = mutableListOf<Pair<String, ByteArray>>()
+        var totalBytes = 0L
         ZipInputStream(input).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
@@ -352,15 +365,43 @@ object VaultBackup {
                 }
                 val relative = name.removePrefix(prefix)
                 if (relative.isBlank() || relative.split('/').any { it == ".." || it.isBlank() }) continue
+                val bytes = zip.readLimited(MAX_BACKUP_ENTRY_BYTES)
+                totalBytes += bytes.size
+                if (totalBytes > MAX_BACKUP_TOTAL_BYTES) {
+                    error("Backup is too large")
+                }
                 val target = when (prefix) {
                     "tasks/" -> tasks
                     "checkins/" -> checkins
                     else -> account
                 }
-                target += relative to zip.readBytes()
+                target += relative to bytes
             }
         }
         return BackupEntries(tasks = tasks, checkins = checkins, account = account)
+    }
+
+    private fun ZipInputStream.readLimited(maxBytes: Long): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(16 * 1024)
+        var total = 0L
+        while (true) {
+            val read = read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > maxBytes) error("Backup entry is too large")
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
+    }
+
+    /** Keep the newest few pre-restore safety copies; older ones are only disk clutter. */
+    private fun pruneSafetyBackups(directory: File, prefix: String, keep: Int = 5) {
+        directory.listFiles()
+            ?.filter { it.isFile && it.name.startsWith(prefix) }
+            ?.sortedByDescending { it.name }
+            ?.drop(keep)
+            ?.forEach { runCatching { it.delete() } }
     }
 
     private suspend fun writeFile(store: FileStore, relative: String, bytes: ByteArray) {
@@ -403,6 +444,7 @@ object VaultBackup {
             ).also { file ->
                 file.outputStream().use { writeNotesZip(it, notes) }
             }
+            pruneSafetyBackups(directory, "notes-before-restore-")
             input.use { restoreNotesZip(it, notes) }.copy(safetyBackup = safety)
         }
 
@@ -411,7 +453,7 @@ object VaultBackup {
         var count = 0
         ZipOutputStream(BufferedOutputStream(output)).use { zip ->
             for (entry in notes.vault.listFiles()) {
-                val bytes = runCatching { notes.vault.readBytes(entry.path) }.getOrNull() ?: continue
+                val bytes = notes.vault.readBytes(entry.path)
                 zip.putNextEntry(ZipEntry("notes/${entry.path}"))
                 zip.write(bytes)
                 zip.closeEntry()
@@ -440,7 +482,12 @@ object VaultBackup {
                     if (skippedPaths.size < 20) skippedPaths += relative
                     continue
                 }
-                val bytes = zip.readBytes()
+                val bytes = runCatching { zip.readLimited(MAX_BACKUP_ENTRY_BYTES) }
+                    .getOrElse {
+                        skipped++
+                        if (skippedPaths.size < 20) skippedPaths += relative
+                        continue
+                    }
                 runCatching {
                     when {
                         !notes.vault.exists(relative) -> {

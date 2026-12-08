@@ -146,7 +146,7 @@
     <string name="settings_backup_failed">Das Backup konnte nicht exportiert werden</string>
     <string name="settings_backup_note">Die ZIP-Datei enthält tasks/, checkins/, account/, notes/ und ein Manifest. Die Aufgabenwiederherstellung wird in die aktuellen Aufgaben integriert; Check-ins behalten die größere Anzahl pro Tag; die Buchhaltung wird nach Datensatz-ID zusammengeführt; Notizen werden niemals berührt.</string>
     <string name="settings_backup_row">Sichern und exportieren</string>
-    <string name="settings_backup_row_desc">Speichern Sie Aufgaben und Notizen als Zip</string>
+    <string name="settings_backup_row_desc">Aufgaben, Check-ins, Buchhaltung und Notizen als Zip speichern</string>
     <string name="settings_notes_sync">Notizen synchronisieren</string>
     <string name="settings_notes_sync_options">Kopplung &amp; Synchronisierung</string>
     <string name="settings_notes_sync_device">Computer</string>
@@ -177,7 +177,7 @@
     <string name="flareins_onboarding_tagline">Aufgaben und Notizen zusammen auf Ihrem Telefon.</string>
     <string name="flareins_onboarding_recommended">Empfohlen</string>
     <string name="flareins_onboarding_vault_title">Wählen Sie Ihren Tresor</string>
-    <string name="flareins_onboarding_vault_desc">Aufgaben und Notizen werden in Aufgaben/ und Notizen/ in diesem Ordner gespeichert. Es wird nichts in eine Cloud hochgeladen.</string>
+    <string name="flareins_onboarding_vault_desc">Aufgaben, Notizen, Check-ins und Buchhaltung liegen in tasks/, notes/, checkins/ und account/ in diesem Ordner. Nichts wird in eine Cloud hochgeladen.</string>
     <string name="flareins_onboarding_choose">Wählen Sie einen Ordner</string>
     <string name="flareins_onboarding_use_app_storage">Nutzen Sie den App-Speicher</string>
     <string name="flareins_onboarding_app_storage_desc">Bewahren Sie alles in FlareIns auf. Sie können dies später in den Einstellungen ändern.</string>

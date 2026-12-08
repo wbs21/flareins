@@ -111,7 +111,7 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
             val root = stored.root
             val tasks = stored.tasksDocId
             val notes = stored.notesDocId
-            if (root != null && tasks != null && notes != null) {
+            val copied = if (root != null && tasks != null && notes != null) {
                 val checkins = stored.checkinsDocId
                     ?: SafVault.ensureChild(context, root, "checkins")
                 val account = stored.accountDocId
@@ -124,6 +124,13 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
                     app.checkinsRoot,
                     app.accountRoot,
                 )
+            } else {
+                true
+            }
+            if (!copied) {
+                working = false
+                Toast.makeText(context, R.string.settings_vault_failed, Toast.LENGTH_LONG).show()
+                return@launch
             }
             VaultLocation.clear(context)
             app.settingsRepository.clearVaultTreeUri()

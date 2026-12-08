@@ -149,7 +149,7 @@
     <string name="settings_backup_failed">Could not export the backup</string>
     <string name="settings_backup_note">The zip contains tasks/, checkins/, account/, notes/ and a manifest. Task restore merges into the current tasks; check-ins keep the larger count per day; accounting merges by record ID; notes are never touched.</string>
     <string name="settings_backup_row">Backup &amp; export</string>
-    <string name="settings_backup_row_desc">Save tasks and notes as a zip</string>
+    <string name="settings_backup_row_desc">Save tasks, check-ins, accounting and notes as a zip</string>
     <string name="settings_notes_sync">Notes sync</string>
     <string name="settings_notes_sync_options">Pairing &amp; sync</string>
     <string name="settings_notes_sync_device">Desktop</string>
@@ -195,7 +195,7 @@
     <string name="flareins_onboarding_tagline">Tasks and notes, together, on your phone.</string>
     <string name="flareins_onboarding_recommended">Recommended</string>
     <string name="flareins_onboarding_vault_title">Choose your vault</string>
-    <string name="flareins_onboarding_vault_desc">Tasks and notes will live in tasks/ and notes/ inside this folder. Nothing is uploaded to a cloud.</string>
+    <string name="flareins_onboarding_vault_desc">Tasks, notes, check-ins and accounting will live in tasks/, notes/, checkins/ and account/ inside this folder. Nothing is uploaded to a cloud.</string>
     <string name="flareins_onboarding_choose">Choose a folder</string>
     <string name="flareins_onboarding_use_app_storage">Use app storage</string>
     <string name="flareins_onboarding_app_storage_desc">Keep everything inside FlareIns. You can change this later in Settings.</string>

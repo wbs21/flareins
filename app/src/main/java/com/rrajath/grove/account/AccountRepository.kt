@@ -62,6 +62,7 @@ class AccountRepository(private val store: FileStore) {
     }
 
     private suspend fun write(records: List<AccountRecord>) {
+        if (!store.exists(AccountOrg.FILE_NAME)) store.create(AccountOrg.FILE_NAME)
         store.write(AccountOrg.FILE_NAME, AccountOrg.render(records))
     }
 

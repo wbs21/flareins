@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -87,6 +88,7 @@ fun AccountStatsScreen(store: FileStore) {
     Column(
         Modifier
             .fillMaxSize()
+            .navigationBarsPadding()
             .background(c.bg)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
@@ -150,7 +152,10 @@ fun AccountStatsScreen(store: FileStore) {
                 )
             }
         } else {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
+            ) {
                 item {
                     Column(Modifier.padding(vertical = 10.dp)) {
                         Text(

@@ -21,7 +21,7 @@ data class WriteSite(
 object WritePathRegistry {
     val entries: List<WriteSite> = listOf(
         WriteSite(
-            "account/AccountRepository.kt", calls = 1,
+            "account/AccountRepository.kt", calls = 2,
             tests = listOf("AccountRepositoryTest"),
         ),
         WriteSite(
@@ -40,7 +40,7 @@ object WritePathRegistry {
             exempt = "deleteDir/moveDir on attachment directories only; they hold no .org files",
         ),
         WriteSite(
-            "checkin/CheckinRepository.kt", calls = 7,
+            "checkin/CheckinRepository.kt", calls = 8,
             tests = listOf("CheckinRepositoryTest"),
         ),
         WriteSite(

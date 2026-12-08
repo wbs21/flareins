@@ -80,7 +80,7 @@ object SafVault {
         var existing: String? = null
         resolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
             while (cursor.moveToNext()) {
-                if (cursor.getString(1) != name) continue
+                if (!cursor.getString(1).equals(name, ignoreCase = true)) continue
                 if (cursor.getString(2) != MIME_DIR) return null
                 existing = cursor.getString(0)
                 break

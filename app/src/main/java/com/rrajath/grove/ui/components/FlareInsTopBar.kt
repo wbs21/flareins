@@ -37,9 +37,13 @@ import com.rrajath.grove.ui.util.backArrowGlyph
  */
 val LocalFlareInsTopBarVisible = staticCompositionLocalOf { false }
 
-/** Lets the active screen override the top bar's back button (flush/save before leaving). */
+/** Lets the active screen flush/save before the top bar navigates away. */
 class FlareInsBackController {
-    var handler: (() -> Unit)? = null
+    /**
+     * Runs the screen's leave check, then [after] when it succeeds. A failed
+     * save leaves the screen in place instead of navigating.
+     */
+    var handler: (((() -> Unit) -> Unit))? = null
 }
 
 val LocalFlareInsBackController = staticCompositionLocalOf<FlareInsBackController?> { null }

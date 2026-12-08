@@ -73,13 +73,4 @@ class FakeSyncTrigger(
     override suspend fun resolveOrphanedConflict(baseName: String, resolution: OrphanResolution): Boolean =
         onResolveOrphanedConflict(baseName, resolution)
 
-    // --- test helpers ---
-
-    fun emitState(state: SyncState) {
-        _state.value = state
-    }
-
-    fun emitResult(result: SyncResult) {
-        _lastResult.value = result
-    }
 }

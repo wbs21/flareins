@@ -8,7 +8,11 @@ import kotlinx.coroutines.sync.withLock
 /** File-backed check-in projects: one `.org` per project under `checkins/`. */
 class CheckinRepository(private val store: FileStore) {
 
-    suspend fun list(): List<CheckinProject> {
+    suspend fun list(): List<CheckinProject> = mutex.withLock { listUnlocked() }
+
+    suspend fun get(fileName: String): CheckinProject? = mutex.withLock { getUnlocked(fileName) }
+
+    private suspend fun listUnlocked(): List<CheckinProject> {
         val projects = mutableListOf<CheckinProject>()
         for (entry in store.listDir("")) {
             val name = entry.name
@@ -20,7 +24,7 @@ class CheckinRepository(private val store: FileStore) {
         )
     }
 
-    suspend fun get(fileName: String): CheckinProject? {
+    private suspend fun getUnlocked(fileName: String): CheckinProject? {
         if (!store.exists(fileName)) return null
         return CheckinOrg.parse(fileName, read(fileName))
     }
@@ -35,7 +39,7 @@ class CheckinRepository(private val store: FileStore) {
             name = "$base-$suffix.org"
             suffix++
         }
-        val order = (list().maxOfOrNull { it.order } ?: 0) + 1
+        val order = (listUnlocked().maxOfOrNull { it.order } ?: 0) + 1
         val project = CheckinProject(
             fileName = name,
             title = cleanTitle,
@@ -44,12 +48,13 @@ class CheckinRepository(private val store: FileStore) {
             archived = false,
             dates = emptyList(),
         )
+        if (!store.exists(name)) store.create(name)
         store.write(name, CheckinOrg.render(project))
         name
     }
 
     suspend fun update(fileName: String, title: String, description: String) = mutex.withLock {
-        val project = get(fileName) ?: return@withLock
+        val project = getUnlocked(fileName) ?: return@withLock
         store.write(
             fileName,
             CheckinOrg.render(
@@ -62,7 +67,7 @@ class CheckinRepository(private val store: FileStore) {
     }
 
     suspend fun setArchived(fileName: String, archived: Boolean) = mutex.withLock {
-        val project = get(fileName) ?: return@withLock
+        val project = getUnlocked(fileName) ?: return@withLock
         store.write(fileName, CheckinOrg.render(project.copy(archived = archived)))
     }
 
@@ -71,7 +76,7 @@ class CheckinRepository(private val store: FileStore) {
     }
 
     suspend fun addCheckin(fileName: String, date: LocalDate) = mutex.withLock {
-        val project = get(fileName) ?: return@withLock
+        val project = getUnlocked(fileName) ?: return@withLock
         store.write(
             fileName,
             CheckinOrg.render(project.copy(dates = (project.dates + date).sortedDescending())),
@@ -80,7 +85,7 @@ class CheckinRepository(private val store: FileStore) {
 
     /** Removes up to [count] occurrences of [date]. */
     suspend fun removeCheckin(fileName: String, date: LocalDate, count: Int = 1) = mutex.withLock {
-        val project = get(fileName) ?: return@withLock
+        val project = getUnlocked(fileName) ?: return@withLock
         val dates = project.dates.toMutableList()
         repeat(count.coerceAtLeast(1)) { dates.remove(date) }
         store.write(fileName, CheckinOrg.render(project.copy(dates = dates)))
@@ -90,7 +95,7 @@ class CheckinRepository(private val store: FileStore) {
     suspend fun move(fileName: String, delta: Int) = mutex.withLock {
         // Archived projects have their own section, so they must not take a
         // slot in the active list's ordering.
-        val projects = list().filterNot { it.archived }.toMutableList()
+        val projects = listUnlocked().filterNot { it.archived }.toMutableList()
         val index = projects.indexOfFirst { it.fileName == fileName }
         if (index < 0) return
         val target = (index + delta).coerceIn(0, projects.lastIndex)

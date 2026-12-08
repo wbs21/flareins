@@ -7,28 +7,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalResources
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.vault.WHOLE_FILE_LINE_LIMIT
 
 /** A Settings sub-page. */
-enum class SettingsPageId(val route: String, @StringRes val title: Int) {
-    APPEARANCE(Routes.SETTINGS_APPEARANCE, R.string.settings_page_appearance_title),
-    NOTEBOOKS(Routes.SETTINGS_NOTEBOOKS, R.string.settings_page_notebooks_title),
-    CAPTURE_TEMPLATES(Routes.SETTINGS_CAPTURE_TEMPLATES, R.string.settings_page_capture_templates_title),
-    SYNC(Routes.SETTINGS_SYNC, R.string.settings_page_sync_title),
-    NOTES(Routes.SETTINGS_NOTES, R.string.settings_page_notes_title),
-    AGENDA(Routes.SETTINGS_AGENDA, R.string.settings_page_agenda_title),
-    CLOCKING(Routes.SETTINGS_CLOCKING, R.string.settings_page_clocking_title),
-    WIDGET(Routes.SETTINGS_WIDGET, R.string.settings_page_widget_title),
-    REMINDERS(Routes.SETTINGS_REMINDERS, R.string.settings_page_reminders_title),
-    ROAM(Routes.SETTINGS_ROAM, R.string.settings_page_roam_title),
-    ATTACHMENTS(Routes.SETTINGS_ATTACHMENTS, R.string.settings_page_attachments_title),
-    SHARING(Routes.SETTINGS_SHARING, R.string.settings_page_sharing_title),
-    BACKUP(Routes.SETTINGS_BACKUP, R.string.settings_page_backup_title),
-    BUG_REPORT(Routes.SETTINGS_BUG_REPORT, R.string.settings_page_bug_report_title),
-    TIPS(Routes.SETTINGS_TIPS, R.string.settings_page_tips_title),
-    WHATS_NEW(Routes.SETTINGS_WHATS_NEW, R.string.settings_page_whats_new_title),
-    DEVELOPER(Routes.SETTINGS_DEVELOPER, R.string.settings_page_developer_title),
+enum class SettingsPageId {
+    APPEARANCE,
+    NOTEBOOKS,
+    CAPTURE_TEMPLATES,
+    SYNC,
+    NOTES,
+    AGENDA,
+    CLOCKING,
+    WIDGET,
+    REMINDERS,
+    ROAM,
+    ATTACHMENTS,
+    SHARING,
+    BACKUP,
+    BUG_REPORT,
+    TIPS,
+    WHATS_NEW,
+    DEVELOPER,
 }
 
 enum class SettingKind {

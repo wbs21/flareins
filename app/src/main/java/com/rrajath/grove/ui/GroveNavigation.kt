@@ -276,13 +276,22 @@ internal fun GroveNavigation(
     // after the first navigation.
     fun routeNow(): String? = navController.currentDestination?.route
 
+    /** Flush/save the active screen first, then run [after]. */
+    fun leaveCurrentScreen(after: () -> Unit) {
+        if (routeNow() == Routes.ONBOARDING) return
+        val handler = if (routeNow() == Routes.MD_NOTE) backController.handler else null
+        if (handler != null) handler(after) else after()
+    }
+
     fun switchModule(tab: Int) {
         if (routeNow() == Routes.ONBOARDING) return
-        moduleTab = tab
-        if (routeNow() != Routes.HOME) {
-            navController.navigate(Routes.HOME) {
-                popUpTo(Routes.HOME) { inclusive = false }
-                launchSingleTop = true
+        leaveCurrentScreen {
+            moduleTab = tab
+            if (routeNow() != Routes.HOME) {
+                navController.navigate(Routes.HOME) {
+                    popUpTo(Routes.HOME) { inclusive = false }
+                    launchSingleTop = true
+                }
             }
         }
     }
@@ -296,16 +305,18 @@ internal fun GroveNavigation(
             Routes.ACCOUNT_STATS -> 3
             else -> moduleTab
         }
-        when (tab) {
-            0 -> navController.navigate(Routes.search())
-            1 -> navController.navigate(Routes.notesSearch())
-            // Check-ins and accounting have no search surface.
+        leaveCurrentScreen {
+            when (tab) {
+                0 -> navController.navigate(Routes.search())
+                1 -> navController.navigate(Routes.notesSearch())
+                // Check-ins and accounting have no search surface.
+            }
         }
     }
 
     fun openSettingsFromBar() {
         if (routeNow() == Routes.ONBOARDING) return
-        navController.navigate(Routes.SETTINGS)
+        leaveCurrentScreen { navController.navigate(Routes.SETTINGS) }
     }
 
     fun closeDrawerAnd(action: () -> Unit) {
@@ -384,14 +395,10 @@ internal fun GroveNavigation(
                     onSelectTab = ::switchModule,
                     showBack = showBarBack,
                     onBack = {
-                        val handler = if (navController.currentDestination?.route == Routes.MD_NOTE) {
-                            backController.handler
-                        } else null
-                        backController.handler = null
-                        if (handler != null) {
-                            handler()
-                        } else if (!navController.popBackStack()) {
-                            navController.navigate(Routes.HOME) { launchSingleTop = true }
+                        leaveCurrentScreen {
+                            if (!navController.popBackStack()) {
+                                navController.navigate(Routes.HOME) { launchSingleTop = true }
+                            }
                         }
                     },
                     onSearch = ::openSearchForModule,

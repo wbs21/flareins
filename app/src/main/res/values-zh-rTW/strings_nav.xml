@@ -144,7 +144,7 @@
     <string name="settings_backup_failed">無法匯出備份</string>
     <string name="settings_backup_note">zip 包含 tasks/、checkins/、account/、notes/ 和清單檔案。任務恢復會合併到目前任務；打卡依日期保留較大的次數；記帳依記錄 ID 合併；筆記始終不會被修改。</string>
     <string name="settings_backup_row">備份與匯出</string>
-    <string name="settings_backup_row_desc">將任務和筆記儲存為 zip 文件</string>
+    <string name="settings_backup_row_desc">將任務、打卡、記帳和筆記儲存為 zip</string>
     <string name="settings_notes_sync">筆記同步</string>
     <string name="settings_notes_sync_options">配對與同步</string>
     <string name="settings_notes_sync_device">電腦</string>
@@ -175,7 +175,7 @@
     <string name="flareins_onboarding_tagline">任務和筆記集中在您的手機上。</string>
     <string name="flareins_onboarding_recommended">受到推崇的</string>
     <string name="flareins_onboarding_vault_title">選擇您的保險庫</string>
-    <string name="flareins_onboarding_vault_desc">任務和筆記將位於此資料夾內的tasks/和notes/中。沒有任何內容上傳到雲端。</string>
+    <string name="flareins_onboarding_vault_desc">任務、筆記、打卡和記帳將儲存在此資料夾內的 tasks/、notes/、checkins/ 和 account/ 中。不會上傳到雲端。</string>
     <string name="flareins_onboarding_choose">選擇一個資料夾</string>
     <string name="flareins_onboarding_use_app_storage">使用應用程式存儲</string>
     <string name="flareins_onboarding_app_storage_desc">將所有內容保存在 FlareIns 內。您可以稍後在“設定”中更改此設定。</string>

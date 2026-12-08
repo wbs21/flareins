@@ -180,13 +180,16 @@ object NewAnchors {
  * release ships something worth pointing at; drop it a release or two later, once
  * every updating user has had a chance to see it.
  */
+// 1.0.0 is a fresh baseline: everything shipped before it is already part of
+// the current install, so none of those features should show a NEW badge on a
+// fresh 1.0.0 install. New features after the baseline get a higher versionCode.
 val NEW_FEATURES: List<NewFeature> = listOf(
     NewFeature(
         // The "Links" group is new to Tips & Tricks; point updating users at it.
         // `since` is the versionCode of the release that ships this framework —
         // bump it to match `gradle.properties` versionName when cutting the release.
         id = "tips-links-group",
-        since = 10300,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -200,7 +203,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "notes-new-note-cursor",
-        since = 10400,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -215,7 +218,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "app-text-size",
-        since = 10400,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -231,7 +234,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "notes-auto-save",
-        since = 10500,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -246,7 +249,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // users at the Tips & Tricks entry that spells the gestures out.
         // `since` is the versionCode of the release that ships it.
         id = "checklist-gestures",
-        since = 10400,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -262,7 +265,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "template-capture-link",
-        since = 10500,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -278,7 +281,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "agenda-widget-settings",
-        since = 10500,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -296,7 +299,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "bare-active-timestamps",
-        since = 10600,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.PLANNING_DATES_ACTIVE,
@@ -310,7 +313,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "reminders-notify-untimed",
-        since = 10600,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -326,7 +329,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "timestamp-longpress-picker",
-        since = 10601,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -343,7 +346,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "link-picker-live-search",
-        since = 10700,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -359,7 +362,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "outline-view-file",
-        since = 10700,
+        since = 10000,
         anchors = setOf(
             NewAnchors.OUTLINE_MENU,
             NewAnchors.OUTLINE_VIEW_FILE,
@@ -372,7 +375,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it — bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "notebooks-ignore-list",
-        since = 10700,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -387,7 +390,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "block-shorthand-chips",
-        since = 10800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -403,7 +406,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "drawer-shorthand-chips",
-        since = 10800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -419,7 +422,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "archive-location-tip",
-        since = 10800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -435,7 +438,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "sharing-fetch-link-titles",
-        since = 10801,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -450,7 +453,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "widget-quick-add-target",
-        since = 11000,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -464,7 +467,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "bloom-themes",
-        since = 11100,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -479,7 +482,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // that ships it: bump it to match `gradle.properties` versionName when
         // cutting the release.
         id = "theme-mode",
-        since = 11200,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -494,7 +497,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // the release that ships it: bump it to match `gradle.properties`
         // versionName when cutting the release.
         id = "agenda-deadline-warning",
-        since = 11300,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -509,7 +512,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // the release that ships it: bump it to match `gradle.properties`
         // versionName when cutting the release.
         id = "attachments-settings",
-        since = 11400,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -524,7 +527,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "attachments-editor",
-        since = 11400,
+        since = 10000,
         anchors = setOf(NewAnchors.EDITOR_ATTACH, NewAnchors.EDITOR_ATTACH_SHEET),
         destination = NewAnchors.EDITOR_ATTACH_SHEET,
     ),
@@ -534,7 +537,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "outline-double-tap-view-file",
-        since = 11500,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -550,7 +553,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "notes-capitalize-headings",
-        since = 11500,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -566,7 +569,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // release that ships it: bump it to match `gradle.properties` versionName
         // when cutting the release.
         id = "attachments-auto-tag",
-        since = 11500,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -581,7 +584,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // the release that ships it: bump it to match `gradle.properties`
         // versionName when cutting the release.
         id = "sharing-target-placement",
-        since = 11600,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -596,7 +599,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "notes-highlight-current-line",
-        since = 11600,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -611,7 +614,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // of the release that ships it: bump it to match `gradle.properties`
         // versionName when cutting the release.
         id = "agenda-week-start",
-        since = 11600,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -626,7 +629,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // versionCode of the release that ships it: bump it to match
         // `gradle.properties` versionName when cutting the release.
         id = "property-key-suggestions",
-        since = 11600,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -642,7 +645,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // gutter. `since` is the versionCode of the release that ships it: bump it
         // to match `gradle.properties` versionName when cutting the release.
         id = "notes-line-numbers",
-        since = 11700,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -657,7 +660,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // retires it. `since` is the versionCode of the release that ships it:
         // bump it to match `gradle.properties` versionName when cutting the release.
         id = "settings-search",
-        since = 11700,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -671,7 +674,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // is the versionCode of the release that ships it: bump it to match
         // `gradle.properties` versionName when cutting the release.
         id = "automatic-backup",
-        since = 11700,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -685,7 +688,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // dot. `since` is the versionCode of the release that ships it: bump it
         // to match `gradle.properties` versionName when cutting the release.
         id = "org-clocking",
-        since = 11800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -700,7 +703,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // the release that ships it: bump it to match `gradle.properties`
         // versionName when cutting the release.
         id = "search-scopes",
-        since = 11800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.DOCK_SEARCH,
             NewAnchors.SEARCH_SCOPES,
@@ -713,7 +716,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // retires the dot. `since` is the versionCode of the release that ships
         // it: bump it to match `gradle.properties` versionName when cutting the release.
         id = "planning-dates-cookies",
-        since = 11800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.PLANNING_DATES_COOKIE,
@@ -726,7 +729,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // release that ships it: bump it to match `gradle.properties`
         // versionName when cutting the release.
         id = "appearance-date-language",
-        since = 11800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -741,7 +744,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // versionCode of the release that ships it: bump it to match
         // `gradle.properties` versionName when cutting the release.
         id = "notes-date-language",
-        since = 11800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
@@ -756,7 +759,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // the versionCode of the release that ships it: bump it to match
         // `gradle.properties` versionName when cutting the release.
         id = "line-number-select-tip",
-        since = 11800,
+        since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,
             NewAnchors.DRAWER_SETTINGS,
