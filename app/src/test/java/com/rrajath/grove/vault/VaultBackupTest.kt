@@ -130,6 +130,7 @@ class VaultBackupTest {
             assertEquals(0, result.added)
             assertEquals(0, result.copied)
             assertEquals(0, result.unchanged)
+            assertEquals(listOf("../escape.md"), result.skippedPaths)
             assertTrue(!File(root, "escape.md").exists())
         } finally {
             engine.close()

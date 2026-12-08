@@ -110,6 +110,8 @@
     <string name="settings_backup_notes_restore_confirm_title">ノートを復元しますか？</string>
     <string name="settings_backup_notes_restore_confirm_message">バックアップ内のファイルが追加されます。既存のファイルは残り、ノートが異なる場合はバックアップ版がコピーとして横に保存されます。先に安全用バックアップが作成されます。</string>
     <string name="settings_backup_notes_restored_skipped">%1$d 件のファイルを追加、%2$d 件のコピーを保持、%3$d 件をスキップ</string>
+    <string name="settings_backup_notes_skipped_title">一部のバックアップ項目をスキップしました</string>
+    <string name="settings_backup_notes_skipped_body">%1$d 件の項目をスキップしました:\n%2$s</string>
     <string name="settings_backup_notes_restored">%1$d 件のファイルと %2$d 件の復元コピーを追加しました</string>
     <string name="settings_backup_all_export">すべてをバックアップする</string>
     <string name="settings_backup_all_export_desc">タスク/ とメモ/ を 1 つの zip に保存します。</string>

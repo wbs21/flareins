@@ -244,6 +244,8 @@ object VaultBackup {
         val unchanged: Int,
         /** Entries rejected for an unsafe path or a write failure. */
         val skipped: Int,
+        /** Up to 20 of the skipped entries, for a post-restore detail list. */
+        val skippedPaths: List<String> = emptyList(),
         val safetyBackup: File? = null,
     )
 
@@ -289,6 +291,7 @@ object VaultBackup {
         var copied = 0
         var unchanged = 0
         var skipped = 0
+        val skippedPaths = mutableListOf<String>()
         val stamp = SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date())
         ZipInputStream(input).use { zip ->
             while (true) {
@@ -298,6 +301,7 @@ object VaultBackup {
                 val relative = entry.name.removePrefix("notes/")
                 if (!isSafeRestorePath(relative)) {
                     skipped++
+                    if (skippedPaths.size < 20) skippedPaths += relative
                     continue
                 }
                 val bytes = zip.readBytes()
@@ -313,11 +317,14 @@ object VaultBackup {
                             copied++
                         }
                     }
-                }.onFailure { skipped++ }
+                }.onFailure {
+                    skipped++
+                    if (skippedPaths.size < 20) skippedPaths += relative
+                }
             }
         }
         notes.reconcile()
-        return NotesRestoreResult(added, copied, unchanged, skipped)
+        return NotesRestoreResult(added, copied, unchanged, skipped, skippedPaths)
     }
 
     private fun isSafeRestorePath(path: String): Boolean {

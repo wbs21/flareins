@@ -67,6 +67,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     var lastExport by remember { mutableStateOf(VaultBackup.lastExportAt(context)) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
     var pendingNotesRestore by remember { mutableStateOf<Uri?>(null) }
+    var skippedRestorePaths by remember { mutableStateOf<List<String>>(emptyList()) }
     var conflictBatch by remember { mutableStateOf(VaultBackup.lastConflictBatch(context)) }
 
     suspend fun currentTasks() = withTimeoutOrNull(5_000) { app.fileStore.filterNotNull().first() }
@@ -141,21 +142,19 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             result.onSuccess {
                 // Notes sync is LAN-based, not the notebook sync manager.
                 scope.launch { runCatching { app.notesSync.resumeLastSession() } }
-                val message = if (it.skipped > 0) {
-                    resources.getString(
-                        R.string.settings_backup_notes_restored_skipped,
-                        it.added,
-                        it.copied,
-                        it.skipped,
-                    )
+                if (it.skippedPaths.isNotEmpty()) {
+                    skippedRestorePaths = it.skippedPaths
                 } else {
-                    resources.getString(
-                        R.string.settings_backup_notes_restored,
-                        it.added,
-                        it.copied,
-                    )
+                    Toast.makeText(
+                        context,
+                        resources.getString(
+                            R.string.settings_backup_notes_restored,
+                            it.added,
+                            it.copied,
+                        ),
+                        Toast.LENGTH_LONG,
+                    ).show()
                 }
-                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             }.onFailure {
                 Toast.makeText(
                     context,
@@ -357,6 +356,27 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 14.dp),
             )
         }
+    }
+
+    if (skippedRestorePaths.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { skippedRestorePaths = emptyList() },
+            title = { Text(stringResource(R.string.settings_backup_notes_skipped_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.settings_backup_notes_skipped_body,
+                        skippedRestorePaths.size,
+                        skippedRestorePaths.joinToString("\n"),
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { skippedRestorePaths = emptyList() }) {
+                    Text(stringResource(R.string.action_ok))
+                }
+            },
+        )
     }
 
     if (pendingNotesRestore != null) {
