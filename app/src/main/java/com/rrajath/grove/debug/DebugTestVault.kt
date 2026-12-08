@@ -11,6 +11,7 @@ import com.flareins.app.lan.FileState
 import com.flareins.app.lan.LanSyncState
 import com.flareins.app.lan.SyncConflictRecord
 import com.rrajath.grove.GroveApplication
+import com.rrajath.grove.ui.notes.renameNote
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
@@ -91,6 +92,13 @@ object DebugTestVault {
     const val EXTRA_CONFLICTS = "grove_test_conflicts"
 
     /**
+     * Boolean extra: rename `rename-target.md` to `renamed-target` through the
+     * real renameNote path, so a device can verify file naming and wiki-link
+     * rewriting without driving the IME.
+     */
+    const val EXTRA_RENAME_TEST = "grove_test_rename"
+
+    /**
      * Boolean extra, with [EXTRA_VAULT_SIZE]: the large vault also carries
      * clock data for the clock perf gate. Every notebook gets a scheduled TODO
      * with logged time (Agenda rows), and the outline opens with a long,
@@ -144,6 +152,12 @@ object DebugTestVault {
         }
         if (intent.getBooleanExtra(EXTRA_ASSET_NOTE, false)) seedAssetNote(context)
         if (intent.getBooleanExtra(EXTRA_CONFLICTS, false)) seedConflicts(context)
+        if (intent.getBooleanExtra(EXTRA_RENAME_TEST, false)) {
+            val app = context.applicationContext as? GroveApplication
+            if (app != null && app.notesEngine.vault.exists("rename-target.md")) {
+                runCatching { renameNote(app.notesEngine, "rename-target.md", "renamed-target") }
+            }
+        }
         val size = intent.getIntExtra(EXTRA_VAULT_SIZE, 0)
         when {
             intent.getBooleanExtra(EXTRA_CLEANUP, false) -> DebugTestAttachments.wipe(root)
