@@ -22,7 +22,7 @@ internal fun NavGraphBuilder.groveNotesGraph(
     navController: androidx.navigation.NavHostController,
     app: GroveApplication,
     viewModel: AppViewModel,
-    moduleTab: Int,
+    moduleTab: () -> Int,
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
             screen(Routes.HOME) {
@@ -44,7 +44,7 @@ internal fun NavGraphBuilder.groveNotesGraph(
                             }
                         }
                     },
-                    selectedTab = moduleTab,
+                    selectedTab = moduleTab(),
                 )
             }
             screen(Routes.MD_NOTE) { entry ->

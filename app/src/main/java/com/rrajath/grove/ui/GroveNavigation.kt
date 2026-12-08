@@ -418,7 +418,7 @@ internal fun GroveNavigation(
                 navController = navController,
                 app = app,
                 viewModel = viewModel,
-                moduleTab = moduleTab,
+                moduleTab = { moduleTab },
                 scope = scope,
             )
             screen(Routes.ONBOARDING) {
