@@ -85,7 +85,6 @@ class LanService(
     init {
         LanLog.init(appContext)
         LanLog.i("LanService", "service created device=$localDeviceName")
-        persistenceScope.launch { _conflicts.value = state.loadConflicts() }
         val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (connectivity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
@@ -118,6 +117,13 @@ class LanService(
     val lastSummary: StateFlow<SyncSummary?> = _lastSummary.asStateFlow()
 
     val isConnected: Boolean get() = connection != null
+
+    init {
+        // Must run after the StateFlows above are constructed: this coroutine
+        // can execute on another thread immediately. Launching it from the
+        // earlier init block left _conflicts null on real devices.
+        persistenceScope.launch { _conflicts.value = state.loadConflicts() }
+    }
 
     fun refreshConflicts() {
         persistenceScope.launch { _conflicts.value = state.loadConflicts() }
