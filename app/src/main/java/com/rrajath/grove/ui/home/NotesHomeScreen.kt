@@ -332,6 +332,11 @@ private fun NoteThumbnail(
     }
 }
 
+/** Frees decoded list thumbnails when the process comes under memory pressure. */
+internal fun clearNoteThumbnailCache() {
+    NoteThumbnailCache.evictAll()
+}
+
 private data class CachedThumbnail(val signature: String, val bitmap: ImageBitmap)
 
 /** Session thumbnail cache keyed by note/target, capped by approximate bitmap bytes. */

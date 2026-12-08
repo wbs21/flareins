@@ -220,7 +220,12 @@ fun MarkdownBody(
     }
 }
 
-/** Decoded reader images by target + content hash, capped by approximate bitmap bytes. */
+/** Frees decoded note images when the process comes under memory pressure. */
+internal fun clearReaderImageCache() {
+    ReaderImageCache.evictAll()
+}
+
+/** Decoded reader images by resolved path + file signature, capped by approximate bitmap bytes. */
 private object ReaderImageCache : LruCache<String, ImageBitmap>(32 * 1024) {
     override fun sizeOf(key: String, value: ImageBitmap): Int =
         (value.width * value.height * 4 / 1024).coerceAtLeast(1)

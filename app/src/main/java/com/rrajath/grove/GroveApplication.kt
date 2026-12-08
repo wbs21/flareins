@@ -1,6 +1,7 @@
 package com.rrajath.grove
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.content.res.Configuration
 import android.net.Uri
 import android.text.format.DateFormat
@@ -42,6 +43,8 @@ import com.rrajath.grove.search.SearchRepository
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.ui.home.clearNoteThumbnailCache
+import com.rrajath.grove.ui.notes.clearReaderImageCache
 import com.rrajath.grove.ui.theme.isNightMode
 import com.rrajath.grove.ui.theme.systemDarkThemeSupported
 import com.rrajath.grove.ui.util.UiText
@@ -203,6 +206,30 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
 
     /** What the widgets and ongoing notifications were last drawn with; set in [onCreate]. */
     private var surfaceConfig: SurfaceConfig? = null
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // UI_HIDDEN and RUNNING_MODERATE are routine; keep caches warm for those
+        // so returning to a note does not blink back through decoding.
+        when (level) {
+            ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW,
+            ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL,
+            ComponentCallbacks2.TRIM_MEMORY_MODERATE,
+            ComponentCallbacks2.TRIM_MEMORY_COMPLETE,
+            -> clearImageCaches()
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        clearImageCaches()
+    }
+
+    private fun clearImageCaches() {
+        clearReaderImageCache()
+        clearNoteThumbnailCache()
+        runCatching { SingletonImageLoader.get(this).memoryCache?.clear() }
+    }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
