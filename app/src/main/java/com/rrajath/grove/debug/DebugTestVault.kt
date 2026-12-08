@@ -3,6 +3,8 @@ package com.rrajath.grove.debug
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.vault.TestVaultHook
 import java.io.File
@@ -58,6 +60,13 @@ object DebugTestVault {
     const val EXTRA_NOTES_SIZE = "grove_test_notes_size"
 
     /**
+     * Int extra, with [EXTRA_NOTES_SIZE]: also write this many JPEG attachments
+     * (1200x800) and embed them in the first N seeded notes, exercising the
+     * list's thumbnail decode and prefetch path.
+     */
+    const val EXTRA_NOTES_IMAGES = "grove_test_notes_images"
+
+    /**
      * Boolean extra, with [EXTRA_VAULT_SIZE]: the large vault also carries
      * clock data for the clock perf gate. Every notebook gets a scheduled TODO
      * with logged time (Agenda rows), and the outline opens with a long,
@@ -102,7 +111,13 @@ object DebugTestVault {
 
         val root = File(context.getExternalFilesDir(null), VAULT_DIR).apply { mkdirs() }
         val notesSize = intent.getIntExtra(EXTRA_NOTES_SIZE, 0)
-        if (notesSize > 0) seedNotes(context, notesSize)
+        if (notesSize > 0) {
+            seedNotes(
+                context = context,
+                count = notesSize,
+                images = intent.getIntExtra(EXTRA_NOTES_IMAGES, 0),
+            )
+        }
         val size = intent.getIntExtra(EXTRA_VAULT_SIZE, 0)
         when {
             intent.getBooleanExtra(EXTRA_CLEANUP, false) -> DebugTestAttachments.wipe(root)
@@ -128,9 +143,9 @@ object DebugTestVault {
     }
 
     /** Writes [count] synthetic Markdown notes for the Notes-list benchmarks. */
-    private fun seedNotes(context: Context, count: Int) {
+    private fun seedNotes(context: Context, count: Int, images: Int) {
         val dir = File(context.filesDir, "flareins/vault/notes").apply { mkdirs() }
-        val signature = "notes:$count"
+        val signature = "notes:$count:$images:v2"
         val marker = File(dir, SEED_MARKER)
         if (runCatching { marker.readText() }.getOrNull() == signature) return
         dir.listFiles()?.forEach { file ->
@@ -141,6 +156,28 @@ object DebugTestVault {
             File(dir, "seed-%04d.md".format(number)).writeText(
                 "# Seed note $number\n\nBody line for note $number.\n\n#seed\n",
             )
+        }
+        if (images > 0) {
+            val attachments = File(dir, "attachments").apply { mkdirs() }
+            val bitmap = Bitmap.createBitmap(1200, 800, Bitmap.Config.ARGB_8888)
+                .apply { eraseColor(Color.rgb(80, 140, 220)) }
+            try {
+                val imageCount = images.coerceAtMost(count)
+                repeat(imageCount) { index ->
+                    val name = "seed-image-$index.jpg"
+                    File(attachments, name).outputStream().use { output ->
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, 85, output)
+                    }
+                    // Put images on the newest notes so they appear at the top
+                    // of the UPDATED-sorted list.
+                    val number = count - imageCount + index + 1
+                    File(dir, "seed-%04d.md".format(number)).writeText(
+                        "# Seed note $number\n\n![[attachments/$name]]\n\n#seed\n",
+                    )
+                }
+            } finally {
+                bitmap.recycle()
+            }
         }
         marker.writeText(signature)
     }
