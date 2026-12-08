@@ -9,6 +9,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,9 +46,9 @@ val LocalFlareInsBackController = staticCompositionLocalOf<FlareInsBackControlle
 
 /**
  * The one top bar FlareIns keeps at the top of every screen: brand (or back),
- * the Tasks/Notes switch, and the search action. The brand doubles as the
- * Settings entry. It never
- * leaves its slot, so switching modules or entering a note never moves it.
+ * the four module tabs, and the search action. The brand doubles as the
+ * Settings entry. It never leaves its slot, so switching modules or entering a
+ * note never moves it.
  */
 @Composable
 fun FlareInsTopBar(
@@ -88,17 +93,19 @@ fun FlareInsTopBar(
         title = {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 SegmentedControl(
-                    // Displayed order is Notes, Tasks, Check-ins; the app's tab
-                    // indices remain 0 = Tasks, 1 = Notes, 2 = Check-ins.
+                    // Displayed order is Notes, Tasks, Check-ins, Accounting;
+                    // the app's indices remain 0 = Tasks, 1 = Notes,
+                    // 2 = Check-ins, 3 = Accounting.
                     options = listOf(
                         stringResource(R.string.nav_notes),
                         stringResource(R.string.nav_tasks),
                         stringResource(R.string.nav_checkins),
+                        stringResource(R.string.nav_account),
                     ),
                     selectedIndex = when (selectedTab) {
                         0 -> 1
                         1 -> 0
-                        else -> 2
+                        else -> selectedTab
                     },
                     onSelect = { index ->
                         if (enabled) {
@@ -106,17 +113,24 @@ fun FlareInsTopBar(
                                 when (index) {
                                     0 -> 1
                                     1 -> 0
-                                    else -> 2
+                                    else -> index
                                 },
                             )
                         }
                     },
+                    optionIcons = listOf(
+                        Icons.Outlined.Description,
+                        Icons.Outlined.Checklist,
+                        Icons.Outlined.CalendarMonth,
+                        Icons.Outlined.AccountBalanceWallet,
+                    ),
+                    iconSize = 20.dp,
                     modifier = Modifier.widthIn(max = 240.dp).fillMaxWidth(),
                 )
             }
         },
         actions = {
-            if (selectedTab != 2) {
+            if (selectedTab == 0 || selectedTab == 1) {
                 IconGlyph(
                     searchIcon(),
                     contentDescription = stringResource(
@@ -125,8 +139,8 @@ fun FlareInsTopBar(
                     onClick = { if (enabled) onSearch() },
                 )
             } else {
-                // Keep the segmented control in the same place: check-ins have
-                // no search, but the action slot still holds its width.
+                // Keep the segmented control in the same place: check-ins and
+                // accounting have no search, but the action slot holds its width.
                 Box(Modifier.size(44.dp))
             }
         },

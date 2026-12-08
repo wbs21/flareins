@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_account">記帳</string>
+    <string name="account_add">記一筆</string>
+    <string name="account_stats">統計</string>
+    <string name="account_stats_title">統計</string>
+    <string name="account_period_week">週</string>
+    <string name="account_period_month">月</string>
+    <string name="account_period_year">年</string>
+    <string name="account_stats_total">總計 %1$s 元</string>
+    <string name="account_stats_empty">此期間沒有記帳</string>
+    <string name="account_stats_back_to_now">目前</string>
+    <string name="account_day_total">合計 %1$s 元</string>
+    <string name="account_no_records">尚無記錄</string>
+    <string name="account_new_title">記一筆</string>
+    <string name="account_edit_title">修改記帳</string>
+    <string name="account_amount">金額</string>
+    <string name="account_amount_unit">元</string>
+    <string name="account_purpose">用途</string>
+    <string name="account_purpose_hint">空格和冒號會自動變成 -</string>
+    <string name="account_recent_purposes">最近用途</string>
+    <string name="account_tag_preview">標籤：%1$s</string>
+    <string name="account_invalid_amount">請輸入大於 0 的金額，最多兩位小數</string>
+    <string name="account_invalid_purpose">請輸入用途</string>
+    <string name="account_delete_confirm_title">刪除這筆記帳？</string>
+    <string name="account_delete_confirm_message">刪除 %1$s 元的「%2$s」記錄？</string>
+    <string name="account_amount_with_unit">%1$s 元</string>
+</resources>

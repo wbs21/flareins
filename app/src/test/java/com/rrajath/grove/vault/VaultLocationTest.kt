@@ -32,6 +32,7 @@ class VaultLocationTest {
                 tasksDocId = "primary:Documents/FlareIns/tasks",
                 notesDocId = "primary:Documents/FlareIns/notes",
                 checkinsDocId = "primary:Documents/FlareIns/checkins",
+                accountDocId = "primary:Documents/FlareIns/account",
             ),
         )
 
@@ -41,10 +42,13 @@ class VaultLocationTest {
         assertEquals("primary:Documents/FlareIns/tasks", stored.tasksDocId)
         assertEquals("primary:Documents/FlareIns/notes", stored.notesDocId)
         assertEquals("primary:Documents/FlareIns/checkins", stored.checkinsDocId)
+        assertEquals("primary:Documents/FlareIns/account", stored.accountDocId)
         assertEquals("FlareIns", SafVault.displayName(root))
 
         VaultLocation.saveCheckinsDocId(context, "primary:Documents/FlareIns/checkins2")
+        VaultLocation.saveAccountDocId(context, "primary:Documents/FlareIns/account2")
         assertEquals("primary:Documents/FlareIns/checkins2", VaultLocation.load(context).checkinsDocId)
+        assertEquals("primary:Documents/FlareIns/account2", VaultLocation.load(context).accountDocId)
 
         VaultLocation.save(
             context,
@@ -57,6 +61,7 @@ class VaultLocationTest {
         val legacy = VaultLocation.load(context)
         assertTrue(legacy.isCustom)
         assertNull(legacy.checkinsDocId)
+        assertNull(legacy.accountDocId)
 
         VaultLocation.clear(context)
         val empty = VaultLocation.load(context)
@@ -65,5 +70,6 @@ class VaultLocationTest {
         assertNull(empty.tasksDocId)
         assertNull(empty.notesDocId)
         assertNull(empty.checkinsDocId)
+        assertNull(empty.accountDocId)
     }
 }

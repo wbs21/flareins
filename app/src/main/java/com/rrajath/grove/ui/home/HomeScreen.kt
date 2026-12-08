@@ -12,6 +12,7 @@ import com.flareins.engine.Engine
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.ui.agenda.AgendaViewModel
 import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.account.AccountHomeScreen
 import com.rrajath.grove.checkin.CheckinsHomeScreen
 import com.rrajath.grove.ui.vault.NoteRef
 import com.rrajath.grove.vault.FileStore
@@ -32,6 +33,7 @@ fun HomeScreen(
     selectedTab: Int,
     checkinsStore: FileStore?,
     onOpenCheckin: (String) -> Unit,
+    accountStore: FileStore?,
 ) {
     val c = MaterialTheme.grove
     val tab = selectedTab
@@ -52,6 +54,13 @@ fun HomeScreen(
                             store = checkinsStore,
                             onOpenProject = onOpenCheckin,
                         )
+                    }
+                }
+                3 -> {
+                    if (accountStore == null) {
+                        Box(Modifier.fillMaxSize())
+                    } else {
+                        AccountHomeScreen(store = accountStore)
                     }
                 }
                 else -> NotesHomeScreen(

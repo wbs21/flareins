@@ -101,6 +101,7 @@ fun FlareInsSettingsScreen(
                     app.tasksRoot,
                     app.notesRoot,
                     app.checkinsRoot,
+                    app.accountRoot,
                 )
             vaultWorking = false
             if (roots == null || !copied) {
@@ -185,12 +186,15 @@ fun FlareInsSettingsScreen(
                                 val copied = if (root != null && tasks != null && notes != null) {
                                     val checkins = current.checkinsDocId
                                         ?: SafVault.ensureChild(context, root, "checkins")
+                                    val account = current.accountDocId
+                                        ?: SafVault.ensureChild(context, root, "account")
                                     VaultMigration.safToPrivate(
                                         context,
-                                        SafVaultRoots(root, tasks, notes, checkins),
+                                        SafVaultRoots(root, tasks, notes, checkins, account),
                                         app.tasksRoot,
                                         app.notesRoot,
                                         app.checkinsRoot,
+                                        app.accountRoot,
                                     )
                                 } else {
                                     true

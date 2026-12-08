@@ -7,23 +7,25 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The user-picked tree plus the document ids of its `tasks/`, `notes/` and
- * `checkins/` children. Each store keeps the original tree URI (so the
- * picker's persisted permission applies) and starts at its own child document
- * id. [checkinsDocId] is nullable for vaults saved before check-ins moved into
- * the SAF tree; the application creates and persists it on first use.
+ * The user-picked tree plus the document ids of its `tasks/`, `notes/`,
+ * `checkins/` and `account/` children. Each store keeps the original tree URI
+ * (so the picker's persisted permission applies) and starts at its own child
+ * document id. [checkinsDocId] and [accountDocId] are nullable for vaults saved
+ * before those libraries moved into the SAF tree; the application creates and
+ * persists them on first use.
  */
 data class SafVaultRoots(
     val root: Uri,
     val tasksDocId: String,
     val notesDocId: String,
     val checkinsDocId: String? = null,
+    val accountDocId: String? = null,
 )
 
 /**
- * Creates/uses `tasks/`, `notes/` and `checkins/` inside a user-picked tree and
- * returns their document ids. A scoped [SafFileStore] starts at one of those
- * ids, so each store never walks the other subtrees.
+ * Creates/uses `tasks/`, `notes/`, `checkins/` and `account/` inside a
+ * user-picked tree and returns their document ids. A scoped [SafFileStore]
+ * starts at one of those ids, so each store never walks the other subtrees.
  */
 object SafVault {
     private const val MIME_DIR = DocumentsContract.Document.MIME_TYPE_DIR
@@ -35,11 +37,13 @@ object SafVault {
             val tasks = childDocId(context, root, rootDocId, "tasks") ?: return@runCatching null
             val notes = childDocId(context, root, rootDocId, "notes") ?: return@runCatching null
             val checkins = childDocId(context, root, rootDocId, "checkins") ?: return@runCatching null
+            val account = childDocId(context, root, rootDocId, "account") ?: return@runCatching null
             SafVaultRoots(
                 root = root,
                 tasksDocId = tasks,
                 notesDocId = notes,
                 checkinsDocId = checkins,
+                accountDocId = account,
             )
         }.getOrNull()
     }

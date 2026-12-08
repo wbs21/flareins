@@ -17,6 +17,7 @@ object VaultMigration {
         tasksRoot: File,
         notesRoot: File,
         checkinsRoot: File,
+        accountRoot: File,
     ): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             copyPrivateInto(
@@ -48,6 +49,17 @@ object VaultMigration {
                     checkinsRoot,
                 )
             }
+            roots.accountDocId?.takeIf { it.isNotBlank() }?.let { accountDocId ->
+                copyPrivateInto(
+                    SafFileStore(
+                        context,
+                        roots.root,
+                        skipAttachShards = false,
+                        rootDocIdOverride = accountDocId,
+                    ),
+                    accountRoot,
+                )
+            }
             true
         }.getOrDefault(false)
     }
@@ -58,6 +70,7 @@ object VaultMigration {
         tasksRoot: File,
         notesRoot: File,
         checkinsRoot: File,
+        accountRoot: File,
     ): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             copySafInto(
@@ -87,6 +100,17 @@ object VaultMigration {
                         rootDocIdOverride = checkinsDocId,
                     ),
                     checkinsRoot,
+                )
+            }
+            roots.accountDocId?.takeIf { it.isNotBlank() }?.let { accountDocId ->
+                copySafInto(
+                    SafFileStore(
+                        context,
+                        roots.root,
+                        skipAttachShards = false,
+                        rootDocIdOverride = accountDocId,
+                    ),
+                    accountRoot,
                 )
             }
             true

@@ -29,6 +29,7 @@ internal fun NavGraphBuilder.groveNotesGraph(
 ) {
             screen(Routes.HOME) {
                 val checkinsStore by app.checkinsStore.collectAsStateWithLifecycle()
+                val accountStore by app.accountStore.collectAsStateWithLifecycle()
                 HomeScreen(
                     notesEngine = { app.notesEngine },
                     onOpenTask = { ref ->
@@ -52,6 +53,7 @@ internal fun NavGraphBuilder.groveNotesGraph(
                     onOpenCheckin = { fileName ->
                         navController.navigate(Routes.checkin(fileName))
                     },
+                    accountStore = accountStore,
                 )
             }
             screen(Routes.MD_NOTE) { entry ->

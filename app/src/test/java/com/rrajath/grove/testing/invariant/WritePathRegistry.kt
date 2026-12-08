@@ -21,6 +21,10 @@ data class WriteSite(
 object WritePathRegistry {
     val entries: List<WriteSite> = listOf(
         WriteSite(
+            "account/AccountRepository.kt", calls = 1,
+            tests = listOf("AccountRepositoryTest"),
+        ),
+        WriteSite(
             "attach/AttachmentCopyManager.kt", calls = 1,
             harness = listOf("attach: links and ID into a heading", "attach: links and ID into the file"),
             tests = listOf("AttachmentCopyManagerTest"),

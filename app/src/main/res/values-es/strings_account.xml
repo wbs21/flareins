@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_account">Contabilidad</string>
+    <string name="account_add">Añadir gasto</string>
+    <string name="account_stats">Estadísticas</string>
+    <string name="account_stats_title">Estadísticas</string>
+    <string name="account_period_week">Semana</string>
+    <string name="account_period_month">Mes</string>
+    <string name="account_period_year">Año</string>
+    <string name="account_stats_total">Total %1$s CNY</string>
+    <string name="account_stats_empty">No hay gastos en este periodo</string>
+    <string name="account_stats_back_to_now">Actual</string>
+    <string name="account_day_total">Total %1$s CNY</string>
+    <string name="account_no_records">No hay gastos</string>
+    <string name="account_new_title">Nuevo gasto</string>
+    <string name="account_edit_title">Editar gasto</string>
+    <string name="account_amount">Importe</string>
+    <string name="account_amount_unit">CNY</string>
+    <string name="account_purpose">Motivo</string>
+    <string name="account_purpose_hint">Los espacios y los dos puntos se convierten en -</string>
+    <string name="account_recent_purposes">Motivos recientes</string>
+    <string name="account_tag_preview">Etiqueta: %1$s</string>
+    <string name="account_invalid_amount">Introduce un importe mayor que 0, con un máximo de dos decimales</string>
+    <string name="account_invalid_purpose">Introduce un motivo</string>
+    <string name="account_delete_confirm_title">¿Eliminar el gasto?</string>
+    <string name="account_delete_confirm_message">¿Eliminar %1$s CNY de %2$s?</string>
+    <string name="account_amount_with_unit">%1$s CNY</string>
+</resources>

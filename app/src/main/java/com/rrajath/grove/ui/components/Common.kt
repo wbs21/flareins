@@ -170,9 +170,11 @@ fun SegmentedControl(
     activeColor: Color = MaterialTheme.grove.accent,
     /** Text/icon color on the active pill. */
     activeInk: Color = MaterialTheme.grove.accentInk,
+    /** Icon size for icon-only controls; text segments ignore it. */
+    iconSize: Dp = 15.dp,
 ) = SegmentedControlImpl(
     options, selectedIndex, onSelect, modifier, optionIcons, onControlClick = null, leadingIcons, containerColor,
-    activeColor, activeInk,
+    activeColor, activeInk, iconSize,
 )
 
 /**
@@ -221,6 +223,7 @@ private fun SegmentedControlImpl(
     containerColor: Color = MaterialTheme.grove.surface2,
     activeColor: Color = MaterialTheme.grove.accent,
     activeInk: Color = MaterialTheme.grove.accentInk,
+    iconSize: Dp = 15.dp,
 ) {
     val c = MaterialTheme.grove
     Row(
@@ -249,7 +252,7 @@ private fun SegmentedControlImpl(
                         icon,
                         contentDescription = label,
                         tint = tint,
-                        modifier = Modifier.size(15.dp),
+                        modifier = Modifier.size(iconSize),
                     )
                 } else {
                     Row(

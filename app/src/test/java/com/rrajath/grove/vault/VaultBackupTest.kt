@@ -1,6 +1,8 @@
 package com.rrajath.grove.vault
 
 import com.flareins.engine.Engine
+import com.rrajath.grove.account.AccountOrg
+import com.rrajath.grove.account.AccountRecord
 import com.rrajath.grove.checkin.CheckinOrg
 import com.rrajath.grove.checkin.CheckinProject
 import com.rrajath.grove.testing.TestGroveApplication
@@ -48,6 +50,21 @@ class VaultBackupTest {
                     ),
                 ),
             )
+            val accountRoot = File(root, "account").apply { mkdirs() }
+            val account = JvmFileStore(accountRoot)
+            account.write(
+                "account.org",
+                AccountOrg.render(
+                    listOf(
+                        AccountRecord(
+                            id = "a1b2c3d4",
+                            date = LocalDate.of(2026, 12, 8),
+                            amountCents = 1250,
+                            purpose = "早餐",
+                        ),
+                    ),
+                ),
+            )
             val output = ByteArrayOutputStream()
 
             val result = VaultBackup.writeZip(
@@ -55,10 +72,12 @@ class VaultBackupTest {
                 JvmFileStore(tasksRoot),
                 engine,
                 checkins,
+                account,
             )
 
             assertEquals(1, result.tasks)
             assertEquals(1, result.checkins)
+            assertEquals(1, result.account)
             assertEquals(1, result.notes)
             val entries = mutableMapOf<String, String>()
             ZipInputStream(ByteArrayInputStream(output.toByteArray())).use { zip ->
@@ -69,6 +88,7 @@ class VaultBackupTest {
             }
             assertEquals("* TODO buy milk\n", entries["tasks/inbox.org"])
             assertTrue(entries.containsKey("checkins/reading.org"))
+            assertTrue(entries.containsKey("account/account.org"))
             assertEquals("# Hello\nbody", entries["notes/hello.md"])
             assertTrue(entries.containsKey("backup-manifest.json"))
 
@@ -158,6 +178,57 @@ class VaultBackupTest {
             assertEquals(3, merged.countsByDay()[day])
             assertEquals(1, merged.countsByDay()[older])
             assertEquals("Reading", merged.title)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `account restore keeps current versions and adds backup-only records`() = runBlocking {
+        val root = File(System.getProperty("java.io.tmpdir"), "flareins-account-backup-${System.nanoTime()}")
+            .apply { mkdirs() }
+        try {
+            val day = LocalDate.of(2026, 12, 8)
+            val tasksRoot = File(root, "tasks").apply { mkdirs() }
+            val accountRoot = File(root, "account").apply { mkdirs() }
+            val account = JvmFileStore(accountRoot)
+            account.write(
+                "account.org",
+                AccountOrg.render(
+                    listOf(
+                        AccountRecord("a1b2c3d4", day, 1250, "早餐"),
+                    ),
+                ),
+            )
+            val backupAccountRoot = File(root, "backup-account").apply { mkdirs() }
+            val backupAccount = JvmFileStore(backupAccountRoot)
+            backupAccount.write(
+                "account.org",
+                AccountOrg.render(
+                    listOf(
+                        AccountRecord("a1b2c3d4", day, 1000, "早餐"),
+                        AccountRecord("e5f6g7h8", day.plusDays(1), 800, "交通"),
+                    ),
+                ),
+            )
+            val output = ByteArrayOutputStream()
+            VaultBackup.writeTasksZip(
+                output,
+                JvmFileStore(tasksRoot),
+                checkins = null,
+                account = backupAccount,
+            )
+
+            val restored = VaultBackup.restoreTasksZip(
+                ByteArrayInputStream(output.toByteArray()),
+                JvmFileStore(tasksRoot),
+                account = account,
+            )
+
+            assertEquals(2, restored.account)
+            val merged = AccountOrg.parse(account.read("account.org"))
+            assertEquals(1250L, merged.first { it.id == "a1b2c3d4" }.amountCents)
+            assertEquals(800L, merged.first { it.id == "e5f6g7h8" }.amountCents)
         } finally {
             root.deleteRecursively()
         }

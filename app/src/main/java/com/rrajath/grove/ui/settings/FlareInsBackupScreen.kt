@@ -76,6 +76,8 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
 
     suspend fun currentCheckins() = withTimeoutOrNull(5_000) { app.checkinsStore.filterNotNull().first() }
 
+    suspend fun currentAccount() = withTimeoutOrNull(5_000) { app.accountStore.filterNotNull().first() }
+
     val createTasksBackup = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
@@ -84,7 +86,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             working = true
             val result = runCatching {
                 val tasks = currentTasks() ?: error("Tasks are not ready")
-                VaultBackup.exportTasks(context, uri, tasks, currentCheckins())
+                VaultBackup.exportTasks(context, uri, tasks, currentCheckins(), currentAccount())
             }
             working = false
             result.onSuccess { count ->
@@ -108,7 +110,14 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             working = true
             val result = runCatching {
                 val tasks = currentTasks()
-                VaultBackup.export(context, uri, tasks, app.notesEngine, currentCheckins())
+                VaultBackup.export(
+                    context,
+                    uri,
+                    tasks,
+                    app.notesEngine,
+                    currentCheckins(),
+                    currentAccount(),
+                )
             }
             working = false
             result.onSuccess {
@@ -174,7 +183,13 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
             working = true
             val result = runCatching {
                 val tasks = currentTasks() ?: error("Tasks are not ready")
-                VaultBackup.restoreTasks(context, uri, tasks, currentCheckins())
+                VaultBackup.restoreTasks(
+                    context,
+                    uri,
+                    tasks,
+                    currentCheckins(),
+                    currentAccount(),
+                )
             }
             working = false
             result.onSuccess {
@@ -187,6 +202,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                             R.string.settings_backup_merged_conflicts,
                             it.tasks,
                             it.checkins,
+                            it.account,
                             it.conflicts,
                         )
                     } else {
@@ -194,6 +210,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                             R.string.settings_backup_restored,
                             it.tasks,
                             it.checkins,
+                            it.account,
                         )
                     },
                     Toast.LENGTH_LONG,

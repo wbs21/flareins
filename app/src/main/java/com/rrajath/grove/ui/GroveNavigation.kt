@@ -302,7 +302,7 @@ internal fun GroveNavigation(
         when (tab) {
             0 -> navController.navigate(Routes.search())
             1 -> navController.navigate(Routes.notesSearch())
-            // Check-ins have no search surface.
+            // Check-ins and accounting have no search surface.
         }
     }
 
