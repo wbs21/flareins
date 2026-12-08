@@ -193,6 +193,7 @@ fun NoteEditorScreen(
     var attachmentCount by remember(path) { mutableStateOf(0) }
     var backlinkCount by remember(path) { mutableStateOf(0) }
     var menuOpen by remember(path) { mutableStateOf(false) }
+    var saveFailed by remember(path) { mutableStateOf(false) }
     val currentTitle = if (loaded) {
         remember(path, textState.text) { noteTitleFromText(textState.text.toString(), path) }
     } else {
@@ -201,9 +202,11 @@ fun NoteEditorScreen(
 
     suspend fun saveNow(): Boolean {
         val value = textState.text.toString()
-        return withContext(Dispatchers.IO) {
+        val saved = withContext(Dispatchers.IO) {
             runCatching { engine.updateNote(path, value) }.isSuccess
         }
+        saveFailed = !saved
+        return saved
     }
 
     /** Returns false when leaving would discard unsaved edits. */
@@ -280,6 +283,18 @@ fun NoteEditorScreen(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (saveFailed) {
+                Text(
+                    stringResource(R.string.note_save_failed),
+                    fontFamily = PlexSans,
+                    fontSize = 12.sp,
+                    color = c.red,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { scope.launch { saveNow() } }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                )
+            }
             ReadEditToggle(
                 isEditing = true,
                 onToggle = {
