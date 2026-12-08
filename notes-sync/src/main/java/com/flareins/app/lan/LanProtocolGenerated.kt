@@ -13,6 +13,8 @@ internal object LanProtocolGenerated {
     const val CAPABILITY_CHUNKS = "chunks-v1"
     const val CAPABILITY_PAIR_KEY = "pair-key-v1"
     const val CAPABILITY_KEY_ID = "key-id-v1"
+    const val CAPABILITY_REPLAY = "replay-v1"
+    const val CAPABILITY_PAGED_LIST = "paged-list-v1"
     val CAPABILITIES = listOf(
         CAPABILITY_ATTACHMENTS,
         CAPABILITY_BIDIRECTIONAL,
@@ -24,5 +26,7 @@ internal object LanProtocolGenerated {
         CAPABILITY_CHUNKS,
         CAPABILITY_PAIR_KEY,
         CAPABILITY_KEY_ID,
+        CAPABILITY_REPLAY,
+        CAPABILITY_PAGED_LIST,
     )
 }

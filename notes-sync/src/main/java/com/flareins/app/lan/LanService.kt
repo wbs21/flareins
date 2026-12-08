@@ -69,12 +69,17 @@ class LanService(
         context,
         { settings.blockedDevices },
         {
-            buildSet {
-                settings.lanPermanentKeys.values.forEach { key ->
-                    key.takeIf { it.isNotBlank() }?.let(LanProtocol::codeTag)?.let { add(it) }
+            // Permanent keys authenticate the connection, not discovery. Do not
+            // use their tags to filter peers; that would broadcast a stable
+            // device fingerprint. Paired phones accept every FlareIns desktop
+            // and prove the key during the encrypted handshake.
+            if (settings.hasPairedKey) {
+                emptySet()
+            } else {
+                buildSet {
+                    settings.syncCode.takeIf { it.isNotBlank() }?.let(LanProtocol::codeTag)
+                        ?.let { add(it) }
                 }
-                settings.syncCode.takeIf { it.isNotBlank() }?.let(LanProtocol::codeTag)
-                    ?.let { add(it) }
             }
         },
     )
@@ -453,8 +458,7 @@ class LanService(
     private suspend fun syncUnlocked(): SyncSummary = vaultGate.withLock {
         withContext(Dispatchers.IO) {
         val conn = connection ?: throw LanError.NotConnected
-        val response = conn.request(Message.RequestFileList)
-        if (response !is Message.FileList) throw LanError.HandshakeFailed
+        val response = fetchFileList(conn)
         val clockAware = conn.serverCapabilities.contains(LanProtocol.CAPABILITY_CLOCKS) &&
             response.entries.all { it.vc != null } &&
             response.tombstones.all { it.vc != null }
@@ -502,6 +506,41 @@ class LanService(
         }
         summary
         }
+    }
+
+    /**
+     * Fetches the desktop manifest in bounded pages when the peer supports it,
+     * falling back to the legacy single response otherwise.
+     */
+    private suspend fun fetchFileList(conn: LanConnection): Message.FileList {
+        if (!conn.serverCapabilities.contains(LanProtocol.CAPABILITY_PAGED_LIST)) {
+            val response = conn.request(Message.RequestFileList)
+            return response as? Message.FileList ?: throw LanError.HandshakeFailed
+        }
+        val entries = mutableListOf<FileEntry>()
+        val tombstones = mutableListOf<FileEntry>()
+        var snapshotId: String? = null
+        var cursor: String? = null
+        var knowledge: VectorClock? = null
+        var pages = 0
+        do {
+            val page = conn.request(
+                Message.RequestFileListPaged(
+                    snapshotId = snapshotId,
+                    cursor = cursor,
+                    limit = LIST_PAGE_SIZE,
+                )
+            )
+            if (page !is Message.FileList) throw LanError.SyncFailed
+            if (pages == 0) knowledge = page.knowledge
+            entries += page.entries
+            tombstones += page.tombstones
+            snapshotId = page.snapshotId ?: snapshotId
+            cursor = page.nextCursor
+            pages++
+            if (pages > MAX_LIST_PAGES) throw LanError.SyncFailed
+        } while (cursor != null)
+        return Message.FileList(entries, knowledge, tombstones, done = true)
     }
 
     /**
@@ -1359,6 +1398,8 @@ class LanService(
         const val CHUNK_SIZE = 256 * 1024
         const val BULK_DELETE_MIN_FILES = 3
         const val BULK_DELETE_PERCENT = 25
+        const val LIST_PAGE_SIZE = 500
+        const val MAX_LIST_PAGES = 10_000
     }
 
     private fun friendlyError(error: Throwable): String = when (error) {

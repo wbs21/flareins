@@ -46,6 +46,8 @@ class LanProtocolTest {
                 LanProtocol.CAPABILITY_CHUNKS,
                 LanProtocol.CAPABILITY_PAIR_KEY,
                 LanProtocol.CAPABILITY_KEY_ID,
+                LanProtocol.CAPABILITY_REPLAY,
+                LanProtocol.CAPABILITY_PAGED_LIST,
             ),
             fixture.getJSONArray("capabilities").let { array ->
                 (0 until array.length()).map(array::getString)
@@ -280,6 +282,45 @@ class LanProtocolTest {
         assertEquals(
             Message.RequestHistoryPaths,
             LanProtocol.decode(LanProtocol.frame(Message.RequestHistoryPaths, key), key).first,
+        )
+    }
+
+    @Test
+    fun pagedListAndReplayMessagesRoundTrip() {
+        val key = LanProtocol.sessionKey("test-sync-code")
+        val hello = Message.Hello(
+            version = LanProtocol.VERSION,
+            challenge = "challenge",
+            capabilities = listOf(LanProtocol.CAPABILITY_REPLAY),
+            nonce = "client-nonce-1234",
+        )
+        assertEquals(hello, LanProtocol.decode(LanProtocol.frame(hello, key), key).first)
+
+        val response = Message.HelloResponse(
+            version = LanProtocol.VERSION,
+            challengeResponse = "response",
+            capabilities = listOf(LanProtocol.CAPABILITY_REPLAY),
+            nonce = "server-nonce-1234",
+        )
+        assertEquals(response, LanProtocol.decode(LanProtocol.frame(response, key), key).first)
+
+        val request = Message.RequestFileListPaged(
+            snapshotId = "snapshot",
+            cursor = "250",
+            limit = 50,
+        )
+        assertEquals(request, LanProtocol.decode(LanProtocol.frame(request, key), key).first)
+
+        val list = Message.FileList(
+            entries = listOf(FileEntry("pages/a.md", "hash", 1L)),
+            snapshotId = "snapshot",
+            nextCursor = "1",
+            done = false,
+        )
+        assertEquals(list, LanProtocol.decode(LanProtocol.frame(list, key), key).first)
+        assertEquals(
+            "${LanProtocol.frameContext()}\u001fc2s\u001f7",
+            LanProtocol.replayAad(LanProtocol.frameContext(), "c2s", 7),
         )
     }
 }

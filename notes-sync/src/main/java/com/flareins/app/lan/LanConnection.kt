@@ -45,6 +45,9 @@ class LanConnection(
     private val requestMutex = Mutex()
     @Volatile private var failure: Throwable? = null
     @Volatile private var aadEnabled = false
+    @Volatile private var replayBaseAad: String? = null
+    private var sendSequence = 0L
+    private var receiveSequence = 0L
     /** Server-initiated messages (e.g. rename pushes) are delivered here. */
     var onPush: ((Message) -> Unit)? = null
     @Volatile var serverCapabilities: Set<String> = emptySet()
@@ -117,7 +120,8 @@ class LanConnection(
                 val frame = LanProtocol.frame(
                     message,
                     if (useKeyId && permanentKeyBytes != null) permanentKeyBytes else key,
-                    if (aadEnabled) LanProtocol.frameContext() else null,
+                    replayBaseAad?.let { LanProtocol.replayAad(it, "c2s", sendSequence++) }
+                        ?: if (aadEnabled) LanProtocol.frameContext() else null,
                     if (useKeyId) permanentKid else null,
                 )
                 val deferred = kotlinx.coroutines.CompletableDeferred<Message>()
@@ -147,6 +151,7 @@ class LanConnection(
 
     private suspend fun handshake() {
         val challenge = UUID.randomUUID().toString()
+        val clientNonce = LanProtocol.newNonce()
         val reply = request(
             Message.Hello(
                 LanProtocol.VERSION,
@@ -161,8 +166,11 @@ class LanConnection(
                     add(LanProtocol.CAPABILITY_RENAME)
                     add(LanProtocol.CAPABILITY_CHUNKS)
                     add(LanProtocol.CAPABILITY_PAIR_KEY)
+                    add(LanProtocol.CAPABILITY_PAGED_LIST)
+                    add(LanProtocol.CAPABILITY_REPLAY)
                     if (permanentKey != null) add(LanProtocol.CAPABILITY_KEY_ID)
                 },
+                clientNonce,
             )
         )
         if (reply !is Message.HelloResponse) throw LanError.HandshakeFailed
@@ -175,6 +183,10 @@ class LanConnection(
         serverCapabilities = reply.capabilities.toSet()
         LanLog.i("LanConnection", "hello ok $host:$port caps=${reply.capabilities}")
         aadEnabled = serverCapabilities.contains(LanProtocol.CAPABILITY_AAD)
+        if (serverCapabilities.contains(LanProtocol.CAPABILITY_REPLAY) && reply.nonce != null) {
+            replayBaseAad = "${LanProtocol.frameContext()}\u001f$clientNonce\u001f${reply.nonce}"
+            aadEnabled = true
+        }
     }
 
     private fun startHeartbeat() {
@@ -211,11 +223,20 @@ class LanConnection(
                     )
                     val box = ByteArray(length)
                     input.readFully(box)
+                    val replayAad = replayBaseAad
+                    val aad = if (replayAad != null) {
+                        LanProtocol.replayAad(replayAad, "s2c", receiveSequence)
+                    } else if (aadEnabled) {
+                        LanProtocol.frameContext()
+                    } else {
+                        null
+                    }
                     val parsed = LanProtocol.decode(
                         header + box,
                         key,
-                        if (aadEnabled) LanProtocol.frameContext() else null,
+                        aad,
                     ) { kid -> if (kid == permanentKid) permanentKeyBytes else null }
+                    if (replayAad != null) receiveSequence++
                     val waiter = pending.poll()
                     if (waiter != null) waiter.completeWith(Result.success(parsed.first))
                     else onPush?.invoke(parsed.first)

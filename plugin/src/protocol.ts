@@ -16,7 +16,9 @@ import {
   GENERATED_CAPABILITY_DEVICE_CONFIRMATION,
   GENERATED_CAPABILITY_HISTORY,
   GENERATED_CAPABILITY_KEY_ID,
+  GENERATED_CAPABILITY_PAGED_LIST,
   GENERATED_CAPABILITY_PAIR_KEY,
+  GENERATED_CAPABILITY_REPLAY,
   GENERATED_CAPABILITY_RENAME,
   GENERATED_PROTOCOL_VERSION,
 } from "./lanProtocolGenerated.js";
@@ -39,6 +41,8 @@ export const CAPABILITY_RENAME = GENERATED_CAPABILITY_RENAME;
 export const CAPABILITY_CHUNKS = GENERATED_CAPABILITY_CHUNKS;
 export const CAPABILITY_PAIR_KEY = GENERATED_CAPABILITY_PAIR_KEY;
 export const CAPABILITY_KEY_ID = GENERATED_CAPABILITY_KEY_ID;
+export const CAPABILITY_REPLAY = GENERATED_CAPABILITY_REPLAY;
+export const CAPABILITY_PAGED_LIST = GENERATED_CAPABILITY_PAGED_LIST;
 
 /** Causal version for one device; missing components are zero. */
 export type VectorClock = Record<string, number>;
@@ -146,6 +150,9 @@ export class FrameDecoder {
   private maxFrameBytes: number;
   private activeKid: string | undefined;
   private keyResolver: (kid?: string) => KeyEntry | undefined;
+  private sequenced = false;
+  private sequenceDirection = "";
+  private receiveSequence = 0;
 
   constructor(
     key: Buffer,
@@ -216,7 +223,12 @@ export class FrameDecoder {
       const entry = this.keyResolver(kid);
       if (!entry) throw new Error(kid === undefined ? "no usable session key" : "unknown key id");
       this.activeKid = kid;
-      out.push(openFrame(combined, entry.key, this.aad));
+      const frameAad = this.sequenced && this.aad !== undefined
+        ? `${this.aad}\u001f${this.sequenceDirection}\u001f${this.receiveSequence}`
+        : this.aad;
+      const message = openFrame(combined, entry.key, frameAad);
+      if (this.sequenced) this.receiveSequence++;
+      out.push(message);
       this.header = Buffer.alloc(0);
       this.chunks = [];
       this.frameBytes = 0;
@@ -238,6 +250,15 @@ export class FrameDecoder {
 
   setAad(aad?: string): void {
     this.aad = aad;
+    this.sequenced = false;
+  }
+
+  /** Enables replay protection: each frame is bound to a direction and counter. */
+  setSequencedAad(aad: string, direction: string): void {
+    this.aad = aad;
+    this.sequenceDirection = direction;
+    this.receiveSequence = 0;
+    this.sequenced = true;
   }
 }
 
@@ -281,12 +302,19 @@ export interface HistorySnapshot {
 }
 
 export type Message =
-  | { type: "hello"; version: number; challenge: string; capabilities?: string[] }
+  | {
+      type: "hello";
+      version: number;
+      challenge: string;
+      capabilities?: string[];
+      nonce?: string;
+    }
   | {
       type: "helloResponse";
       version: number;
       challengeResponse: string;
       capabilities?: string[];
+      nonce?: string;
     }
   | { type: "ping" }
   | { type: "pong" }
@@ -296,10 +324,19 @@ export type Message =
   | { type: "pairKeyAck"; ok: boolean }
   | { type: "requestFileList" }
   | {
+      type: "requestFileListPaged";
+      snapshotId?: string;
+      cursor?: string;
+      limit?: number;
+    }
+  | {
       type: "fileList";
       entries: FileEntry[];
       knowledge?: VectorClock;
       tombstones?: FileEntry[];
+      snapshotId?: string;
+      nextCursor?: string;
+      done?: boolean;
     }
   | { type: "fileRequest"; path: string }
   | {

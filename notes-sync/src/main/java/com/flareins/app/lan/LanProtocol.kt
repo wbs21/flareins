@@ -32,6 +32,10 @@ object LanProtocol {
     const val CAPABILITY_PAIR_KEY = LanProtocolGenerated.CAPABILITY_PAIR_KEY
     /** Frames may carry a key id so a peer can select the right permanent key. */
     const val CAPABILITY_KEY_ID = LanProtocolGenerated.CAPABILITY_KEY_ID
+    /** Per-connection nonces and frame counters make captured frames non-replayable. */
+    const val CAPABILITY_REPLAY = LanProtocolGenerated.CAPABILITY_REPLAY
+    /** Large vault listings can be fetched in bounded pages. */
+    const val CAPABILITY_PAGED_LIST = LanProtocolGenerated.CAPABILITY_PAGED_LIST
     /** High bit of the length prefix marks a frame that carries a key id. */
     private const val KID_FLAG = 0x80000000.toInt()
     const val DISCOVERY_PORT = 53319
@@ -47,6 +51,17 @@ object LanProtocol {
 
     /** Binds ciphertext to the protocol; used when aad-v1 is negotiated. */
     fun frameContext(): String = listOf("flareins", "frame", VERSION.toString(), "v1").joinToString("\u001f")
+
+    /** Fresh per-connection nonce; sent in hello/helloResponse for replay-v1. */
+    fun newNonce(): String {
+        val bytes = ByteArray(18)
+        java.security.SecureRandom().nextBytes(bytes)
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    }
+
+    /** Per-frame AAD for replay-v1: base context + direction + frame counter. */
+    fun replayAad(base: String, direction: String, sequence: Long): String =
+        "$base\u001f$direction\u001f$sequence"
 
     /** Stable, short id for a permanent key; lets the peer pick the right key. */
     fun keyId(secret: String): String =
@@ -242,11 +257,13 @@ sealed class Message {
         val version: Int,
         val challenge: String,
         val capabilities: List<String> = emptyList(),
+        val nonce: String? = null,
     ) : Message()
     data class HelloResponse(
         val version: Int,
         val challengeResponse: String,
         val capabilities: List<String> = emptyList(),
+        val nonce: String? = null,
     ) : Message()
     data object Ping : Message()
     data object Pong : Message()
@@ -262,12 +279,20 @@ sealed class Message {
     data class PairKeyOffer(val secret: String) : Message()
     data class PairKeyAck(val ok: Boolean) : Message()
     data object RequestFileList : Message()
+    data class RequestFileListPaged(
+        val snapshotId: String? = null,
+        val cursor: String? = null,
+        val limit: Int? = null,
+    ) : Message()
     data object RequestHistoryPaths : Message()
     data class HistoryPaths(val paths: List<String>) : Message()
     data class FileList(
         val entries: List<FileEntry>,
         val knowledge: VectorClock? = null,
         val tombstones: List<FileEntry> = emptyList(),
+        val snapshotId: String? = null,
+        val nextCursor: String? = null,
+        val done: Boolean = true,
     ) : Message()
     data class FileRequest(val path: String) : Message()
     data class FileContent(
@@ -364,11 +389,13 @@ sealed class Message {
             is Hello -> {
                 put("type", "hello"); put("version", version); put("challenge", challenge)
                 if (capabilities.isNotEmpty()) put("capabilities", JSONArray(capabilities))
+                nonce?.let { put("nonce", it) }
             }
             is HelloResponse -> {
                 put("type", "helloResponse"); put("version", version)
                 put("challengeResponse", challengeResponse)
                 if (capabilities.isNotEmpty()) put("capabilities", JSONArray(capabilities))
+                nonce?.let { put("nonce", it) }
             }
             Ping -> put("type", "ping")
             Pong -> put("type", "pong")
@@ -382,6 +409,12 @@ sealed class Message {
             is PairKeyOffer -> { put("type", "pairKeyOffer"); put("secret", secret) }
             is PairKeyAck -> { put("type", "pairKeyAck"); put("ok", ok) }
             RequestFileList -> put("type", "requestFileList")
+            is RequestFileListPaged -> {
+                put("type", "requestFileListPaged")
+                snapshotId?.let { put("snapshotId", it) }
+                cursor?.let { put("cursor", it) }
+                limit?.let { put("limit", it) }
+            }
             RequestHistoryPaths -> put("type", "requestHistoryPaths")
             is HistoryPaths -> {
                 put("type", "historyPaths")
@@ -392,6 +425,9 @@ sealed class Message {
                 put("entries", JSONArray(entries.map { it.toJson() }))
                 if (tombstones.isNotEmpty()) put("tombstones", JSONArray(tombstones.map { it.toJson() }))
                 knowledge?.let { put("knowledge", it.toJson()) }
+                snapshotId?.let { put("snapshotId", it) }
+                nextCursor?.let { put("nextCursor", it) }
+                if (!done) put("done", false)
             }
             is FileRequest -> { put("type", "fileRequest"); put("path", path) }
             is FileContent -> {
@@ -494,6 +530,7 @@ sealed class Message {
                 (json.optJSONArray("capabilities") ?: JSONArray()).let { array ->
                     (0 until array.length()).map { array.optString(it) }.filter { it.isNotEmpty() }
                 },
+                json.optString("nonce").takeIf { it.isNotEmpty() },
             )
             "helloResponse" -> HelloResponse(
                 json.optInt("version"),
@@ -501,6 +538,7 @@ sealed class Message {
                 (json.optJSONArray("capabilities") ?: JSONArray()).let { array ->
                     (0 until array.length()).map { array.optString(it) }.filter { it.isNotEmpty() }
                 },
+                json.optString("nonce").takeIf { it.isNotEmpty() },
             )
             "ping" -> Ping
             "pong" -> Pong
@@ -515,6 +553,11 @@ sealed class Message {
             "pairKeyOffer" -> PairKeyOffer(json.optString("secret"))
             "pairKeyAck" -> PairKeyAck(json.optBoolean("ok"))
             "requestFileList" -> RequestFileList
+            "requestFileListPaged" -> RequestFileListPaged(
+                json.optString("snapshotId").takeIf { it.isNotEmpty() },
+                json.optString("cursor").takeIf { it.isNotEmpty() },
+                if (json.has("limit")) json.optInt("limit") else null,
+            )
             "requestHistoryPaths" -> RequestHistoryPaths
             "historyPaths" -> HistoryPaths(
                 (json.optJSONArray("paths") ?: JSONArray()).let { array ->
@@ -529,6 +572,9 @@ sealed class Message {
                 (json.optJSONArray("tombstones") ?: JSONArray()).let { array ->
                     (0 until array.length()).map { FileEntry.fromJson(array.getJSONObject(it)) }
                 },
+                json.optString("snapshotId").takeIf { it.isNotEmpty() },
+                json.optString("nextCursor").takeIf { it.isNotEmpty() },
+                if (json.has("done")) json.optBoolean("done") else true,
             )
             "fileRequest" -> FileRequest(json.optString("path"))
             "fileContent" -> FileContent(

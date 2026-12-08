@@ -11,6 +11,8 @@ import {
   CAPABILITY_KEY_ID,
   CAPABILITY_BIDIRECTIONAL,
   CAPABILITY_DEVICE_CONFIRMATION,
+  CAPABILITY_PAGED_LIST,
+  CAPABILITY_REPLAY,
   FrameDecoder,
   MAX_FRAME_BYTES,
   PROTOCOL_VERSION,
@@ -20,6 +22,7 @@ import {
   isValidPermanentKey,
   keyId,
   type KeyEntry,
+  type FileEntry,
   sessionKey,
   sealFrame,
   type Message,
@@ -29,7 +32,12 @@ import { MdnsAdvertiser } from "./mdnsAdvertiser.js";
 import { DiscoveryResponder } from "./discovery.js";
 import { MAX_TRANSFER_FILE_BYTES, VaultSync } from "./vaultSync.js";
 import { AuthRateLimiter } from "./rateLimiter.js";
-import { MAX_RECOVERY_SNAPSHOT_BYTES, RecoveryStore } from "./recoveryStore.js";
+import {
+  MAX_RECOVERY_PATHS,
+  MAX_RECOVERY_SNAPSHOT_BYTES,
+  MAX_RECOVERY_TOTAL_BYTES,
+  RecoveryStore,
+} from "./recoveryStore.js";
 import { compare, merge, sanitizeVectorClock, VcStore } from "./vcStore.js";
 import { join } from "node:path";
 
@@ -59,7 +67,7 @@ export interface LanServerOptions {
   /** Permanent keys assigned at first pairing, used after code expiry. */
   permanentSecrets?: () => Array<{ clientId: string; secret: string }>;
   onPermanentKey?: (clientId: string, secret: string) => void;
-  /** Additional discovery tags advertised for already-paired devices. */
+  /** Discovery tags; only the live short-lived code is advertised. */
   discoveryTags?: () => string[];
   /** Device ids explicitly removed by the user. */
   blockedDeviceIds?: Set<string>;
@@ -73,14 +81,25 @@ const MAX_CONNECTIONS = 16;
 const MAX_HANDSHAKE_FRAME_BYTES = 64 * 1024;
 const HANDSHAKE_TIMEOUT_MS = 15_000;
 const MAX_BUFFERED_TRANSFER_BYTES = 2 * MAX_TRANSFER_FILE_BYTES;
+const LIST_PAGE_DEFAULT = 500;
+const LIST_PAGE_MAX = 2000;
+const LIST_SNAPSHOT_TTL_MS = 60_000;
+const LIST_SNAPSHOT_MAX = 4;
 const MUTATING_MESSAGE_TYPES: ReadonlySet<Message["type"]> = new Set([
   "requestFileList",
+  "requestFileListPaged",
   "fileUpload",
   "fileDelete",
   "fileRename",
   "fileChunkEnd",
   "historyPush",
 ]);
+
+interface CachedFileList {
+  createdAt: number;
+  items: Array<{ kind: "entry" | "tombstone"; value: FileEntry }>;
+  knowledge?: VectorClock;
+}
 
 /** TCP server with AES-GCM framing; advertises over Bonjour (DNS-SD). */
 export class LanServer {
@@ -93,11 +112,8 @@ export class LanServer {
   private readonly rateLimiter = new AuthRateLimiter();
   private readonly sockets = new Set<net.Socket>();
   private mutationQueue: Promise<void> = Promise.resolve();
-  private readonly socketCrypto = new Map<net.Socket, {
-    key: Buffer;
-    kid?: string;
-    aad?: string;
-  }>();
+  private readonly socketSenders = new Map<net.Socket, (message: Message) => void>();
+  private readonly listSnapshots = new Map<string, CachedFileList>();
   private actualPort = 0;
 
   constructor(private readonly options: LanServerOptions) {
@@ -139,9 +155,13 @@ export class LanServer {
     };
     for (const socket of this.sockets) {
       if (socket.destroyed) continue;
-      const crypto = this.socketCrypto.get(socket);
-      if (!crypto) continue;
-      socket.write(sealFrame(message, crypto.key, crypto.aad, crypto.kid));
+      const send = this.socketSenders.get(socket);
+      if (!send) continue;
+      try {
+        send(message);
+      } catch {
+        // A stale connection will be removed by its close handler.
+      }
     }
   }
 
@@ -241,7 +261,7 @@ export class LanServer {
     this.sockets.add(socket);
     socket.once("close", () => {
       this.sockets.delete(socket);
-      this.socketCrypto.delete(socket);
+      this.socketSenders.delete(socket);
     });
     socket.on("error", () => socket.destroy());
     const remoteKey = (socket.remoteAddress ?? "unknown").replace(/^::ffff:/, "");
@@ -286,6 +306,10 @@ export class LanServer {
     let supportsHistory = false;
     let supportsRename = false;
     let supportsChunks = false;
+    let supportsPagedList = false;
+    let replayEnabled = false;
+    let replayBaseAad = "";
+    let replaySendSequence = 0;
     const transfers = new Map<string, {
       path: string; total: number; hash: string; size: number; mtime: number;
       encoding: string; baseHash?: string; vc?: VectorClock; parts: Map<number, Buffer>;
@@ -307,7 +331,10 @@ export class LanServer {
       if (socket.destroyed) return;
       const kid = decoder.kid;
       const key = kid ? keysByKid.get(kid)?.key ?? connectionKey : connectionKey;
-      socket.write(sealFrame(message, key, activeAad, kid));
+      const aad = replayEnabled
+        ? `${replayBaseAad}\u001fs2c\u001f${replaySendSequence++}`
+        : activeAad;
+      socket.write(sealFrame(message, key, aad, kid));
     };
 
     const processMessage = async (message: Message): Promise<void> => {
@@ -342,6 +369,7 @@ export class LanServer {
         clientDeviceName,
         supportsRename,
         supportsChunks,
+        supportsPagedList,
         transfers,
         transferStats,
         send
@@ -451,6 +479,24 @@ export class LanServer {
               socket.end();
               return;
             }
+            const wantsReplay =
+              (message.capabilities?.includes(CAPABILITY_REPLAY) ?? false) &&
+              (message.capabilities?.includes(CAPABILITY_AAD) ?? false);
+            let clientNonce: string | undefined;
+            let serverNonce: string | undefined;
+            if (wantsReplay) {
+              if (
+                typeof message.nonce !== "string" ||
+                message.nonce.length < 16 ||
+                message.nonce.length > 128
+              ) {
+                send({ type: "error", detail: "invalid replay nonce" });
+                socket.end();
+                return;
+              }
+              clientNonce = message.nonce;
+              serverNonce = randomBytes(18).toString("base64url");
+            }
             send({
               type: "helloResponse",
               version: PROTOCOL_VERSION,
@@ -467,7 +513,10 @@ export class LanServer {
                 ...(message.capabilities?.includes(CAPABILITY_PAIR_KEY) ? [CAPABILITY_PAIR_KEY] : []),
                 ...(message.capabilities?.includes(CAPABILITY_KEY_ID) &&
                   (this.options.permanentSecrets?.().length ?? 0) > 0 ? [CAPABILITY_KEY_ID] : []),
+                ...(message.capabilities?.includes(CAPABILITY_PAGED_LIST) ? [CAPABILITY_PAGED_LIST] : []),
+                ...(wantsReplay ? [CAPABILITY_REPLAY] : []),
               ],
+              ...(serverNonce ? { nonce: serverNonce } : {}),
             });
             authenticated = true;
             clearTimeout(handshakeDeadline);
@@ -480,21 +529,19 @@ export class LanServer {
             supportsHistory = message.capabilities?.includes(CAPABILITY_HISTORY) ?? false;
             supportsRename = message.capabilities?.includes(CAPABILITY_RENAME) ?? false;
             supportsChunks = message.capabilities?.includes(CAPABILITY_CHUNKS) ?? false;
+            supportsPagedList = message.capabilities?.includes(CAPABILITY_PAGED_LIST) ?? false;
             if (message.capabilities?.includes(CAPABILITY_AAD)) {
               activeAad = frameContext();
               decoder.setAad(activeAad);
             }
-            const activeKid = decoder.kid;
-            const activeKey = activeKid
-              ? keysByKid.get(activeKid)?.key
-              : connectionKey;
-            if (activeKey) {
-              this.socketCrypto.set(socket, {
-                key: activeKey,
-                kid: activeKid,
-                aad: activeAad,
-              });
+            if (wantsReplay && clientNonce && serverNonce) {
+              replayEnabled = true;
+              replayBaseAad = `${frameContext()}\u001f${clientNonce}\u001f${serverNonce}`;
+              replaySendSequence = 0;
+              activeAad = replayBaseAad;
+              decoder.setSequencedAad(replayBaseAad, "c2s");
             }
+            this.socketSenders.set(socket, send);
             if (!supportsDeviceConfirmation) {
               beginPairing({
                 clientId: `legacy:${remoteKey}`,
@@ -580,6 +627,72 @@ export class LanServer {
     }
   }
 
+  private async collectFileList(supportsAttachments: boolean): Promise<{
+    entries: FileEntry[];
+    tombstones: FileEntry[];
+    knowledge: VectorClock;
+  }> {
+    const allFiles = await this.sync.listAsync(true);
+    this.vc.reconcileLocal(new Map(allFiles.map((file) => [file.path, file.hash])));
+    const entries = allFiles
+      .filter((file) => supportsAttachments || !file.binary)
+      .map((file) => ({
+        path: file.path,
+        hash: file.hash,
+        mtime: file.mtime,
+        binary: file.binary,
+        size: file.size,
+        vc: this.vc.meta(file.path)?.vc,
+      }));
+    const tombstones = this.vc.list()
+      .filter((meta) => meta.state === "deleted")
+      .map((meta) => ({
+        path: meta.path,
+        hash: "",
+        mtime: 0,
+        binary: false,
+        vc: meta.vc,
+        state: "deleted" as const,
+      }));
+    return { entries, tombstones, knowledge: this.vc.knowledge() };
+  }
+
+  private pruneListSnapshots(now = Date.now()): void {
+    for (const [id, snapshot] of this.listSnapshots) {
+      if (now - snapshot.createdAt > LIST_SNAPSHOT_TTL_MS) this.listSnapshots.delete(id);
+    }
+    while (this.listSnapshots.size > LIST_SNAPSHOT_MAX) {
+      const oldest = [...this.listSnapshots.entries()]
+        .sort((left, right) => left[1].createdAt - right[1].createdAt)[0];
+      if (!oldest) break;
+      this.listSnapshots.delete(oldest[0]);
+    }
+  }
+
+  private listPage(
+    snapshotId: string,
+    snapshot: CachedFileList,
+    offset: number,
+    pageSize: number,
+  ): Message {
+    const page = snapshot.items.slice(offset, offset + pageSize);
+    const entries: FileEntry[] = [];
+    const tombstones: FileEntry[] = [];
+    for (const item of page) {
+      if (item.kind === "entry") entries.push(item.value);
+      else tombstones.push(item.value);
+    }
+    const nextOffset = offset + page.length;
+    const nextCursor = nextOffset < snapshot.items.length ? String(nextOffset) : undefined;
+    return {
+      type: "fileList",
+      entries,
+      tombstones,
+      ...(offset === 0 ? { knowledge: snapshot.knowledge } : {}),
+      ...(nextCursor ? { snapshotId, nextCursor, done: false } : { done: true }),
+    };
+  }
+
   private async route(
     message: Message,
     send: (m: Message) => void,
@@ -589,6 +702,7 @@ export class LanServer {
     clientDeviceName = "mobile",
     supportsRename = false,
     supportsChunks = false,
+    supportsPagedList = false,
     transfers: Map<string, {
       path: string; total: number; hash: string; size: number; mtime: number;
       encoding: string; baseHash?: string; vc?: VectorClock; parts: Map<number, Buffer>;
@@ -617,23 +731,58 @@ export class LanServer {
     }
     switch (message.type) {
       case "requestFileList": {
-        const allFiles = await this.sync.listAsync(true);
-        this.vc.reconcileLocal(new Map(allFiles.map((file) => [file.path, file.hash])));
-        const entries = allFiles.filter((file) => supportsAttachments || !file.binary).map((f) => ({
-          path: f.path,
-          hash: f.hash,
-          mtime: f.mtime,
-          binary: f.binary,
-          size: f.size,
-        }));
-        const withVc = entries.map((entry) => ({ ...entry, vc: this.vc.meta(entry.path)?.vc }));
-        const tombstones = this.vc.list()
-          .filter((meta) => meta.state === "deleted")
-          .map((meta) => ({
-            path: meta.path, hash: "", mtime: 0, binary: false,
-            vc: meta.vc, state: "deleted" as const,
-          }));
-        send({ type: "fileList", entries: withVc, tombstones, knowledge: this.vc.knowledge() });
+        const { entries, tombstones, knowledge } = await this.collectFileList(supportsAttachments);
+        send({ type: "fileList", entries, tombstones, knowledge, done: true });
+        break;
+      }
+      case "requestFileListPaged": {
+        if (!supportsPagedList) {
+          send({ type: "error", detail: "paged file list not supported by client" });
+          break;
+        }
+        this.pruneListSnapshots();
+        const requestedLimit = Number.isSafeInteger(message.limit)
+          ? message.limit!
+          : LIST_PAGE_DEFAULT;
+        const pageSize = Math.max(1, Math.min(LIST_PAGE_MAX, requestedLimit));
+        if (message.snapshotId) {
+          const snapshot = this.listSnapshots.get(message.snapshotId);
+          if (!snapshot) {
+            send({ type: "error", detail: "file list snapshot expired" });
+            break;
+          }
+          const offset = message.cursor === undefined ? 0 : Number(message.cursor);
+          if (!Number.isSafeInteger(offset) || offset < 0 || offset > snapshot.items.length) {
+            send({ type: "error", detail: "invalid file list cursor" });
+            break;
+          }
+          send(this.listPage(message.snapshotId, snapshot, offset, pageSize));
+          break;
+        }
+        const collected = await this.collectFileList(supportsAttachments);
+        const items: CachedFileList["items"] = [
+          ...collected.entries.map((value) => ({ kind: "entry" as const, value })),
+          ...collected.tombstones.map((value) => ({ kind: "tombstone" as const, value })),
+        ];
+        if (items.length <= pageSize) {
+          send({
+            type: "fileList",
+            entries: collected.entries,
+            tombstones: collected.tombstones,
+            knowledge: collected.knowledge,
+            done: true,
+          });
+          break;
+        }
+        const snapshotId = randomBytes(12).toString("base64url");
+        const snapshot: CachedFileList = {
+          createdAt: Date.now(),
+          items,
+          knowledge: collected.knowledge,
+        };
+        this.listSnapshots.set(snapshotId, snapshot);
+        this.pruneListSnapshots();
+        send(this.listPage(snapshotId, snapshot, 0, pageSize));
         break;
       }
       case "fileRequest": {
@@ -1005,8 +1154,23 @@ export class LanServer {
         requireHistory();
         let accepted = 0;
         await this.recovery.purgeExpiredAsync();
+        const usage = await this.recovery.usageAsync();
+        let pathCount = usage.pathCount;
+        let totalBytes = usage.bytes;
         for (const snapshot of message.snapshots.slice(0, 20)) {
-          if (Buffer.byteLength(snapshot.content, "utf8") > MAX_RECOVERY_SNAPSHOT_BYTES) {
+          const contentBytes = Buffer.byteLength(snapshot.content, "utf8");
+          if (contentBytes > MAX_RECOVERY_SNAPSHOT_BYTES) {
+            continue;
+          }
+          let normalized: string;
+          try {
+            normalized = this.recovery.normalizePath(snapshot.path);
+          } catch {
+            continue;
+          }
+          const knownPath = usage.paths.has(normalized);
+          if ((!knownPath && pathCount >= MAX_RECOVERY_PATHS) ||
+              totalBytes + contentBytes > MAX_RECOVERY_TOTAL_BYTES) {
             continue;
           }
           const hash = createHash("sha256").update(Buffer.from(snapshot.content, "utf8")).digest("hex");
@@ -1021,6 +1185,11 @@ export class LanServer {
               false
             );
             accepted++;
+            totalBytes += contentBytes;
+            if (!knownPath) {
+              pathCount++;
+              usage.paths.add(normalized);
+            }
           } catch {
             // Invalid snapshots are skipped without aborting the valid batch.
           }

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import LZString from "lz-string";
+import { decompressFromBase64Bounded } from "./boundedLz.js";
 import {
   assertNoSymbolicLinks,
   ensureSafeDirectory,
@@ -65,7 +65,9 @@ export class ExcalidrawPreviewGenerator {
     if (Buffer.byteLength(raw, "utf8") > MAX_COMPRESSED_BYTES) {
       throw new Error("Excalidraw compressed scene exceeds size limit");
     }
-    const json = encoding === "json" ? match[2].trim() : LZString.decompressFromBase64(raw);
+    const json = encoding === "json"
+      ? match[2].trim()
+      : decompressFromBase64Bounded(raw, MAX_SOURCE_BYTES);
     if (!json) throw new Error("cannot decompress Excalidraw drawing");
     if (Buffer.byteLength(json, "utf8") > MAX_SOURCE_BYTES) {
       throw new Error("Excalidraw scene exceeds preview size limit");

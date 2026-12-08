@@ -1,6 +1,6 @@
 {
   "name": "flareins-obsidian-plugin",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "description": "FlareIns companion: encrypted LAN sync for Obsidian",
   "main": "main.js",
   "scripts": {

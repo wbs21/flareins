@@ -418,9 +418,6 @@ export default class FlareInsPlugin extends Plugin {
             ...(this.settings.syncCode && !isSyncCodeExpired(this.settings)
               ? [codeTag(this.settings.syncCode)]
               : []),
-            ...this.settings.pairedDevices
-              .filter((device) => !!device.permanentKey && !this.settings.blockedDevices.includes(device.clientId))
-              .map((device) => codeTag(device.permanentKey as string)),
           ],
           blockedDeviceIds: new Set(this.settings.blockedDevices),
           deviceName: this.settings.deviceName,

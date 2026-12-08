@@ -18,6 +18,8 @@
     "rename-v1",
     "chunks-v1",
     "pair-key-v1",
-    "key-id-v1"
+    "key-id-v1",
+    "replay-v1",
+    "paged-list-v1"
   ]
 }

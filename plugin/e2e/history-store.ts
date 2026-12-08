@@ -36,6 +36,11 @@ const orderingPage = "pages/timestamp-ordering.md";
 store.import(orderingPage, "numeric timestamp ordering", 999);
 const newest = store.import(orderingPage, "newest snapshot", Date.now());
 assert.equal(store.list(orderingPage)[0]?.id, newest.id);
+const usage = await store.usageAsync();
+assert.equal(usage.pathCount, 2);
+assert.ok(usage.bytes > 0);
+assert.ok(usage.paths.has(page));
+assert.ok(usage.paths.has(orderingPage));
 
 const server = new LanServer({
   port: 0,

@@ -15,6 +15,14 @@ const PATH_FILE = "path.txt";
 const MAX_PATH_BYTES = 4 * 1024;
 const MAX_METADATA_BYTES = 64 * 1024;
 export const MAX_RECOVERY_SNAPSHOT_BYTES = 2 * 1024 * 1024;
+export const MAX_RECOVERY_PATHS = 256;
+export const MAX_RECOVERY_TOTAL_BYTES = 256 * 1024 * 1024;
+
+export interface RecoveryUsage {
+  pathCount: number;
+  bytes: number;
+  paths: Set<string>;
+}
 
 export interface HistoryEntry {
   path: string;
@@ -84,6 +92,48 @@ export class RecoveryStore {
       }
     }
     return [...result].sort();
+  }
+
+  /** Reports total recovery storage and known paths for quota enforcement. */
+  async usageAsync(): Promise<RecoveryUsage> {
+    const usage: RecoveryUsage = { pathCount: 0, bytes: 0, paths: new Set<string>() };
+    if (!safeExistingDirectory(this.vaultRoot, this.root, "recovery")) return usage;
+    for (const entry of await fs.promises.readdir(this.root, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const directory = path.join(this.root, entry.name);
+      let files: fs.Dirent[];
+      try {
+        files = await fs.promises.readdir(directory, { withFileTypes: true });
+      } catch {
+        continue;
+      }
+      let hasSnapshot = false;
+      for (const file of files) {
+        if (!file.isFile()) continue;
+        try {
+          const stat = await fs.promises.stat(path.join(directory, file.name));
+          usage.bytes += stat.size;
+          if (file.name.endsWith(".md") && ID_PATTERN.test(file.name.slice(0, -".md".length))) {
+            hasSnapshot = true;
+          }
+        } catch {
+          // A concurrent purge may remove a file between readdir and stat.
+        }
+      }
+      if (!hasSnapshot) continue;
+      usage.pathCount++;
+      try {
+        const value = (await fs.promises.readFile(path.join(directory, PATH_FILE), "utf8")).trim();
+        if (value) usage.paths.add(this.normalize(value));
+      } catch {
+        // Older snapshots may predate path metadata.
+      }
+    }
+    return usage;
+  }
+
+  normalizePath(relative: string): string {
+    return this.normalize(relative);
   }
 
   list(relative: string, limit = MAX_PER_PAGE): HistoryEntry[] {

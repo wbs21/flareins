@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import LZString from "lz-string";
 import { ExcalidrawPreviewGenerator, previewPathFor } from "../src/excalidrawPreview.js";
+import { decompressFromBase64Bounded } from "../src/boundedLz.js";
 
 const vault = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-excalidraw-"));
 const sourcePath = "Excalidraw/preview-test.excalidraw.md";
@@ -62,6 +63,15 @@ const scene = {
   files: {},
 };
 const compressed = LZString.compressToBase64(JSON.stringify(scene));
+assert.equal(
+  decompressFromBase64Bounded(compressed, 10_000),
+  LZString.decompressFromBase64(compressed),
+);
+const bomb = LZString.compressToBase64("A".repeat(4096));
+assert.throws(
+  () => decompressFromBase64Bounded(bomb, 1024),
+  /exceeds limit/,
+);
 const markdown = `---\nexcalidraw-plugin: parsed\n---\n## Drawing\n\`\`\`compressed-json\n${compressed}\n\`\`\`\n`;
 
 const generator = new ExcalidrawPreviewGenerator(vault);

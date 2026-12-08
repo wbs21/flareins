@@ -44,7 +44,9 @@ before this change keep their permanent keys.
 | Service type | `_flareins._tcp` |
 | Key derivation | HKDF-SHA256(temporary QR code or permanent key, salt=`flareins-lan-v1`, info=`session-key`, 32B) |
 | Encryption | AES-256-GCM frames with a 4-byte big-endian length prefix |
-| Messages | hello / helloResponse / pairRequest / pairResult / ping / pong / requestFileList / fileList / fileRequest / fileContent / fileUpload / fileDelete / error |
+| Messaging | hello / helloResponse / pairRequest / pairResult / ping / pong / requestFileList / fileList / fileRequest / fileContent / fileUpload / fileDelete / error |
+| Replay protection | `replay-v1`: per-connection nonces plus direction/sequence-bound AAD |
+| Large vaults | `paged-list-v1`: `requestFileListPaged` pages with a short-lived snapshot cursor |
 | Attachments | `attachments/` files are included when the client advertises `attachments-v1` |
 | QR payload | `flareins://pair?v=1&host=<private IPv4>&port=<port>&name=<device>&code=<temporary code>` |
 
@@ -105,5 +107,9 @@ temporary vault path and accepts the first phone without an Obsidian modal.
 - Unknown devices require explicit approval in Obsidian and are persisted in the trusted-device list.
 - Five failed authentication attempts within five minutes block the source address for 60 seconds.
 - mDNS/UDP discovery failures are reported in server status; reconnecting discovers the newly assigned port automatically.
-- Excalidraw preview generation bounds compressed input, output size, element count and total points.
+- Discovery advertises only the live short-lived code tag; permanent keys are never broadcast.
+- Large vault manifests are paged with a 60-second server snapshot cursor.
+- Replay protection uses per-connection nonces plus direction/sequence-bound AAD.
+- Recovery history is limited to 20 snapshots per path, 256 paths and 256 MiB in total, retained for seven days.
+- Excalidraw preview generation bounds compressed input, output size, element count and total points; LZString output is capped while decompressing.
 - `isDesktopOnly: true`

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import dgram from "node:dgram";
 import fs from "node:fs";
 import net from "node:net";
@@ -14,8 +14,10 @@ import {
   CAPABILITY_DEVICE_CONFIRMATION,
   CAPABILITY_HISTORY,
   CAPABILITY_KEY_ID,
+  CAPABILITY_PAGED_LIST,
   CAPABILITY_PAIR_KEY,
   CAPABILITY_RENAME,
+  CAPABILITY_REPLAY,
   challengeResponse,
   codeTag,
   frameContext,
@@ -65,6 +67,8 @@ assert.deepEqual(contract.capabilities, [
   CAPABILITY_CHUNKS,
   CAPABILITY_PAIR_KEY,
   CAPABILITY_KEY_ID,
+  CAPABILITY_REPLAY,
+  CAPABILITY_PAGED_LIST,
 ]);
 const attachmentBytes = Buffer.from([0, 1, 2, 127, 128, 255]);
 assert.ok(validateSyncCode("12345678"));
@@ -254,6 +258,7 @@ try {
     "attachments-v1",
     "bidirectional-v1",
     "device-confirmation-v1",
+    "paged-list-v1",
   ]);
   const list = await modern.request({ type: "requestFileList" });
   assert.equal(list.type, "fileList");
@@ -267,6 +272,99 @@ try {
       false
     );
   }
+
+  const pagedEntries: typeof list.entries = [];
+  const pagedTombstones: NonNullable<typeof list.tombstones> = [];
+  let pageSnapshotId: string | undefined;
+  let pageCursor: string | undefined;
+  let pages = 0;
+  let pageKnowledge: unknown;
+  do {
+    const page = await modern.request({
+      type: "requestFileListPaged",
+      ...(pageSnapshotId ? { snapshotId: pageSnapshotId } : {}),
+      ...(pageCursor ? { cursor: pageCursor } : {}),
+      limit: 1,
+    });
+    assert.equal(page.type, "fileList");
+    if (page.type !== "fileList") throw new Error("missing paged file list");
+    if (pages === 0) pageKnowledge = page.knowledge;
+    pagedEntries.push(...page.entries);
+    if (page.tombstones) pagedTombstones.push(...page.tombstones);
+    pageSnapshotId = page.snapshotId;
+    pageCursor = page.nextCursor;
+    pages++;
+    assert.ok(pages < 100, "paged file list did not terminate");
+  } while (pageCursor);
+  assert.ok(pages > 1, "expected more than one file-list page");
+  assert.ok(pageKnowledge);
+  assert.deepEqual(
+    pagedEntries.map((entry) => entry.path).sort(),
+    list.entries.map((entry) => entry.path).sort(),
+  );
+  assert.deepEqual(
+    pagedTombstones.map((entry) => entry.path).sort(),
+    (list.tombstones ?? []).map((entry) => entry.path).sort(),
+  );
+
+  const replayKey = sessionKey(syncCode);
+  const clientNonce = randomBytes(18).toString("base64url");
+  const replayDecoder = new FrameDecoder(replayKey);
+  const replayQueue: Message[] = [];
+  const replayWaiters: Array<(message: Message) => void> = [];
+  const replaySocket = net.createConnection({ host: "127.0.0.1", port });
+  replaySocket.on("error", () => {});
+  replaySocket.on("data", (chunk) => {
+    try {
+      for (const raw of replayDecoder.push(chunk as Buffer)) {
+        const message = raw as Message;
+        const waiter = replayWaiters.shift();
+        if (waiter) waiter(message);
+        else replayQueue.push(message);
+      }
+    } catch {
+      // A rejected replayed frame closes the socket.
+    }
+  });
+  await new Promise<void>((resolve) => replaySocket.once("connect", resolve));
+  const replayWrite = (frame: Buffer): Promise<Message> => {
+    const response = replayQueue.length > 0
+      ? Promise.resolve(replayQueue.shift()!)
+      : new Promise<Message>((resolve) => replayWaiters.push(resolve));
+    replaySocket.write(frame);
+    return response;
+  };
+  const replayHello = await replayWrite(sealFrame({
+    type: "hello",
+    version: 1,
+    challenge: "replay-e2e",
+    capabilities: [CAPABILITY_AAD, CAPABILITY_REPLAY],
+    nonce: clientNonce,
+  }, replayKey));
+  assert.equal(replayHello.type, "helloResponse");
+  assert.ok(replayHello.type === "helloResponse");
+  assert.ok(replayHello.capabilities?.includes(CAPABILITY_REPLAY));
+  assert.ok(replayHello.nonce);
+  const replayBase = `${frameContext()}\u001f${clientNonce}\u001f${replayHello.nonce}`;
+  replayDecoder.setSequencedAad(replayBase, "s2c");
+  const pingFrame = sealFrame(
+    { type: "ping" },
+    replayKey,
+    `${replayBase}\u001fc2s\u001f0`,
+  );
+  const replayPong = await replayWrite(pingFrame);
+  assert.equal(replayPong.type, "pong");
+  const replayClosed = new Promise<void>((resolve) => replaySocket.once("close", () => resolve()));
+  replaySocket.write(pingFrame);
+  await Promise.race([
+    replayClosed,
+    new Promise((_, reject) => setTimeout(
+      () => reject(new Error("replayed frame was accepted")),
+      2000,
+    )),
+  ]);
+  replaySocket.destroy();
+
   const localCausalPath = "journals/desktop-local-causal.md";
   fs.writeFileSync(path.join(vault, localCausalPath), "- desktop first\n");
   const localFirstList = await modern.request({ type: "requestFileList" });
