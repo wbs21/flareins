@@ -40,6 +40,7 @@
     <string name="note_sync_background">Synchronisierung im Hintergrund</string>
     <string name="note_sync_attachments">Anhänge synchronisieren</string>
     <string name="note_sync_history">Wiederherstellungsverlauf synchronisieren</string>
+    <string name="note_sync_conflict_summary">%1$d Konflikte · %2$d geändert · %3$d gelöscht</string>
     <string name="note_sync_conflicts">Konflikte</string>
     <string name="note_sync_no_conflicts">Keine ungelösten Konflikte</string>
     <string name="note_sync_keep_all_local">Alle lokal behalten</string>

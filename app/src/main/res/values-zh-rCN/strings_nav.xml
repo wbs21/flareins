@@ -64,6 +64,7 @@
     <string name="note_sync_background">后台同步</string>
     <string name="note_sync_attachments">同步附件</string>
     <string name="note_sync_history">同步恢复历史</string>
+    <string name="note_sync_conflict_summary">%1$d 个冲突 · %2$d 个修改 · %3$d 个删除</string>
     <string name="note_sync_conflicts">冲突</string>
     <string name="note_sync_no_conflicts">没有未解决的冲突</string>
     <string name="note_sync_keep_all_local">全部保留本地</string>

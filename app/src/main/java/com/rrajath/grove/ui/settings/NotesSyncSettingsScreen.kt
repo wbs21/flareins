@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.flareins.app.data.NotesSyncSettings
 import com.flareins.app.data.RecoveryManager
 import com.flareins.app.lan.ConflictChoice
+import com.flareins.app.lan.ConflictType
 import com.flareins.app.lan.LanDiscovery
 import com.flareins.app.lan.LanService
 import com.flareins.app.lan.SyncConflictRecord
@@ -355,6 +356,23 @@ fun NotesSyncSettingsScreen(
 
             SectionLabel(stringResource(R.string.note_sync_conflicts))
             if (conflictRecords.isNotEmpty()) {
+                val deleted = conflictRecords.count {
+                    it.conflictType == ConflictType.DELETE_MODIFY ||
+                        it.conflictType == ConflictType.MODIFY_DELETE ||
+                        it.kind == "bulk-delete-guard"
+                }
+                Text(
+                    stringResource(
+                        R.string.note_sync_conflict_summary,
+                        conflictRecords.size,
+                        conflictRecords.size - deleted,
+                        deleted,
+                    ),
+                    fontFamily = PlexMono,
+                    fontSize = 11.sp,
+                    color = c.ink3,
+                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 2.dp),
+                )
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 10.dp),
                     horizontalArrangement = Arrangement.End,

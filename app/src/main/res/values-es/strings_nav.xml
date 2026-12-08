@@ -41,6 +41,7 @@
     <string name="note_sync_background">Sincronización en segundo plano</string>
     <string name="note_sync_attachments">Sincronizar adjuntos</string>
     <string name="note_sync_history">Sincronizar el historial de recuperación</string>
+    <string name="note_sync_conflict_summary">%1$d conflictos · %2$d modificados · %3$d eliminados</string>
     <string name="note_sync_conflicts">Conflictos</string>
     <string name="note_sync_no_conflicts">No hay conflictos sin resolver</string>
     <string name="note_sync_keep_all_local">Mantener todo local</string>
