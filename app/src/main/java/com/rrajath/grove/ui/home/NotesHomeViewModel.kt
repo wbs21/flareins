@@ -51,13 +51,13 @@ class NotesHomeViewModel(
     private var changeRefreshJob: Job? = null
 
     private val onEngineChanged: () -> Unit = {
-        if (visible) {
-            // Autosave can fire this repeatedly; coalesce into one refresh.
-            changeRefreshJob?.cancel()
-            changeRefreshJob = viewModelScope.launch {
-                delay(600)
-                refresh()
-            }
+        // Autosave can fire this repeatedly; coalesce into one light query.
+        // This runs even while HOME is hidden, so returning from an editor
+        // paints rows that already include the new or deleted note.
+        changeRefreshJob?.cancel()
+        changeRefreshJob = viewModelScope.launch {
+            delay(500)
+            refreshQuick()
         }
     }
 
@@ -71,6 +71,24 @@ class NotesHomeViewModel(
         if (visible == value) return
         visible = value
         if (value) refresh()
+    }
+
+    /**
+     * Index-only refresh for a mutation that just happened in-process. The
+     * engine updates its index synchronously, so a reconcile would only add
+     * cost; external changes still go through [refresh] when HOME becomes
+     * visible again.
+     */
+    private fun refreshQuick() {
+        loadMoreJob?.cancel()
+        loadMoreJob = null
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
+            val quick = withContext(dispatchers.io) {
+                runCatching { query(offset = 0) }.getOrNull()
+            } ?: return@launch
+            publishFirstPage(quick)
+        }
     }
 
     override fun onCleared() {

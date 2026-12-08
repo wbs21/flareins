@@ -123,16 +123,15 @@ class NotesHomeViewModelTest {
     }
 
     @Test
-    fun `visible list refreshes after an engine mutation`() = runTest {
+    fun `a background engine mutation refreshes the cached list`() = runTest {
         engine.createNote("Alpha.md", "# Alpha\n")
         val viewModel = NotesHomeViewModel(engine, mainDispatcherRule.appDispatchers)
         advanceUntilIdle()
         assertEquals(1, viewModel.state.value.notes.size)
 
-        viewModel.setVisible(true)
-        advanceUntilIdle()
+        // HOME is not visible (an editor is on top).
         engine.createNote("Beta.md", "# Beta\n")
-        advanceTimeBy(700)
+        advanceTimeBy(600)
         advanceUntilIdle()
 
         assertEquals(2, viewModel.state.value.notes.size)
