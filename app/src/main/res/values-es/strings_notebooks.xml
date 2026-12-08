@@ -86,6 +86,7 @@
         <item quantity="many">Se encontraron %1$d conflictos de sincronización</item>
 </plurals>
     <string name="sync_failed">Error de sincronización</string>
+    <string name="conflict_resolved">Conflicto resuelto</string>
     <string name="conflict_none">No hay conflictos en este cuaderno</string>
     <string name="conflict_explanation">Este archivo cambió en dos dispositivos. Syncthing mantuvo la versión más reciente y guardó la otra como una copia en conflicto. Elige qué conservar.</string>
     <string name="conflict_keep_both">Mantener ambos (fusionar en CONFLICTO)</string>

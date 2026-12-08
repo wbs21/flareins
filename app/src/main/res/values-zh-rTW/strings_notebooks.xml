@@ -79,6 +79,7 @@
         <item quantity="other">發現 %1$d 個同步衝突</item>
     </plurals>
     <string name="sync_failed">同步失敗</string>
+    <string name="conflict_resolved">衝突已解決</string>
     <string name="conflict_none">此筆記本上沒有衝突</string>
     <string name="conflict_explanation">該文件在兩台裝置上發生了變更。 Syncthing 保留較新的版本，並將另一個版本儲存為衝突副本。選擇要保留的內容。</string>
     <string name="conflict_keep_both">保留兩者（在衝突下合併）</string>

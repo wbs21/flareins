@@ -97,7 +97,31 @@ fun ConflictScreen(
         },
     ) { padding ->
         when (val s = state) {
-            is ConflictUiState.Loading, is ConflictUiState.Resolved -> {}
+            is ConflictUiState.Loading -> {}
+
+            is ConflictUiState.Resolved -> Box(
+                Modifier.fillMaxSize().padding(padding),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "✓",
+                        fontFamily = PlexSans,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 30.sp,
+                        color = c.green,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.conflict_resolved),
+                        fontFamily = PlexSans,
+                        fontSize = 15.sp,
+                        color = c.ink,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    PrimaryButton(stringResource(R.string.action_done)) { onBack() }
+                }
+            }
             is ConflictUiState.NoConflict -> Box(
                 Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center,

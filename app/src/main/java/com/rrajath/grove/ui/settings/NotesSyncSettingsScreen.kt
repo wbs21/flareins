@@ -372,6 +372,12 @@ fun NotesSyncSettingsScreen(
                                             R.string.note_sync_conflict_failed,
                                             Toast.LENGTH_LONG,
                                         ).show()
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            R.string.conflict_resolved,
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
                                     }
                                 }
                             },

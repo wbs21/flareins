@@ -79,6 +79,7 @@
         <item quantity="other">%1$d 個の同期の競合が見つかりました</item>
     </plurals>
     <string name="sync_failed">同期に失敗しました</string>
+    <string name="conflict_resolved">競合を解決しました</string>
     <string name="conflict_none">このノートブックには競合はありません</string>
     <string name="conflict_explanation">このファイルは 2 つのデバイスで変更されました。 Syncthing は新しいバージョンを保持し、もう一方を競合コピーとして保存しました。残しておくものを選んでください。</string>
     <string name="conflict_keep_both">両方を保持します (CONFLICT の下でマージします)</string>
