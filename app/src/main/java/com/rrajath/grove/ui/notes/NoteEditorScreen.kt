@@ -199,10 +199,10 @@ fun NoteEditorScreen(
         path.substringAfterLast('/').removeSuffix(".md")
     }
 
-    suspend fun saveNow() {
+    suspend fun saveNow(): Boolean {
         val value = textState.text.toString()
-        withContext(Dispatchers.IO) {
-            runCatching { engine.updateNote(path, value) }
+        return withContext(Dispatchers.IO) {
+            runCatching { engine.updateNote(path, value) }.isSuccess
         }
     }
 
@@ -502,8 +502,17 @@ fun NoteEditorScreen(
             onConfirm = { newTitle ->
                 renameOpen = false
                 scope.launch {
-                    saveNow()
-                    onRename(newTitle)
+                    // Renaming reads the file from disk; never let a failed save
+                    // replace the editor with a stale version.
+                    if (saveNow()) {
+                        onRename(newTitle)
+                    } else {
+                        android.widget.Toast.makeText(
+                            context,
+                            R.string.note_rename_failed,
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    }
                 }
             },
             contextLabel = stringResource(R.string.note_rename_context),
