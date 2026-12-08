@@ -164,6 +164,45 @@ class LanService(
         }
     }
 
+    /**
+     * Explicit QR pairing. Runs on its own short-lived connection instead of
+     * [operationMutex], so a background resume/sync against another desktop
+     * cannot hold off the confirmation dialog this pairing needs. The issued
+     * permanent key is stored here; the caller can sync normally afterwards.
+     */
+    suspend fun pairWith(peer: LanDiscovery.Peer): Boolean {
+        if (peer.name in settings.blockedDevices) throw LanError.PeerUnavailable
+        if (settings.syncCode.isBlank()) throw LanError.HandshakeFailed
+        val attempt = LanConnection(
+            host = peer.host,
+            port = peer.port,
+            syncCode = settings.syncCode,
+            clientId = settings.lanClientId,
+            deviceName = localDeviceName,
+            onDisconnected = null,
+            onPairingPending = {
+                _status.value = text(R.string.sync_status_waiting_confirmation)
+            },
+            requestDeviceConfirmation = true,
+            historySyncEnabled = settings.historySyncEnabled,
+            permanentKey = null,
+        )
+        return try {
+            attempt.open()
+            if (!attempt.pairingApproved) return false
+            if (settings.permanentKeyFor(peer.name).isNullOrBlank()) {
+                val secret = LanProtocol.newPermanentKey()
+                if (attempt.establishPermanentKey(secret)) {
+                    settings.rememberPermanentKey(peer.name, secret)
+                    settings.autoConnectEnabled = true
+                }
+            }
+            true
+        } finally {
+            attempt.close()
+        }
+    }
+
     suspend fun syncNow(): SyncSummary = operationMutex.withLock {
         if (!settings.hasPairedKey && settings.isSyncCodeExpired()) {
             settings.syncCode = ""

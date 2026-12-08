@@ -372,6 +372,48 @@ class LanBidirectionalSyncTest {
     }
 
     @Test
+    fun qrPairingRunsBeforeTheFirstSync() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val root = File(context.cacheDir, "qr-pair-${System.nanoTime()}").apply { mkdirs() }
+        val engine = Engine(
+            vaultRoot = File(root, "vault"),
+            indexFile = File(root, "index/index.sqlite"),
+        )
+        val path = "pages/qr-pair.md"
+        val content = "---\ntags: []\n---\nqr pair"
+        engine.createNote(path, content)
+        val remote = mutableMapOf<String, String>()
+        val server = TestSyncServer("qr-pair-test", remote)
+        server.start()
+
+        val settings = NotesSyncSettings(context)
+        settings.syncCode = "qr-pair-test"
+        settings.lanFirstConnectStartedAt = 0
+        settings.lanFirstConnectDurationMs = 0
+        val state = LanSyncState(context)
+        state.saveBase(emptyMap())
+        state.clearConflicts()
+        val service = LanService(context, { engine }, settings)
+
+        try {
+            val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            assertTrue(service.pairWith(peer))
+
+            val summary = service.connectAndSync(peer)
+            assertEquals(1, summary.uploaded)
+            assertEquals(content, remote.getValue(path))
+        } finally {
+            service.disconnect()
+            service.stopDiscovery()
+            server.close()
+            state.clearConflicts()
+            state.saveBase(emptyMap())
+            engine.close()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun causalSyncAdvancesClockForLocalEditsAndUpdatesRemote() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val root = File(context.cacheDir, "causal-${System.nanoTime()}").apply { mkdirs() }

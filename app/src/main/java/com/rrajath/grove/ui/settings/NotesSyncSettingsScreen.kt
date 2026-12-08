@@ -46,6 +46,7 @@ import com.flareins.app.data.RecoveryManager
 import com.flareins.app.lan.ConflictChoice
 import com.flareins.app.lan.ConflictType
 import com.flareins.app.lan.LanDiscovery
+import com.flareins.app.lan.LanError
 import com.flareins.app.lan.LanService
 import com.flareins.app.lan.SyncConflictRecord
 import com.journeyapps.barcodescanner.ScanContract
@@ -118,10 +119,12 @@ fun NotesSyncSettingsScreen(
             scope.launch {
                 busy = true
                 PairingTrace.connecting(payload)
+                val peer = LanDiscovery.Peer(payload.name, payload.host, payload.port)
                 val attempt = runCatching {
-                    service.connectAndSync(
-                        LanDiscovery.Peer(payload.name, payload.host, payload.port),
-                    )
+                    // Pair on a separate connection so an in-flight background
+                    // sync cannot postpone the desktop's confirmation dialog.
+                    if (!service.pairWith(peer)) throw LanError.PairingDenied
+                    service.connectAndSync(peer)
                 }
                 val ok = attempt.isSuccess
                 busy = false
