@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import com.rrajath.grove.GroveApplication
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.vault.TestVaultHook
 import java.io.File
@@ -67,6 +70,14 @@ object DebugTestVault {
     const val EXTRA_NOTES_IMAGES = "grove_test_notes_images"
 
     /**
+     * Boolean extra: create a note with two imported attachments (through the
+     * engine, so asset records exist) plus a second note that references one of
+     * them. Used to verify delete-with-attachments and shared-attachment
+     * protection on a device without touching the photo picker.
+     */
+    const val EXTRA_ASSET_NOTE = "grove_test_asset_note"
+
+    /**
      * Boolean extra, with [EXTRA_VAULT_SIZE]: the large vault also carries
      * clock data for the clock perf gate. Every notebook gets a scheduled TODO
      * with logged time (Agenda rows), and the outline opens with a long,
@@ -118,6 +129,7 @@ object DebugTestVault {
                 images = intent.getIntExtra(EXTRA_NOTES_IMAGES, 0),
             )
         }
+        if (intent.getBooleanExtra(EXTRA_ASSET_NOTE, false)) seedAssetNote(context)
         val size = intent.getIntExtra(EXTRA_VAULT_SIZE, 0)
         when {
             intent.getBooleanExtra(EXTRA_CLEANUP, false) -> DebugTestAttachments.wipe(root)
@@ -140,6 +152,41 @@ object DebugTestVault {
             }
         }
         markSeeded(root, signature)
+    }
+
+    /** Seeds a delete-attachments scenario through the real notes engine. */
+    private fun seedAssetNote(context: Context) {
+        val app = context.applicationContext as? GroveApplication ?: return
+        val engine = app.notesEngine
+        val note = "asset-delete-test.md"
+        val sharedNote = "asset-delete-shared.md"
+        engine.createNoteIfAbsent(
+            note,
+            "# asset-delete-test\n\n" +
+                "![[attachments/test-asset.png]]\n\n![[attachments/test-shared.png]]\n",
+        )
+        engine.createNoteIfAbsent(
+            sharedNote,
+            "# asset-delete-shared\n\n![[attachments/test-shared.png]]\n",
+        )
+        listOf("test-asset.png", "test-shared.png").forEach { name ->
+            val path = "attachments/$name"
+            if (engine.vault.exists(path)) return@forEach
+            val bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+                .apply { eraseColor(Color.rgb(200, 80, 80)) }
+            val bytes = ByteArrayOutputStream().use { output ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+                output.toByteArray()
+            }
+            bitmap.recycle()
+            engine.importAsset(
+                input = ByteArrayInputStream(bytes),
+                path = path,
+                name = name,
+                mime = "image/png",
+                linkedFrom = note,
+            )
+        }
     }
 
     /** Writes [count] synthetic Markdown notes for the Notes-list benchmarks. */
