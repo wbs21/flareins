@@ -63,7 +63,9 @@ class Engine(
     override fun close() = lock.withLock { index.close() }
 
     /** Incrementally brings the index in sync with files whose signature changed. */
-    fun reconcile(scope: Scope = Scope.FULL) = lock.withLock { reconcileUnlocked(scope) }
+    fun reconcile(scope: Scope = Scope.FULL) = lock.withLock {
+        if (reconcileUnlocked(scope)) noteChanged()
+    }
 
     /** Rebuilds the whole index from vault files (recovery after corruption/config change). */
     fun rebuild(scope: Scope = Scope.FULL) = lock.withLock {
@@ -72,10 +74,11 @@ class Engine(
         noteChanged()
     }
 
-    private fun reconcileUnlocked(scope: Scope) {
+    private fun reconcileUnlocked(scope: Scope): Boolean {
         val files = vault.listMarkdownFiles()
         val indexed = index.allSignatures()
         val seen = mutableSetOf<String>()
+        var changed = false
 
         for (path in files) {
             if (!scope.canRead(path)) continue
@@ -84,13 +87,16 @@ class Engine(
             if (indexed[path] == signature) continue
             val parsed = MarkdownParser.parse(vault.read(path), path)
             index.replaceNote(path, signature, parsed)
+            changed = true
         }
         for (path in indexed.keys) {
             if (path in seen) continue
             // Keep notes that still exist but are outside this caller's scope.
             if (vault.exists(path) && !scope.canRead(path)) continue
             index.removeNote(path)
+            changed = true
         }
+        return changed
     }
 
     // MARK: - Write API

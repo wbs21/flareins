@@ -23,7 +23,6 @@ internal fun NavGraphBuilder.groveNotesGraph(
     app: GroveApplication,
     viewModel: AppViewModel,
     moduleTab: () -> Int,
-    currentRoute: androidx.compose.runtime.State<String?>,
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
             screen(Routes.HOME) {
@@ -46,7 +45,6 @@ internal fun NavGraphBuilder.groveNotesGraph(
                         }
                     },
                     selectedTab = moduleTab(),
-                    visible = currentRoute.value == Routes.HOME,
                 )
             }
             screen(Routes.MD_NOTE) { entry ->

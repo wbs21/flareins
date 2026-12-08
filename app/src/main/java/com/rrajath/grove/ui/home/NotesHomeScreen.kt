@@ -75,7 +75,6 @@ fun NotesHomeScreen(
     onEditNote: (String) -> Unit,
     onNewNote: () -> Unit,
     modifier: Modifier = Modifier,
-    visible: Boolean = true,
     viewModel: NotesHomeViewModel = viewModel(factory = NotesHomeViewModel.Factory),
 ) {
     val c = MaterialTheme.grove
@@ -95,9 +94,7 @@ fun NotesHomeScreen(
     LaunchedEffect(Unit) {
         viewModel.refresh()
     }
-    LaunchedEffect(visible) {
-        viewModel.setVisible(visible)
-    }
+
 
     // Warm the next few thumbnails just before their rows appear. The cache
     // check keeps repeated scrolls cheap, and work stays on the IO dispatcher.

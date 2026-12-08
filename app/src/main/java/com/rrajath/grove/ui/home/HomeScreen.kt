@@ -28,7 +28,6 @@ fun HomeScreen(
     onEditNote: (String) -> Unit,
     onNewNote: () -> Unit,
     selectedTab: Int,
-    visible: Boolean = true,
 ) {
     val c = MaterialTheme.grove
     val tab = selectedTab
@@ -46,7 +45,6 @@ fun HomeScreen(
                     onOpenNote = onOpenNote,
                     onEditNote = onEditNote,
                     onNewNote = onNewNote,
-                    visible = visible,
                 )
             }
         }

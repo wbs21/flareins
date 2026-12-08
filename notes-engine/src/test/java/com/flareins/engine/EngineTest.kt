@@ -415,6 +415,27 @@ class EngineTest {
     }
 
     @Test
+    fun reconcileNotifiesOnlyWhenItChangedSomething() {
+        var calls = 0
+        val listener: () -> Unit = { calls++ }
+        engine.addChangeListener(listener)
+        try {
+            engine.reconcile()
+            assertEquals(0, calls)
+
+            engine.vault.write("# external\n", "pages/External.md")
+            engine.reconcile()
+            assertEquals(1, calls)
+            assertTrue(engine.vault.exists("pages/External.md"))
+
+            engine.reconcile()
+            assertEquals(1, calls)
+        } finally {
+            engine.removeChangeListener(listener)
+        }
+    }
+
+    @Test
     fun changeListenersFireAfterMutations() {
         var calls = 0
         val listener: () -> Unit = { calls++ }

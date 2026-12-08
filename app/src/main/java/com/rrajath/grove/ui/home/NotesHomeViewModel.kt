@@ -47,7 +47,6 @@ class NotesHomeViewModel(
     private var refreshJob: Job? = null
     private var loadMoreJob: Job? = null
     private var nextOffset = 0
-    private var visible = false
     private var changeRefreshJob: Job? = null
 
     private val onEngineChanged: () -> Unit = {
@@ -64,13 +63,6 @@ class NotesHomeViewModel(
     init {
         refresh()
         engine.addChangeListener(onEngineChanged)
-    }
-
-    /** Called by the screen when HOME becomes visible or leaves. */
-    fun setVisible(value: Boolean) {
-        if (visible == value) return
-        visible = value
-        if (value) refresh()
     }
 
     /**
