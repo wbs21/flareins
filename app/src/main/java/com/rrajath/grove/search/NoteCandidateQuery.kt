@@ -1,7 +1,7 @@
 // i18n: SQL predicates, never translated
 package com.rrajath.grove.search
 
-import com.rrajath.grove.data.NotesFts
+import com.rrajath.grove.coredata.data.NotesFts
 
 /** Whether a facet requires a planning timestamp to be present, absent, or either. */
 enum class DatePresence { ANY, PRESENT, ABSENT }

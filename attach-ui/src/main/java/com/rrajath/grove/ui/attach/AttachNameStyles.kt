@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.attach
+package com.rrajath.grove.attachui.ui.attach
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -7,8 +7,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * Folder paths in attachment popups: PlexMono in `accent`, a touch smaller since

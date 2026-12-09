@@ -96,7 +96,7 @@ filesDir/flareins/vault/
 
 - `:notes-engine` 不依赖 `:app`。
 - `:notes-sync` 依赖 `:notes-engine`，不依赖任务包。
-- 任务包不 import notes 包；notes 包不 import `com.rrajath.grove.org` / `ui/agenda`。
+- 任务包不 import notes 包；notes 包不 import `com.rrajath.grove.coreorg.org` / `ui/agenda`。
 - 加一个架构单测扫描 import，防止跨界。
 
 ---

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.text.input.TextFieldState
@@ -18,7 +18,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * Settings § Notes "Highlight current line": tints the logical line holding the

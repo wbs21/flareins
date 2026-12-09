@@ -1,4 +1,4 @@
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 /** A text buffer plus cursor offset, the result of an editing helper. */
 data class TextEdit(val text: String, val cursor: Int)

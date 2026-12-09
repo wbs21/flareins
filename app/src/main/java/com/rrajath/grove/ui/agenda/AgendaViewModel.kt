@@ -3,48 +3,48 @@ package com.rrajath.grove.ui.agenda
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.R
-import com.rrajath.grove.attach.AttachmentFollow
-import com.rrajath.grove.attach.FileRewrite
-import com.rrajath.grove.attach.FollowAction
-import com.rrajath.grove.attach.rewritesFor
-import com.rrajath.grove.clock.ClockFix
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.ClockResult
+import com.rrajath.grove.attachlib.attach.AttachmentFollow
+import com.rrajath.grove.attachlib.attach.FileRewrite
+import com.rrajath.grove.attachlib.attach.FollowAction
+import com.rrajath.grove.attachlib.attach.rewritesFor
+import com.rrajath.grove.coremodel.clock.ClockFix
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.clock.ClockService
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.NoteKey
-import com.rrajath.grove.data.toNoteMeta
-import com.rrajath.grove.org.LocalDates
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.org.nextRepeatOccurrence
-import com.rrajath.grove.org.uiDateLocale
-import com.rrajath.grove.search.NoteMeta
-import com.rrajath.grove.settings.AgendaGrouping
-import com.rrajath.grove.settings.AgendaStateFilter
-import com.rrajath.grove.settings.AgendaSwipeAction
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.NoteKey
+import com.rrajath.grove.coredata.data.toNoteMeta
+import com.rrajath.grove.coreorg.org.LocalDates
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coreorg.org.nextRepeatOccurrence
+import com.rrajath.grove.coreorg.org.uiDateLocale
+import com.rrajath.grove.coremodel.search.NoteMeta
+import com.rrajath.grove.coremodel.settings.AgendaGrouping
+import com.rrajath.grove.coremodel.settings.AgendaStateFilter
+import com.rrajath.grove.coremodel.settings.AgendaSwipeAction
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.settings.SettingsRepository
-import com.rrajath.grove.sync.SyncTrigger
-import com.rrajath.grove.ui.clock.ClockAction
-import com.rrajath.grove.ui.clock.ClockActions
+import com.rrajath.grove.coremodel.sync.SyncTrigger
+import com.rrajath.grove.taskeditor.ui.clock.ClockAction
+import com.rrajath.grove.taskeditor.ui.clock.ClockActions
 import com.rrajath.grove.ui.factory
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.markedDoneMessage
-import com.rrajath.grove.ui.vault.OutlineSnack
-import com.rrajath.grove.ui.vault.relocateHeadline
-import com.rrajath.grove.vault.restoreUnchanged
-import com.rrajath.grove.vault.UndoFile
-import com.rrajath.grove.vault.AutoArchive
-import com.rrajath.grove.vault.StateChangeResult
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.taskeditor.ui.util.markedDoneMessage
+import com.rrajath.grove.coreui.ui.vault.OutlineSnack
+import com.rrajath.grove.taskeditor.ui.vault.relocateHeadline
+import com.rrajath.grove.coreorg.vault.restoreUnchanged
+import com.rrajath.grove.coreorg.vault.UndoFile
+import com.rrajath.grove.taskeditor.vault.AutoArchive
+import com.rrajath.grove.taskeditor.vault.StateChangeResult
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlin.math.abs
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -229,7 +229,7 @@ private data class AgendaPrefs(
     val swipeLeft: AgendaSwipeAction,
     val swipeRight: AgendaSwipeAction,
     val deadlineWarningDays: Int,
-    val uiDateLocale: com.rrajath.grove.settings.DateLocalePreference,
+    val uiDateLocale: com.rrajath.grove.coremodel.settings.DateLocalePreference,
 ) {
     constructor(s: GroveSettings) : this(
         s.agendaGroupingToday,

@@ -8,9 +8,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.vault.OutlineToast
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.vault.OutlineToast
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -18,6 +18,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet
+import com.rrajath.grove.coreui.ui.components.ProvideSheetToast
 
 /**
  * [ProvideSheetToast]: a screen's toast shows inside an open

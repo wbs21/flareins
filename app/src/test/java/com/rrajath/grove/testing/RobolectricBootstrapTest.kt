@@ -3,7 +3,7 @@ package com.rrajath.grove.testing
 import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

@@ -1,27 +1,27 @@
-package com.rrajath.grove.data
+package com.rrajath.grove.coredata.data
 
-import com.rrajath.grove.attach.attachDirProperty
-import com.rrajath.grove.attach.fileAttachDirProperty
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.clocks
-import com.rrajath.grove.org.INTRO_LINE_INDEX
-import com.rrajath.grove.org.clockSummary
-import com.rrajath.grove.sync.KnownNotebook
-import com.rrajath.grove.sync.NoteIndex
-import com.rrajath.grove.sync.NotebookStub
+import com.rrajath.grove.coreorg.attach.attachDirProperty
+import com.rrajath.grove.coreorg.attach.fileAttachDirProperty
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.clocks
+import com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX
+import com.rrajath.grove.coreorg.org.clockSummary
+import com.rrajath.grove.coremodel.sync.KnownNotebook
+import com.rrajath.grove.coremodel.sync.NoteIndex
+import com.rrajath.grove.coremodel.sync.NotebookStub
 
 /** [NoteIndex] over Room: parses notebook text into row entities. */
 class RoomNoteIndex(
     private val db: GroveDatabase,
     private val keywords: () -> OrgKeywords = { OrgKeywords.DEFAULT },
     /**
-     * Notified with the freshly parsed [com.rrajath.grove.org.OrgDocument] right
+     * Notified with the freshly parsed [com.rrajath.grove.coreorg.org.OrgDocument] right
      * after each notebook is (re)indexed, so e.g. reminder reconciliation can run
      * per-file instead of waiting for the whole vault to finish syncing.
      */
-    private val onIndexed: suspend (fileName: String, doc: com.rrajath.grove.org.OrgDocument) -> Unit = { _, _ -> },
+    private val onIndexed: suspend (fileName: String, doc: com.rrajath.grove.coreorg.org.OrgDocument) -> Unit = { _, _ -> },
 ) : NoteIndex {
 
     private val dao get() = db.indexDao()

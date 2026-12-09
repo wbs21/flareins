@@ -1,19 +1,22 @@
 package com.rrajath.grove.ui.clock
 
 import com.rrajath.grove.R
-import com.rrajath.grove.clock.ClockFix
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.ClockResult
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.clock.ClockFix
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockResult
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coremodel.ui.util.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
+import com.rrajath.grove.taskeditor.ui.clock.ClockAction
+import com.rrajath.grove.taskeditor.ui.clock.ClockActions
+import com.rrajath.grove.taskeditor.ui.clock.ClockDialog
 
 class ClockActionsTest {
 

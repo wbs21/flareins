@@ -1,9 +1,9 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.settings.ReminderLeadTime
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

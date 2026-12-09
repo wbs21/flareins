@@ -15,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coredata.data.toNoteMeta
 
 /**
  * [NoteEntity.clockedMinutes]: the closed mode-line clock total, computed at

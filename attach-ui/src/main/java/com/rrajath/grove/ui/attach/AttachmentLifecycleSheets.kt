@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.attach
+package com.rrajath.grove.attachui.ui.attach
 
 import android.content.res.Resources
 import androidx.compose.foundation.background
@@ -51,20 +51,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.attach.AttachmentInventory
-import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.PerNoteRoots
-import com.rrajath.grove.attach.attachDirLabel
-import com.rrajath.grove.attach.folderLabel
-import com.rrajath.grove.attach.formatTotalSize
-import com.rrajath.grove.attach.inventoryDetail
-import com.rrajath.grove.attach.moveSubline
-import com.rrajath.grove.ui.components.SyncedCheckIcon
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.asString
+import com.rrajath.grove.attachlib.attach.AttachmentInventory
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.PerNoteRoots
+import com.rrajath.grove.attachlib.attach.attachDirLabel
+import com.rrajath.grove.attachlib.attach.folderLabel
+import com.rrajath.grove.attachlib.attach.formatTotalSize
+import com.rrajath.grove.attachlib.attach.inventoryDetail
+import com.rrajath.grove.attachlib.attach.moveSubline
+import com.rrajath.grove.coreui.ui.components.SyncedCheckIcon
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.util.asString
 
 /**
  * 1l: moving a notebook that owns attachment folders into another directory.
@@ -323,7 +323,7 @@ internal fun deleteDetail(inventory: AttachmentInventory): UiText {
 @Composable
 private fun LifecycleSheet(onDismiss: () -> Unit, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = MaterialTheme.grove
-    com.rrajath.grove.ui.components.GroveModalBottomSheet(
+    com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = c.surface,

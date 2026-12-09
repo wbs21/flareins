@@ -1,6 +1,6 @@
 package com.rrajath.grove.ui.compose
 
-import com.rrajath.grove.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachConfig
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,16 +16,16 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.attach.AttachmentStatus
-import com.rrajath.grove.attach.AttachmentStatusCache
-import com.rrajath.grove.settings.AttachImageWidth
+import com.rrajath.grove.attachlib.attach.AttachmentStatus
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.coremodel.settings.AttachImageWidth
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.attach.AttachmentRenderContext
-import com.rrajath.grove.ui.attach.chipLinksIn
-import com.rrajath.grove.ui.attach.rawPreviewChips
-import com.rrajath.grove.ui.attach.rememberChipRun
-import com.rrajath.grove.ui.attach.rememberPreviewChipText
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.attachui.ui.attach.AttachmentRenderContext
+import com.rrajath.grove.attachui.ui.attach.chipLinksIn
+import com.rrajath.grove.attachui.ui.attach.rawPreviewChips
+import com.rrajath.grove.attachui.ui.attach.rememberChipRun
+import com.rrajath.grove.attachui.ui.attach.rememberPreviewChipText
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import kotlinx.coroutines.Dispatchers

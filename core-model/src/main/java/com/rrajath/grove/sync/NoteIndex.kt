@@ -1,4 +1,4 @@
-package com.rrajath.grove.sync
+package com.rrajath.grove.coremodel.sync
 
 /**
  * Indexed state the engine diffs against the store. [isIndexed] is false for a

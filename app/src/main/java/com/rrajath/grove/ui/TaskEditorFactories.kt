@@ -6,8 +6,8 @@ import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.clock.asTaskEditorClock
 import com.rrajath.grove.taskeditor.port.TaskTemplate
 import com.rrajath.grove.taskeditor.port.TemplateProvider
-import com.rrajath.grove.ui.editor.EditorViewModel
-import com.rrajath.grove.ui.vault.DocumentViewModel
+import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
+import com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel
 import kotlinx.coroutines.flow.map
 
 /**

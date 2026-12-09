@@ -1,6 +1,6 @@
 package com.rrajath.grove.search
 
-import com.rrajath.grove.org.InlineTokenizer
+import com.rrajath.grove.coreorg.org.InlineTokenizer
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

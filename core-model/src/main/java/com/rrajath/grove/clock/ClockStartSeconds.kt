@@ -1,4 +1,4 @@
-package com.rrajath.grove.clock
+package com.rrajath.grove.coremodel.clock
 
 import android.content.Context
 import androidx.core.content.edit

@@ -1,4 +1,4 @@
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList

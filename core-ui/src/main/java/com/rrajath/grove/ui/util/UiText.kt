@@ -1,10 +1,11 @@
-package com.rrajath.grove.ui.util
+package com.rrajath.grove.coreui.ui.util
 
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import com.rrajath.grove.coremodel.ui.util.UiText
 
 /** Resolves against [context]'s resources: for receivers, workers, notifications and Glance. */
 fun UiText.resolve(context: Context): String = when (this) {

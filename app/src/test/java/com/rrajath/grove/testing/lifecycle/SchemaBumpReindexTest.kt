@@ -4,8 +4,8 @@ import android.app.Application
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.RoomNoteIndex
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.RoomNoteIndex
 import com.rrajath.grove.sync.SyncEngine
 import com.rrajath.grove.vault.JvmFileStore
 import kotlinx.coroutines.flow.first

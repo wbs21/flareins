@@ -1,4 +1,4 @@
-package com.rrajath.grove.data
+package com.rrajath.grove.coredata.data
 
 import androidx.room.InvalidationTracker
 import java.util.concurrent.ConcurrentHashMap

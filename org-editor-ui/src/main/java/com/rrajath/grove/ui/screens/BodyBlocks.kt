@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.screens
+package com.rrajath.grove.orgeditorui.ui.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -47,28 +47,28 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.org.BlockParser
-import com.rrajath.grove.org.OrgBlock
-import com.rrajath.grove.ui.components.CollapsibleBlockSection
-import com.rrajath.grove.ui.components.blockWordWraps
-import com.rrajath.grove.attach.ParagraphSegment
-import com.rrajath.grove.attach.attrOrgWidth
-import com.rrajath.grove.attach.hasImageLink
-import com.rrajath.grove.attach.isAttrOnlyRun
-import com.rrajath.grove.attach.splitParagraphAtImages
-import com.rrajath.grove.ui.attach.AttachmentImage
-import com.rrajath.grove.ui.attach.LocalAttachmentRender
-import com.rrajath.grove.ui.attach.chipLinksIn
-import com.rrajath.grove.ui.attach.fileNotFoundMessage
-import com.rrajath.grove.ui.attach.rememberChipRun
-import com.rrajath.grove.ui.components.OrgTableView
-import com.rrajath.grove.ui.components.annotateOrgInline
-import com.rrajath.grove.ui.components.doubleTapToEdit
-import com.rrajath.grove.ui.components.linkPressHandler
-import com.rrajath.grove.ui.components.orgInlineLinks
-import com.rrajath.grove.ui.components.orgInlineStartsRtl
-import com.rrajath.grove.ui.theme.PlexSerif
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreorg.org.BlockParser
+import com.rrajath.grove.coreorg.org.OrgBlock
+import com.rrajath.grove.coreui.ui.components.CollapsibleBlockSection
+import com.rrajath.grove.coreui.ui.components.blockWordWraps
+import com.rrajath.grove.attachlib.attach.ParagraphSegment
+import com.rrajath.grove.attachlib.attach.attrOrgWidth
+import com.rrajath.grove.attachlib.attach.hasImageLink
+import com.rrajath.grove.attachlib.attach.isAttrOnlyRun
+import com.rrajath.grove.attachlib.attach.splitParagraphAtImages
+import com.rrajath.grove.attachui.ui.attach.AttachmentImage
+import com.rrajath.grove.attachui.ui.attach.LocalAttachmentRender
+import com.rrajath.grove.attachui.ui.attach.chipLinksIn
+import com.rrajath.grove.attachui.ui.attach.fileNotFoundMessage
+import com.rrajath.grove.attachui.ui.attach.rememberChipRun
+import com.rrajath.grove.coreui.ui.components.OrgTableView
+import com.rrajath.grove.coreui.ui.components.annotateOrgInline
+import com.rrajath.grove.coreui.ui.components.doubleTapToEdit
+import com.rrajath.grove.coreui.ui.components.linkPressHandler
+import com.rrajath.grove.coreui.ui.components.orgInlineLinks
+import com.rrajath.grove.coreui.ui.components.orgInlineStartsRtl
+import com.rrajath.grove.coreui.ui.theme.PlexSerif
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /** Text that renders org inline markup and hands link taps/long-presses to [onOpenLink]/[onLinkLongPress]. */
 @Composable

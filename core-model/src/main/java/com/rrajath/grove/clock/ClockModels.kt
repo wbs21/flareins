@@ -1,6 +1,6 @@
-package com.rrajath.grove.clock
+package com.rrajath.grove.coremodel.clock
 
-import com.rrajath.grove.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgDocument
 import java.time.LocalDateTime
 
 /**

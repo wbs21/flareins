@@ -2,15 +2,17 @@ package com.rrajath.grove.clock
 
 import android.content.Context
 import androidx.glance.appwidget.updateAll
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.clockSummary
-import com.rrajath.grove.org.clocks
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.clockSummary
+import com.rrajath.grove.coreorg.org.clocks
 import com.rrajath.grove.widget.ClockWidget
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.RunningClock
 
 /**
  * What the clock's surfaces outside the app show: the running clock (null when

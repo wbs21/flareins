@@ -3,6 +3,7 @@ package com.rrajath.grove.ui.editor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.taskeditor.ui.editor.rebaseSpanAfterWrite
 
 class RebaseSpanAfterWriteTest {
 

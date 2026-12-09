@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import com.rrajath.grove.data.ReminderEntity
+import com.rrajath.grove.coredata.data.ReminderEntity
 
 /**
  * Thin `AlarmManager` wrapper: permission checks plus schedule/cancel for a

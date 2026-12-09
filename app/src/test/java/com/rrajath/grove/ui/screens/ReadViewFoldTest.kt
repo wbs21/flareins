@@ -1,9 +1,12 @@
 package com.rrajath.grove.ui.screens
 
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.taskeditor.ui.screens.LARGE_SUBTREE_THRESHOLD
+import com.rrajath.grove.taskeditor.ui.screens.defaultReadCollapse
+import com.rrajath.grove.taskeditor.ui.screens.visibleReadRows
 
 /**
  * Unit tests for the read view's subtree folding: [visibleReadRows] (which

@@ -1,8 +1,8 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.orgeditorui.ui.vault
 
-import com.rrajath.grove.org.ArchiveTarget
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.ui.editor.LinkSearchItem
+import com.rrajath.grove.coreorg.org.ArchiveTarget
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.orgeditorui.ui.editor.LinkSearchItem
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

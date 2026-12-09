@@ -1,9 +1,9 @@
 package com.rrajath.grove.testing
 
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.RoomNoteIndex
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.RoomNoteIndex
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.vault.FileStore
 
 /**
  * Writes fixture `.org` files into a [FileStore] and, optionally, populates a

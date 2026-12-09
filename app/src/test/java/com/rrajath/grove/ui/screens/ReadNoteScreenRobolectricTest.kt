@@ -8,12 +8,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.ui.support.RobolectricScreenTestEnv
 import com.rrajath.grove.ui.support.setGroveContent
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -23,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rrajath.grove.taskeditor.ui.screens.ReadNoteScreen
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -232,7 +233,7 @@ class ReadNoteScreenRobolectricTest {
         """.trimIndent() + "\n"
         runBlocking { env.store.write("intro-reveal.org", docText) }
 
-        content(NoteRef("intro-reveal.org", com.rrajath.grove.org.INTRO_LINE_INDEX), revealBodyLine = 1)
+        content(NoteRef("intro-reveal.org", com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX), revealBodyLine = 1)
 
         awaitRevealedLineDisplayed()
         composeRule.onNodeWithText("Matched intro line here.", substring = true).assertIsDisplayed()

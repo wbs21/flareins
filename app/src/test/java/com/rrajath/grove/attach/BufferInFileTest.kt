@@ -1,10 +1,14 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.AttachFileContext
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.BufferInFile
+import com.rrajath.grove.attachlib.attach.titlePath
 
 class BufferInFileTest {
 

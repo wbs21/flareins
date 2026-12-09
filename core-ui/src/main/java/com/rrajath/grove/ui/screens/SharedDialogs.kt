@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.screens
+package com.rrajath.grove.coreui.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -30,9 +30,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /** A square icon button used by the FlareIns top bar and settings rows. */
 @Composable

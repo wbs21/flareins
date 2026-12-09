@@ -1,7 +1,7 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.ui.vault.RefileNotebook
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.orgeditorui.ui.vault.RefileNotebook
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

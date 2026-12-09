@@ -6,17 +6,20 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.AttachDirEntry
-import com.rrajath.grove.attach.AttachmentInventory
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachDirEntry
+import com.rrajath.grove.attachlib.attach.AttachmentInventory
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.attachui.ui.attach.HeadingDeleteAttachmentsSheet
+import com.rrajath.grove.attachui.ui.attach.NotebookDeleteAttachmentsSheet
+import com.rrajath.grove.attachui.ui.attach.NotebookMoveAttachmentsSheet
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestGroveApplication::class, qualifiers = "w360dp-h800dp")

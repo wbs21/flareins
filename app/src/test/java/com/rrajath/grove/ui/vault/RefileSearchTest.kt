@@ -1,14 +1,14 @@
 package com.rrajath.grove.ui.vault
 
-import com.rrajath.grove.data.NoteOutlineRow
-import com.rrajath.grove.data.NotebookEntity
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.ui.editor.LinkFileHit
-import com.rrajath.grove.ui.editor.LinkHeadingHit
-import com.rrajath.grove.ui.editor.LinkSearchItem
-import com.rrajath.grove.ui.editor.buildLinkSearchIndex
-import com.rrajath.grove.ui.editor.filterLinkSearch
+import com.rrajath.grove.coredata.data.NoteOutlineRow
+import com.rrajath.grove.coredata.data.NotebookEntity
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.orgeditorui.ui.editor.LinkFileHit
+import com.rrajath.grove.orgeditorui.ui.editor.LinkHeadingHit
+import com.rrajath.grove.orgeditorui.ui.editor.LinkSearchItem
+import com.rrajath.grove.orgeditorui.ui.editor.buildLinkSearchIndex
+import com.rrajath.grove.orgeditorui.ui.editor.filterLinkSearch
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,6 +16,12 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.orgeditorui.ui.vault.RefileUiState
+import com.rrajath.grove.orgeditorui.ui.vault.fileHeadingSearchIndex
+import com.rrajath.grove.orgeditorui.ui.vault.filterRefileSearch
+import com.rrajath.grove.orgeditorui.ui.vault.isExcludedRefileHit
+import com.rrajath.grove.orgeditorui.ui.vault.refileExcludedRanges
+import com.rrajath.grove.orgeditorui.ui.vault.withSearchHit
 
 /** Refile picker live search: source-subtree exclusion and the drill-down state a picked hit leaves. */
 class RefileSearchTest {

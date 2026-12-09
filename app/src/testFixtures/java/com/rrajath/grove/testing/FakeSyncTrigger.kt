@@ -1,11 +1,11 @@
 package com.rrajath.grove.testing
 
-import com.rrajath.grove.sync.ConflictResolution
-import com.rrajath.grove.sync.OrphanResolution
-import com.rrajath.grove.sync.OrphanedConflictCopy
-import com.rrajath.grove.sync.SyncResult
-import com.rrajath.grove.sync.SyncState
-import com.rrajath.grove.sync.SyncTrigger
+import com.rrajath.grove.coremodel.sync.ConflictResolution
+import com.rrajath.grove.coremodel.sync.OrphanResolution
+import com.rrajath.grove.coremodel.sync.OrphanedConflictCopy
+import com.rrajath.grove.coremodel.sync.SyncResult
+import com.rrajath.grove.coremodel.sync.SyncState
+import com.rrajath.grove.coremodel.sync.SyncTrigger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

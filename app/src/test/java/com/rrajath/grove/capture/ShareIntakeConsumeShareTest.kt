@@ -5,13 +5,13 @@ import kotlinx.coroutines.launch
 import com.rrajath.grove.testing.support.assertWaitsForVaultLock
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.R
-import com.rrajath.grove.org.NotePlacement
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coreorg.org.NotePlacement
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
 import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

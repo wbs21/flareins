@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.taskeditor.ui.editor
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.grove
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 

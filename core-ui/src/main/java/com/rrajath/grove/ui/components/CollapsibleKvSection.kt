@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -36,8 +36,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * `#+BEGIN_<kind>` block kinds whose body wraps to the card width instead of

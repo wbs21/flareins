@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import com.rrajath.grove.coreui.R
 import androidx.compose.ui.res.stringResource
@@ -31,8 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime

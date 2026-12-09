@@ -1,7 +1,7 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.vault.FileEntry
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.vault.FileEntry
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import kotlinx.coroutines.test.runTest
@@ -11,6 +11,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachmentFiles
+import com.rrajath.grove.attachlib.attach.AttachmentLink
+import com.rrajath.grove.attachlib.attach.AttachmentLookup
+import com.rrajath.grove.attachlib.attach.AttachmentResolver
+import com.rrajath.grove.attachlib.attach.AttachmentStatus
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.attachlib.attach.ImageBounds
 
 /** Read-mode existence cache: memoized, Missing re-checked after sync, cleared on resume. */
 class AttachmentStatusCacheTest {

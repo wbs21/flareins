@@ -3,6 +3,8 @@ package com.rrajath.grove.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.coredata.data.FavoriteNote
+import com.rrajath.grove.coredata.data.FavoriteNoteSerializer
 
 /**
  * Tests for FavoriteNoteSerializer round-trip correctness and resilience to

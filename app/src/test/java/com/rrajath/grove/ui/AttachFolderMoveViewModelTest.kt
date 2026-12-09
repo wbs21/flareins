@@ -5,7 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.capture.SharedPayload
 import com.rrajath.grove.data.FavoritesRepository
-import com.rrajath.grove.data.GroveDatabase
+import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.search.SearchRepository
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.testing.FakeFileStore
@@ -15,7 +15,7 @@ import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.testing.support.MainDispatcherRule
 import com.rrajath.grove.vault.JvmFileStore
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import java.io.File
 import kotlinx.coroutines.CoroutineScope

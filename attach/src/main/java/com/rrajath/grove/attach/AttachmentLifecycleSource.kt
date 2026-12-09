@@ -1,6 +1,6 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 
 /**
  * Hands out the [AttachmentLifecycle] for whichever vault store and

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components.clock
+package com.rrajath.grove.coreui.ui.components.clock
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,11 +27,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.org.OrgClock
-import com.rrajath.grove.ui.components.ClockCancelDialog
-import com.rrajath.grove.ui.components.rememberMinuteTicker
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreorg.org.OrgClock
+import com.rrajath.grove.coreui.ui.components.ClockCancelDialog
+import com.rrajath.grove.coreui.ui.components.rememberMinuteTicker
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.grove
 import java.time.Duration
 import java.time.LocalDateTime
 

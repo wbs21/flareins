@@ -1,9 +1,9 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.taskeditor.ui.vault
 
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.Planning
-import com.rrajath.grove.org.PlanningKind
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.Planning
+import com.rrajath.grove.coreorg.org.PlanningKind
 
 /**
  * What the metadata sheet shows for several headings at once: each value they

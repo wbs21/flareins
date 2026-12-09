@@ -4,8 +4,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import com.rrajath.grove.search.Snippets
-import com.rrajath.grove.ui.theme.GroveColors
+import com.rrajath.grove.coremodel.search.Snippets
+import com.rrajath.grove.coreui.ui.theme.GroveColors
 
 /** The search-match highlight: `amber` SemiBold on `amberSoft`, shared by Search and Settings search. */
 internal fun searchMatchStyle(c: GroveColors): SpanStyle =

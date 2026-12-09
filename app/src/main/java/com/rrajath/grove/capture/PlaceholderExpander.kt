@@ -1,9 +1,9 @@
 // i18n: capture placeholders are org-capture syntax, never translate (their help text in ui/capture/PlaceholderHelp.kt is translatable)
 package com.rrajath.grove.capture
 
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.newOrgId
-import com.rrajath.grove.org.orgLocale
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.newOrgId
+import com.rrajath.grove.coreorg.org.orgLocale
 import java.time.LocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale

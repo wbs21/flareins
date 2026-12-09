@@ -4,6 +4,14 @@ import java.time.DayOfWeek
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.coremodel.settings.FontSizePreference
+import com.rrajath.grove.coremodel.settings.NewNoteCursor
+import com.rrajath.grove.coremodel.settings.NoteOpenMode
+import com.rrajath.grove.coremodel.settings.NotebookSortKey
+import com.rrajath.grove.coremodel.settings.ThemeMode
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemeSelection
+import com.rrajath.grove.coremodel.settings.WeekStart
 
 class PreferencesTest {
 

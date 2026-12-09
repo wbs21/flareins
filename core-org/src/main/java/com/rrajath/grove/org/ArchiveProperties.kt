@@ -1,4 +1,4 @@
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 import java.time.LocalDateTime
 

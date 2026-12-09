@@ -9,19 +9,19 @@ import android.webkit.MimeTypeMap
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.attach.AttachmentIntents
+import com.rrajath.grove.attachlib.attach.AttachmentIntents
 import com.rrajath.grove.data.FavoritesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgKeywords
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 import com.rrajath.grove.vault.JvmFileStore
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -47,6 +47,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import com.rrajath.grove.clock.asTaskEditorClock
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coreui.ui.vault.OutlineToast
+import com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel
 
 /**
  * Tapping an `attachment:` / `file:` link in read mode (attachments flag on):

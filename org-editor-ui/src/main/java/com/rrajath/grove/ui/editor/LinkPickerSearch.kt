@@ -1,10 +1,10 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
-import com.rrajath.grove.data.HeadingOutlineCache
-import com.rrajath.grove.data.NoteOutlineRow
-import com.rrajath.grove.data.NotebookEntity
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
+import com.rrajath.grove.coredata.data.HeadingOutlineCache
+import com.rrajath.grove.coredata.data.NoteOutlineRow
+import com.rrajath.grove.coredata.data.NotebookEntity
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

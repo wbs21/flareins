@@ -7,8 +7,8 @@ import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.webkit.MimeTypeMap
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -20,6 +20,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import com.rrajath.grove.attachlib.attach.AttachmentImageLoader
+import com.rrajath.grove.attachlib.attach.AttachmentIntents
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])

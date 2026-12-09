@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.theme
+package com.rrajath.grove.coreui.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
@@ -34,7 +34,7 @@ val PlexMono = FontFamily(
 
 /**
  * Typography per design/README.md. App chrome renders at a fixed size; read mode
- * and edit mode scale independently via [com.rrajath.grove.ui.theme.ContentFontScale]
+ * and edit mode scale independently via [com.rrajath.grove.coreui.ui.theme.ContentFontScale]
  * (Settings § Notes), not here.
  * Roles: Sans for UI, Serif for read-mode body, Mono for editor/timestamps.
  */

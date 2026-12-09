@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.platform.Clipboard

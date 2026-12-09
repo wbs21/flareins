@@ -1,8 +1,9 @@
-package com.rrajath.grove.ui.util
+package com.rrajath.grove.taskeditor.ui.util
 
 import com.rrajath.grove.taskeditor.R
-import com.rrajath.grove.org.formatOccurrence
+import com.rrajath.grove.coreorg.org.formatOccurrence
 import java.time.LocalDate
+import com.rrajath.grove.coremodel.ui.util.UiText
 
 /**
  * The mark-done snackbar text: "Marked done", plus "Next occurrence Jun 5th" for a

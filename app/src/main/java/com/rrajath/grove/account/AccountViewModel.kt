@@ -3,7 +3,7 @@ package com.rrajath.grove.account
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

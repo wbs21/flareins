@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -25,11 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.asString
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.util.asString
 
 /**
  * Single-field name dialog: notebook and folder names on the Notebooks

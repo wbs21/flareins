@@ -2,11 +2,21 @@ package com.rrajath.grove.ui.editor
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import com.rrajath.grove.org.OrgLinkParser
-import com.rrajath.grove.org.OrgLinkTarget
+import com.rrajath.grove.coreorg.org.OrgLinkParser
+import com.rrajath.grove.coreorg.org.OrgLinkTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.orgeditorui.ui.editor.HeadingLinkTarget
+import com.rrajath.grove.orgeditorui.ui.editor.collapseDoubledScheme
+import com.rrajath.grove.orgeditorui.ui.editor.formatFileLink
+import com.rrajath.grove.orgeditorui.ui.editor.formatHeadingLink
+import com.rrajath.grove.orgeditorui.ui.editor.insertHeadingLink
+import com.rrajath.grove.orgeditorui.ui.editor.insertHttpsLink
+import com.rrajath.grove.orgeditorui.ui.editor.insertLinkFromToolbar
+import com.rrajath.grove.orgeditorui.ui.editor.looksLikePasteableUrl
+import com.rrajath.grove.orgeditorui.ui.editor.relativeOrgPath
+import com.rrajath.grove.orgeditorui.ui.editor.resilientHeadingTarget
 
 class LinkEditingTest {
 

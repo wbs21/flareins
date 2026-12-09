@@ -1,12 +1,14 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
 import androidx.annotation.PluralsRes
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.vault.FileStore
-import com.rrajath.grove.vault.isAttachShard
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.vault.FileStore
+import com.rrajath.grove.coreorg.vault.isAttachShard
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.rrajath.grove.coreorg.attach.joinPath
+import com.rrajath.grove.coreorg.attach.normalizeVaultPath
 
 /** Which `.org` files hold an `:ID:` (heading or file level), from the note index. */
 fun interface IdHolders {
@@ -611,7 +613,7 @@ class AttachmentLifecycle(
  * is written: the input an UNDO hands to [AttachmentFollow]. Only multi-file
  * restores can move a subtree, so a single file gives nothing.
  */
-suspend fun com.rrajath.grove.vault.Vault.rewritesFor(restores: List<Pair<String, String>>): List<FileRewrite> {
+suspend fun com.rrajath.grove.coreorg.vault.Vault.rewritesFor(restores: List<Pair<String, String>>): List<FileRewrite> {
     if (restores.size < 2) return emptyList()
     return restores.mapNotNull { (name, text) -> open(name)?.text?.let { FileRewrite(name, it, text) } }
 }

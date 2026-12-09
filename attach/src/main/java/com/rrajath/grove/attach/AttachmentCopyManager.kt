@@ -1,11 +1,11 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.vault.FileStore
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreorg.vault.FileStore
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

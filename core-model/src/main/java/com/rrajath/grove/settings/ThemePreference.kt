@@ -1,4 +1,4 @@
-package com.rrajath.grove.settings
+package com.rrajath.grove.coremodel.settings
 
 /**
  * A concrete color theme. [isDark] sorts it into the light or dark family: the

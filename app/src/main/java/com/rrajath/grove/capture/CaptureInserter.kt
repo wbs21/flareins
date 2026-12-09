@@ -1,13 +1,13 @@
 package com.rrajath.grove.capture
 
 import com.rrajath.grove.R
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.findLines
-import com.rrajath.grove.org.orgLocale
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.findLines
+import com.rrajath.grove.coreorg.org.orgLocale
+import com.rrajath.grove.coremodel.ui.util.UiText
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.IsoFields

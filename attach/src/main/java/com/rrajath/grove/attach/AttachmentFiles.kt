@@ -1,12 +1,13 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
+import com.rrajath.grove.coreorg.attach.joinPath
 
 /**
  * Vault-facing file operations on attachment directories. Goes through the

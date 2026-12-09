@@ -1,12 +1,14 @@
 package com.rrajath.grove.ui.vault
 
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.PlanningKind
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.PlanningKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.taskeditor.ui.vault.BulkPlanningEdit
+import com.rrajath.grove.taskeditor.ui.vault.bulkMetadataSummary
 
 class BulkMetadataTest {
 

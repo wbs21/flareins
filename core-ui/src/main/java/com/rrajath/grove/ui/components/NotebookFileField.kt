@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -33,11 +33,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.capture.FilenameValidation
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.asString
+import com.rrajath.grove.coreui.capture.FilenameValidation
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.asString
 
 /**
  * An `.org` filename field with an inline autocomplete list of existing vault notebooks and

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.orgeditorui.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,13 +39,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.orgeditorui.R
-import com.rrajath.grove.ui.editor.LinkFileHit
-import com.rrajath.grove.ui.editor.LinkHeadingHit
-import com.rrajath.grove.ui.editor.LinkSearchItem
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.countLabel
+import com.rrajath.grove.orgeditorui.ui.editor.LinkFileHit
+import com.rrajath.grove.orgeditorui.ui.editor.LinkHeadingHit
+import com.rrajath.grove.orgeditorui.ui.editor.LinkSearchItem
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.countLabel
+import com.rrajath.grove.coreui.ui.components.BrandMarkGlyph
+import com.rrajath.grove.coreui.ui.components.notebookIcon
+import com.rrajath.grove.coreui.ui.components.searchIcon
 
 /**
  * The live "search files and headings" field shared by the insert-link picker

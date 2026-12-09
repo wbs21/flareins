@@ -9,6 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
+import com.rrajath.grove.coreorg.vault.Notebook
+import com.rrajath.grove.coreorg.vault.Vault
 
 class VaultTest {
 

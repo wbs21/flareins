@@ -5,11 +5,11 @@ import androidx.lifecycle.ViewModelStore
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.TargetLocation
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.data.GroveDatabase
+import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -16,6 +16,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        // java.time (timestamps, planning dates) is below its API 26 floor when
+        // minSdk is 23; backport it so the library's own lint is clean.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     testOptions {
@@ -33,6 +36,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.collections.immutable)
 

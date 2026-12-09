@@ -6,7 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.data.ReminderEntity
+import com.rrajath.grove.coredata.data.ReminderEntity
 import com.rrajath.grove.testing.TestGroveApplication
 import org.junit.Assert.assertEquals
 import org.junit.Before

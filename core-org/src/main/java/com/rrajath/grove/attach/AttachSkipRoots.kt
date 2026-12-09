@@ -1,4 +1,4 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.coreorg.attach
 
 /**
  * Which vault directories are attach roots, for the vault-traversal shard

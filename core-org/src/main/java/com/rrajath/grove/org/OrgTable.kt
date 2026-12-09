@@ -1,4 +1,4 @@
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 /**
  * A parsed org table, ready to render as a grid (Read mode only; the editor keeps

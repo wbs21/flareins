@@ -1,10 +1,10 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.data.IndexedAttachOwner
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.newOrgId
+import com.rrajath.grove.coredata.data.IndexedAttachOwner
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.newOrgId
 
 /**
  * A heading's or file's attach dir changed because its `:DIR:` (or `:ID:`)

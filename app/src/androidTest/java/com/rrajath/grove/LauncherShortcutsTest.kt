@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rrajath.grove.capture.DefaultTemplates
 import com.rrajath.grove.capture.ShortcutSyncer
-import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemePreference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

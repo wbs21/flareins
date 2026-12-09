@@ -12,7 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rrajath.grove.R
 import com.rrajath.grove.reminders.AlarmScheduler
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.ui.support.setGroveContent
 import org.junit.Rule
 import org.junit.Test

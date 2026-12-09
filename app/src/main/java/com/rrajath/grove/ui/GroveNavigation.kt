@@ -31,14 +31,14 @@ import androidx.navigation.compose.rememberNavController
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.capture.ShortcutSyncer
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.ui.components.FlareInsBackController
-import com.rrajath.grove.ui.components.FlareInsTopBar
-import com.rrajath.grove.ui.components.GroveActionSnackbar
-import com.rrajath.grove.ui.components.GroveUndoSnackbar
-import com.rrajath.grove.ui.components.LocalFlareInsBackController
-import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
-import com.rrajath.grove.ui.editor.EditRegion
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coreui.ui.components.FlareInsBackController
+import com.rrajath.grove.coreui.ui.components.FlareInsTopBar
+import com.rrajath.grove.coreui.ui.components.GroveActionSnackbar
+import com.rrajath.grove.coreui.ui.components.GroveUndoSnackbar
+import com.rrajath.grove.coreui.ui.components.LocalFlareInsBackController
+import com.rrajath.grove.coreui.ui.components.LocalFlareInsTopBarVisible
+import com.rrajath.grove.taskeditor.ui.editor.EditRegion
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.navEnterTransition
@@ -46,19 +46,19 @@ import com.rrajath.grove.ui.nav.navExitTransition
 import com.rrajath.grove.ui.nav.navPopEnterTransition
 import com.rrajath.grove.ui.nav.navPopExitTransition
 import com.rrajath.grove.ui.nav.screen
-import com.rrajath.grove.ui.newbadge.LocalNewBadges
-import com.rrajath.grove.ui.newbadge.NewBadges
+import com.rrajath.grove.coreui.ui.newbadge.LocalNewBadges
+import com.rrajath.grove.coreui.ui.newbadge.NewBadges
 import com.rrajath.grove.ui.reminders.ExactAlarmPromptDialog
 import com.rrajath.grove.ui.reminders.ReminderAccessIntents
 import com.rrajath.grove.ui.settings.FlareInsOnboardingScreen
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.theme.groveColorsFor
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.groveColorsFor
 import kotlinx.coroutines.launch
 
 /**
- * A projection of [com.rrajath.grove.ui.editor.EditorUiState] carrying only what
+ * A projection of [com.rrajath.grove.taskeditor.ui.editor.EditorUiState] carrying only what
  * the NOTE route needs to decide *whether* a pending (unsaved) edit exists —
- * deliberately without [com.rrajath.grove.ui.editor.EditorUiState.buffer], so
+ * deliberately without [com.rrajath.grove.taskeditor.ui.editor.EditorUiState.buffer], so
  * collecting it doesn't recompose the whole route on every keystroke.
  */
 internal data class PendingEditKey(
@@ -221,7 +221,7 @@ internal fun GroveNavigation(
 
     CompositionLocalProvider(
         LocalNewBadges provides newBadges,
-        com.rrajath.grove.ui.components.clock.LocalClockStarts provides clockStarts,
+        com.rrajath.grove.coreui.ui.components.clock.LocalClockStarts provides clockStarts,
     ) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {

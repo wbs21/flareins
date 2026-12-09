@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.attach
+package com.rrajath.grove.attachui.ui.attach
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -39,19 +39,19 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.attach.AttachmentLink
-import com.rrajath.grove.attach.AttachmentStatus
-import com.rrajath.grove.attach.LocalAttachment
-import com.rrajath.grove.attach.PreviewChipChecker
-import com.rrajath.grove.attach.linkDescription
-import com.rrajath.grove.org.InlineTokenizer
-import com.rrajath.grove.org.InlineType
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.search.Snippets
-import com.rrajath.grove.ui.editor.categoryColors
-import com.rrajath.grove.ui.theme.GroveColors
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.attachlib.attach.AttachmentLink
+import com.rrajath.grove.attachlib.attach.AttachmentStatus
+import com.rrajath.grove.attachlib.attach.LocalAttachment
+import com.rrajath.grove.attachlib.attach.PreviewChipChecker
+import com.rrajath.grove.attachlib.attach.linkDescription
+import com.rrajath.grove.coreorg.org.InlineTokenizer
+import com.rrajath.grove.coreorg.org.InlineType
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coremodel.search.Snippets
+import com.rrajath.grove.coreui.ui.editor.categoryColors
+import com.rrajath.grove.coreui.ui.theme.GroveColors
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.grove
 import kotlinx.coroutines.launch
 
 /**

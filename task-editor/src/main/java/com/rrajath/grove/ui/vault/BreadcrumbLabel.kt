@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.taskeditor.ui.vault
 
 /**
  * Breadcrumb label for a note file. When the file lives in a folder the full

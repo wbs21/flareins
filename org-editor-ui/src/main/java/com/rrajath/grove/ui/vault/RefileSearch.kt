@@ -1,13 +1,13 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.orgeditorui.ui.vault
 
-import com.rrajath.grove.data.HeadingOutlineCache
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.ui.editor.LinkFileHit
-import com.rrajath.grove.ui.editor.LinkHeadingHit
-import com.rrajath.grove.ui.editor.LinkSearchItem
-import com.rrajath.grove.ui.editor.filterLinkSearch
-import com.rrajath.grove.ui.editor.linkSearchIndex
+import com.rrajath.grove.coredata.data.HeadingOutlineCache
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.orgeditorui.ui.editor.LinkFileHit
+import com.rrajath.grove.orgeditorui.ui.editor.LinkHeadingHit
+import com.rrajath.grove.orgeditorui.ui.editor.LinkSearchItem
+import com.rrajath.grove.orgeditorui.ui.editor.filterLinkSearch
+import com.rrajath.grove.orgeditorui.ui.editor.linkSearchIndex
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

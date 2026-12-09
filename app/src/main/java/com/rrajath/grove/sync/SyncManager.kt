@@ -16,13 +16,13 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.rrajath.grove.R
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.RoomNoteIndex
-import com.rrajath.grove.data.SyncLogEntity
-import com.rrajath.grove.settings.SyncMode
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.vault.FileStore
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.RoomNoteIndex
+import com.rrajath.grove.coredata.data.SyncLogEntity
+import com.rrajath.grove.coremodel.settings.SyncMode
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,6 +33,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.TimeUnit
+import com.rrajath.grove.coremodel.sync.ConflictResolution
+import com.rrajath.grove.coremodel.sync.OrphanResolution
+import com.rrajath.grove.coremodel.sync.OrphanedConflictCopy
+import com.rrajath.grove.coremodel.sync.SyncResult
+import com.rrajath.grove.coremodel.sync.SyncState
+import com.rrajath.grove.coremodel.sync.SyncTrigger
 
 /**
  * Android-side orchestration around [SyncEngine]: triggers (manual, lifecycle,
@@ -43,9 +49,9 @@ class SyncManager(
     private val context: Context,
     private val scope: CoroutineScope,
     private val database: GroveDatabase,
-    private val keywords: () -> com.rrajath.grove.org.OrgKeywords = { com.rrajath.grove.org.OrgKeywords.DEFAULT },
+    private val keywords: () -> com.rrajath.grove.coreorg.org.OrgKeywords = { com.rrajath.grove.coreorg.org.OrgKeywords.DEFAULT },
     /** Notified right after each notebook is (re)indexed during a sync (see [RoomNoteIndex]). */
-    private val onNotebookIndexed: suspend (fileName: String, doc: com.rrajath.grove.org.OrgDocument) -> Unit = { _, _ -> },
+    private val onNotebookIndexed: suspend (fileName: String, doc: com.rrajath.grove.coreorg.org.OrgDocument) -> Unit = { _, _ -> },
     /**
      * Notified after a sync completes, for cheap DB-only catch-up passes. The
      * argument is the pass's [SyncResult], or null when the sync failed or the

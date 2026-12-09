@@ -1,7 +1,7 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.vault.FileEntry
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.vault.FileEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

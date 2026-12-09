@@ -1,4 +1,4 @@
-package com.rrajath.grove.settings
+package com.rrajath.grove.coremodel.settings
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first

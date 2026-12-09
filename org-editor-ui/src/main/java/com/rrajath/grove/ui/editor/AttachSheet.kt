@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import com.rrajath.grove.attachlib.R as AttachR
 import android.net.Uri
@@ -75,31 +75,32 @@ import coil3.compose.AsyncImage
 import coil3.decode.BitmapFactoryDecoder
 import coil3.request.ImageRequest
 import com.rrajath.grove.orgeditorui.R
-import com.rrajath.grove.attach.AttachKind
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.attach.AttachScope
-import com.rrajath.grove.attach.ScopedAttachment
-import com.rrajath.grove.attach.AttachmentCategory
-import com.rrajath.grove.attach.CopyProgress
-import com.rrajath.grove.attach.attachmentExtension
-import com.rrajath.grove.attach.badgeFor
-import com.rrajath.grove.attach.categoryOf
-import com.rrajath.grove.attach.formatCopyBytes
-import com.rrajath.grove.ui.attach.attachmentMemoryCacheKey
-import com.rrajath.grove.ui.components.GroveModalBottomSheet
-import com.rrajath.grove.ui.components.GroveProgressSnackbar
-import com.rrajath.grove.ui.components.GroveToast
-import com.rrajath.grove.ui.components.SegmentedControl
-import com.rrajath.grove.ui.newbadge.MarkNewFeatureSeen
-import com.rrajath.grove.ui.newbadge.NewAnchors
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.vault.OutlineToast
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.ui.util.asString
+import com.rrajath.grove.attachlib.attach.AttachKind
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.AttachScope
+import com.rrajath.grove.attachlib.attach.ScopedAttachment
+import com.rrajath.grove.coremodel.attach.AttachmentCategory
+import com.rrajath.grove.attachlib.attach.CopyProgress
+import com.rrajath.grove.attachlib.attach.attachmentExtension
+import com.rrajath.grove.attachlib.attach.badgeFor
+import com.rrajath.grove.attachlib.attach.categoryOf
+import com.rrajath.grove.attachlib.attach.formatCopyBytes
+import com.rrajath.grove.attachui.ui.attach.attachmentMemoryCacheKey
+import com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet
+import com.rrajath.grove.coreui.ui.components.GroveProgressSnackbar
+import com.rrajath.grove.coreui.ui.components.GroveToast
+import com.rrajath.grove.coreui.ui.components.SegmentedControl
+import com.rrajath.grove.coreui.ui.newbadge.MarkNewFeatureSeen
+import com.rrajath.grove.coreui.ui.newbadge.NewAnchors
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.vault.OutlineToast
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreui.ui.util.asString
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.rrajath.grove.coreui.ui.editor.categoryColors
 
 /**
  * Everything attach draws over the editor: the sheet, the delete dialog, the

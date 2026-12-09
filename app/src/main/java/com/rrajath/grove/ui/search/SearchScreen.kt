@@ -3,12 +3,12 @@ package com.rrajath.grove.ui.search
 import androidx.compose.ui.res.pluralStringResource
 import com.rrajath.grove.R
 import androidx.annotation.StringRes
-import com.rrajath.grove.ui.util.asString
-import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
-import com.rrajath.grove.ui.util.backArrowGlyph
-import com.rrajath.grove.ui.util.uppercaseForUi
-import com.rrajath.grove.ui.attach.PreviewChip
-import com.rrajath.grove.ui.attach.rememberPreviewChipText
+import com.rrajath.grove.coreui.ui.util.asString
+import com.rrajath.grove.coreui.ui.components.LocalFlareInsTopBarVisible
+import com.rrajath.grove.coreui.ui.util.backArrowGlyph
+import com.rrajath.grove.coreui.ui.util.uppercaseForUi
+import com.rrajath.grove.attachui.ui.attach.PreviewChip
+import com.rrajath.grove.attachui.ui.attach.rememberPreviewChipText
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -53,7 +53,7 @@ import androidx.compose.material.icons.filled.PriorityHigh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.AlertDialog
-import com.rrajath.grove.ui.components.GroveDropdownMenu
+import com.rrajath.grove.coreui.ui.components.GroveDropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -100,30 +100,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.rrajath.grove.org.INTRO_LINE_INDEX
-import com.rrajath.grove.org.PlanningKind
+import com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX
+import com.rrajath.grove.coreorg.org.PlanningKind
 import com.rrajath.grove.search.QuickStartOverrides
 import com.rrajath.grove.search.SavedSearch
-import com.rrajath.grove.search.Snippets
-import com.rrajath.grove.ui.components.CustomDateRangePicker
-import com.rrajath.grove.ui.components.GroveUndoSnackbar
-import com.rrajath.grove.ui.components.Pill
-import com.rrajath.grove.ui.components.PlanningDatesScreen
-import com.rrajath.grove.ui.components.StatePickerSheet
-import com.rrajath.grove.ui.components.SwipeAction
-import com.rrajath.grove.ui.components.SwipeCommitRow
-import com.rrajath.grove.ui.components.annotateOrgInline
-import com.rrajath.grove.ui.components.ResultRowContent
-import com.rrajath.grove.ui.components.ScrollJumpButtons
+import com.rrajath.grove.coremodel.search.Snippets
+import com.rrajath.grove.coreui.ui.components.CustomDateRangePicker
+import com.rrajath.grove.coreui.ui.components.GroveUndoSnackbar
+import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.orgeditorui.ui.components.PlanningDatesScreen
+import com.rrajath.grove.coreui.ui.components.StatePickerSheet
+import com.rrajath.grove.coreui.ui.components.SwipeAction
+import com.rrajath.grove.coreui.ui.components.SwipeCommitRow
+import com.rrajath.grove.coreui.ui.components.annotateOrgInline
+import com.rrajath.grove.coreui.ui.components.ResultRowContent
+import com.rrajath.grove.coreui.ui.components.ScrollJumpButtons
 import com.rrajath.grove.ui.agenda.GroupHeader
-import com.rrajath.grove.ui.components.notebookIcon
-import com.rrajath.grove.ui.components.searchIcon
-import com.rrajath.grove.ui.screens.IconGlyph
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.vault.NoteRef
-import com.rrajath.grove.org.LocalDates
+import com.rrajath.grove.coreui.ui.components.notebookIcon
+import com.rrajath.grove.coreui.ui.components.searchIcon
+import com.rrajath.grove.coreui.ui.screens.IconGlyph
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
+import com.rrajath.grove.coreorg.org.LocalDates
 import java.time.LocalDate
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -138,9 +138,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.style.TextOverflow
-import com.rrajath.grove.ui.components.FlyUpPositionProvider
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.ui.components.clock.RunningClockMark
+import com.rrajath.grove.coreui.ui.components.FlyUpPositionProvider
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreui.ui.components.clock.RunningClockMark
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -1293,7 +1293,7 @@ private fun FileMatchRow(
 private fun highlightedFileName(
     fileName: String,
     ranges: List<IntRange>,
-    c: com.rrajath.grove.ui.theme.GroveColors,
+    c: com.rrajath.grove.coreui.ui.theme.GroveColors,
 ): AnnotatedString {
     val base = fileName.substringAfterLast('/')
     return buildAnnotatedString {
@@ -1352,7 +1352,7 @@ private fun DatePillText(label: String, overdue: Boolean, kind: PillKind) {
  * search-term highlighting on top, computed against the already-rendered text so positions
  * stay correct even when link syntax shortens it.
  */
-private fun highlightedOrgText(text: String, terms: List<String>, c: com.rrajath.grove.ui.theme.GroveColors): AnnotatedString {
+private fun highlightedOrgText(text: String, terms: List<String>, c: com.rrajath.grove.coreui.ui.theme.GroveColors): AnnotatedString {
     val base = annotateOrgInline(text, c)
     val highlights = Snippets.highlightRanges(base.text, terms)
     if (highlights.isEmpty()) return base
@@ -1366,7 +1366,7 @@ private fun highlightedOrgText(text: String, terms: List<String>, c: com.rrajath
 
 /**
  * A full-text hit: just the matched words with a few words of context (see
- * [com.rrajath.grove.search.Snippets.windows]), no title and no swipe actions.
+ * [com.rrajath.grove.coremodel.search.Snippets.windows]), no title and no swipe actions.
  */
 @Composable
 private fun TextMatchRow(
@@ -1398,7 +1398,7 @@ private fun TextMatchRow(
 private val TEXT_MATCH_SIZE = 13.5.sp
 
 /** [text] with every occurrence of [terms] in the match highlight. */
-private fun highlightedPlainText(text: String, terms: List<String>, c: com.rrajath.grove.ui.theme.GroveColors): AnnotatedString =
+private fun highlightedPlainText(text: String, terms: List<String>, c: com.rrajath.grove.coreui.ui.theme.GroveColors): AnnotatedString =
     highlightMatches(text, terms, c)
 
 @Composable
@@ -1509,7 +1509,7 @@ private fun FilterPanel(
     val pickedTags = remember {
         mutableStateListOf<String>().apply { addAll((filters.tags + filters.excludedTags).sorted()) }
     }
-    com.rrajath.grove.ui.components.GroveModalBottomSheet(
+    com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),

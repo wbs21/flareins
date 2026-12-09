@@ -18,41 +18,41 @@ import com.flareins.engine.Engine
 import com.flareins.app.data.NotesSyncSettings
 import com.flareins.app.data.RecoveryManager
 import com.flareins.app.lan.LanService
-import com.rrajath.grove.attach.AttachmentImageLoader
-import com.rrajath.grove.attach.onConfigChange
+import com.rrajath.grove.attachlib.attach.AttachmentImageLoader
+import com.rrajath.grove.attachlib.attach.onConfigChange
 import com.rrajath.grove.capture.SharedPayload
 import com.rrajath.grove.capture.ShortcutSyncer
 import com.rrajath.grove.capture.TemplatesRepository
 import com.rrajath.grove.clock.ClockSurfaces
 import com.rrajath.grove.clock.ClockService
-import com.rrajath.grove.clock.ClockStartSeconds
+import com.rrajath.grove.coremodel.clock.ClockStartSeconds
 import com.rrajath.grove.clock.toRunningClocks
 import com.rrajath.grove.data.FavoritesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.RoomNoteIndex
-import com.rrajath.grove.data.RunningClockRow
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.RoomNoteIndex
+import com.rrajath.grove.coredata.data.RunningClockRow
 import com.rrajath.grove.icon.AppIconManager
 import com.rrajath.grove.icon.NotificationAppearance
-import com.rrajath.grove.org.DateLocales
-import com.rrajath.grove.org.LocalDates
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.DateLocales
+import com.rrajath.grove.coreorg.org.LocalDates
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.reminders.AlarmScheduler
 import com.rrajath.grove.reminders.ExactAlarmAccessWatcher
 import com.rrajath.grove.reminders.ReminderDigestScheduler
 import com.rrajath.grove.reminders.ReminderReconciler
 import com.rrajath.grove.search.SearchRepository
 import com.rrajath.grove.settings.SettingsRepository
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.ThemePreference
 import com.rrajath.grove.ui.home.clearNoteThumbnailCache
 import com.rrajath.grove.ui.notes.clearReaderImageCache
-import com.rrajath.grove.ui.theme.isNightMode
-import com.rrajath.grove.ui.theme.systemDarkThemeSupported
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.resolve
+import com.rrajath.grove.coreui.ui.theme.isNightMode
+import com.rrajath.grove.coreui.ui.theme.systemDarkThemeSupported
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.util.resolve
 import com.rrajath.grove.sync.SyncManager
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 import com.rrajath.grove.vault.IgnorePatterns
 import com.rrajath.grove.vault.JvmFileStore
 import com.rrajath.grove.vault.LineEndingFileStore
@@ -60,7 +60,7 @@ import com.rrajath.grove.vault.SafFileStore
 import com.rrajath.grove.vault.SafNoteVaultBackend
 import com.rrajath.grove.vault.SafVault
 import com.rrajath.grove.vault.TestVaultHook
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.vault.VaultLocation
 import com.rrajath.grove.vault.VaultMigration
 import com.rrajath.grove.widget.CaptureNotification
@@ -93,6 +93,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
+import com.rrajath.grove.coremodel.AppDispatchers
 
 /**
  * Composition root for app-wide singletons (manual DI; the app is small).
@@ -110,8 +111,8 @@ import kotlinx.coroutines.sync.Mutex
 private const val LEGACY_IGNORE_FILE_NAME = ".orgzlyignore"
 
 open class GroveApplication : Application(), SingletonImageLoader.Factory,
-    com.rrajath.grove.attach.AttachmentHost,
-    com.rrajath.grove.ui.components.PlanningDatesHost,
+    com.rrajath.grove.attachlib.attach.AttachmentHost,
+    com.rrajath.grove.orgeditorui.ui.components.PlanningDatesHost,
     com.rrajath.grove.taskeditor.port.TaskEditorAppPort {
 
     /** Coil's singleton loader, built lazily on the first image request (attachments). */
@@ -309,7 +310,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
 
     /**
      * Days other notes already mention, for the shared planning-date picker in
-     * `:org-editor-ui` (see [com.rrajath.grove.ui.components.PlanningDatesHost]).
+     * `:org-editor-ui` (see [com.rrajath.grove.orgeditorui.ui.components.PlanningDatesHost]).
      * `distinctUntilChanged` on each Room source skips re-parsing every planned/
      * active timestamp when an unrelated column changed but these queries didn't.
      */
@@ -317,9 +318,9 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         database.indexDao().plannedTimestamps().distinctUntilChanged(),
         database.indexDao().plannedActiveTimestamps().distinctUntilChanged(),
     ) { planned, activeRows ->
-        val days = planned.mapNotNullTo(mutableSetOf()) { com.rrajath.grove.org.OrgTimestamp.parse(it)?.date }
+        val days = planned.mapNotNullTo(mutableSetOf()) { com.rrajath.grove.coreorg.org.OrgTimestamp.parse(it)?.date }
         activeRows.forEach { row ->
-            com.rrajath.grove.org.OrgTimestamp.parseAll(row).forEach { ts ->
+            com.rrajath.grove.coreorg.org.OrgTimestamp.parseAll(row).forEach { ts ->
                 var d = ts.date
                 val end = ts.rangeEnd ?: ts.date
                 while (!d.isAfter(end)) {
@@ -332,12 +333,12 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     }.flowOn(Dispatchers.Default)
 
     /** Settings § Agenda "Start of week", for the shared date pickers. */
-    override fun weekStart(): Flow<com.rrajath.grove.settings.WeekStart> =
+    override fun weekStart(): Flow<com.rrajath.grove.coremodel.settings.WeekStart> =
         settingsRepository.settings.map { it.weekStart }.distinctUntilChanged()
 
     /** Every `:ID:` Grove writes comes from here: checked against the index for vault uniqueness. */
-    val orgIdAllocator: com.rrajath.grove.org.OrgIdAllocator by lazy {
-        com.rrajath.grove.org.OrgIdAllocator(taken = { database.indexDao().orgIdTaken(it) })
+    val orgIdAllocator: com.rrajath.grove.coreorg.org.OrgIdAllocator by lazy {
+        com.rrajath.grove.coreorg.org.OrgIdAllocator(taken = { database.indexDao().orgIdTaken(it) })
     }
 
     /** Current TODO keyword config; parser consumers read this. */
@@ -440,7 +441,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             attachConfigSource.config,
         ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
-            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
+            val attachRoots = attachConfig?.let { com.rrajath.grove.coreorg.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
             val location = vaultLocation
             val safRoot = location.root
             val safTasksDoc = location.tasksDocId
@@ -476,7 +477,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             attachConfigSource.config,
         ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
-            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
+            val attachRoots = attachConfig?.let { com.rrajath.grove.coreorg.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
             val location = vaultLocation
             val safRoot = location.root
             when {
@@ -551,7 +552,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             attachConfigSource.config,
         ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
-            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
+            val attachRoots = attachConfig?.let { com.rrajath.grove.coreorg.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
             val location = vaultLocation
             val safRoot = location.root
             when {
@@ -618,8 +619,8 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      * on [AppDispatchers.io], so a copy finishes even after its editor closed;
      * then the links go into the file on disk instead of the editor buffer.
      */
-    val attachmentCopyManager: com.rrajath.grove.attach.AttachmentCopyManager by lazy {
-        com.rrajath.grove.attach.AttachmentCopyManager(
+    val attachmentCopyManager: com.rrajath.grove.attachlib.attach.AttachmentCopyManager by lazy {
+        com.rrajath.grove.attachlib.attach.AttachmentCopyManager(
             scope = CoroutineScope(appScope.coroutineContext + dispatchers.main),
             io = dispatchers.io,
             store = { fileStore.value },
@@ -628,7 +629,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             notify = { message ->
                 android.widget.Toast.makeText(this, message.resolve(this), android.widget.Toast.LENGTH_SHORT).show()
             },
-            photoProcessor = com.rrajath.grove.attach.ImageTranscoder(java.io.File(cacheDir, "attach-transcode")),
+            photoProcessor = com.rrajath.grove.attachlib.attach.ImageTranscoder(java.io.File(cacheDir, "attach-transcode")),
             photoLongEdge = { settingsRepository.settings.first().attachPhotoSize.longEdge },
             onFilesAdded = { if (attachmentStatusCacheLazy.isInitialized()) attachmentStatusCache.invalidateMissing() },
         )
@@ -638,8 +639,8 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      * The org-attach config (Settings § Attachments' attachment folder) every
      * attachment resolver, lookup and lifecycle uses.
      */
-    override val attachConfigSource: com.rrajath.grove.attach.AttachConfigSource by lazy {
-        com.rrajath.grove.attach.SettingsAttachConfigSource(
+    override val attachConfigSource: com.rrajath.grove.attachlib.attach.AttachConfigSource by lazy {
+        com.rrajath.grove.attachlib.attach.SettingsAttachConfigSource(
             settingsRepository.settings.map { it.attachFolder },
             appScope,
         )
@@ -653,7 +654,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      * entries after an attach copies files in.
      */
     private val attachmentStatusCacheLazy = lazy {
-        com.rrajath.grove.attach.AttachmentStatusCache().also { cache ->
+        com.rrajath.grove.attachlib.attach.AttachmentStatusCache().also { cache ->
             appScope.launch {
                 syncManager.lastResult.drop(1).collect {
                     fileStore.value?.dropRawSnapshots()
@@ -664,13 +665,13 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             attachConfigSource.onConfigChange(appScope) { cache.clear() }
         }
     }
-    override val attachmentStatusCache: com.rrajath.grove.attach.AttachmentStatusCache by attachmentStatusCacheLazy
+    override val attachmentStatusCache: com.rrajath.grove.attachlib.attach.AttachmentStatusCache by attachmentStatusCacheLazy
 
     /** Attach display settings read by the attach module's rendering layer. */
-    override val attachmentDisplay: StateFlow<com.rrajath.grove.attach.AttachDisplaySettings?> by lazy {
+    override val attachmentDisplay: StateFlow<com.rrajath.grove.attachlib.attach.AttachDisplaySettings?> by lazy {
         settingsRepository.settings
             .map {
-                com.rrajath.grove.attach.AttachDisplaySettings(it.attachImageWidth, it.attachImageWidthPx)
+                com.rrajath.grove.attachlib.attach.AttachDisplaySettings(it.attachImageWidth, it.attachImageWidthPx)
             }
             .stateIn(appScope, SharingStarted.Eagerly, null)
     }
@@ -679,8 +680,8 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     override val attachmentIo: kotlinx.coroutines.CoroutineDispatcher get() = dispatchers.io
 
     /** Existence checks for outline and search attachment chips; shares [attachmentStatusCache]. */
-    override val previewChipChecker: com.rrajath.grove.attach.PreviewChipChecker by lazy {
-        com.rrajath.grove.attach.PreviewChipChecker(
+    override val previewChipChecker: com.rrajath.grove.attachlib.attach.PreviewChipChecker by lazy {
+        com.rrajath.grove.attachlib.attach.PreviewChipChecker(
             store = { fileStore.value },
             config = { attachConfigSource.current() },
             cache = attachmentStatusCache,
@@ -693,34 +694,34 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      * Keeps attach dirs with their notes on notebook/folder moves and deletes,
      * heading deletes, and refiles (null before a vault is picked). One instance per store, so its
      * operations stay serialized. Read synchronously from [fileStore]'s current
-     * value; see [com.rrajath.grove.attach.AttachmentLifecycleSource] for why it
+     * value; see [com.rrajath.grove.attachlib.attach.AttachmentLifecycleSource] for why it
      * is not a StateFlow.
      */
-    override fun attachmentLifecycle(): com.rrajath.grove.attach.AttachmentLifecycle? = attachmentLifecycles.current()
+    override fun attachmentLifecycle(): com.rrajath.grove.attachlib.attach.AttachmentLifecycle? = attachmentLifecycles.current()
 
-    override fun attachConfig(): com.rrajath.grove.attach.AttachConfig = attachConfigSource.current()
+    override fun attachConfig(): com.rrajath.grove.attachlib.attach.AttachConfig = attachConfigSource.current()
 
     override fun string(id: Int, vararg args: Any): String = getString(id, *args)
 
     override suspend fun openAttachment(
-        store: com.rrajath.grove.vault.FileStore,
+        store: com.rrajath.grove.coreorg.vault.FileStore,
         path: String,
-    ): com.rrajath.grove.attach.AttachmentIntents.Result =
-        com.rrajath.grove.attach.AttachmentIntents.open(this, store, path)
+    ): com.rrajath.grove.attachlib.attach.AttachmentIntents.Result =
+        com.rrajath.grove.attachlib.attach.AttachmentIntents.open(this, store, path)
 
-    private val attachmentLifecycles = com.rrajath.grove.attach.AttachmentLifecycleSource(
+    private val attachmentLifecycles = com.rrajath.grove.attachlib.attach.AttachmentLifecycleSource(
         enabled = true,
         store = { fileStore.value },
         config = { attachConfigSource.current() },
         create = { store, config ->
-            com.rrajath.grove.attach.AttachmentLifecycle(
+            com.rrajath.grove.attachlib.attach.AttachmentLifecycle(
                 store, roomIdHolders, config,
                 onChanged = { if (attachmentStatusCacheLazy.isInitialized()) attachmentStatusCache.clear() },
             )
         },
     )
 
-    private val roomIdHolders = com.rrajath.grove.attach.IdHolders { ids ->
+    private val roomIdHolders = com.rrajath.grove.attachlib.attach.IdHolders { ids ->
         ids.distinct().chunked(400)
             .flatMap { database.indexDao().filesHoldingOrgIds(it) }
             .groupBy({ it.orgId }, { it.fileName })
@@ -728,8 +729,8 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     }
 
     /** Moves attach dirs after refiles and archives across directories; see [attachmentLifecycle]. */
-    override val attachmentFollow: com.rrajath.grove.attach.AttachmentFollow =
-        com.rrajath.grove.attach.AttachmentFollow { writes, action ->
+    override val attachmentFollow: com.rrajath.grove.attachlib.attach.AttachmentFollow =
+        com.rrajath.grove.attachlib.attach.AttachmentFollow { writes, action ->
             appScope.launch {
                 val lifecycle = attachmentLifecycle() ?: return@launch
                 // The lifecycle's onChanged drops the status cache.
@@ -745,18 +746,18 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             }
         }
 
-    /** Moves attach dirs after an editor save changed a `:DIR:`; see [com.rrajath.grove.attach.AttachDirChange]. */
-    val attachDirMoves: com.rrajath.grove.attach.AttachDirMoves = object : com.rrajath.grove.attach.AttachDirMoves {
+    /** Moves attach dirs after an editor save changed a `:DIR:`; see [com.rrajath.grove.attachlib.attach.AttachDirChange]. */
+    val attachDirMoves: com.rrajath.grove.attachlib.attach.AttachDirMoves = object : com.rrajath.grove.attachlib.attach.AttachDirMoves {
         override suspend fun detect(
             orgFile: String,
-            baseline: List<com.rrajath.grove.attach.AttachOwner>,
-            after: com.rrajath.grove.org.OrgDocument,
-        ): List<com.rrajath.grove.attach.AttachDirChange> {
+            baseline: List<com.rrajath.grove.attachlib.attach.AttachOwner>,
+            after: com.rrajath.grove.coreorg.org.OrgDocument,
+        ): List<com.rrajath.grove.attachlib.attach.AttachDirChange> {
             val store = fileStore.value ?: return emptyList()
             return withContext(dispatchers.io) {
                 runCatching {
-                    com.rrajath.grove.attach.AttachDirChangeDetector(
-                        com.rrajath.grove.attach.AttachmentFiles(store),
+                    com.rrajath.grove.attachlib.attach.AttachDirChangeDetector(
+                        com.rrajath.grove.attachlib.attach.AttachmentFiles(store),
                         attachConfigSource.current(),
                         indexedOwners = { database.indexDao().attachOwners() },
                     ).detect(orgFile, baseline, after)
@@ -765,17 +766,17 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         }
 
         override suspend fun apply(
-            changes: List<com.rrajath.grove.attach.AttachDirChange>,
-        ): com.rrajath.grove.attach.AttachMoveOutcome {
-            if (changes.none { it is com.rrajath.grove.attach.AttachDirChange.Move }) {
-                return com.rrajath.grove.attach.AttachMoveOutcome()
+            changes: List<com.rrajath.grove.attachlib.attach.AttachDirChange>,
+        ): com.rrajath.grove.attachlib.attach.AttachMoveOutcome {
+            if (changes.none { it is com.rrajath.grove.attachlib.attach.AttachDirChange.Move }) {
+                return com.rrajath.grove.attachlib.attach.AttachMoveOutcome()
             }
             // The app scope owns the work, so leaving the editor can't cancel a half-done move.
             val job = appScope.async(dispatchers.io) {
-                val lifecycle = attachmentLifecycle() ?: return@async com.rrajath.grove.attach.AttachMoveOutcome(failed = changes.size)
+                val lifecycle = attachmentLifecycle() ?: return@async com.rrajath.grove.attachlib.attach.AttachMoveOutcome(failed = changes.size)
                 // The lifecycle's onChanged drops the status cache.
                 runCatching { lifecycle.applyDirChanges(changes) }
-                    .getOrElse { com.rrajath.grove.attach.AttachMoveOutcome(failed = changes.size) }
+                    .getOrElse { com.rrajath.grove.attachlib.attach.AttachMoveOutcome(failed = changes.size) }
             }
             val outcome = job.await()
             if (outcome.failed > 0) {
@@ -790,8 +791,8 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         }
     }
 
-    private suspend fun applyAttachToFile(done: com.rrajath.grove.attach.AttachDone): UiText? =
-        com.rrajath.grove.attach.applyAttachDoneToFile(vault.value, done) { file, text ->
+    private suspend fun applyAttachToFile(done: com.rrajath.grove.attachlib.attach.AttachDone): UiText? =
+        com.rrajath.grove.attachlib.attach.applyAttachDoneToFile(vault.value, done) { file, text ->
             syncManager.requestReindex(file, text, "attach")
         }
 
@@ -806,7 +807,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      */
     val fileIndexed: SharedFlow<String> get() = fileIndexedEvents
 
-    private suspend fun onFileIndexed(fileName: String, doc: com.rrajath.grove.org.OrgDocument) {
+    private suspend fun onFileIndexed(fileName: String, doc: com.rrajath.grove.coreorg.org.OrgDocument) {
         reconcileFileReminders(fileName, doc)
         fileIndexedEvents.tryEmit(fileName)
     }
@@ -840,7 +841,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         )
     }
 
-    private suspend fun reconcileFileReminders(fileName: String, doc: com.rrajath.grove.org.OrgDocument) {
+    private suspend fun reconcileFileReminders(fileName: String, doc: com.rrajath.grove.coreorg.org.OrgDocument) {
         val settings = settingsRepository.settings.first()
         reminderReconciler.reconcileFile(
             fileName, doc, settings.defaultReminderTime, settings.remindersEnabled,
@@ -876,7 +877,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         fileName: String,
         text: String,
         parsed: OrgDocument? = null,
-        written: com.rrajath.grove.vault.FileEntry? = null,
+        written: com.rrajath.grove.coreorg.vault.FileEntry? = null,
     ) {
         // Non-.org files (an `agenda.org_archive` archive target) stay out of the index, like a full sync.
         if (!fileName.endsWith(".org")) return
@@ -1208,6 +1209,6 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
 private data class ReminderReconcileKeys(
     val enabled: Boolean,
     val defaultTime: java.time.LocalTime,
-    val leadTime: com.rrajath.grove.settings.ReminderLeadTime,
+    val leadTime: com.rrajath.grove.coremodel.settings.ReminderLeadTime,
     val notifyUntimed: Boolean,
 )

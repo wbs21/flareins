@@ -1,4 +1,4 @@
-package com.rrajath.grove.vault
+package com.rrajath.grove.coreorg.vault
 
 /** One file an undoable action rewrote: undo writes [before] back only while the file still reads [after]. */
 data class UndoFile(val fileName: String, val before: String, val after: String?)

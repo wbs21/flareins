@@ -1,9 +1,9 @@
-package com.rrajath.grove.settings
+package com.rrajath.grove.coremodel.settings
 
 import androidx.annotation.StringRes
 import com.rrajath.grove.coremodel.R
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.text
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.text
 
 /**
  * Settings § Attachments: how Camera and Photos images are stored. [longEdge] is
@@ -88,7 +88,7 @@ object AttachAutoTag {
     const val DEFAULT = "ATTACH"
 
     /** Why [raw] can't be used, or null when it can: blank (no tag) or a valid heading tag. */
-    fun error(raw: String): UiText? = if (raw.isBlank()) null else com.rrajath.grove.org.OrgTags.error(raw)?.text()
+    fun error(raw: String): UiText? = if (raw.isBlank()) null else com.rrajath.grove.coreorg.org.OrgTags.error(raw)?.text()
 
     /** [raw] trimmed (empty for no tag); null when [error] rejects it. */
     fun normalize(raw: String): String? = if (error(raw) != null) null else raw.trim()

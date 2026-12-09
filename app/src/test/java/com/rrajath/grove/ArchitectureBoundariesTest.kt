@@ -30,7 +30,7 @@ class ArchitectureBoundariesTest {
             roots = listOf("core-org/src/main/java"),
             forbidden = {
                 it.startsWith("import com.rrajath.grove.") &&
-                    !it.startsWith("import com.rrajath.grove.org.")
+                    !it.startsWith("import com.rrajath.grove.coreorg.")
             },
         )
         assertTrue("core-org boundary violations:\n${violations.joinToString("\n")}", violations.isEmpty())
@@ -69,6 +69,8 @@ class ArchitectureBoundariesTest {
             ),
             forbidden = {
                 it.startsWith("import com.rrajath.grove.org.") ||
+                    it.startsWith("import com.rrajath.grove.coreorg.org.") ||
+                    it.startsWith("import com.rrajath.grove.orgeditorui.ui.") ||
                     it.startsWith("import com.rrajath.grove.ui.agenda.")
             },
         )

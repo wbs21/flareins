@@ -54,15 +54,15 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.ui.attach.LocalAttachmentHost
-import com.rrajath.grove.ui.components.LocalPlanningDatesHost
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.ui.theme.resolveForSystem
-import com.rrajath.grove.ui.components.SyncedCheckIcon
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.attachui.ui.attach.LocalAttachmentHost
+import com.rrajath.grove.orgeditorui.ui.components.LocalPlanningDatesHost
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.resolveForSystem
+import com.rrajath.grove.coreui.ui.components.SyncedCheckIcon
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 

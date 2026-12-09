@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -53,14 +53,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.asString
-import com.rrajath.grove.ui.util.uppercaseForUi
-import com.rrajath.grove.ui.vault.OutlineSnack
-import com.rrajath.grove.ui.vault.OutlineToast
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.util.asString
+import com.rrajath.grove.coreui.ui.util.uppercaseForUi
+import com.rrajath.grove.coreui.ui.vault.OutlineSnack
+import com.rrajath.grove.coreui.ui.vault.OutlineToast
 
 /**
  * Coordinates [GroveToast] between a screen's main window and any open

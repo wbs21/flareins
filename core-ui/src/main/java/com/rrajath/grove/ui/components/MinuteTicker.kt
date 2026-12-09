@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -6,7 +6,7 @@ import androidx.compose.runtime.produceState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.rrajath.grove.ui.components.clock.ClockTickers
+import com.rrajath.grove.coreui.ui.components.clock.ClockTickers
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 

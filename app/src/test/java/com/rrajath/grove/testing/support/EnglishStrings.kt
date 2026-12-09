@@ -6,7 +6,7 @@ import com.rrajath.grove.coremodel.R as CoreModelR
 import com.rrajath.grove.coreui.R as CoreUiR
 import com.rrajath.grove.orgeditorui.R as OrgEditorUiR
 import com.rrajath.grove.taskeditor.R as TaskEditorR
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 import org.w3c.dom.Element
 import java.io.File
 import java.util.Locale

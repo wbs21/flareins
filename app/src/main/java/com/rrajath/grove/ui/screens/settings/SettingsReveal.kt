@@ -24,8 +24,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
-import com.rrajath.grove.ui.components.playRevealHighlight
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.components.playRevealHighlight
+import com.rrajath.grove.coreui.ui.theme.grove
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull

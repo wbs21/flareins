@@ -2,12 +2,12 @@ package com.rrajath.grove.clock
 
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.R
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.clockedMinutes
-import com.rrajath.grove.org.runningClock
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.clockedMinutes
+import com.rrajath.grove.coreorg.org.runningClock
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
 import com.rrajath.grove.testing.InMemoryGroveDatabase
@@ -15,7 +15,7 @@ import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.CoroutineScope
@@ -39,6 +39,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDateTime
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockResult
 
 /**
  * The notification and widget actions ([ClockActionReceiver.perform]) on a cold

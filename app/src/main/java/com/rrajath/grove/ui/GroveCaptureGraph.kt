@@ -4,7 +4,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.ui.AppViewModel
 import com.rrajath.grove.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.capture.CapturePickerSheet

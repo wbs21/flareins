@@ -1,6 +1,6 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.orgeditorui.ui.components
 
-import com.rrajath.grove.settings.WeekStart
+import com.rrajath.grove.coremodel.settings.WeekStart
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 

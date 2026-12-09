@@ -1,6 +1,6 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import kotlinx.coroutines.test.runTest
@@ -11,6 +11,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachDirChange
+import com.rrajath.grove.attachlib.attach.AttachDirChangeDetector
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.AttachmentFiles
+import com.rrajath.grove.attachlib.attach.AttachmentLifecycle
+import com.rrajath.grove.attachlib.attach.IdHolders
+import com.rrajath.grove.attachlib.attach.applyMoveOutcomeText
+import com.rrajath.grove.attachlib.attach.attachOwners
+import com.rrajath.grove.attachlib.attach.ownerOf
+import com.rrajath.grove.attachlib.attach.shownInNotice
 
 /** N5: a `:DIR:` edit carries the files of descendants that inherit it. */
 class AttachDirInheritedMovesTest {

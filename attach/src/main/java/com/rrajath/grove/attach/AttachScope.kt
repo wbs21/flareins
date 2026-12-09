@@ -1,8 +1,8 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
 import androidx.annotation.StringRes
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileEntry
 
 /** Which attach dirs the edit-mode attach sheet lists. */
 enum class AttachScope(@StringRes val labelRes: Int) {

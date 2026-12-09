@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.screens
+package com.rrajath.grove.orgeditorui.ui.screens
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.lazy.LazyListState
@@ -21,9 +21,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.rrajath.grove.org.OrgBlock
-import com.rrajath.grove.ui.components.playRevealHighlight
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreorg.org.OrgBlock
+import com.rrajath.grove.coreui.ui.components.playRevealHighlight
+import com.rrajath.grove.coreui.ui.theme.grove
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt

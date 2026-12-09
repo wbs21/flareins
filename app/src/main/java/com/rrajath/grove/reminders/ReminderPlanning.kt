@@ -1,14 +1,14 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.cookieDays
-import com.rrajath.grove.org.cookieFirstOnly
-import com.rrajath.grove.org.cookieHours
-import com.rrajath.grove.org.firstOccurrenceOnOrAfter
-import com.rrajath.grove.org.repeats
-import com.rrajath.grove.settings.ReminderLeadTime
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.cookieDays
+import com.rrajath.grove.coreorg.org.cookieFirstOnly
+import com.rrajath.grove.coreorg.org.cookieHours
+import com.rrajath.grove.coreorg.org.firstOccurrenceOnOrAfter
+import com.rrajath.grove.coreorg.org.repeats
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -81,7 +81,7 @@ object ReminderPlanning {
     /**
      * When a repeating [ts] should next fire: the trigger ([triggerAtMillis]) of
      * its first occurrence, projected like the agenda does
-     * ([com.rrajath.grove.org.occurrenceCovering]), that lands after
+     * ([com.rrajath.grove.coreorg.org.occurrenceCovering]), that lands after
      * [afterMillis]. So an unadvanced weekly meeting reminds every week, not just
      * on the date written in the file. A non-repeating stamp, or one whose own
      * trigger is still ahead, keeps its stored trigger.
@@ -199,7 +199,7 @@ object ReminderPlanning {
             }
             h.activeTimestamps.forEach { ts ->
                 // A real repeater earns the Complete action, wherever the stamp
-                // sits: com.rrajath.grove.org.OrgMutations.advanceActiveTimestamp
+                // sits: com.rrajath.grove.coreorg.org.OrgMutations.advanceActiveTimestamp
                 // advances one on the dedicated line or typed inline in the body.
                 val repeats = ts.repeats
                 result.add(

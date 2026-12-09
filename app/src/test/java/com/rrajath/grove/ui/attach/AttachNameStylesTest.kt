@@ -4,6 +4,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.attachui.ui.attach.StyledArg
+import com.rrajath.grove.attachui.ui.attach.withStyledArg
+import com.rrajath.grove.attachui.ui.attach.withStyledArgs
 
 class AttachNameStylesTest {
 

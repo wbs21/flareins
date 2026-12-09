@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.orgeditorui.ui.vault
 
 import androidx.compose.runtime.Immutable
 

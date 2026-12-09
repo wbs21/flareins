@@ -10,9 +10,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
 import com.rrajath.grove.testing.FakeSyncTrigger
@@ -21,8 +21,8 @@ import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.capture.CaptureViewModel
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.cancel

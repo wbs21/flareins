@@ -18,6 +18,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachlib.attach.AttachSource
+import com.rrajath.grove.attachlib.attach.AttachmentImporter
+import com.rrajath.grove.attachlib.attach.ImportFailure
+import com.rrajath.grove.attachlib.attach.ImportProgress
+import com.rrajath.grove.attachlib.attach.ImportResult
+import com.rrajath.grove.attachlib.attach.PhotoProcessor
+import com.rrajath.grove.attachlib.attach.formatAttachmentSize
+import com.rrajath.grove.attachlib.attach.formatCopyBytes
 
 class AttachmentImporterTest {
 

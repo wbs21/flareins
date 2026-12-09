@@ -45,11 +45,11 @@ import com.rrajath.grove.ui.agenda.AgendaViewModel
 import com.rrajath.grove.ui.agenda.StatusTask
 import com.rrajath.grove.ui.agenda.TaskStatusState
 import com.rrajath.grove.ui.agenda.TaskStatusTab
-import com.rrajath.grove.ui.components.GroveUndoSnackbar
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.coreui.ui.components.GroveUndoSnackbar
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 
 /** Tasks tab: the vault's TODO/DOING/DONE tasks, filtered by state rather than by date. */
 @Composable

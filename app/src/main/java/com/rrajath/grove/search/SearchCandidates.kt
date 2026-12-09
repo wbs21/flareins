@@ -2,9 +2,9 @@ package com.rrajath.grove.search
 
 import android.database.SQLException
 import android.util.Log
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.NoteEntity
-import com.rrajath.grove.data.rawQuery
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.NoteEntity
+import com.rrajath.grove.coredata.data.rawQuery
 
 private const val TAG = "SearchCandidates" // i18n: log tag
 

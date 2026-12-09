@@ -1,6 +1,6 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.data.ReminderEntity
+import com.rrajath.grove.coredata.data.ReminderEntity
 
 /**
  * Result of diffing a file's previously stored reminders against what its

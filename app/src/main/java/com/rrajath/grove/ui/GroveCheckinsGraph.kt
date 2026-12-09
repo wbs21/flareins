@@ -14,7 +14,7 @@ import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.checkin.CheckinDetailScreen
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.grove
 
 internal fun NavGraphBuilder.groveCheckinsGraph(
     app: GroveApplication,

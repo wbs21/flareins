@@ -1,6 +1,6 @@
 package com.rrajath.grove.testing.support
 
-import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.coremodel.AppDispatchers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

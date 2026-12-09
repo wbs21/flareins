@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import com.rrajath.grove.vault.JvmFileStore
 import java.time.LocalDate
 import java.time.YearMonth

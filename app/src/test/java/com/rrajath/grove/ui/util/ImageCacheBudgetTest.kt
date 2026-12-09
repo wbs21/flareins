@@ -2,6 +2,7 @@ package com.rrajath.grove.ui.util
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.coreui.ui.util.imageCacheBudgetKb
 
 class ImageCacheBudgetTest {
 

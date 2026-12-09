@@ -7,13 +7,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.ui.support.RobolectricScreenTestEnv
 import com.rrajath.grove.ui.support.setGroveContent
 import com.rrajath.grove.ui.support.waitUntilRealTime
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -23,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rrajath.grove.taskeditor.ui.editor.EditNoteScreen
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

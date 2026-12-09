@@ -5,6 +5,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.AttachmentBase
+import com.rrajath.grove.attachlib.attach.AttachmentLink
+import com.rrajath.grove.attachlib.attach.badgeFor
+import com.rrajath.grove.attachlib.attach.categoryOf
+import com.rrajath.grove.coremodel.attach.AttachmentCategory
 
 class AttachmentLinkTest {
 

@@ -3,8 +3,8 @@ package com.rrajath.grove.ui.search
 import android.app.Application
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgKeywords
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.search.SearchRepository
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
@@ -12,7 +12,7 @@ import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow

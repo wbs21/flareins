@@ -1,9 +1,9 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.cookieDays
-import com.rrajath.grove.org.occurrenceCovering
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.cookieDays
+import com.rrajath.grove.coreorg.org.occurrenceCovering
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

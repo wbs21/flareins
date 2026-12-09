@@ -1,6 +1,6 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull

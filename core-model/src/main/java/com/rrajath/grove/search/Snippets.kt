@@ -1,4 +1,4 @@
-package com.rrajath.grove.search
+package com.rrajath.grove.coremodel.search
 
 /** Builds the match-in-context snippets a full-text search result shows. */
 object Snippets {

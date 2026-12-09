@@ -14,16 +14,17 @@ import com.rrajath.grove.MainActivity
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.icon.NotificationAppearance
-import com.rrajath.grove.org.LocalDates
-import com.rrajath.grove.org.OrgClock
+import com.rrajath.grove.coreorg.org.LocalDates
+import com.rrajath.grove.coreorg.org.OrgClock
 import com.rrajath.grove.reminders.AlarmScheduler
-import com.rrajath.grove.ui.components.orgInlinePlainText
+import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import com.rrajath.grove.coremodel.clock.RunningClock
 
 /** What the clock notification says, apart from the notification plumbing. */
 internal data class ClockNotificationContent(val title: String, val text: String, val chronometerBase: Long)

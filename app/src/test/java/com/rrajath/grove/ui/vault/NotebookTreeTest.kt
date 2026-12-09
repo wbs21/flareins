@@ -1,9 +1,9 @@
 package com.rrajath.grove.ui.vault
 
-import com.rrajath.grove.settings.NotebookSortKey
-import com.rrajath.grove.settings.PinKind
-import com.rrajath.grove.settings.PinnedItem
-import com.rrajath.grove.ui.components.nameHashPaletteKey
+import com.rrajath.grove.coremodel.settings.NotebookSortKey
+import com.rrajath.grove.coremodel.settings.PinKind
+import com.rrajath.grove.coremodel.settings.PinnedItem
+import com.rrajath.grove.coreui.ui.components.nameHashPaletteKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

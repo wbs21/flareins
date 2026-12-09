@@ -1,33 +1,33 @@
 package com.rrajath.grove.ui.editor
 
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.R
 import kotlinx.coroutines.test.advanceTimeBy
 import com.rrajath.grove.testing.support.assertWaitsForVaultLock
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.attach.AttachDirChange
-import com.rrajath.grove.attach.AttachDirMoves
-import com.rrajath.grove.attach.AttachMoveOutcome
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.attach.fileOwner
-import com.rrajath.grove.attach.ownerOf
+import com.rrajath.grove.attachlib.attach.AttachDirChange
+import com.rrajath.grove.attachlib.attach.AttachDirMoves
+import com.rrajath.grove.attachlib.attach.AttachMoveOutcome
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.fileOwner
+import com.rrajath.grove.attachlib.attach.ownerOf
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.DefaultTemplates
 import com.rrajath.grove.capture.TargetLocation
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
 import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.ui.vault.NoteRef
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -45,6 +45,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.taskeditor.ui.editor.EditRegion
+import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 
 /**
  * Layer-1 integration coverage for [EditorViewModel]: load → edit → save on a
@@ -241,7 +243,7 @@ class EditorViewModelIntegrationTest {
         val ctx = vm.attachFileContext()!!
         assertEquals(text, ctx.fileText)
         assertEquals(4 until 6, ctx.span)
-        val owner = com.rrajath.grove.attach.BufferInFile.of(vm.state.value.buffer, ctx).ownerAtLine(0)
+        val owner = com.rrajath.grove.attachlib.attach.BufferInFile.of(vm.state.value.buffer, ctx).ownerAtLine(0)
         assertEquals("trip", owner.dirProperty)
     }
 

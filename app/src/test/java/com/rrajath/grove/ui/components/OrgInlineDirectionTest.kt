@@ -3,6 +3,7 @@ package com.rrajath.grove.ui.components
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.coreui.ui.components.orgInlineStartsRtl
 
 /**
  * [orgInlineStartsRtl] picks a run's direction from its first strong character

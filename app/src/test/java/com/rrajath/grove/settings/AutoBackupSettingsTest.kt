@@ -19,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coremodel.settings.GroveSettings
 
 /** The device-local automatic-backup fields persist through [SettingsRepository]. */
 @RunWith(RobolectricTestRunner::class)

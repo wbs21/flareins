@@ -9,6 +9,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.coremodel.sync.KnownNotebook
+import com.rrajath.grove.coremodel.sync.NoteIndex
+import com.rrajath.grove.coremodel.sync.NotebookStub
 
 /** Minimal in-memory [NoteIndex], enough to drive [SyncEngine] in a JVM test. */
 private class RecordingIndex : NoteIndex {

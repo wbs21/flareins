@@ -2,14 +2,36 @@ package com.rrajath.grove.settings
 
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.TemplateSerializer
-import com.rrajath.grove.data.FavoriteNote
-import com.rrajath.grove.org.NotePlacement
+import com.rrajath.grove.coredata.data.FavoriteNote
+import com.rrajath.grove.coreorg.org.NotePlacement
 import com.rrajath.grove.search.SavedSearch
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import com.rrajath.grove.coremodel.settings.AgendaGrouping
+import com.rrajath.grove.coremodel.settings.AgendaStateFilter
+import com.rrajath.grove.coremodel.settings.AgendaSwipeAction
+import com.rrajath.grove.coremodel.settings.AttachAutoTag
+import com.rrajath.grove.coremodel.settings.AttachFolder
+import com.rrajath.grove.coremodel.settings.AttachImageWidth
+import com.rrajath.grove.coremodel.settings.AttachPhotoSize
+import com.rrajath.grove.coremodel.settings.ClockCardPlacement
+import com.rrajath.grove.coremodel.settings.DateLocalePreference
+import com.rrajath.grove.coremodel.settings.FontSizePreference
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.NewNoteCursor
+import com.rrajath.grove.coremodel.settings.NoteOpenMode
+import com.rrajath.grove.coremodel.settings.NotebookDisplayNameMode
+import com.rrajath.grove.coremodel.settings.NotebookSortKey
+import com.rrajath.grove.coremodel.settings.PinnedItem
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
+import com.rrajath.grove.coremodel.settings.SyncMode
+import com.rrajath.grove.coremodel.settings.ThemeMode
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemeSelection
+import com.rrajath.grove.coremodel.settings.WeekStart
 
 /**
  * Human-readable JSON backup of the user's preferences (PRD §11 settings).

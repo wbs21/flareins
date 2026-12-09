@@ -6,11 +6,11 @@ import android.content.Intent
 import android.widget.Toast
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.ClockResult
-import com.rrajath.grove.clock.RunningClock
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockResult
+import com.rrajath.grove.coremodel.clock.RunningClock
 import com.rrajath.grove.clock.toRunningClocks
-import com.rrajath.grove.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgMutations
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first

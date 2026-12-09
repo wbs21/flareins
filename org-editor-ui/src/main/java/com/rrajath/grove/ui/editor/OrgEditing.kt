@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.InputTransformation
@@ -6,9 +6,9 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import com.rrajath.grove.org.LineEditing
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.TextEdit
+import com.rrajath.grove.coreorg.org.LineEditing
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.TextEdit
 
 /**
  * Org-aware typing behaviour shared by the note editor and quick capture:

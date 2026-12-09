@@ -1,4 +1,4 @@
-package com.rrajath.grove.data
+package com.rrajath.grove.coredata.data
 
 import android.util.Log
 import androidx.sqlite.SQLiteConnection
@@ -20,7 +20,7 @@ import androidx.sqlite.execSQL
  * row. That also means the table is entirely optional (see [create]).
  *
  * Per-file deletes go through the Room-owned `notes_fts_map` side table
- * ([com.rrajath.grove.data.FtsMapEntity]), which records the rowid SQLite
+ * ([com.rrajath.grove.coredata.data.FtsMapEntity]), which records the rowid SQLite
  * assigned each mirror row, so a delete targets rowids instead of scanning the
  * UNINDEXED `fileName` column. A schema bump rebuilds both this table and the
  * map destructively, keeping them in step.

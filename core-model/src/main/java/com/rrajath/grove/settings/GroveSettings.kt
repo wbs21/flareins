@@ -1,7 +1,7 @@
-package com.rrajath.grove.settings
+package com.rrajath.grove.coremodel.settings
 
-import com.rrajath.grove.org.ClockOutPolicy
-import com.rrajath.grove.org.NotePlacement
+import com.rrajath.grove.coreorg.org.ClockOutPolicy
+import com.rrajath.grove.coreorg.org.NotePlacement
 import java.time.LocalTime
 
 /** Whether a [PinnedItem] pins a notebook file or a folder. */

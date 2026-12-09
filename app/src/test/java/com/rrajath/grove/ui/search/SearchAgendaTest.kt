@@ -2,7 +2,7 @@ package com.rrajath.grove.ui.search
 
 import com.rrajath.grove.testing.support.english
 
-import com.rrajath.grove.search.NoteMeta
+import com.rrajath.grove.coremodel.search.NoteMeta
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate

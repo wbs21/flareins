@@ -1,13 +1,20 @@
 package com.rrajath.grove.org
 
 import com.rrajath.grove.testing.support.english
-import com.rrajath.grove.ui.util.markedDoneMessage
+import com.rrajath.grove.taskeditor.ui.util.markedDoneMessage
 import java.time.LocalDate
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.coreorg.org.AdvancedPlanning
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.advancedRepeatingPlanning
+import com.rrajath.grove.coreorg.org.formatOccurrence
+import com.rrajath.grove.coreorg.org.nextRepeatOccurrence
 
 class RepeatOccurrenceTest {
     private val today = LocalDate.of(2026, 10, 1)

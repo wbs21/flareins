@@ -3,6 +3,8 @@ package com.rrajath.grove.ui.components
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.coreui.ui.components.orgInlineLinks
+import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
 
 /**
  * [orgInlineLinks] must report link ranges in the *rendered* string (labels

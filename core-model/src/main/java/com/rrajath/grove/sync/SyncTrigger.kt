@@ -1,4 +1,4 @@
-package com.rrajath.grove.sync
+package com.rrajath.grove.coremodel.sync
 
 import kotlinx.coroutines.flow.StateFlow
 

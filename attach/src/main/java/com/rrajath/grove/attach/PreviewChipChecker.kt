@@ -1,7 +1,7 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.vault.FileStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit

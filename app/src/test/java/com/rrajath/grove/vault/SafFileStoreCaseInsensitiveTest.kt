@@ -13,6 +13,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coreorg.vault.Vault
 
 /**
  * [SafFileStore] on shared storage, where `inbox.org` and `Inbox.org` are one

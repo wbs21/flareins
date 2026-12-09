@@ -1,10 +1,10 @@
 package com.rrajath.grove.testing.race
 
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
 import com.rrajath.grove.testing.TestGroveApplication
@@ -13,7 +13,7 @@ import com.rrajath.grove.testing.support.MainDispatcherRule
 import com.rrajath.grove.testing.support.assertWaitsForVaultLock
 import com.rrajath.grove.testing.support.raceWrites
 import com.rrajath.grove.ui.reminders.reschedulePlanningInFile
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.widget.QuickAddTarget
 import com.rrajath.grove.widget.markLedgerRowDone
 import com.rrajath.grove.widget.quickAddToFile

@@ -2,7 +2,7 @@ package com.rrajath.grove.search
 
 import android.app.Application
 import androidx.room.useReaderConnection
-import com.rrajath.grove.data.GroveDatabase
+import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.TestVaultSeeder

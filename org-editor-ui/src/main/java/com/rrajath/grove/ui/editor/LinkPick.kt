@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -7,10 +7,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.orgeditorui.R
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * A picked link target that carries an ID: the "Use the …'s ID?" dialog lets the

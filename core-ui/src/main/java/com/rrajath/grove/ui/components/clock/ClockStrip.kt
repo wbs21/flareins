@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components.clock
+package com.rrajath.grove.coreui.ui.components.clock
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.org.LocalDates
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreorg.org.LocalDates
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 
 private val StripShape = RoundedCornerShape(12.dp)
 private val ButtonShape = RoundedCornerShape(8.dp)

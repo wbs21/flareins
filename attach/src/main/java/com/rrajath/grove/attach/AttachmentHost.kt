@@ -1,7 +1,7 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.settings.AttachImageWidth
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coremodel.settings.AttachImageWidth
+import com.rrajath.grove.coreorg.vault.FileStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.StateFlow
 

@@ -65,19 +65,19 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.flareins.engine.Engine
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.EditorMenuFab
-import com.rrajath.grove.ui.components.GroveDropdownMenu
-import com.rrajath.grove.ui.components.LocalFlareInsBackController
-import com.rrajath.grove.ui.components.ReadEditToggle
-import com.rrajath.grove.ui.components.rememberImeVisible
-import com.rrajath.grove.ui.editor.EditorToolbar
-import com.rrajath.grove.ui.editor.SuggestionSlotHeight
-import com.rrajath.grove.ui.editor.currentLineHighlight
-import com.rrajath.grove.ui.screens.IconGlyph
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.backArrowGlyph
+import com.rrajath.grove.coreui.ui.components.EditorMenuFab
+import com.rrajath.grove.coreui.ui.components.GroveDropdownMenu
+import com.rrajath.grove.coreui.ui.components.LocalFlareInsBackController
+import com.rrajath.grove.coreui.ui.components.ReadEditToggle
+import com.rrajath.grove.coreui.ui.components.rememberImeVisible
+import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar
+import com.rrajath.grove.orgeditorui.ui.editor.SuggestionSlotHeight
+import com.rrajath.grove.orgeditorui.ui.editor.currentLineHighlight
+import com.rrajath.grove.coreui.ui.screens.IconGlyph
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.backArrowGlyph
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
@@ -544,7 +544,7 @@ fun NoteEditorScreen(
     }
 
     if (renameOpen) {
-        com.rrajath.grove.ui.components.NameDialog(
+        com.rrajath.grove.coreui.ui.components.NameDialog(
             title = stringResource(R.string.note_rename),
             initial = currentTitle,
             confirmLabel = stringResource(R.string.note_rename_confirm),

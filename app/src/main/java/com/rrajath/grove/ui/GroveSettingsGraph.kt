@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
 import com.rrajath.grove.ui.screens.settings.LocalSettingsHighlight

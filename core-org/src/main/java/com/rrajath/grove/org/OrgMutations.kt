@@ -1,5 +1,5 @@
 // i18n: org syntax written to .org files, never translate
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 import java.time.LocalDate
 import java.time.LocalDateTime

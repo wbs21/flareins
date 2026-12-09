@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /** Relative widths of the four note lines, longest first. */
 private val NoteLineWidths = floatArrayOf(1f, 0.875f, 0.58f, 0.50f)

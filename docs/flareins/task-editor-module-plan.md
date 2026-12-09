@@ -351,9 +351,9 @@ dependencies {
 | `app/src/main/java/com/rrajath/grove/org/*.kt` | `core-org/src/main/kotlin/com/rrajath/grove/core/org/` |
 | `vault/FileStore.kt`、`Vault.kt`（接口/纯逻辑） | `core-org` 或 `core-data`（见下） |
 
-注意：`org/` 若改包名，所有 `import com.rrajath.grove.org.*` 需全局替换为 `com.rrajath.grove.core.org.*`。可先保留原包名（模块允许不同 namespace 与包名），迁移成本最低：
+注意：`org/` 若改包名，所有 `import com.rrajath.grove.org.*` 需全局替换为 `com.rrajath.grove.coreorg.org.*`。可先保留原包名（模块允许不同 namespace 与包名），迁移成本最低：
 
-> **低风险做法**：模块 `namespace` 新起，但 Kotlin 包名继续用 `com.rrajath.grove.org`，这样编辑器/app 的 import 不用改。
+> **低风险做法**：模块 `namespace` 新起，但 Kotlin 包名继续用 `com.rrajath.grove.coreorg.org`，这样编辑器/app 的 import 不用改。
 
 ### 4.2 迁 `:core-ui`
 
@@ -441,7 +441,7 @@ val editorViewModel: EditorViewModel = viewModel(
 ### 阶段 1：`:core-org`（1–2 天）
 
 - [ ] 新建 `core-org` 模块并加入 `settings.gradle.kts`。
-- [ ] 迁移 `org/*.kt`（保留包名 `com.rrajath.grove.org`）。
+- [ ] 迁移 `org/*.kt`（保留包名 `com.rrajath.grove.coreorg.org`）。
 - [ ] 把 `org` 测试迁到 `core-org/src/test`。
 - [ ] `:app` 添加 `implementation(project(":core-org"))`，删除原 `org/` 目录。
 - [ ] `:app:testDebugUnitTest` 通过。

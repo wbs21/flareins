@@ -1,7 +1,7 @@
-package com.rrajath.grove.capture
+package com.rrajath.grove.coreui.capture
 
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 
 // Characters FAT/exFAT (the common case for the SAF tree providers this app
 // targets) reject outright, plus the Windows path separator and C0 control

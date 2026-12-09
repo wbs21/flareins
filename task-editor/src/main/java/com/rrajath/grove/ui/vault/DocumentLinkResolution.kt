@@ -1,13 +1,13 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.taskeditor.ui.vault
 
 import com.rrajath.grove.taskeditor.R
-import com.rrajath.grove.data.IndexDao
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.vault.Notebook
-import com.rrajath.grove.vault.matchDenoteNotebook
-import com.rrajath.grove.vault.matchOpenedFileToNotebook
+import com.rrajath.grove.coredata.data.IndexDao
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreorg.vault.Notebook
+import com.rrajath.grove.coreorg.vault.matchDenoteNotebook
+import com.rrajath.grove.coreorg.vault.matchOpenedFileToNotebook
 
 /** Find a heading by exact title, then case-insensitively. */
 internal fun findHeadlineByTitle(doc: OrgDocument, text: String): OrgHeadline? {

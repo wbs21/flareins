@@ -1,6 +1,6 @@
 package com.rrajath.grove.ui.search
 
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals

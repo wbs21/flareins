@@ -1,14 +1,14 @@
 package com.rrajath.grove.widget
 
 import android.util.Log
-import com.rrajath.grove.attach.FileRewrite
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.settings.SettingsSource
-import com.rrajath.grove.ui.vault.relocateHeadline
-import com.rrajath.grove.vault.AutoArchive
-import com.rrajath.grove.vault.StateChangeResult
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.attachlib.attach.FileRewrite
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coremodel.settings.SettingsSource
+import com.rrajath.grove.taskeditor.ui.vault.relocateHeadline
+import com.rrajath.grove.taskeditor.vault.AutoArchive
+import com.rrajath.grove.taskeditor.vault.StateChangeResult
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.LocalDateTime

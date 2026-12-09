@@ -1,6 +1,6 @@
 package com.rrajath.grove.widget
 
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 
 /**
  * Where the widget quick-add composer saves a task: a file plus an optional

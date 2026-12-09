@@ -10,9 +10,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.ResolvedTextDirection
-import com.rrajath.grove.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveDarkColors
+import com.rrajath.grove.coreui.ui.theme.GroveDarkColors
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -20,6 +20,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rrajath.grove.orgeditorui.ui.editor.EditorTextDirection
+import com.rrajath.grove.orgeditorui.ui.editor.OrgSyntaxHighlight
 
 /**
  * The raw org editor lays each line out in its own direction: plain lines by their

@@ -8,10 +8,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.rrajath.grove.attach.PerNoteRoots
+import com.rrajath.grove.attachlib.attach.PerNoteRoots
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.attach.AttachFolderMoveSheet
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.attachui.ui.attach.AttachFolderMoveSheet
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

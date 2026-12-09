@@ -4,12 +4,15 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.AttachFileContext
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.org.newOrgId
-import com.rrajath.grove.settings.AttachAutoTag
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachFileContext
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.coreorg.org.newOrgId
+import com.rrajath.grove.coremodel.settings.AttachAutoTag
 import kotlinx.coroutines.flow.first
+import com.rrajath.grove.orgeditorui.ui.editor.AttachController
+import com.rrajath.grove.orgeditorui.ui.editor.DiskHeadingMarks
+import com.rrajath.grove.orgeditorui.ui.editor.rememberAttachController as rememberSharedAttachController
 
 /**
  * Sets up attach for one editor field against the app's vault, settings and
@@ -38,7 +41,7 @@ fun rememberAttachController(
     markDiskHeading: (suspend (orgFile: String, owner: AttachOwner.Heading, id: String?, tag: String) -> DiskHeadingMarks?)? = null,
 ): AttachController {
     val app = LocalContext.current.applicationContext as? GroveApplication
-    return rememberAttachController(
+    return rememberSharedAttachController(
         textState, orgFile, bufferReady,
         manager = app?.attachmentCopyManager,
         indexedOwners = { app?.database?.indexDao()?.attachOwners().orEmpty() },

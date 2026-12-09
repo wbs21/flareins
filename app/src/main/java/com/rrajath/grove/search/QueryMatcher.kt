@@ -1,10 +1,11 @@
 package com.rrajath.grove.search
 
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.occursBetween
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.occursBetween
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import com.rrajath.grove.coremodel.search.NoteMeta
 
 /**
  * Settings that change what a query means.

@@ -10,17 +10,17 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.ui.editor.EditIntroScreen
-import com.rrajath.grove.ui.editor.EditNoteScreen
-import com.rrajath.grove.ui.editor.EditorViewModel
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.taskeditor.ui.editor.EditIntroScreen
+import com.rrajath.grove.taskeditor.ui.editor.EditNoteScreen
+import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
-import com.rrajath.grove.ui.screens.ReadNoteScreen
-import com.rrajath.grove.ui.vault.DocumentViewModel
-import com.rrajath.grove.ui.vault.NoteRef
-import com.rrajath.grove.ui.vault.PendingEdit
+import com.rrajath.grove.taskeditor.ui.screens.ReadNoteScreen
+import com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.PendingEdit
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 

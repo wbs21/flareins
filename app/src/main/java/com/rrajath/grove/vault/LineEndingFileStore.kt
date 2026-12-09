@@ -1,6 +1,7 @@
 package com.rrajath.grove.vault
 
 import java.util.concurrent.ConcurrentHashMap
+import com.rrajath.grove.coreorg.vault.FileStore
 
 /**
  * Normalizes line endings at the vault boundary. Everything above the store

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.orgeditorui.ui.components
 
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
@@ -17,10 +17,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.org.uiDateLocale
-import com.rrajath.grove.settings.WeekStart
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreorg.org.uiDateLocale
+import com.rrajath.grove.coremodel.settings.WeekStart
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale

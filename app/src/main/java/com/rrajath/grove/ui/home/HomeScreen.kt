@@ -11,11 +11,11 @@ import androidx.compose.ui.Modifier
 import com.flareins.engine.Engine
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.ui.agenda.AgendaViewModel
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.grove
 import com.rrajath.grove.account.AccountHomeScreen
 import com.rrajath.grove.checkin.CheckinsHomeScreen
-import com.rrajath.grove.ui.vault.NoteRef
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
+import com.rrajath.grove.coreorg.vault.FileStore
 
 /**
  * FlareIns home content: the state-based task list and the notes list. The

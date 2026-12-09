@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.attach
+package com.rrajath.grove.attachui.ui.attach
 
 import android.app.Activity
 import android.net.Uri
@@ -68,15 +68,15 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import coil3.request.ImageRequest
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.attach.AttachmentIntents
-import com.rrajath.grove.ui.components.GroveToast
-import com.rrajath.grove.ui.theme.GroveColors
-import com.rrajath.grove.ui.theme.LocalGroveColors
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.vault.OutlineToast
+import com.rrajath.grove.attachlib.attach.AttachmentIntents
+import com.rrajath.grove.coreui.ui.components.GroveToast
+import com.rrajath.grove.coreui.ui.theme.GroveColors
+import com.rrajath.grove.coreui.ui.theme.LocalGroveColors
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.vault.OutlineToast
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

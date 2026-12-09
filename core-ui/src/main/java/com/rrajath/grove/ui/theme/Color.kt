@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.theme
+package com.rrajath.grove.coreui.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf

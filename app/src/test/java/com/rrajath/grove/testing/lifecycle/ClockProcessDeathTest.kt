@@ -2,8 +2,8 @@ package com.rrajath.grove.testing.lifecycle
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.ClockStartSeconds
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockStartSeconds
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

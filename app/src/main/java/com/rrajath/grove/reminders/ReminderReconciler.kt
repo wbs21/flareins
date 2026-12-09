@@ -1,11 +1,11 @@
 package com.rrajath.grove.reminders
 
 import android.content.Context
-import com.rrajath.grove.data.ReminderDao
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.settings.ReminderLeadTime
+import com.rrajath.grove.coredata.data.ReminderDao
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId

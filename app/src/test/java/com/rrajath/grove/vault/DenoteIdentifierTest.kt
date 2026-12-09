@@ -3,6 +3,9 @@ package com.rrajath.grove.vault
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.coreorg.vault.Notebook
+import com.rrajath.grove.coreorg.vault.denoteIdentifier
+import com.rrajath.grove.coreorg.vault.matchDenoteNotebook
 
 /** File-name parsing and vault-wide matching behind `[[denote:…]]` links. */
 class DenoteIdentifierTest {

@@ -7,8 +7,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.rrajath.grove.R
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.components.FlareInsTopBar
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.components.FlareInsTopBar
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import com.rrajath.grove.vault.JvmFileStore
 import org.junit.Assert.assertEquals
 import org.junit.Rule

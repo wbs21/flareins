@@ -13,13 +13,15 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coreui.ui.components.SwipeAction
+import com.rrajath.grove.coreui.ui.components.SwipeRevealRow
 
 /** Each side of a [SwipeRevealRow] opens as wide as its own cells, so every cell is tappable. */
 @RunWith(RobolectricTestRunner::class)

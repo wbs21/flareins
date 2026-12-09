@@ -1,6 +1,6 @@
 package com.rrajath.grove.account
 
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 import java.time.LocalDate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

@@ -18,12 +18,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import com.rrajath.grove.coredata.data.toNoteMeta
 
 /**
  * Layer-1 coverage that bare active timestamps survive the parse-to-index path:
  * [RoomNoteIndex] writes [NoteEntity.activeTimestamps], the `plannedNotes` SQL
  * narrowing lets an active-only heading through, and the row maps to a
- * [com.rrajath.grove.search.NoteMeta] whose `activeDates` expands a range.
+ * [com.rrajath.grove.coremodel.search.NoteMeta] whose `activeDates` expands a range.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

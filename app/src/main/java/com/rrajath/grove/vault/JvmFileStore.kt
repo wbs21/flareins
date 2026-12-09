@@ -1,12 +1,16 @@
 package com.rrajath.grove.vault
 
-import com.rrajath.grove.attach.AttachSkipRoots
+import com.rrajath.grove.coreorg.attach.AttachSkipRoots
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
+import com.rrajath.grove.coreorg.vault.SKIP_ATTACH_SHARDS
+import com.rrajath.grove.coreorg.vault.isSkippedVaultDir
 
 /**
  * Plain java.io implementation. Used by JVM unit tests, and reusable for any

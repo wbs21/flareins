@@ -1,8 +1,8 @@
 package com.rrajath.grove.vault
 
-import com.rrajath.grove.org.ArchiveTarget
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coreorg.org.ArchiveTarget
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,6 +12,9 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.time.LocalDateTime
+import com.rrajath.grove.coreorg.vault.Vault
+import com.rrajath.grove.taskeditor.vault.AutoArchive
+import com.rrajath.grove.taskeditor.vault.StateChangeResult
 
 class AutoArchiveTest {
 
@@ -94,7 +97,7 @@ class AutoArchiveTest {
     @Test
     fun `settings fallback is null when auto-archive is off`() {
         val on = GroveSettings(autoArchiveDoneItems = true, autoArchiveFile = "archive.org", autoArchiveHeadingPath = "Done")
-        assertEquals(com.rrajath.grove.org.ArchiveTarget("archive.org", listOf("Done")), AutoArchive.settingsFallback(on))
+        assertEquals(com.rrajath.grove.coreorg.org.ArchiveTarget("archive.org", listOf("Done")), AutoArchive.settingsFallback(on))
         org.junit.Assert.assertNull(AutoArchive.settingsFallback(on.copy(autoArchiveDoneItems = false)))
     }
 

@@ -1,11 +1,11 @@
 package com.rrajath.grove.ui.attach
 
-import com.rrajath.grove.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachConfig
 import android.graphics.Bitmap
 import androidx.exifinterface.media.ExifInterface
-import com.rrajath.grove.attach.AttachmentStatusCache
-import com.rrajath.grove.attach.ImageBounds
-import com.rrajath.grove.settings.AttachImageWidth
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.attachlib.attach.ImageBounds
+import com.rrajath.grove.coremodel.settings.AttachImageWidth
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
@@ -19,6 +19,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rrajath.grove.attachui.ui.attach.AttachmentRenderContext
+import com.rrajath.grove.attachui.ui.attach.readBounds
 
 /** The image box follows EXIF rotation, so camera photos copied as-is fill their rounded clip. */
 @RunWith(RobolectricTestRunner::class)
@@ -65,7 +67,7 @@ class AttachmentBoundsRobolectricTest {
         jpeg("cam.jpg", ExifInterface.ORIENTATION_ROTATE_90)
         val jvm = JvmFileStore(tmp.root, skipAttachShards = true)
         var opens = 0
-        val counting = object : com.rrajath.grove.vault.FileStore by jvm {
+        val counting = object : com.rrajath.grove.coreorg.vault.FileStore by jvm {
             override suspend fun openInput(name: String): java.io.InputStream {
                 opens++
                 return jvm.openInput(name)

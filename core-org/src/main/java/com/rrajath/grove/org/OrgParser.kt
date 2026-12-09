@@ -1,12 +1,12 @@
 // i18n: org syntax, never translate
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 /**
  * Sentinel line index for the "intro": a file's real content before its first
  * `*` heading (org's zeroth section), surfaced as its own note (outline row,
  * read view, search row). Distinct from the preface, which is the file's `#+KEY:`
  * lines. The intro has no headline line, so `-1` stands in wherever a note is addressed
- * by (fileName, lineIndex) — the index rows, [com.rrajath.grove.ui.vault.NoteRef],
+ * by (fileName, lineIndex) — the index rows, [com.rrajath.grove.taskeditor.ui.vault.NoteRef],
  * and search results.
  */
 const val INTRO_LINE_INDEX = -1

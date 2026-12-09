@@ -1,9 +1,9 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
 import androidx.annotation.StringRes
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreorg.vault.FileStore
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
@@ -14,6 +14,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
+import com.rrajath.grove.coreorg.attach.joinPath
 
 /** One file the user picked: where to read it and what to call it. */
 data class AttachSource(

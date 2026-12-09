@@ -1,4 +1,4 @@
-package com.rrajath.grove.data
+package com.rrajath.grove.coredata.data
 
 import android.content.Context
 import androidx.room.ColumnInfo
@@ -227,7 +227,7 @@ data class ReminderEntity(
      *  without a time" is on, and false otherwise (the row still feeds the daily
      *  digest count either way). */
     val firesOwnNotification: Boolean = true,
-    /** [com.rrajath.grove.settings.ReminderLeadTime.storageKey] this row's [triggerAtMillis]
+    /** [com.rrajath.grove.coremodel.settings.ReminderLeadTime.storageKey] this row's [triggerAtMillis]
      *  was computed with, baked in at scheduling time so the "due in N minutes" notification
      *  text can't drift out of sync with a lead-time setting change made after this was armed. */
     val leadTime: String = "at_time",
@@ -242,7 +242,7 @@ data class ReminderEntity(
      *  alongside Reschedule (a task row always gets Complete regardless of this
      *  flag). Always false for a bare active timestamp that only lives inline in
      *  prose, not on the heading's managed timestamp line -- that line is all
-     *  [com.rrajath.grove.org.OrgMutations.setActiveTimestamps] knows how to
+     *  [com.rrajath.grove.coreorg.org.OrgMutations.setActiveTimestamps] knows how to
      *  rewrite, and Complete needs to rewrite it to honor the action. */
     val hasRepeater: Boolean = false,
     /** ISO date of the specific active timestamp this row tracks, set only for
@@ -448,7 +448,7 @@ abstract class IndexDao {
 
     /**
      * Whether any heading `:ID:`/`:CUSTOM_ID:` or file-level `:ID:` already uses
-     * [id], for [com.rrajath.grove.org.OrgIdAllocator]. Case-insensitive (the
+     * [id], for [com.rrajath.grove.coreorg.org.OrgIdAllocator]. Case-insensitive (the
      * NOCASE columns), so a lowercase Emacs ID still counts as taken. Indexed.
      */
     @Query(

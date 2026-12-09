@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.coremodel.settings.AttachFolder
 
 /** Attach simplify plan 4.1: what the attachment folder field accepts, and how it's stored. */
 class AttachFolderTest {

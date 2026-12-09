@@ -1,11 +1,16 @@
 package com.rrajath.grove.ui.editor
 
 import androidx.compose.ui.text.TextRange
-import com.rrajath.grove.ui.editor.EditRegion.HEADING_PROPERTIES
-import com.rrajath.grove.ui.editor.EditRegion.WHOLE_FILE
+import com.rrajath.grove.taskeditor.ui.editor.EditRegion.HEADING_PROPERTIES
+import com.rrajath.grove.taskeditor.ui.editor.EditRegion.WHOLE_FILE
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.taskeditor.ui.editor.EditorUiState
+import com.rrajath.grove.taskeditor.ui.editor.gutterColumns
+import com.rrajath.grove.taskeditor.ui.editor.lineIndexForOffset
+import com.rrajath.grove.taskeditor.ui.editor.lineRangeSelection
+import com.rrajath.grove.taskeditor.ui.editor.lineStartOffsets
 
 class LineNumberGutterTest {
 

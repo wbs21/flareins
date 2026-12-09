@@ -29,14 +29,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.R
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.TemplateValidator
-import com.rrajath.grove.ui.components.MonogramTile
-import com.rrajath.grove.ui.components.Pill
-import com.rrajath.grove.ui.components.monogramLetter
-import com.rrajath.grove.ui.components.nameHashPaletteKey
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.asString
+import com.rrajath.grove.coreui.ui.components.MonogramTile
+import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.coreui.ui.components.monogramLetter
+import com.rrajath.grove.coreui.ui.components.nameHashPaletteKey
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.asString
 
 /** Capture template picker bottom sheet (design spec §7). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,7 +71,7 @@ fun CapturePickerSheet(
     val c = MaterialTheme.grove
     val sheetState = rememberModalBottomSheetState()
 
-    com.rrajath.grove.ui.components.GroveModalBottomSheet(
+    com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = c.surface,

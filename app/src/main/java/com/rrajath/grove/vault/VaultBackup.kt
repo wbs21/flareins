@@ -20,6 +20,7 @@ import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import com.rrajath.grove.coreorg.vault.FileStore
 
 /**
  * One manual backup: a zip containing `tasks/`, `notes/` and a small manifest.

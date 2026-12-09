@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import com.rrajath.grove.R
-import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemePreference
 
 /**
  * Switches the launcher icon between the default mark and a themed variant by

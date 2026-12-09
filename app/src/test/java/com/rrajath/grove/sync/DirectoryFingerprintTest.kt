@@ -1,6 +1,6 @@
 package com.rrajath.grove.sync
 
-import com.rrajath.grove.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

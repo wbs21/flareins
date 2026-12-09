@@ -1,9 +1,12 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.attach.fileAttachDirProperty
+import com.rrajath.grove.coreorg.attach.joinPath
+import com.rrajath.grove.coreorg.attach.normalizeVaultPath
 
 /**
  * The `:DIR:` a heading inherits (from an ancestor or the file drawer), kept

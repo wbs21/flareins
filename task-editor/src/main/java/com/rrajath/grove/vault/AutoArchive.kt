@@ -1,15 +1,16 @@
-package com.rrajath.grove.vault
+package com.rrajath.grove.taskeditor.vault
 
-import com.rrajath.grove.attach.DirPin
-import com.rrajath.grove.org.ArchiveLocation
-import com.rrajath.grove.org.ArchiveProperties
-import com.rrajath.grove.org.ArchiveTarget
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.attachlib.attach.DirPin
+import com.rrajath.grove.coreorg.org.ArchiveLocation
+import com.rrajath.grove.coreorg.org.ArchiveProperties
+import com.rrajath.grove.coreorg.org.ArchiveTarget
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import java.time.LocalDateTime
+import com.rrajath.grove.coreorg.vault.Vault
 
 /** Outcome of [AutoArchive.apply]: either a plain state change, or a state change plus a refile. */
 sealed class StateChangeResult {

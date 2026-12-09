@@ -3,6 +3,7 @@ package com.rrajath.grove.ui.editor
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.orgeditorui.ui.editor.AutoSaveTimestamp
 
 class AutoSaveTimestampTest {
 

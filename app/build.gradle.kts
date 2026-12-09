@@ -490,7 +490,7 @@ tasks.register("installPerf") {
 // sandbox classloader; OrgIdAllocatorTest covers OrgId.kt on the plain JVM.
 tasks.register<JavaExec>("pitestOrg") {
     group = "verification"
-    description = "Runs PITest mutation testing on com.rrajath.grove.org.* (HTML + XML report in build/reports/pitest-org)."
+    description = "Runs PITest mutation testing on com.rrajath.grove.coreorg.org.* (HTML + XML report in build/reports/pitest-org)."
     val testTaskProvider = tasks.named<Test>("testDebugUnitTest")
     val appClassesJarTask = tasks.named("bundleDebugClassesToRuntimeJar")
     dependsOn(
@@ -524,7 +524,7 @@ tasks.register<JavaExec>("pitestOrg") {
         val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
         args = listOf(
             "--reportDir=${outDir.absolutePath}",
-            "--targetClasses=com.rrajath.grove.org.*",
+            "--targetClasses=com.rrajath.grove.coreorg.org.*",
             "--targetTests=com.rrajath.grove.org.*",
             "--excludedTestClasses=com.rrajath.grove.org.OrgIdTakenIndexTest",
             "--sourceDirs=${srcDir.asFile.absolutePath}",

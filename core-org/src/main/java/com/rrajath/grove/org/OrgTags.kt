@@ -1,4 +1,4 @@
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 /**
  * What a heading tag may be: org's `[[:alnum:]_@#%]` in any script, plus `-`.

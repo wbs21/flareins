@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.newbadge
+package com.rrajath.grove.coreui.ui.newbadge
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * The badge state plus a "these features were reached" callback, provided once

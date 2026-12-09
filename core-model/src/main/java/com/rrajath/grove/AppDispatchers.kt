@@ -1,4 +1,4 @@
-package com.rrajath.grove
+package com.rrajath.grove.coremodel
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

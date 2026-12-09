@@ -1,7 +1,7 @@
 package com.rrajath.grove.sync
 
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
@@ -15,6 +15,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.atomic.AtomicInteger
+import com.rrajath.grove.coremodel.sync.NoteIndex
+import com.rrajath.grove.coremodel.sync.NotebookStub
+import com.rrajath.grove.coremodel.sync.SyncResult
+import com.rrajath.grove.coremodel.sync.SyncState
 
 /**
  * Sync state machine (PRD §13): Idle → Checking → Pulling → Done/Conflict/Error.

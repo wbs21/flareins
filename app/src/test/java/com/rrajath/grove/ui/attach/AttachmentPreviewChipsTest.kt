@@ -1,13 +1,17 @@
 package com.rrajath.grove.ui.attach
 
-import com.rrajath.grove.attach.AttachmentLink
-import com.rrajath.grove.attach.AttachmentStatus
-import com.rrajath.grove.attach.AttachmentStatusCache
-import com.rrajath.grove.search.Snippets
+import com.rrajath.grove.attachlib.attach.AttachmentLink
+import com.rrajath.grove.attachlib.attach.AttachmentStatus
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.coremodel.search.Snippets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.attachui.ui.attach.linkSafeTake
+import com.rrajath.grove.attachui.ui.attach.rawPreviewChips
+import com.rrajath.grove.attachui.ui.attach.renderedPreviewChips
+import com.rrajath.grove.attachui.ui.attach.renderedWithChips
 
 /** M8 (1i/1j) logic: chip spans in rendered lines, link-safe preview cuts, chip-aware snippet windows. */
 class AttachmentPreviewChipsTest {
@@ -31,7 +35,7 @@ class AttachmentPreviewChipsTest {
     @Test
     fun `rendered preview chips index the inline-rendered text`() {
         val text = "*Note* [[attachment:IMG_1.jpg]] and [[https://x.com][site]] then [[file:a.pdf][the pdf]]"
-        val rendered = com.rrajath.grove.ui.components.orgInlinePlainText(text)
+        val rendered = com.rrajath.grove.coreui.ui.components.orgInlinePlainText(text)
         val chips = renderedPreviewChips(text)
         assertEquals(listOf("attachment:IMG_1.jpg", "the pdf"), chips.map { rendered.substring(it.range.first, it.range.last + 1) })
         assertEquals(listOf("attachment:IMG_1.jpg", "file:a.pdf"), chips.map { it.rawTarget })

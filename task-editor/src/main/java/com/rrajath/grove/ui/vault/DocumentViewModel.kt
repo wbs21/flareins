@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.taskeditor.ui.vault
 
 import android.content.Intent
 import androidx.annotation.PluralsRes
@@ -6,65 +6,65 @@ import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.orgeditorui.R as EditorUiR
 import com.rrajath.grove.taskeditor.R
-import com.rrajath.grove.attach.AttachmentBase
-import com.rrajath.grove.attach.AttachmentFiles
-import com.rrajath.grove.attach.AttachmentIntents
-import com.rrajath.grove.attach.AttachmentInventory
-import com.rrajath.grove.attach.AttachmentLink
-import com.rrajath.grove.attach.AttachmentLookup
-import com.rrajath.grove.attach.DirPin
-import com.rrajath.grove.attach.FileRewrite
-import com.rrajath.grove.attach.FollowAction
-import com.rrajath.grove.attach.LocalAttachment
-import com.rrajath.grove.attach.orgIdsIn
-import com.rrajath.grove.clock.ClockFix
-import com.rrajath.grove.ui.clock.ClockAction
-import com.rrajath.grove.ui.clock.ClockActions
-import com.rrajath.grove.clock.ClockResult
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.data.FavoriteNote
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.NoteKey
-import com.rrajath.grove.data.matches
-import com.rrajath.grove.org.ArchiveLocation
-import com.rrajath.grove.org.ArchiveTarget
-import com.rrajath.grove.org.INTRO_LINE_INDEX
-import com.rrajath.grove.org.LineDiff
-import com.rrajath.grove.org.LocalDates
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgLinkParser
-import com.rrajath.grove.org.OrgLinkTarget
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.headingRemap
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.clocks
-import com.rrajath.grove.org.runningClock
-import com.rrajath.grove.org.warmClockCaches
-import com.rrajath.grove.org.advancedRepeatingPlanning
-import com.rrajath.grove.org.nextRepeatOccurrence
-import com.rrajath.grove.sync.SyncTrigger
-import com.rrajath.grove.ui.editor.LinkSearchItem
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.markedDoneMessage
+import com.rrajath.grove.attachlib.attach.AttachmentBase
+import com.rrajath.grove.attachlib.attach.AttachmentFiles
+import com.rrajath.grove.attachlib.attach.AttachmentIntents
+import com.rrajath.grove.attachlib.attach.AttachmentInventory
+import com.rrajath.grove.attachlib.attach.AttachmentLink
+import com.rrajath.grove.attachlib.attach.AttachmentLookup
+import com.rrajath.grove.attachlib.attach.DirPin
+import com.rrajath.grove.attachlib.attach.FileRewrite
+import com.rrajath.grove.attachlib.attach.FollowAction
+import com.rrajath.grove.attachlib.attach.LocalAttachment
+import com.rrajath.grove.attachlib.attach.orgIdsIn
+import com.rrajath.grove.coremodel.clock.ClockFix
+import com.rrajath.grove.taskeditor.ui.clock.ClockAction
+import com.rrajath.grove.taskeditor.ui.clock.ClockActions
+import com.rrajath.grove.coremodel.clock.ClockResult
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coredata.data.FavoriteNote
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.NoteKey
+import com.rrajath.grove.coredata.data.matches
+import com.rrajath.grove.coreorg.org.ArchiveLocation
+import com.rrajath.grove.coreorg.org.ArchiveTarget
+import com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX
+import com.rrajath.grove.coreorg.org.LineDiff
+import com.rrajath.grove.coreorg.org.LocalDates
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgLinkParser
+import com.rrajath.grove.coreorg.org.OrgLinkTarget
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.headingRemap
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.clocks
+import com.rrajath.grove.coreorg.org.runningClock
+import com.rrajath.grove.coreorg.org.warmClockCaches
+import com.rrajath.grove.coreorg.org.advancedRepeatingPlanning
+import com.rrajath.grove.coreorg.org.nextRepeatOccurrence
+import com.rrajath.grove.coremodel.sync.SyncTrigger
+import com.rrajath.grove.orgeditorui.ui.editor.LinkSearchItem
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.taskeditor.ui.util.markedDoneMessage
 import com.rrajath.grove.taskeditor.port.FavoritesSource
 import com.rrajath.grove.taskeditor.port.TaskEditorAppPort
 import com.rrajath.grove.taskeditor.port.TaskEditorClock
 import com.rrajath.grove.taskeditor.port.TaskEditorSettings
-import com.rrajath.grove.vault.undoFilesNow
-import com.rrajath.grove.vault.UndoFile
-import com.rrajath.grove.vault.AutoArchive
-import com.rrajath.grove.vault.Notebook
-import com.rrajath.grove.vault.StateChangeResult
-import com.rrajath.grove.vault.Vault
-import com.rrajath.grove.vault.matchDenoteNotebook
-import com.rrajath.grove.vault.matchOpenedFileToNotebook
+import com.rrajath.grove.coreorg.vault.undoFilesNow
+import com.rrajath.grove.coreorg.vault.UndoFile
+import com.rrajath.grove.taskeditor.vault.AutoArchive
+import com.rrajath.grove.coreorg.vault.Notebook
+import com.rrajath.grove.taskeditor.vault.StateChangeResult
+import com.rrajath.grove.coreorg.vault.Vault
+import com.rrajath.grove.coreorg.vault.matchDenoteNotebook
+import com.rrajath.grove.coreorg.vault.matchOpenedFileToNotebook
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.collections.immutable.persistentListOf
@@ -81,6 +81,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.rrajath.grove.coreui.ui.vault.OutlineSnack
+import com.rrajath.grove.coreui.ui.vault.OutlineToast
+import com.rrajath.grove.orgeditorui.ui.vault.RefileNotebook
+import com.rrajath.grove.orgeditorui.ui.vault.RefileUiState
+import com.rrajath.grove.orgeditorui.ui.vault.headlineAtLine
+import com.rrajath.grove.orgeditorui.ui.vault.loadRefileSearchIndex
+import com.rrajath.grove.orgeditorui.ui.vault.refileExcludedRanges
+import com.rrajath.grove.orgeditorui.ui.vault.withSearchHit
 
 /**
  * @param fileIndexed every file the index just took in (see [TaskEditorAppPort]):
@@ -96,8 +104,8 @@ class DocumentViewModel(
     private val favorites: FavoritesSource,
     private val dispatchers: AppDispatchers,
     private val app: TaskEditorAppPort,
-    /** [count] fresh vault-unique IDs ([com.rrajath.grove.org.OrgIdAllocator] in the app). */
-    private val orgIds: suspend (count: Int) -> List<String> = { n -> List(n) { com.rrajath.grove.org.newOrgId() } },
+    /** [count] fresh vault-unique IDs ([com.rrajath.grove.coreorg.org.OrgIdAllocator] in the app). */
+    private val orgIds: suspend (count: Int) -> List<String> = { n -> List(n) { com.rrajath.grove.coreorg.org.newOrgId() } },
     private val clock: TaskEditorClock,
     fileIndexed: Flow<String> = emptyFlow(),
 ) : ViewModel() {

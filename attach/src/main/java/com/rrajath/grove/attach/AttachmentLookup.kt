@@ -1,7 +1,9 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.vault.FileEntry
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.attach.joinPath
+import com.rrajath.grove.coreorg.attach.normalizeVaultPath
 
 /**
  * Finds the vault file a tapped local-file link points at, for read mode.

@@ -1,8 +1,8 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.data.ReminderDao
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coredata.data.ReminderDao
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.org.OrgParser
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest

@@ -1,7 +1,7 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.coreorg.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
 
 /** Case-insensitive property lookup (org property keys are case-insensitive). */
 private fun Map<String, String>.prop(key: String): String? =

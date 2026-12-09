@@ -1,6 +1,6 @@
-package com.rrajath.grove.data
+package com.rrajath.grove.coredata.data
 
-import com.rrajath.grove.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgHeadline
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -12,7 +12,7 @@ data class FavoriteNote(
     val title: String,
     /**
      * The heading's stable `:ID:` (or `:CUSTOM_ID:`), resolved by
-     * [com.rrajath.grove.ui.vault.DocumentViewModel.ensureStableId] before this favorite is saved,
+     * [com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel.ensureStableId] before this favorite is saved,
      * so this favorite survives external edits that shift line numbers (the app's whole model is that
      * `.org` files are edited outside the app too). Null for favorites added before this field existed,
      * or if id-writing failed; those fall back to [lineIndex]-based lookup. Defaulted so old persisted

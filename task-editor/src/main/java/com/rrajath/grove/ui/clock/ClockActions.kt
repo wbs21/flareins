@@ -1,17 +1,17 @@
-package com.rrajath.grove.ui.clock
+package com.rrajath.grove.taskeditor.ui.clock
 
 import com.rrajath.grove.taskeditor.R
-import com.rrajath.grove.clock.ClockFix
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.ClockResult
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.org.OrgClock
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.clockSummary
-import com.rrajath.grove.org.clocks
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.clock.ClockFix
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockResult
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.org.OrgClock
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.clockSummary
+import com.rrajath.grove.coreorg.org.clocks
+import com.rrajath.grove.coremodel.ui.util.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDateTime
@@ -97,8 +97,8 @@ class ClockActions {
         }
 
         /** Each file [result] wrote, with the text an undo puts back. */
-        fun undoFiles(result: ClockResult.Done): List<com.rrajath.grove.vault.UndoFile> =
-            result.writes.map { com.rrajath.grove.vault.UndoFile(it.fileName, it.before, it.after) }
+        fun undoFiles(result: ClockResult.Done): List<com.rrajath.grove.coreorg.vault.UndoFile> =
+            result.writes.map { com.rrajath.grove.coreorg.vault.UndoFile(it.fileName, it.before, it.after) }
 
         /**
          * The mode-line total, without the session, of the heading whose clock

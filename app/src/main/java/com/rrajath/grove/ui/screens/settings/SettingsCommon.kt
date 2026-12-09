@@ -47,19 +47,19 @@ import androidx.compose.ui.unit.sp
 import com.rrajath.grove.R
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.TemplateValidator
-import com.rrajath.grove.ui.components.GroveTopBar
-import com.rrajath.grove.ui.components.LocalFlareInsTopBarVisible
-import com.rrajath.grove.ui.components.MonogramTile
-import com.rrajath.grove.ui.components.Pill
-import com.rrajath.grove.ui.components.monogramLetter
-import com.rrajath.grove.ui.components.nameHashPaletteKey
-import com.rrajath.grove.ui.screens.IconGlyph
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.asString
-import com.rrajath.grove.ui.util.backArrowGlyph
-import com.rrajath.grove.ui.util.uppercaseForUi
+import com.rrajath.grove.coreui.ui.components.GroveTopBar
+import com.rrajath.grove.coreui.ui.components.LocalFlareInsTopBarVisible
+import com.rrajath.grove.coreui.ui.components.MonogramTile
+import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.coreui.ui.components.monogramLetter
+import com.rrajath.grove.coreui.ui.components.nameHashPaletteKey
+import com.rrajath.grove.coreui.ui.screens.IconGlyph
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.asString
+import com.rrajath.grove.coreui.ui.util.backArrowGlyph
+import com.rrajath.grove.coreui.ui.util.uppercaseForUi
 
 /**
  * Shared chrome for every settings sub-page (Settings §11 split into one page

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.newbadge
+package com.rrajath.grove.coreui.ui.newbadge
 
 /**
  * One newly-shipped part of the app that should carry a "NEW" badge on every
@@ -8,7 +8,7 @@ package com.rrajath.grove.ui.newbadge
  * [since] — i.e. app updates, never fresh installs (see [NewBadgeState]).
  *
  * @param id stable identifier; also the token stored in
- *   [com.rrajath.grove.settings.GroveSettings.seenNewFeatures].
+ *   [com.rrajath.grove.coremodel.settings.GroveSettings.seenNewFeatures].
  * @param since the `versionCode` this feature shipped in (the numeric form of
  *   `versionName`, `MAJOR*10000 + MINOR*100 + PATCH` — see CHANGELOG.md).
  * @param anchors every anchor key that should show the badge (drawer item,

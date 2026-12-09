@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.newbadge
+package com.rrajath.grove.coreui.ui.newbadge
 
 /**
  * Which "NEW" badges are live right now, derived from persisted state

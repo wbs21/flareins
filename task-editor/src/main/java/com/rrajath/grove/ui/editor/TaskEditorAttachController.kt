@@ -1,13 +1,16 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.taskeditor.ui.editor
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
-import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.AttachFileContext
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.org.newOrgId
-import com.rrajath.grove.settings.AttachAutoTag
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachFileContext
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.coreorg.org.newOrgId
+import com.rrajath.grove.coremodel.settings.AttachAutoTag
 import com.rrajath.grove.taskeditor.port.LocalTaskEditorAttachEnvironment
+import com.rrajath.grove.orgeditorui.ui.editor.AttachController
+import com.rrajath.grove.orgeditorui.ui.editor.DiskHeadingMarks
+import com.rrajath.grove.orgeditorui.ui.editor.rememberAttachController
 
 /**
  * Editor attach controller wired from [LocalTaskEditorAttachEnvironment], which

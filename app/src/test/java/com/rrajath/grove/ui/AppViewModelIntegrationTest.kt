@@ -5,18 +5,18 @@ import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.capture.ShareIntake
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coremodel.ui.util.UiText
 import java.time.LocalDateTime
 import com.rrajath.grove.capture.SharedPayload
 import com.rrajath.grove.data.FavoritesRepository
-import com.rrajath.grove.data.FavoriteNote
-import com.rrajath.grove.data.NoteEntity
-import com.rrajath.grove.data.NotebookEntity
-import com.rrajath.grove.data.GroveDatabase
+import com.rrajath.grove.coredata.data.FavoriteNote
+import com.rrajath.grove.coredata.data.NoteEntity
+import com.rrajath.grove.coredata.data.NotebookEntity
+import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.search.SearchRepository
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.settings.SettingsSerialization
 import com.rrajath.grove.settings.sections
@@ -27,7 +27,7 @@ import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -360,9 +360,9 @@ class AppViewModelIntegrationTest {
         val withPrior = "* TODO Task\n:LOGBOOK:\nCLOCK: [2026-10-30 Fri 10:00]\nCLOCK: [2026-10-29 Thu 09:00]--[2026-10-29 Thu 09:45] =>  0:45\n:END:\n"
         vault.save("clock.org", withPrior)
         db.indexDao().replaceNotebook(
-            com.rrajath.grove.data.NotebookEntity("clock.org", "rev", 1, 0L, conflictFileName = null),
+            com.rrajath.grove.coredata.data.NotebookEntity("clock.org", "rev", 1, 0L, conflictFileName = null),
             listOf(
-                com.rrajath.grove.data.NoteEntity(
+                com.rrajath.grove.coredata.data.NoteEntity(
                     fileName = "clock.org",
                     lineIndex = 0,
                     level = 1,

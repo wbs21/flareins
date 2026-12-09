@@ -1,4 +1,7 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
+
+import com.rrajath.grove.coreorg.attach.joinPath
+import com.rrajath.grove.coreorg.attach.normalizeVaultPath
 
 /**
  * How Bloom maps an org entry to its attachment directory. Mirrors the

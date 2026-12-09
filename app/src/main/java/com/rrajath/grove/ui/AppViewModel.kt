@@ -6,58 +6,58 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.capture.ShareIntake
-import com.rrajath.grove.clock.ClockResult
+import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.clock.ClockService
-import com.rrajath.grove.clock.FileWrite
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.ui.clock.ClockAction
-import com.rrajath.grove.ui.clock.ClockActions
-import com.rrajath.grove.ui.components.clock.LiveClock
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.vault.OutlineSnack
+import com.rrajath.grove.coremodel.clock.FileWrite
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.taskeditor.ui.clock.ClockAction
+import com.rrajath.grove.taskeditor.ui.clock.ClockActions
+import com.rrajath.grove.coreui.ui.components.clock.LiveClock
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.vault.OutlineSnack
 import com.rrajath.grove.capture.SharedPayload
-import com.rrajath.grove.data.FavoriteNote
+import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.data.FavoritesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.NotePlacement
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.NotePlacement
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
 import com.rrajath.grove.reminders.AlarmScheduler
 import com.rrajath.grove.reminders.ExactAlarmPrompt
 import com.rrajath.grove.search.SavedSearch
 import com.rrajath.grove.search.SearchRepository
-import com.rrajath.grove.settings.AgendaSwipeAction
-import com.rrajath.grove.settings.ClockCardPlacement
-import com.rrajath.grove.settings.FontSizePreference
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.settings.DateLocalePreference
-import com.rrajath.grove.settings.WeekStart
-import com.rrajath.grove.settings.NoteOpenMode
-import com.rrajath.grove.settings.NotebookDisplayNameMode
-import com.rrajath.grove.settings.OutlineToggle
-import com.rrajath.grove.settings.ReminderLeadTime
+import com.rrajath.grove.coremodel.settings.AgendaSwipeAction
+import com.rrajath.grove.coremodel.settings.ClockCardPlacement
+import com.rrajath.grove.coremodel.settings.FontSizePreference
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.DateLocalePreference
+import com.rrajath.grove.coremodel.settings.WeekStart
+import com.rrajath.grove.coremodel.settings.NoteOpenMode
+import com.rrajath.grove.coremodel.settings.NotebookDisplayNameMode
+import com.rrajath.grove.coremodel.settings.OutlineToggle
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.settings.SettingsSerialization
 import com.rrajath.grove.settings.BackupSection
 import com.rrajath.grove.settings.sections
-import com.rrajath.grove.settings.SyncMode
-import com.rrajath.grove.settings.ThemeMode
-import com.rrajath.grove.settings.ThemePreference
-import com.rrajath.grove.sync.SyncTrigger
-import com.rrajath.grove.ui.newbadge.NewBadgeState
-import com.rrajath.grove.ui.editor.LinkSearchItem
+import com.rrajath.grove.coremodel.settings.SyncMode
+import com.rrajath.grove.coremodel.settings.ThemeMode
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coremodel.sync.SyncTrigger
+import com.rrajath.grove.coreui.ui.newbadge.NewBadgeState
+import com.rrajath.grove.orgeditorui.ui.editor.LinkSearchItem
 import com.rrajath.grove.ui.vault.NotebookItem
-import com.rrajath.grove.ui.vault.RefileNotebook
-import com.rrajath.grove.ui.vault.RefileUiState
+import com.rrajath.grove.orgeditorui.ui.vault.RefileNotebook
+import com.rrajath.grove.orgeditorui.ui.vault.RefileUiState
 import com.rrajath.grove.ui.vault.allFolderDirs
-import com.rrajath.grove.ui.vault.loadRefileSearchIndex
-import com.rrajath.grove.ui.vault.withSearchHit
-import com.rrajath.grove.ui.vault.headlineAtLine
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.orgeditorui.ui.vault.loadRefileSearchIndex
+import com.rrajath.grove.orgeditorui.ui.vault.withSearchHit
+import com.rrajath.grove.orgeditorui.ui.vault.headlineAtLine
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
@@ -73,7 +73,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlinx.coroutines.withContext
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 
 
 /** One task heading the host should open after a create action. */
@@ -99,7 +99,7 @@ class AppViewModel(
     private val clockService: ClockService,
     private val templatesRepository: com.rrajath.grove.capture.TemplatesRepository = app.templatesRepository,
     // The vault's store, for the attachment folder move offer; injectable for tests.
-    private val attachStore: () -> com.rrajath.grove.vault.FileStore? = { app.fileStore.value },
+    private val attachStore: () -> com.rrajath.grove.coreorg.vault.FileStore? = { app.fileStore.value },
     // What consumeSharedContent routes a share through; tests swap the ID, title and toast hooks.
     private val shareIntake: ShareIntake.Deps = ShareIntake.Deps(
         settings = settingsRepository,
@@ -296,8 +296,8 @@ class AppViewModel(
 
     /**
      * @param customId the heading's existing or newly-written stable id — see
-     *   [com.rrajath.grove.ui.vault.DocumentViewModel.ensureStableId], which the caller
-     *   (the currently-open [com.rrajath.grove.ui.vault.DocumentViewModel]) must resolve
+     *   [com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel.ensureStableId], which the caller
+     *   (the currently-open [com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel]) must resolve
      *   first so this favorite can be found again by id instead of by raw line number
      *   (line numbers drift under external edits, which is this app's primary edit path).
      */
@@ -341,7 +341,7 @@ class AppViewModel(
     fun setDefaultNoteOpenMode(mode: NoteOpenMode) =
         viewModelScope.launch { settingsRepository.setDefaultNoteOpenMode(mode) }
 
-    fun setNewNoteCursor(cursor: com.rrajath.grove.settings.NewNoteCursor) =
+    fun setNewNoteCursor(cursor: com.rrajath.grove.coremodel.settings.NewNoteCursor) =
         viewModelScope.launch { settingsRepository.setNewNoteCursor(cursor) }
 
     fun setAutoSaveNotes(enabled: Boolean) =
@@ -362,7 +362,7 @@ class AppViewModel(
     fun setFlattenNotebookFolders(enabled: Boolean) =
         viewModelScope.launch { settingsRepository.setFlattenNotebookFolders(enabled) }
 
-    fun setNotebookSortKey(key: com.rrajath.grove.settings.NotebookSortKey) =
+    fun setNotebookSortKey(key: com.rrajath.grove.coremodel.settings.NotebookSortKey) =
         viewModelScope.launch { settingsRepository.setNotebookSortKey(key) }
 
     fun setNotebookSortAscending(ascending: Boolean) =
@@ -573,10 +573,10 @@ class AppViewModel(
     fun setAutoArchiveDoneItems(enabled: Boolean) =
         viewModelScope.launch { settingsRepository.setAutoArchiveDoneItems(enabled) }
 
-    fun setAttachPhotoSize(size: com.rrajath.grove.settings.AttachPhotoSize) =
+    fun setAttachPhotoSize(size: com.rrajath.grove.coremodel.settings.AttachPhotoSize) =
         viewModelScope.launch { settingsRepository.setAttachPhotoSize(size) }
 
-    fun setAttachImageWidth(mode: com.rrajath.grove.settings.AttachImageWidth) =
+    fun setAttachImageWidth(mode: com.rrajath.grove.coremodel.settings.AttachImageWidth) =
         viewModelScope.launch { settingsRepository.setAttachImageWidth(mode) }
 
     fun setAttachImageWidthPx(px: Int) =
@@ -586,7 +586,7 @@ class AppViewModel(
     data class AttachFolderMove(
         val from: String,
         val to: String,
-        val found: com.rrajath.grove.attach.PerNoteRoots,
+        val found: com.rrajath.grove.attachlib.attach.PerNoteRoots,
         val moving: Boolean = false,
     )
 
@@ -602,14 +602,14 @@ class AppViewModel(
     fun setAttachFolder(folder: String) = viewModelScope.launch {
         val old = settingsRepository.settings.first().attachFolder
         settingsRepository.setAttachFolder(folder)
-        val oldConfig = com.rrajath.grove.attach.AttachConfig.forFolder(old)
-        val newConfig = com.rrajath.grove.attach.AttachConfig.forFolder(folder)
+        val oldConfig = com.rrajath.grove.attachlib.attach.AttachConfig.forFolder(old)
+        val newConfig = com.rrajath.grove.attachlib.attach.AttachConfig.forFolder(folder)
         if (oldConfig.isVaultRoot || !newConfig.isVaultRoot) return@launch
         val store = attachStore() ?: return@launch
         val found = withContext(dispatchers.io) {
             runCatching {
                 // Scan with the old folder; scanning and merging need no ID index.
-                com.rrajath.grove.attach.AttachmentLifecycle(store, com.rrajath.grove.attach.IdHolders.None, oldConfig)
+                com.rrajath.grove.attachlib.attach.AttachmentLifecycle(store, com.rrajath.grove.attachlib.attach.IdHolders.None, oldConfig)
                     .perNoteRoots(exclude = newConfig.rootFor(""))
             }.getOrNull()
         }
@@ -621,13 +621,13 @@ class AppViewModel(
         val offer = _attachFolderMove.value?.takeIf { !it.moving } ?: return
         _attachFolderMove.value = offer.copy(moving = true)
         viewModelScope.launch {
-            val dest = com.rrajath.grove.attach.AttachConfig.forFolder(offer.to).rootFor("")
+            val dest = com.rrajath.grove.attachlib.attach.AttachConfig.forFolder(offer.to).rootFor("")
             val result = withContext(dispatchers.io) {
                 runCatching {
                     val lifecycle = app.attachmentLifecycle()
                         ?: attachStore()?.let {
-                            com.rrajath.grove.attach.AttachmentLifecycle(
-                                it, com.rrajath.grove.attach.IdHolders.None, com.rrajath.grove.attach.AttachConfig.forFolder(offer.to),
+                            com.rrajath.grove.attachlib.attach.AttachmentLifecycle(
+                                it, com.rrajath.grove.attachlib.attach.IdHolders.None, com.rrajath.grove.attachlib.attach.AttachConfig.forFolder(offer.to),
                             )
                         }
                     lifecycle?.mergeRootsInto(offer.found.roots, dest)

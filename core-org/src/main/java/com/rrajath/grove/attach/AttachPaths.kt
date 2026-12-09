@@ -1,4 +1,4 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.coreorg.attach
 
 /** Joins path parts with `/`, ignoring empty parts. Not normalized. */
 fun joinPath(vararg parts: String): String =

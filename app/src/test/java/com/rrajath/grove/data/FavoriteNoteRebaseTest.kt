@@ -4,6 +4,11 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
+import com.rrajath.grove.coredata.data.FavoriteNote
+import com.rrajath.grove.coredata.data.NoteKey
+import com.rrajath.grove.coredata.data.rebasedFile
+import com.rrajath.grove.coredata.data.rebasedFolder
+import com.rrajath.grove.coredata.data.relocatedMissing
 
 class FavoriteNoteRebaseTest {
 

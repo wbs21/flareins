@@ -1,15 +1,15 @@
 package com.rrajath.grove.ui.agenda
 
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.R
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.runningClock
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.runningClock
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSyncTrigger
@@ -17,7 +17,7 @@ import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
@@ -95,7 +95,7 @@ class AgendaViewModelIntegrationTest {
 
     /** Line index of the first headline whose title starts with [prefix], in [store]'s [file]. */
     private suspend fun headlineLine(file: String, prefix: String): Int {
-        val doc = com.rrajath.grove.org.OrgParser.parse(store.read(file))
+        val doc = com.rrajath.grove.coreorg.org.OrgParser.parse(store.read(file))
         return doc.headlines.first { it.title.startsWith(prefix) }.lineIndex
     }
 
@@ -485,13 +485,13 @@ class AgendaViewModelIntegrationTest {
 
         vm.toggleClock("agenda.org", headlineLine("agenda.org", "Clean out the garage"), "Clean out the garage")
         advanceUntilIdle()
-        val ask = vm.clockActions.dialog.value as com.rrajath.grove.ui.clock.ClockDialog.Switch
+        val ask = vm.clockActions.dialog.value as com.rrajath.grove.taskeditor.ui.clock.ClockDialog.Switch
         assertEquals("Renew the domain", ask.current.title)
         assertEquals("Clean out the garage", ask.targetTitle)
 
         vm.clockActions.confirmSwitch()
         advanceUntilIdle()
-        val doc = com.rrajath.grove.org.OrgParser.parse(store.read("agenda.org"))
+        val doc = com.rrajath.grove.coreorg.org.OrgParser.parse(store.read("agenda.org"))
         assertNull(doc.runningClock(doc.headlines.first { it.title == "Renew the domain" }))
         assertNotNull(doc.runningClock(doc.headlines.first { it.title == "Clean out the garage" }))
         assertTrue(garage >= 0)
@@ -529,7 +529,7 @@ class AgendaViewModelIntegrationTest {
         vm.toggleClock("agenda.org", headlineLine("agenda.org", "Renew the domain"), "Renew the domain")
         advanceTimeBy(1000)
 
-        val doc = com.rrajath.grove.org.OrgParser.parse(store.read("agenda.org"))
+        val doc = com.rrajath.grove.coreorg.org.OrgParser.parse(store.read("agenda.org"))
         assertNull("clocked out on disk", doc.runningClock(doc.headlines.first { it.title == "Renew the domain" }))
         assertTrue(store.read("agenda.org").contains("CLOCK: [2026-11-30 Mon 08:30]--"))
         coldScope.cancel()
@@ -542,7 +542,7 @@ class AgendaViewModelIntegrationTest {
         val vm = agenda()
         advanceUntilIdle()
         val renew = headlineLine("agenda.org", "Renew the domain")
-        suspend fun renewClock() = com.rrajath.grove.org.OrgParser.parse(store.read("agenda.org")).let { doc ->
+        suspend fun renewClock() = com.rrajath.grove.coreorg.org.OrgParser.parse(store.read("agenda.org")).let { doc ->
             doc.runningClock(doc.headlines.first { it.title == "Renew the domain" })
         }
 
@@ -551,7 +551,7 @@ class AgendaViewModelIntegrationTest {
         advanceTimeBy(1000)
         assertNotNull("clocked in on disk", renewClock())
         assertEquals(
-            com.rrajath.grove.ui.util.UiText.res(com.rrajath.grove.R.string.clock_snack_clocked_in),
+            com.rrajath.grove.coremodel.ui.util.UiText.res(com.rrajath.grove.R.string.clock_snack_clocked_in),
             vm.snack.value?.message,
         )
 
@@ -594,7 +594,7 @@ class AgendaViewModelIntegrationTest {
 
         assertEquals(before, store.read("agenda.org"))
         assertEquals(
-            com.rrajath.grove.ui.util.UiText.res(com.rrajath.grove.R.string.clock_toast_changed_on_disk),
+            com.rrajath.grove.coremodel.ui.util.UiText.res(com.rrajath.grove.R.string.clock_toast_changed_on_disk),
             vm.snack.value?.message,
         )
     }
@@ -677,12 +677,12 @@ class AgendaViewModelIntegrationTest {
     @Test
     fun `changing uiDateLocale updates agenda header immediately without touching org file locale`() = runTest {
         val savedLocale = java.util.Locale.getDefault()
-        val savedOrg = com.rrajath.grove.org.DateLocales.orgOverride
-        val savedUi = com.rrajath.grove.org.DateLocales.uiOverride
+        val savedOrg = com.rrajath.grove.coreorg.org.DateLocales.orgOverride
+        val savedUi = com.rrajath.grove.coreorg.org.DateLocales.uiOverride
         try {
             java.util.Locale.setDefault(java.util.Locale.GERMANY)
-            com.rrajath.grove.org.DateLocales.orgOverride = null
-            com.rrajath.grove.org.DateLocales.uiOverride = null
+            com.rrajath.grove.coreorg.org.DateLocales.orgOverride = null
+            com.rrajath.grove.coreorg.org.DateLocales.uiOverride = null
             TestVaultSeeder.index(db, store)
             advanceUntilIdle()
             val vm = agenda()
@@ -692,14 +692,14 @@ class AgendaViewModelIntegrationTest {
             val englishDay = today.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
             assertEquals(germanDay, vm.state.value.headerDay)
 
-            settingsRepository.setUiDateLocale(com.rrajath.grove.settings.DateLocalePreference.ENGLISH)
+            settingsRepository.setUiDateLocale(com.rrajath.grove.coremodel.settings.DateLocalePreference.ENGLISH)
             advanceUntilIdle()
             assertEquals(englishDay, vm.state.value.headerDay)
             // .org file locale stayed on phone's locale (German).
-            assertEquals(java.util.Locale.GERMANY, com.rrajath.grove.org.orgLocale())
+            assertEquals(java.util.Locale.GERMANY, com.rrajath.grove.coreorg.org.orgLocale())
         } finally {
-            com.rrajath.grove.org.DateLocales.orgOverride = savedOrg
-            com.rrajath.grove.org.DateLocales.uiOverride = savedUi
+            com.rrajath.grove.coreorg.org.DateLocales.orgOverride = savedOrg
+            com.rrajath.grove.coreorg.org.DateLocales.uiOverride = savedUi
             java.util.Locale.setDefault(savedLocale)
         }
     }

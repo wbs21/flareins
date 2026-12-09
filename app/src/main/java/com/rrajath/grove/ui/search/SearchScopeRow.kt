@@ -17,11 +17,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.newbadge.MarkNewFeatureSeen
-import com.rrajath.grove.ui.newbadge.NewAnchors
-import com.rrajath.grove.ui.newbadge.NewDot
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.newbadge.MarkNewFeatureSeen
+import com.rrajath.grove.coreui.ui.newbadge.NewAnchors
+import com.rrajath.grove.coreui.ui.newbadge.NewDot
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * "Search scope:" followed by one pill per [SearchScope]. Shown under the

@@ -1,10 +1,11 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.taskeditor.ui.vault
 
-import com.rrajath.grove.data.matches
-import com.rrajath.grove.org.INTRO_LINE_INDEX
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
+import com.rrajath.grove.coredata.data.matches
+import com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
 import kotlinx.coroutines.flow.first
+import com.rrajath.grove.orgeditorui.ui.vault.headlineAtLine
 
 /**
  * Note identity: "fileName@headlineLineIndex[#customId]". [lineIndex] is a snapshot from

@@ -10,20 +10,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextRange
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.AttachFileContext
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachFileContext
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.attach.AttachScope
-import com.rrajath.grove.attach.AttachmentCopyManager
-import com.rrajath.grove.attach.ScopedAttachment
-import com.rrajath.grove.attach.scopesFor
-import com.rrajath.grove.data.IndexedAttachOwner
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.AttachScope
+import com.rrajath.grove.attachlib.attach.AttachmentCopyManager
+import com.rrajath.grove.attachlib.attach.ScopedAttachment
+import com.rrajath.grove.attachlib.attach.scopesFor
+import com.rrajath.grove.coredata.data.IndexedAttachOwner
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
@@ -36,8 +36,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.attach.fileOwner
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.attachlib.attach.fileOwner
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -45,6 +45,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import com.rrajath.grove.orgeditorui.ui.editor.AttachController
+import com.rrajath.grove.orgeditorui.ui.editor.AttachSheetModel
+import com.rrajath.grove.orgeditorui.ui.editor.DiskHeadingMarks
+import com.rrajath.grove.orgeditorui.ui.editor.PendingAttach
+import com.rrajath.grove.orgeditorui.ui.editor.canDelete
+import com.rrajath.grove.orgeditorui.ui.editor.hasMore
+import com.rrajath.grove.orgeditorui.ui.editor.rememberAttachController as rememberSharedAttachController
+import com.rrajath.grove.orgeditorui.ui.editor.visibleRows
 
 /**
  * Drives the editor-side attach flow through [rememberAttachController], the way
@@ -107,7 +115,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "travel.org", bufferReady = true, manager, attachConfig = { attachConfig },
                 ) { store }
             }
@@ -139,7 +147,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "notes/travel.org", bufferReady = true, manager, attachConfig = { attachConfig },
                 ) { store }
             }
@@ -163,7 +171,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "notes/travel.org", bufferReady = true, manager, attachConfig = { attachConfig },
                 ) { store }
             }
@@ -199,7 +207,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "notes/travel.org", bufferReady = true, manager,
                     onOwnerAttached = { attached += it }, fileContext = { context }, attachConfig = { attachConfig },
                 ) { store }
@@ -269,7 +277,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "notes/travel.org", bufferReady = true, manager,
                     addDiskFileId = { _, _ -> error("file owner not expected") },
                     fileContext = { AttachFileContext(placedText, trip.bodyStart..trip.bodyStart, placed = true) },
@@ -329,7 +337,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "travel.org", bufferReady = ready, manager, attachConfig = { attachConfig },
                 ) { store }
             }
@@ -377,7 +385,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "x.org", bufferReady = true, manager, indexedOwners = indexedOwners,
                     attachConfig = { attachConfig },
                 ) { fileStore }
@@ -609,7 +617,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "travel.org", bufferReady = true, manager, attachConfig = { attachConfig },
                 ) { store }
             }
@@ -629,7 +637,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "inbox/capture.org", bufferReady = true, manager,
                     addDiskFileId = { file, id ->
                         store.write(file, OrgMutations.upsertFileProperty(OrgParser.parse(store.read(file)), "ID", id))
@@ -648,7 +656,7 @@ class AttachControllerRobolectricTest {
         lateinit var controller: AttachController
         composeRule.setContent {
             GroveTheme {
-                controller = rememberAttachController(
+                controller = rememberSharedAttachController(
                     textState, "notes/trip.org", bufferReady = true, manager,
                     addDiskFileId = { file, id ->
                         store.write(file, OrgMutations.upsertFileProperty(OrgParser.parse(store.read(file)), "ID", id))
@@ -760,7 +768,7 @@ class AttachControllerRobolectricTest {
         lateinit var c: AttachController
         composeRule.setContent {
             GroveTheme {
-                c = rememberAttachController(
+                c = rememberSharedAttachController(
                     textState, "roam/kyoto.org", bufferReady = true, manager, pendingFileId = "AB12CD34",
                     attachConfig = { attachConfig },
                 ) { store }

@@ -9,6 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.NoteKey
+import com.rrajath.grove.coredata.data.RoomNoteIndex
+import com.rrajath.grove.coredata.data.rawQuery
 
 /**
  * The FTS mirror against a real SQLite: that the virtual table is actually

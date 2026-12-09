@@ -1,7 +1,7 @@
 package com.rrajath.grove.attach
 
 import android.app.Application
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.MainDispatcherRule
@@ -17,6 +17,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachDirResolver
+import com.rrajath.grove.attachlib.attach.AttachmentFiles
+import com.rrajath.grove.attachlib.attach.AttachmentScopeScanner
+import com.rrajath.grove.attachlib.attach.ListedDirs
+import com.rrajath.grove.attachlib.attach.attachOwners
 
 /**
  * The attach sheet's Vault scope, end to end through the real index: owners in

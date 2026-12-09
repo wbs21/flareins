@@ -6,6 +6,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.coreorg.vault.UndoFile
+import com.rrajath.grove.coreorg.vault.Vault
+import com.rrajath.grove.coreorg.vault.restoreUnchanged
+import com.rrajath.grove.coreorg.vault.undoFilesNow
 
 class UndoRestoreTest {
 

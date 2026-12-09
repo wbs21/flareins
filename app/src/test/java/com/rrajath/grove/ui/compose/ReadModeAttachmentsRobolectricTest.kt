@@ -1,6 +1,6 @@
 package com.rrajath.grove.ui.compose
 
-import com.rrajath.grove.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachConfig
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -8,13 +8,13 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.rrajath.grove.attach.AttachmentStatusCache
-import com.rrajath.grove.settings.AttachImageWidth
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.coremodel.settings.AttachImageWidth
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.attach.AttachmentRenderContext
-import com.rrajath.grove.ui.attach.LocalAttachmentRender
-import com.rrajath.grove.ui.screens.BodyBlocks
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.attachui.ui.attach.AttachmentRenderContext
+import com.rrajath.grove.attachui.ui.attach.LocalAttachmentRender
+import com.rrajath.grove.orgeditorui.ui.screens.BodyBlocks
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import java.util.Base64

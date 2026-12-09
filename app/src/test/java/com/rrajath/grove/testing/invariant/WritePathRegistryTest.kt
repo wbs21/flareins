@@ -1,7 +1,7 @@
 package com.rrajath.grove.testing.invariant
 
 import com.rrajath.grove.testing.support.appModuleDir
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -98,7 +98,7 @@ class WritePathRegistryTest {
         }
     }
 
-    /** Write call sites by source file (relative to `com/rrajath/grove/`), each as "function:line -> Owner.method". */
+    /** Write call sites by source file (relative to `com/rrajath/grove/`, module prefix dropped), each as "function:line -> Owner.method". */
     private fun scan(): Map<String, List<String>> {
         val classes = loadClasses()
         val byName = classes.associateBy { it.name }
@@ -129,7 +129,18 @@ class WritePathRegistryTest {
                 val isWrite = (call.owner == VAULT && method in VAULT_WRITES) ||
                     (method in STORE_WRITES && isStore(call.owner))
                 if (!isWrite) continue
-                val file = c.name.substringBeforeLast('/').removePrefix(ROOT_PKG).let { if (it.isEmpty()) source else "$it/$source" }
+                val file = c.name.substringBeforeLast('/').removePrefix(ROOT_PKG)
+                    .split('/')
+                    .let { parts ->
+                        when {
+                            parts.firstOrNull() in MODULE_PREFIXES -> parts.drop(1)
+                            // :task-editor's moved packages live under taskeditor/; its port package did not move.
+                            parts.size >= 2 && parts[0] == "taskeditor" && parts[1] != "port" -> parts.drop(1)
+                            else -> parts
+                        }
+                    }
+                    .joinToString("/")
+                    .let { if (it.isEmpty()) source else "$it/$source" }
                 out.getOrPut(file) { mutableListOf() } +=
                     "${enclosing(c.name, call.inMethod)}:${call.line} -> ${call.owner.substringAfterLast('/')}.$method"
             }
@@ -164,9 +175,9 @@ class WritePathRegistryTest {
         // output so the registry stays whole.
         val roots = listOf(
             Vault::class.java,
-            com.rrajath.grove.attach.AttachmentCopyManager::class.java,
-            com.rrajath.grove.ui.editor.EditorViewModel::class.java,
-            com.rrajath.grove.ui.vault.DocumentViewModel::class.java,
+            com.rrajath.grove.attachlib.attach.AttachmentCopyManager::class.java,
+            com.rrajath.grove.taskeditor.ui.editor.EditorViewModel::class.java,
+            com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel::class.java,
             com.rrajath.grove.GroveApplication::class.java,
         ).map { it.protectionDomain.codeSource.location.toURI() }
             .map(::File)
@@ -225,8 +236,14 @@ class WritePathRegistryTest {
 
     private companion object {
         const val ROOT_PKG = "com/rrajath/grove/"
-        const val VAULT = "com/rrajath/grove/vault/Vault"
-        const val FILE_STORE = "com/rrajath/grove/vault/FileStore"
+
+        /** Each library module's Kotlin package prefix, stripped to keep registry keys source-relative. */
+        val MODULE_PREFIXES = setOf(
+            "coreorg", "coremodel", "coredata", "coreui",
+            "attachlib", "attachui", "orgeditorui",
+        )
+        const val VAULT = "com/rrajath/grove/coreorg/vault/Vault"
+        const val FILE_STORE = "com/rrajath/grove/coreorg/vault/FileStore"
 
         /** `Vault` methods that create, change, move or delete vault files. */
         val VAULT_WRITES = setOf(

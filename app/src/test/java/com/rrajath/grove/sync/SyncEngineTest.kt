@@ -1,7 +1,7 @@
 package com.rrajath.grove.sync
 
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
 import com.rrajath.grove.vault.IgnorePatterns
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
@@ -13,6 +13,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.coremodel.sync.KnownNotebook
+import com.rrajath.grove.coremodel.sync.NoteIndex
+import com.rrajath.grove.coremodel.sync.NotebookStub
+import com.rrajath.grove.coremodel.sync.SyncState
 
 /**
  * [FileStore] that counts whole-directory [list] calls vs. targeted [stat]
@@ -262,7 +266,7 @@ class SyncEngineTest {
 
     @Test
     fun `engine reports error state on store failure`() = runTest {
-        val broken = object : com.rrajath.grove.vault.FileStore {
+        val broken = object : com.rrajath.grove.coreorg.vault.FileStore {
             override suspend fun list() = throw IllegalStateException("disk gone")
             override suspend fun read(name: String) = ""
             override suspend fun write(name: String, content: String) {}

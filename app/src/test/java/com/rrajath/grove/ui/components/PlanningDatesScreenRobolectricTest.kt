@@ -7,10 +7,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.org.Repeater
-import com.rrajath.grove.org.RepeaterType
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coreorg.org.Repeater
+import com.rrajath.grove.coreorg.org.RepeaterType
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.ui.support.setGroveContent
 import org.junit.Assert.assertEquals
@@ -22,6 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
+import com.rrajath.grove.orgeditorui.ui.components.PlanningDatesScreen
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

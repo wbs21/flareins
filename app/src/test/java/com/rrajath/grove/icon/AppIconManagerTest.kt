@@ -1,6 +1,6 @@
 package com.rrajath.grove.icon
 
-import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemePreference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

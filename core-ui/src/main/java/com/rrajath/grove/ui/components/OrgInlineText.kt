@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -12,10 +12,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.org.InlineTokenizer
-import com.rrajath.grove.org.InlineType
-import com.rrajath.grove.ui.theme.GroveColors
-import com.rrajath.grove.ui.theme.PlexMono
+import com.rrajath.grove.coreorg.org.InlineTokenizer
+import com.rrajath.grove.coreorg.org.InlineType
+import com.rrajath.grove.coreui.ui.theme.GroveColors
+import com.rrajath.grove.coreui.ui.theme.PlexMono
 
 /**
  * Render org inline markup (bold/italic/code/links/…) into an AnnotatedString.

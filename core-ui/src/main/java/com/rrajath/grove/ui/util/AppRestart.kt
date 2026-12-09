@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.util
+package com.rrajath.grove.coreui.ui.util
 
 import android.app.Activity
 import android.content.Context

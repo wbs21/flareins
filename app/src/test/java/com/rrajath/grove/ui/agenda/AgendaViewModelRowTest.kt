@@ -2,11 +2,11 @@ package com.rrajath.grove.ui.agenda
 
 import com.rrajath.grove.testing.support.english
 
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.search.NoteMeta
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coremodel.search.NoteMeta
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

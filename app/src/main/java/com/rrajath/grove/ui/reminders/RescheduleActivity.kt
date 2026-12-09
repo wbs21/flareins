@@ -19,23 +19,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.R
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
 import com.rrajath.grove.reminders.PlanningType
 import com.rrajath.grove.reminders.ReminderKeys
 import com.rrajath.grove.reminders.ReminderNotification
-import com.rrajath.grove.ui.attach.LocalAttachmentHost
-import com.rrajath.grove.ui.components.LocalPlanningDatesHost
-import com.rrajath.grove.ui.components.PlanningDatesScreen
-import com.rrajath.grove.ui.theme.ContentFontScale
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.ui.theme.resolveForSystem
-import com.rrajath.grove.org.LocalDates
+import com.rrajath.grove.attachui.ui.attach.LocalAttachmentHost
+import com.rrajath.grove.orgeditorui.ui.components.LocalPlanningDatesHost
+import com.rrajath.grove.orgeditorui.ui.components.PlanningDatesScreen
+import com.rrajath.grove.coreui.ui.theme.ContentFontScale
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.resolveForSystem
+import com.rrajath.grove.coreorg.org.LocalDates
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -90,7 +90,7 @@ class RescheduleActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_KEY = "key"
 
-        /** Explicit intent for [com.rrajath.grove.data.ReminderEntity.key]. */
+        /** Explicit intent for [com.rrajath.grove.coredata.data.ReminderEntity.key]. */
         fun intent(context: Context, reminderKey: String): Intent =
             Intent(context, RescheduleActivity::class.java).putExtra(EXTRA_KEY, reminderKey)
     }

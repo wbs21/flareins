@@ -1,9 +1,12 @@
 package com.rrajath.grove.data
 
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.coredata.data.FavoriteNote
+import com.rrajath.grove.coredata.data.containsIdOf
+import com.rrajath.grove.coredata.data.matches
 
 class FavoriteNoteMatchesTest {
 

@@ -1,8 +1,8 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.PlanningKind
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.PlanningKind
 
 /** Which planning timestamp a reminder tracks. */
 enum class PlanningType(val storageKey: String) {

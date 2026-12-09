@@ -14,15 +14,15 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.R
-import com.rrajath.grove.attach.AttachKind
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.attach.AttachScope
-import com.rrajath.grove.attach.ScopedAttachment
-import com.rrajath.grove.attach.scopesFor
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.attachlib.attach.AttachKind
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.AttachScope
+import com.rrajath.grove.attachlib.attach.ScopedAttachment
+import com.rrajath.grove.attachlib.attach.scopesFor
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.vault.FileEntry
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coreorg.vault.FileEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,6 +31,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rrajath.grove.orgeditorui.ui.editor.AttachController
+import com.rrajath.grove.orgeditorui.ui.editor.AttachSheetContent
+import com.rrajath.grove.orgeditorui.ui.editor.AttachSheetModel
+import com.rrajath.grove.orgeditorui.ui.editor.DeleteAttachmentDialog
+import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar
+import com.rrajath.grove.orgeditorui.ui.editor.starsFor
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

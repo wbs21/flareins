@@ -1,10 +1,10 @@
-package com.rrajath.grove.ui.theme
+package com.rrajath.grove.coreui.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import com.rrajath.grove.settings.FontSizePreference
+import com.rrajath.grove.coremodel.settings.FontSizePreference
 
 /**
  * Scales every `sp`-sized text inside [content] by [fontSize]'s scale, leaving the
@@ -12,7 +12,7 @@ import com.rrajath.grove.settings.FontSizePreference
  *
  * Used in two nesting places:
  * - at the composition root ([com.rrajath.grove.ui.GroveApp] / `RescheduleActivity`),
- *   driven by [com.rrajath.grove.settings.GroveSettings.appFontSize] — the app-wide
+ *   driven by [com.rrajath.grove.coremodel.settings.GroveSettings.appFontSize] — the app-wide
  *   "Text size" baseline (Settings § Look and Feel).
  * - around read mode and edit mode note content, driven by the per-mode levers
  *   (Settings § Notes).

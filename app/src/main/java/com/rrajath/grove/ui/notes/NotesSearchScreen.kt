@@ -58,13 +58,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.flareins.engine.Engine
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.Pill
-import com.rrajath.grove.ui.components.searchIcon
-import com.rrajath.grove.ui.screens.IconGlyph
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.backArrowGlyph
+import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.coreui.ui.components.searchIcon
+import com.rrajath.grove.coreui.ui.screens.IconGlyph
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.backArrowGlyph
 
 /**
  * FlareIns note search: Markdown bodies through the notes engine's FTS index,

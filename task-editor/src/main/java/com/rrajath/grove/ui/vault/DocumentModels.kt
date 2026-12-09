@@ -1,9 +1,9 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.taskeditor.ui.vault
 
 import androidx.compose.runtime.Immutable
-import com.rrajath.grove.org.AdvancedPlanning
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coreorg.org.AdvancedPlanning
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coremodel.ui.util.UiText
 
 sealed class DocumentUiState {
     data object Loading : DocumentUiState()

@@ -45,14 +45,14 @@ import com.flareins.engine.BacklinkContext
 import com.flareins.engine.Frontmatter
 import com.flareins.engine.MarkdownParser
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.GroveDropdownMenu
-import com.rrajath.grove.ui.components.Pill
-import com.rrajath.grove.ui.components.ReadEditToggle
-import com.rrajath.grove.ui.screens.IconGlyph
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.PlexSerif
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.components.GroveDropdownMenu
+import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.coreui.ui.components.ReadEditToggle
+import com.rrajath.grove.coreui.ui.screens.IconGlyph
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.PlexSerif
+import com.rrajath.grove.coreui.ui.theme.grove
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -481,7 +481,7 @@ fun NoteReaderScreen(
     }
 
     if (renameOpen) {
-        com.rrajath.grove.ui.components.NameDialog(
+        com.rrajath.grove.coreui.ui.components.NameDialog(
             title = stringResource(R.string.note_rename),
             initial = title,
             confirmLabel = stringResource(R.string.note_rename_confirm),

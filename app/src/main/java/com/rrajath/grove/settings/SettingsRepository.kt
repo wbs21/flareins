@@ -11,9 +11,9 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.rrajath.grove.org.ClockOutPolicy
-import com.rrajath.grove.org.DateLocales
-import com.rrajath.grove.org.NotePlacement
+import com.rrajath.grove.coreorg.org.ClockOutPolicy
+import com.rrajath.grove.coreorg.org.DateLocales
+import com.rrajath.grove.coreorg.org.NotePlacement
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -23,6 +23,28 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
 import java.time.LocalTime
+import com.rrajath.grove.coremodel.settings.AgendaGrouping
+import com.rrajath.grove.coremodel.settings.AgendaStateFilter
+import com.rrajath.grove.coremodel.settings.AgendaSwipeAction
+import com.rrajath.grove.coremodel.settings.AttachAutoTag
+import com.rrajath.grove.coremodel.settings.AttachFolder
+import com.rrajath.grove.coremodel.settings.AttachImageWidth
+import com.rrajath.grove.coremodel.settings.AttachPhotoSize
+import com.rrajath.grove.coremodel.settings.ClockCardPlacement
+import com.rrajath.grove.coremodel.settings.DateLocalePreference
+import com.rrajath.grove.coremodel.settings.FontSizePreference
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.NewNoteCursor
+import com.rrajath.grove.coremodel.settings.NoteOpenMode
+import com.rrajath.grove.coremodel.settings.NotebookDisplayNameMode
+import com.rrajath.grove.coremodel.settings.NotebookSortKey
+import com.rrajath.grove.coremodel.settings.OutlineToggle
+import com.rrajath.grove.coremodel.settings.PinKind
+import com.rrajath.grove.coremodel.settings.PinnedItem
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
+import com.rrajath.grove.coremodel.settings.SyncMode
+import com.rrajath.grove.coremodel.settings.ThemeSelection
+import com.rrajath.grove.coremodel.settings.WeekStart
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 

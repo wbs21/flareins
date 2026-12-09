@@ -3,21 +3,21 @@ package com.rrajath.grove.ui.editor
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.clocks
-import com.rrajath.grove.org.runningClock
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.clocks
+import com.rrajath.grove.coreorg.org.runningClock
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
 import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.ui.clock.ClockDialog
-import com.rrajath.grove.ui.vault.NoteRef
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.taskeditor.ui.clock.ClockDialog
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -37,6 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.rrajath.grove.clock.asTaskEditorClock
 import java.time.LocalDateTime
+import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 
 /**
  * Clocking from the note editor (Edit mode): every clock action changes only

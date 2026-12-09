@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect

@@ -8,18 +8,18 @@ import com.rrajath.grove.capture.CaptureContext
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.TargetLocation
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
 import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.ui.editor.AddedHeadingMarks
-import com.rrajath.grove.ui.editor.DiskHeadingMarks
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.orgeditorui.ui.editor.AddedHeadingMarks
+import com.rrajath.grove.orgeditorui.ui.editor.DiskHeadingMarks
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -305,7 +305,7 @@ class CaptureViewModelIntegrationTest {
         val ctx = vm.attachFileContext(underTrip, "* Lunch\nSoba.", context, bodyOnly = false)!!
         assertTrue(ctx.placed)
         assertFalse(ctx.fileText, ctx.fileText.contains("Draft"))
-        val placed = com.rrajath.grove.attach.BufferInFile.of("* Lunch\nSoba.", ctx)
+        val placed = com.rrajath.grove.attachlib.attach.BufferInFile.of("* Lunch\nSoba.", ctx)
         assertEquals("trip", placed.ownerAtLine(1).dirProperty)
     }
 
@@ -313,8 +313,8 @@ class CaptureViewModelIntegrationTest {
     fun `attachFileContext for body-only text resolves to the target heading`() = runTest {
         store.write("travel.org", tripFile)
         val ctx = capture().attachFileContext(underTrip, "A note.", context, bodyOnly = true)!!
-        val around = com.rrajath.grove.attach.BufferInFile.of("A note.", ctx).ownerAround(0)
-            as com.rrajath.grove.attach.AttachOwner.Heading
+        val around = com.rrajath.grove.attachlib.attach.BufferInFile.of("A note.", ctx).ownerAround(0)
+            as com.rrajath.grove.attachlib.attach.AttachOwner.Heading
         assertEquals(listOf("Trip"), around.titlePath)
         assertEquals("trip", around.dirProperty)
     }
@@ -331,7 +331,7 @@ class CaptureViewModelIntegrationTest {
         val vm = capture()
         vm.autosave(underTrip, "Draft note.", context, bodyOnly = true)
         advanceUntilIdle()
-        val trip = com.rrajath.grove.attach.AttachOwner.Heading(0, listOf("Trip"), null, null)
+        val trip = com.rrajath.grove.attachlib.attach.AttachOwner.Heading(0, listOf("Trip"), null, null)
 
         val marks = vm.markAttachHeading("travel.org", trip, "H1D", "receipt")
         assertEquals(DiskHeadingMarks("H1D", "receipt"), marks)
@@ -351,7 +351,7 @@ class CaptureViewModelIntegrationTest {
     fun `markAttachHeading with a blank tag only adds the ID, and an already tagged heading isn't tagged again`() = runTest {
         store.write("travel.org", "* Trip  :ATTACH:\nPlans.\n")
         val vm = capture()
-        val trip = com.rrajath.grove.attach.AttachOwner.Heading(0, listOf("Trip"), null, null)
+        val trip = com.rrajath.grove.attachlib.attach.AttachOwner.Heading(0, listOf("Trip"), null, null)
         assertEquals(DiskHeadingMarks("H1D", null), vm.markAttachHeading("travel.org", trip, "H1D", "ATTACH"))
         assertEquals(DiskHeadingMarks(null, null), vm.markAttachHeading("travel.org", trip, null, ""))
         assertEquals("* Trip  :ATTACH:\n:PROPERTIES:\n:ID: H1D\n:END:\nPlans.\n", store.read("travel.org"))

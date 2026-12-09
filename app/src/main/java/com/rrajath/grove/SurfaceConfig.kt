@@ -3,7 +3,7 @@ package com.rrajath.grove
 import android.content.res.Configuration
 import android.view.View
 import androidx.core.os.ConfigurationCompat
-import com.rrajath.grove.ui.theme.isNightMode
+import com.rrajath.grove.coreui.ui.theme.isNightMode
 
 /**
  * The parts of the configuration that widgets and ongoing notifications bake

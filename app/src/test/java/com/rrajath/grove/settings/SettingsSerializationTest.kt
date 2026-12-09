@@ -1,6 +1,6 @@
 package com.rrajath.grove.settings
 
-import com.rrajath.grove.org.NotePlacement
+import com.rrajath.grove.coreorg.org.NotePlacement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -8,6 +8,26 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.coremodel.settings.AgendaGrouping
+import com.rrajath.grove.coremodel.settings.AgendaStateFilter
+import com.rrajath.grove.coremodel.settings.AgendaSwipeAction
+import com.rrajath.grove.coremodel.settings.AttachImageWidth
+import com.rrajath.grove.coremodel.settings.AttachPhotoSize
+import com.rrajath.grove.coremodel.settings.ClockCardPlacement
+import com.rrajath.grove.coremodel.settings.DateLocalePreference
+import com.rrajath.grove.coremodel.settings.FontSizePreference
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.NewNoteCursor
+import com.rrajath.grove.coremodel.settings.NoteOpenMode
+import com.rrajath.grove.coremodel.settings.NotebookSortKey
+import com.rrajath.grove.coremodel.settings.PinKind
+import com.rrajath.grove.coremodel.settings.PinnedItem
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
+import com.rrajath.grove.coremodel.settings.SyncMode
+import com.rrajath.grove.coremodel.settings.ThemeMode
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemeSelection
+import com.rrajath.grove.coremodel.settings.WeekStart
 
 class SettingsSerializationTest {
 
@@ -560,7 +580,7 @@ class SettingsSerializationTest {
                 location = com.rrajath.grove.capture.TargetLocation.BottomOfFile, template = "* TODO %?",
             ),
         )
-        val favorites = listOf(com.rrajath.grove.data.FavoriteNote("work.org", 4, "Plan", "abc"))
+        val favorites = listOf(com.rrajath.grove.coredata.data.FavoriteNote("work.org", 4, "Plan", "abc"))
         val searches = listOf(
             com.rrajath.grove.search.SavedSearch("s1", "Todo", "i.todo"),
             com.rrajath.grove.search.SavedSearch(com.rrajath.grove.search.QuickStartOverrides.TODAY_ID, "Today", "s.eq.today"),

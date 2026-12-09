@@ -2,9 +2,9 @@ package com.rrajath.grove.ui.agenda
 
 import com.rrajath.grove.testing.support.english
 
-import com.rrajath.grove.search.NoteMeta
-import com.rrajath.grove.settings.AgendaGrouping
-import com.rrajath.grove.settings.AgendaStateFilter
+import com.rrajath.grove.coremodel.search.NoteMeta
+import com.rrajath.grove.coremodel.settings.AgendaGrouping
+import com.rrajath.grove.coremodel.settings.AgendaStateFilter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

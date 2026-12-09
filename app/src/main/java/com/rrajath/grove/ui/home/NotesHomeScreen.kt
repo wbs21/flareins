@@ -57,10 +57,10 @@ import com.flareins.engine.Engine
 import com.flareins.engine.NoteSummary
 import com.rrajath.grove.R
 import com.rrajath.grove.ui.notes.resolveAttachmentPath
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.imageCacheBudgetKb
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.imageCacheBudgetKb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext

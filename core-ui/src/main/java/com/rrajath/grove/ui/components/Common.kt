@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -57,9 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.settings.ThemePreference
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * Small rounded pill badge ("Modified", "1 conflict", "Recommended"…). Filled
@@ -327,7 +327,7 @@ private data class ThemeSwatch(
 
 /**
  * Preview colors per design/GroveThemes.dc.html `themeList()`: intentionally hardcoded rather
- * than derived from [com.rrajath.grove.ui.theme.GroveColors], since e.g. the dark theme's chip
+ * than derived from [com.rrajath.grove.coreui.ui.theme.GroveColors], since e.g. the dark theme's chip
  * uses its surface color rather than its bg for legibility. Ordered light themes first (alphabetical
  * by label), then dark themes (alphabetical by label): Settings § Appearance.
  */

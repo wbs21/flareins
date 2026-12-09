@@ -568,7 +568,7 @@
              handed to the camera app through this provider. No CAMERA permission:
              ACTION_IMAGE_CAPTURE doesn't need one when it isn't declared. -->
         <provider
-            android:name=".attach.AttachmentFileProvider"
+            android:name="com.rrajath.grove.attachlib.attach.AttachmentFileProvider"
             android:authorities="${applicationId}.attachments"
             android:exported="false"
             android:grantUriPermissions="true">

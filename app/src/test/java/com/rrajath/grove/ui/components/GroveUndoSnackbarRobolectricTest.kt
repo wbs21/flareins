@@ -6,9 +6,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.vault.OutlineSnack
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.vault.OutlineSnack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rrajath.grove.coreui.ui.components.GroveUndoSnackbar
 
 /**
  * [GroveUndoSnackbar] offers UNDO only for a snack that has something to undo.

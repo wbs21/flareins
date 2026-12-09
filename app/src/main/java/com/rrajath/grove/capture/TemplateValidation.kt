@@ -1,6 +1,7 @@
 package com.rrajath.grove.capture
 
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.capture.FilenameValidation
 
 /** Validation state for one [CaptureTemplate]: target-filename + placeholder checks. */
 data class TemplateIssues(

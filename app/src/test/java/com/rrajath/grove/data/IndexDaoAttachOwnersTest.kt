@@ -14,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coredata.data.IndexedAttachOwner
 
 /** [IndexDao.attachOwners] lists every indexed `:ID:` holder, for the attach sheet's Vault scope. */
 @OptIn(ExperimentalCoroutinesApi::class)

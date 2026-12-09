@@ -3,6 +3,9 @@ package com.rrajath.grove.ui.components
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.coreui.ui.components.MONOGRAM_PALETTE_KEYS
+import com.rrajath.grove.coreui.ui.components.monogramLetter
+import com.rrajath.grove.coreui.ui.components.nameHashPaletteKey
 
 class MonogramTest {
 

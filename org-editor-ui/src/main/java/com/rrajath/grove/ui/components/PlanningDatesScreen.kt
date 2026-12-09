@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.orgeditorui.ui.components
 
 import android.content.res.Resources
 import android.os.Build
@@ -100,26 +100,26 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import com.rrajath.grove.orgeditorui.R
 import com.rrajath.grove.coreui.R as CoreR
-import com.rrajath.grove.org.DateShorthandParser
-import com.rrajath.grove.org.LocalDates
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.org.Repeater
-import com.rrajath.grove.org.RepeaterType
-import com.rrajath.grove.org.ShorthandParse
-import com.rrajath.grove.org.WarningCookie
-import com.rrajath.grove.org.orgLocale
-import com.rrajath.grove.settings.WeekStart
-import com.rrajath.grove.ui.newbadge.MarkNewFeatureSeen
-import com.rrajath.grove.ui.newbadge.NewAnchors
-import com.rrajath.grove.ui.newbadge.NewDot
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.asString
-import com.rrajath.grove.ui.util.forwardArrowGlyph
-import com.rrajath.grove.ui.util.uppercaseForUi
+import com.rrajath.grove.coreorg.org.DateShorthandParser
+import com.rrajath.grove.coreorg.org.LocalDates
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coreorg.org.Repeater
+import com.rrajath.grove.coreorg.org.RepeaterType
+import com.rrajath.grove.coreorg.org.ShorthandParse
+import com.rrajath.grove.coreorg.org.WarningCookie
+import com.rrajath.grove.coreorg.org.orgLocale
+import com.rrajath.grove.coremodel.settings.WeekStart
+import com.rrajath.grove.coreui.ui.newbadge.MarkNewFeatureSeen
+import com.rrajath.grove.coreui.ui.newbadge.NewAnchors
+import com.rrajath.grove.coreui.ui.newbadge.NewDot
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.util.asString
+import com.rrajath.grove.coreui.ui.util.forwardArrowGlyph
+import com.rrajath.grove.coreui.ui.util.uppercaseForUi
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -127,6 +127,9 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
+import com.rrajath.grove.coreui.ui.components.SegmentedControl
+import com.rrajath.grove.coreui.ui.components.SimpleTimePicker
+import com.rrajath.grove.coreui.ui.components.rememberTapFlash
 
 /**
  * SCHEDULED, DEADLINE and bare active timestamps on one canvas ("Dates B: tabs"
@@ -151,7 +154,7 @@ import kotlinx.coroutines.flow.Flow
  * The dedicated active-timestamp line is the only one this editor manages;
  * active stamps a note carries inline in its prose are shown as read-mode chips
  * but are edited in the raw editor, so the caller passes in only
- * [com.rrajath.grove.org.OrgMutations.dedicatedActiveTimestamps].
+ * [com.rrajath.grove.coreorg.org.OrgMutations.dedicatedActiveTimestamps].
  *
  * Presented as a full-window [Dialog] rather than a nav destination so the entry
  * points (agenda swipe, outline row, metadata sheet, reminder reschedule, quick
@@ -686,7 +689,7 @@ fun PlanningDatesScreen(
 /**
  * Single-day, no-tabs picker for inserting one bare timestamp at the editor
  * cursor (`ic_...` clock button's long-press in
- * [com.rrajath.grove.ui.editor.EditorToolbar]) -- inactive by default (a plain
+ * [com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar]) -- inactive by default (a plain
  * logged moment), with a link under the calendar to flip it active. Not a
  * SCHEDULED/DEADLINE/ACTIVE planning line, so it doesn't reuse
  * [PlanningDatesScreen]'s tri-kind state or `onConfirm` shape. It still shares

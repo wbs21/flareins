@@ -1,11 +1,37 @@
 package com.rrajath.grove.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemePreference
 import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.coreui.ui.theme.GroveAshRoseColors
+import com.rrajath.grove.coreui.ui.theme.GroveBloomDarkColors
+import com.rrajath.grove.coreui.ui.theme.GroveBloomLightColors
+import com.rrajath.grove.coreui.ui.theme.GroveCatppuccinColors
+import com.rrajath.grove.coreui.ui.theme.GroveCatppuccinLatteColors
+import com.rrajath.grove.coreui.ui.theme.GroveChalkColors
+import com.rrajath.grove.coreui.ui.theme.GroveCobaltColors
+import com.rrajath.grove.coreui.ui.theme.GroveDarkColors
+import com.rrajath.grove.coreui.ui.theme.GroveDelftColors
+import com.rrajath.grove.coreui.ui.theme.GroveLanternColors
+import com.rrajath.grove.coreui.ui.theme.GroveLightColors
+import com.rrajath.grove.coreui.ui.theme.GroveLighthouseColors
+import com.rrajath.grove.coreui.ui.theme.GroveModusOperandiColors
+import com.rrajath.grove.coreui.ui.theme.GroveModusOperandiTintedColors
+import com.rrajath.grove.coreui.ui.theme.GroveModusVivendiColors
+import com.rrajath.grove.coreui.ui.theme.GroveModusVivendiTintedColors
+import com.rrajath.grove.coreui.ui.theme.GroveMossColors
+import com.rrajath.grove.coreui.ui.theme.GroveObsidianColors
+import com.rrajath.grove.coreui.ui.theme.GroveRosePineDawnColors
+import com.rrajath.grove.coreui.ui.theme.GroveRosePineMoonColors
+import com.rrajath.grove.coreui.ui.theme.GroveSageColors
+import com.rrajath.grove.coreui.ui.theme.GroveTokyoDayColors
+import com.rrajath.grove.coreui.ui.theme.GroveTokyoNightColors
+import com.rrajath.grove.coreui.ui.theme.GroveWisteriaColors
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.groveColorsFor
 
 class ThemeTest {
 

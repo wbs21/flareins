@@ -1,4 +1,4 @@
-package com.rrajath.grove.data
+package com.rrajath.grove.coredata.data
 
 /**
  * [keys] as the space-joined [NoteEntity.propertyKeys] form, or null when empty.

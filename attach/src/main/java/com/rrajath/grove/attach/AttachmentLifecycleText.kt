@@ -1,7 +1,7 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 
 /**
  * `Notes/data/` (or `data/` at the vault root): where [orgFile]'s `:ID:`

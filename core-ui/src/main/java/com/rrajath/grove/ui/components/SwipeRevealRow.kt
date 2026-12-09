@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -47,8 +47,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -341,7 +341,7 @@ private const val PreCommitFloodAlpha = 0.45f
  * the whole side (both cells and the gap behind the card) floods with the
  * primary's colour, growing bolder; past commit, over the stretch to
  * [DualCommitCap], it deepens to solid and the primary's icon and label turn
- * [com.rrajath.grove.ui.theme.GroveColors.accentInk] to stay readable.
+ * [com.rrajath.grove.coreui.ui.theme.GroveColors.accentInk] to stay readable.
  * [offset] is read in the draw phase, so drag frames before the commit point
  * redraw without recomposing.
  */

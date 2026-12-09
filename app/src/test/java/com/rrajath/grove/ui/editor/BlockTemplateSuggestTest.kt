@@ -4,6 +4,10 @@ import androidx.compose.ui.text.TextRange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.orgeditorui.ui.editor.BlockTemplate
+import com.rrajath.grove.orgeditorui.ui.editor.BlockTrigger
+import com.rrajath.grove.orgeditorui.ui.editor.blockTemplateTriggerAt
+import com.rrajath.grove.orgeditorui.ui.editor.expandBlockTemplate
 
 class BlockTemplateSuggestTest {
 

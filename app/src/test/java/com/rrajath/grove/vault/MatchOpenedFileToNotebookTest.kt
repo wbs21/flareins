@@ -3,6 +3,8 @@ package com.rrajath.grove.vault
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.coreorg.vault.Notebook
+import com.rrajath.grove.coreorg.vault.matchOpenedFileToNotebook
 
 /**
  * Regression coverage for opening a .org file from outside Grove (file

@@ -5,6 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
+import com.rrajath.grove.coremodel.search.NoteMeta
+import com.rrajath.grove.coremodel.search.Snippets
 
 class QueryMatcherTest {
 

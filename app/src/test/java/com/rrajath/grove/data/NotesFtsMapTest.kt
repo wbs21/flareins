@@ -13,6 +13,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coredata.data.RoomNoteIndex
+import com.rrajath.grove.coredata.data.rawQuery
 
 /**
  * A performance audit finding: the per-file FTS delete

@@ -1,6 +1,6 @@
-package com.rrajath.grove.data
+package com.rrajath.grove.coredata.data
 
-import com.rrajath.grove.search.NoteMeta
+import com.rrajath.grove.coremodel.search.NoteMeta
 
 /**
  * Index row → the matcher's view of a note. Shared so the Search screen, the

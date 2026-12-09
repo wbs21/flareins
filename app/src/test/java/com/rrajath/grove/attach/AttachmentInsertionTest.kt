@@ -1,9 +1,11 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.insertAttachmentLinks
+import com.rrajath.grove.attachlib.attach.resolveOwner
 
 class AttachmentInsertionTest {
 

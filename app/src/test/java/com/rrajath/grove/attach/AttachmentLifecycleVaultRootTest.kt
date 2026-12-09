@@ -1,6 +1,6 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import kotlinx.coroutines.test.runTest
@@ -10,6 +10,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachmentLifecycle
+import com.rrajath.grove.attachlib.attach.FileRewrite
+import com.rrajath.grove.attachlib.attach.IdHolders
+import com.rrajath.grove.attachlib.attach.LifecycleResult
+import com.rrajath.grove.attachlib.attach.RootMergeResult
 
 /** [AttachmentLifecycle] with a vault-root attachment folder (`/attach/`). */
 class AttachmentLifecycleVaultRootTest {

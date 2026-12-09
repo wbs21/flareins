@@ -1,12 +1,12 @@
-package com.rrajath.grove.ui.theme
+package com.rrajath.grove.coreui.ui.theme
 
 import android.content.res.Configuration
 import android.os.Build
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import com.rrajath.grove.settings.ThemePreference
-import com.rrajath.grove.settings.ThemeSelection
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemeSelection
 
 /**
  * Android 10 (API 29) added the system-wide dark theme. Below it the System mode

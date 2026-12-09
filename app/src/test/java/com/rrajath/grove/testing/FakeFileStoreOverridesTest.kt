@@ -1,6 +1,6 @@
 package com.rrajath.grove.testing
 
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 import java.io.File
 import java.lang.reflect.Modifier
 import org.junit.Assert.assertTrue

@@ -1,11 +1,11 @@
-package com.rrajath.grove.ui.clock
+package com.rrajath.grove.taskeditor.ui.clock
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.rrajath.grove.ui.components.ClockResolveDialog
-import com.rrajath.grove.ui.components.ClockSwitchDialog
+import com.rrajath.grove.coreui.ui.components.ClockResolveDialog
+import com.rrajath.grove.coreui.ui.components.ClockSwitchDialog
 import java.time.LocalDateTime
 
 /** Shows whichever confirmation [actions] waits on: the switch dialog or the resolve dialog. One per screen. */

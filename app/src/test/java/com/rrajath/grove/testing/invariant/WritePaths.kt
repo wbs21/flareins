@@ -1,28 +1,28 @@
 package com.rrajath.grove.testing.invariant
 
-import com.rrajath.grove.attach.appendAttachmentLinksToFile
-import com.rrajath.grove.attach.fileOwner
-import com.rrajath.grove.attach.ownerOf
+import com.rrajath.grove.attachlib.attach.appendAttachmentLinksToFile
+import com.rrajath.grove.attachlib.attach.fileOwner
+import com.rrajath.grove.attachlib.attach.ownerOf
 import com.rrajath.grove.capture.CaptureInserter
 import com.rrajath.grove.capture.ShareIntake
 import com.rrajath.grove.capture.TargetLocation
 import com.rrajath.grove.clock.ClockService
-import com.rrajath.grove.org.ArchiveTarget
-import com.rrajath.grove.org.NotePlacement
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.org.clocks
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coreorg.org.ArchiveTarget
+import com.rrajath.grove.coreorg.org.NotePlacement
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coreorg.org.clocks
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeSettingsRepository
-import com.rrajath.grove.vault.AutoArchive
+import com.rrajath.grove.taskeditor.vault.AutoArchive
 import com.rrajath.grove.vault.JvmFileStore
 import com.rrajath.grove.vault.LineEndingFileStore
-import com.rrajath.grove.vault.StateChangeResult
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.taskeditor.vault.StateChangeResult
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.widget.composeQuickAdd
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -287,7 +287,7 @@ object WritePaths {
                 d.headlines.firstOrNull { it.lineIndex == heading.lineIndex }?.let { d.clocks(it) }
             }?.firstOrNull { it.isRunning }?.start ?: return@WritePath skip()
             service.clockOut(
-                com.rrajath.grove.clock.ClockId(PathRun.FILE, running),
+                com.rrajath.grove.coremodel.clock.ClockId(PathRun.FILE, running),
                 at = PathRun.NOW.plusMinutes(30), lineHint = heading.lineIndex,
             )
             expect(PathRun.FILE, Expect.Within(section()))
@@ -301,7 +301,7 @@ object WritePaths {
             val running = vault.open(PathRun.FILE)?.let { d ->
                 d.headlines.firstOrNull { it.lineIndex == heading.lineIndex }?.let { d.clocks(it) }
             }?.firstOrNull { it.isRunning }?.start ?: return@WritePath skip()
-            service.cancel(com.rrajath.grove.clock.ClockId(PathRun.FILE, running), lineHint = heading.lineIndex)
+            service.cancel(com.rrajath.grove.coremodel.clock.ClockId(PathRun.FILE, running), lineHint = heading.lineIndex)
             // Resuming a clock the heading already had, then cancelling it, drops that clock too.
             expect(PathRun.FILE, if (reshapes) Expect.Within(section()) else Expect.Unchanged)
         },

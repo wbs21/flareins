@@ -8,7 +8,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -16,6 +16,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coreui.ui.components.CollapsibleBlockSection
+import com.rrajath.grove.coreui.ui.components.CollapsibleKvSection
+import com.rrajath.grove.coreui.ui.components.CollapsibleLogSection
+import com.rrajath.grove.coreui.ui.components.blockWordWraps
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestGroveApplication::class, qualifiers = "w384dp-h832dp")

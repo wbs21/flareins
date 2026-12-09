@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components.clock
+package com.rrajath.grove.coreui.ui.components.clock
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
@@ -40,12 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.ConfigurationCompat
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.org.LocalDates
-import com.rrajath.grove.ui.components.orgInlinePlainText
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.org.LocalDates
+import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.Locale

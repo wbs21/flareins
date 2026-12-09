@@ -42,10 +42,10 @@ import androidx.compose.ui.unit.sp
 import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.components.BrandMark
-import com.rrajath.grove.ui.components.Pill
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.components.BrandMark
+import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 import com.rrajath.grove.vault.SafVault
 import com.rrajath.grove.vault.SafVaultRoots
 import com.rrajath.grove.vault.VaultLocation

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.util
+package com.rrajath.grove.coremodel.ui.util
 
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes

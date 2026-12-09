@@ -2,8 +2,8 @@ package com.rrajath.grove.data
 
 import android.app.Application
 import androidx.room.RoomRawQuery
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.support.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coredata.data.RoomNoteIndex
 
 /**
  * [RoomNoteIndex.indexNotebook] with a caller's parse (the clock write path):
@@ -36,7 +37,7 @@ class RoomNoteIndexParsedReuseTest {
     @After
     fun tearDown() = db.close()
 
-    private suspend fun indexWith(text: String, parsed: com.rrajath.grove.org.OrgDocument?) =
+    private suspend fun indexWith(text: String, parsed: com.rrajath.grove.coreorg.org.OrgDocument?) =
         index.indexNotebook("a.org", "1:1", text, 1L, null, parsed = parsed)
 
     private suspend fun rows(): List<Pair<String, String?>> =

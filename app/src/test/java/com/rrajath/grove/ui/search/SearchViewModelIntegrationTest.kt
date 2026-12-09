@@ -5,9 +5,9 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.R
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.search.SearchRepository
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
@@ -16,8 +16,8 @@ import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -428,7 +428,7 @@ class SearchViewModelIntegrationTest {
               Body line three has needlebody
         """.trimIndent() + "\n"
         store.write("lines.org", docText)
-        val expectedHeadingLine = com.rrajath.grove.org.OrgParser.parse(docText)
+        val expectedHeadingLine = com.rrajath.grove.coreorg.org.OrgParser.parse(docText)
             .headlines.first { it.title == "Main heading" }.lineIndex
         TestVaultSeeder.index(db, store)
         advanceUntilIdle()
@@ -441,7 +441,7 @@ class SearchViewModelIntegrationTest {
 
         runQuery(vm, "needleintro")
         val introMatch = vm.state.value.groups.flatMap { it.rows }.single() as SearchRow.Text
-        assertEquals(com.rrajath.grove.org.INTRO_LINE_INDEX, introMatch.lineIndex)
+        assertEquals(com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX, introMatch.lineIndex)
         assertEquals(1, introMatch.bodyLineIndex)
     }
 
@@ -491,7 +491,7 @@ class SearchViewModelIntegrationTest {
         advanceUntilIdle()
         val vm = readySearch()
         val line = headlineLine("projects.org", "Tag the release")
-        val deadline = com.rrajath.grove.org.OrgTimestamp.parse("<2031-03-04 Tue>")
+        val deadline = com.rrajath.grove.coreorg.org.OrgTimestamp.parse("<2031-03-04 Tue>")
 
         assertWaitsForVaultLock(vaultFlow.value!!, { store.snapshot() }) {
             vm.setPlanningDates("projects.org", line, titleAt("projects.org", line), scheduled = null, deadline = deadline, active = emptyList())

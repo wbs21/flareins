@@ -58,17 +58,17 @@ import com.rrajath.grove.R
 import com.rrajath.grove.orgeditorui.R as EditorUiR
 import com.rrajath.grove.notes.NotesSyncScheduler
 import com.rrajath.grove.ui.notes.CompactCaptureActivity
-import com.rrajath.grove.ui.components.Pill
-import com.rrajath.grove.ui.screens.IconGlyph
+import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.coreui.ui.screens.IconGlyph
 import com.rrajath.grove.ui.screens.settings.RowDivider
 import com.rrajath.grove.ui.screens.settings.SectionLabel
 import com.rrajath.grove.ui.screens.settings.SettingsGroup
 import com.rrajath.grove.ui.screens.settings.SettingsRow
 import com.rrajath.grove.ui.screens.settings.ToggleRow
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.backArrowGlyph
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.backArrowGlyph
 import kotlinx.coroutines.launch
 
 /**

@@ -1,13 +1,13 @@
-package com.rrajath.grove.ui.attach
+package com.rrajath.grove.attachui.ui.attach
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.AttachConfigSource
-import com.rrajath.grove.attach.AttachDisplaySettings
-import com.rrajath.grove.attach.AttachmentHost
-import com.rrajath.grove.attach.AttachmentStatusCache
-import com.rrajath.grove.attach.PreviewChipChecker
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachConfigSource
+import com.rrajath.grove.attachlib.attach.AttachDisplaySettings
+import com.rrajath.grove.attachlib.attach.AttachmentHost
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.attachlib.attach.PreviewChipChecker
+import com.rrajath.grove.coreorg.vault.FileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

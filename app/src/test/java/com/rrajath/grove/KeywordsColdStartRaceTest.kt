@@ -1,6 +1,6 @@
 package com.rrajath.grove
 
-import com.rrajath.grove.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgKeywords
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -32,7 +32,7 @@ import org.junit.Test
  * touches `keywords` before that point (`syncManager`'s constructor only
  * *stores* the `{ keywords.value }` closure; it doesn't call it), so the
  * closure's first-ever invocation - deep inside
- * [com.rrajath.grove.data.RoomNoteIndex.indexNotebook], with no suspension
+ * [com.rrajath.grove.coredata.data.RoomNoteIndex.indexNotebook], with no suspension
  * point in between - can still observe the `DEFAULT` seed, regardless of how
  * much wall-clock time has elapsed by then.
  *

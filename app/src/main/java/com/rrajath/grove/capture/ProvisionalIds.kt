@@ -4,8 +4,8 @@ import androidx.compose.ui.text.TextRange
 
 /*
  * The capture editor renders on its first frame with provisional org IDs (plain
- * [com.rrajath.grove.org.newOrgId]s, not yet checked against the vault), then has
- * [com.rrajath.grove.org.OrgIdAllocator.claim] confirm them. A provisional ID that
+ * [com.rrajath.grove.coreorg.org.newOrgId]s, not yet checked against the vault), then has
+ * [com.rrajath.grove.coreorg.org.OrgIdAllocator.claim] confirm them. A provisional ID that
  * turns out to be taken is swapped for its replacement, in the buffer and in
  * everything the capture saves. These are the pure parts of that swap.
  */

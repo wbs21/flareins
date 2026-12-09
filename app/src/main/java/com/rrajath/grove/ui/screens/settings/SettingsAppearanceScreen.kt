@@ -31,22 +31,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.R
-import com.rrajath.grove.settings.DateLocalePreference
-import com.rrajath.grove.settings.FontSizePreference
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.settings.ThemeMode
-import com.rrajath.grove.settings.ThemePreference
-import com.rrajath.grove.ui.components.BrandMarkGlyph
-import com.rrajath.grove.ui.components.DropdownPicker
-import com.rrajath.grove.ui.components.SegmentedControl
-import com.rrajath.grove.ui.components.ThemeDropdownPicker
-import com.rrajath.grove.ui.components.ThemePairPicker
-import com.rrajath.grove.ui.newbadge.MarkNewFeatureSeen
-import com.rrajath.grove.ui.newbadge.NewAnchors
-import com.rrajath.grove.ui.newbadge.NewDot
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.theme.systemDarkThemeSupported
+import com.rrajath.grove.coremodel.settings.DateLocalePreference
+import com.rrajath.grove.coremodel.settings.FontSizePreference
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.ThemeMode
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coreui.ui.components.BrandMarkGlyph
+import com.rrajath.grove.coreui.ui.components.DropdownPicker
+import com.rrajath.grove.coreui.ui.components.SegmentedControl
+import com.rrajath.grove.coreui.ui.components.ThemeDropdownPicker
+import com.rrajath.grove.coreui.ui.components.ThemePairPicker
+import com.rrajath.grove.coreui.ui.newbadge.MarkNewFeatureSeen
+import com.rrajath.grove.coreui.ui.newbadge.NewAnchors
+import com.rrajath.grove.coreui.ui.newbadge.NewDot
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.systemDarkThemeSupported
 
 /** Settings § Look and Feel (was the "APPEARANCE" section before the settings-page split). */
 @Composable
@@ -206,9 +206,9 @@ private fun SyncAppIconRow(
 ) {
     val c = MaterialTheme.grove
     val previewColors = if (checked) {
-        com.rrajath.grove.ui.theme.groveColorsFor(theme)
+        com.rrajath.grove.coreui.ui.theme.groveColorsFor(theme)
     } else {
-        com.rrajath.grove.ui.theme.groveColorsFor(ThemePreference.BLOOMDARK)
+        com.rrajath.grove.coreui.ui.theme.groveColorsFor(ThemePreference.BLOOMDARK)
     }
     Column(Modifier.settingAnchor(SettingSpecs.AppearanceSyncIcon).padding(horizontal = 15.dp, vertical = 12.dp)) {
         Row(

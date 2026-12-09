@@ -1,7 +1,7 @@
 package com.rrajath.grove.testing
 
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.settings.SettingsSource
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.SettingsSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

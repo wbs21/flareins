@@ -1,10 +1,17 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachDirResolver
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.DirExists
+import com.rrajath.grove.attachlib.attach.relocateOwner
+import com.rrajath.grove.attachlib.attach.resolveOwner
+import com.rrajath.grove.attachlib.attach.titlePath
 
 class AttachOwnerTest {
 

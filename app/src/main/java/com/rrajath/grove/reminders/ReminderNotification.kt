@@ -11,13 +11,13 @@ import androidx.core.net.toUri
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.MainActivity
 import com.rrajath.grove.R
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.data.ReminderEntity
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coredata.data.ReminderEntity
 import com.rrajath.grove.icon.NotificationAppearance
-import com.rrajath.grove.org.warningCookieDays
-import com.rrajath.grove.org.warningCookieHours
-import com.rrajath.grove.settings.ReminderLeadTime
-import com.rrajath.grove.ui.components.orgInlinePlainText
+import com.rrajath.grove.coreorg.org.warningCookieDays
+import com.rrajath.grove.coreorg.org.warningCookieHours
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
+import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.reminders.RescheduleActivity
 

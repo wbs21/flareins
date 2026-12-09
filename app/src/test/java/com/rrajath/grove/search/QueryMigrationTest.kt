@@ -3,6 +3,7 @@ package com.rrajath.grove.search
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
+import com.rrajath.grove.coremodel.search.NoteMeta
 
 class QueryMigrationTest {
 

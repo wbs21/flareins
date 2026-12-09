@@ -1,6 +1,6 @@
 package com.rrajath.grove.testing.support
 
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -47,7 +47,7 @@ class GatedFileStore(private val inner: FileStore) : FileStore by inner {
  * Race [first] and [second] over [file] deterministically: [first] runs until
  * its write to [file] is held mid-save, then [second] runs as far as it can,
  * then the held write lands and everything drains. A writer that takes
- * [com.rrajath.grove.vault.Vault.withWriteLock] and re-reads inside it sees
+ * [com.rrajath.grove.coreorg.vault.Vault.withWriteLock] and re-reads inside it sees
  * the other's write; one that skips the lock (or reads outside it) builds on
  * stale text, and one of the two changes is lost.
  *

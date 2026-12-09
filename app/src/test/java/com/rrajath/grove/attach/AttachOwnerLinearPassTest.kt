@@ -1,11 +1,21 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.OwnerLocator
+import com.rrajath.grove.attachlib.attach.attachOwners
+import com.rrajath.grove.attachlib.attach.fileOwner
+import com.rrajath.grove.attachlib.attach.headingAtLine
+import com.rrajath.grove.attachlib.attach.headingOwners
+import com.rrajath.grove.attachlib.attach.ownerOf
+import com.rrajath.grove.attachlib.attach.relocateOwner
+import com.rrajath.grove.attachlib.attach.resolveOwnerAtLine
+import com.rrajath.grove.attachlib.attach.titlePath
 
 /**
  * The single-pass owner table ([headingOwners], [attachOwners], [OwnerLocator])

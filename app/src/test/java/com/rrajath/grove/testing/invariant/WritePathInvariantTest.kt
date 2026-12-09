@@ -1,6 +1,6 @@
 package com.rrajath.grove.testing.invariant
 
-import com.rrajath.grove.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgHeadline
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,7 +18,7 @@ import java.io.File
 /**
  * The write-safety invariant over the whole corpus: every vault write path
  * ([WritePaths]) runs on every corpus file in every byte [Variant] (and, for a
- * heading path, on each sampled heading), through a real [com.rrajath.grove.vault.Vault]
+ * heading path, on each sampled heading), through a real [com.rrajath.grove.coreorg.vault.Vault]
  * on disk. Every byte outside what the path is allowed to change must survive,
  * including line endings, a byte-order mark, trailing whitespace, and the
  * presence or absence of a final newline.
@@ -77,7 +77,7 @@ class WritePathInvariantTest(private val path: WritePath) {
     }
 
     private fun parseHeadlines(file: CorpusFile): List<OrgHeadline> =
-        com.rrajath.grove.org.OrgParser.parse(file.raw.replace("\r\n", "\n")).headlines
+        com.rrajath.grove.coreorg.org.OrgParser.parse(file.raw.replace("\r\n", "\n")).headlines
 
     private fun sample(all: List<OrgHeadline>, max: Int): List<OrgHeadline> =
         if (all.size <= max) all else List(max) { all[it * (all.size - 1) / (max - 1)] }.distinct()

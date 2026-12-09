@@ -13,10 +13,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.RunningClock
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.RunningClock
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -25,6 +25,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDateTime
+import com.rrajath.grove.coreui.ui.components.clock.LiveClock
+import com.rrajath.grove.coreui.ui.components.clock.LiveClockPill
+import com.rrajath.grove.coreui.ui.components.clock.LocalClockNow
+import com.rrajath.grove.coreui.ui.components.clock.NotebooksClockBanner
+import com.rrajath.grove.coreui.ui.components.clock.SidebarClockCard
+import com.rrajath.grove.coreui.ui.components.clock.shortElapsed
 
 /** The sidebar card, the Notebooks banner and the notebook row's live pill. */
 @RunWith(RobolectricTestRunner::class)

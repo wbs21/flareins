@@ -3,10 +3,10 @@ package com.rrajath.grove.ui.vault
 import android.provider.DocumentsContract
 import androidx.compose.runtime.Immutable
 import androidx.core.net.toUri
-import com.rrajath.grove.settings.PinnedItem
-import com.rrajath.grove.sync.SyncState
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coremodel.settings.PinnedItem
+import com.rrajath.grove.coremodel.sync.SyncState
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet

@@ -1,8 +1,8 @@
 package com.rrajath.grove.ui.search
 
-import com.rrajath.grove.org.INTRO_LINE_INDEX
+import com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX
 import com.rrajath.grove.search.FilenameMatcher
-import com.rrajath.grove.search.NoteMeta
+import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.search.SearchQuery
 import java.time.LocalDate
 

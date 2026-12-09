@@ -20,9 +20,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
-import com.rrajath.grove.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveDarkColors
+import com.rrajath.grove.coreui.ui.theme.GroveDarkColors
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -31,6 +31,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.orgeditorui.ui.editor.EditorBottomMarginLines
+import com.rrajath.grove.orgeditorui.ui.editor.KeepCursorClearOfBottom
+import com.rrajath.grove.orgeditorui.ui.editor.OrgSyntaxHighlight
 
 /**
  * Typing at the end of a long draft keeps the last line [EditorBottomMarginLines] clear

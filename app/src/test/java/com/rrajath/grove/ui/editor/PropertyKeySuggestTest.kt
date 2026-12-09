@@ -5,6 +5,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.orgeditorui.ui.editor.PropertyKeyTrigger
+import com.rrajath.grove.orgeditorui.ui.editor.formatPropertyKeyInsertion
+import com.rrajath.grove.orgeditorui.ui.editor.propertyKeyTriggerAt
+import com.rrajath.grove.orgeditorui.ui.editor.propertyKeysIn
+import com.rrajath.grove.orgeditorui.ui.editor.rankPropertyKeys
 
 class PropertyKeySuggestTest {
 

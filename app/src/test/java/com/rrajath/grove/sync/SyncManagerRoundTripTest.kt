@@ -1,13 +1,13 @@
 package com.rrajath.grove.sync
 
 import kotlinx.coroutines.launch
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.testing.support.assertWaitsForVaultLock
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.rawQuery
-import com.rrajath.grove.org.OrgKeywords
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.rawQuery
+import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.OrgFixtures
@@ -26,11 +26,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coremodel.sync.ConflictResolution
+import com.rrajath.grove.coremodel.sync.OrphanResolution
+import com.rrajath.grove.coremodel.sync.OrphanedConflictCopy
 
 /**
  * The wired [SyncManager.requestSync] path: a [FakeFileStore] on "disk" and an
  * in-memory Room index, exercised through the real [SyncEngine] +
- * [com.rrajath.grove.data.RoomNoteIndex]. Complements [SyncEngineTest], which
+ * [com.rrajath.grove.coredata.data.RoomNoteIndex]. Complements [SyncEngineTest], which
  * tests the diff algorithm in isolation.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

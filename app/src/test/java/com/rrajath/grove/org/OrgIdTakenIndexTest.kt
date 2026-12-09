@@ -15,8 +15,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coreorg.org.OrgIdAllocator
 
-/** [com.rrajath.grove.data.IndexDao.orgIdTaken] against the real bundled SQLite, wired into [OrgIdAllocator]. */
+/** [com.rrajath.grove.coredata.data.IndexDao.orgIdTaken] against the real bundled SQLite, wired into [OrgIdAllocator]. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])

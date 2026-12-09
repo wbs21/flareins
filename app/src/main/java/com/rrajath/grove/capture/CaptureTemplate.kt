@@ -2,7 +2,7 @@ package com.rrajath.grove.capture
 
 import android.content.Context
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.util
+package com.rrajath.grove.coreui.ui.util
 
 /**
  * Approximate KB budget for an image cache: one [divisor]th of the app heap,

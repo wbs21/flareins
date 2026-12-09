@@ -13,7 +13,7 @@ import androidx.compose.ui.test.performTextInput
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.ui.support.RobolectricScreenTestEnv
 import com.rrajath.grove.ui.support.setGroveContent
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
@@ -8,12 +8,12 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
-import com.rrajath.grove.org.InlineTokenizer
-import com.rrajath.grove.org.InlineType
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.ui.components.textStartsRtl
-import com.rrajath.grove.ui.theme.GroveColors
-import com.rrajath.grove.ui.theme.starColor
+import com.rrajath.grove.coreorg.org.InlineTokenizer
+import com.rrajath.grove.coreorg.org.InlineType
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreui.ui.components.textStartsRtl
+import com.rrajath.grove.coreui.ui.theme.GroveColors
+import com.rrajath.grove.coreui.ui.theme.starColor
 
 /**
  * Text direction for every raw org editor field: each line follows its first strong

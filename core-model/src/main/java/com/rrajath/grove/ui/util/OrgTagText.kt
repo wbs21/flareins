@@ -1,7 +1,7 @@
-package com.rrajath.grove.ui.util
+package com.rrajath.grove.coremodel.ui.util
 
 import com.rrajath.grove.coremodel.R
-import com.rrajath.grove.org.OrgTags
+import com.rrajath.grove.coreorg.org.OrgTags
 
 /** The message shown for a rejected heading tag. */
 fun OrgTags.Problem.text(): UiText = UiText.res(

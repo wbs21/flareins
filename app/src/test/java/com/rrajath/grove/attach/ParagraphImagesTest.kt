@@ -5,6 +5,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.ParagraphSegment
+import com.rrajath.grove.attachlib.attach.attrOrgWidth
+import com.rrajath.grove.attachlib.attach.hasImageLink
+import com.rrajath.grove.attachlib.attach.isAttrOnlyRun
+import com.rrajath.grove.attachlib.attach.splitParagraphAtImages
 
 /** Read-mode paragraph splitting around image links (tech design 7.1). */
 class ParagraphImagesTest {

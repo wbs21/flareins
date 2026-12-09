@@ -1,4 +1,4 @@
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 enum class InlineType {
     TEXT, BOLD, ITALIC, UNDERLINE, STRIKETHROUGH, CODE, VERBATIM, LINK, TIMESTAMP,

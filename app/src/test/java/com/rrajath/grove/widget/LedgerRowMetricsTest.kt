@@ -1,7 +1,7 @@
 package com.rrajath.grove.widget
 
-import com.rrajath.grove.settings.ThemePreference
-import com.rrajath.grove.ui.theme.groveColorsFor
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coreui.ui.theme.groveColorsFor
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

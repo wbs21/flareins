@@ -13,11 +13,11 @@ import androidx.core.graphics.drawable.IconCompat
 import androidx.core.net.toUri
 import com.rrajath.grove.R
 import com.rrajath.grove.icon.AppIconManager
-import com.rrajath.grove.settings.ThemePreference
-import com.rrajath.grove.ui.components.monogramLetter
+import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.coreui.ui.components.monogramLetter
 import com.rrajath.grove.ui.nav.DeepLinks
-import com.rrajath.grove.ui.theme.GroveBloomDarkColors
-import com.rrajath.grove.ui.theme.groveColorsFor
+import com.rrajath.grove.coreui.ui.theme.GroveBloomDarkColors
+import com.rrajath.grove.coreui.ui.theme.groveColorsFor
 
 /**
  * Publishes one dynamic launcher long-press shortcut per configured capture

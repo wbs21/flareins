@@ -1,8 +1,8 @@
 package com.rrajath.grove.widget
 
 import androidx.glance.LocalContext
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.util.resolve
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreui.ui.util.resolve
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -25,7 +25,7 @@ import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
-import com.rrajath.grove.data.PlannedNoteRow
+import com.rrajath.grove.coredata.data.PlannedNoteRow
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -63,10 +63,10 @@ import androidx.glance.unit.ColorProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.MainActivity
 import com.rrajath.grove.R
-import com.rrajath.grove.data.toNoteMeta
+import com.rrajath.grove.coredata.data.toNoteMeta
 import com.rrajath.grove.icon.AppIconManager
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.ui.agenda.AgendaMeta
 import com.rrajath.grove.ui.agenda.AgendaMetaTone
 import com.rrajath.grove.ui.agenda.AgendaRow
@@ -74,13 +74,13 @@ import com.rrajath.grove.ui.agenda.agendaPriorityColor
 import com.rrajath.grove.ui.agenda.hasDoneAffordance
 import com.rrajath.grove.ui.agenda.metaColor
 import com.rrajath.grove.ui.agenda.repeaterKind
-import com.rrajath.grove.ui.components.orgInlinePlainText
+import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
-import com.rrajath.grove.ui.theme.GroveColors
-import com.rrajath.grove.ui.theme.groveColorsFor
-import com.rrajath.grove.ui.theme.systemDarkThemeSupported
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.coreui.ui.theme.GroveColors
+import com.rrajath.grove.coreui.ui.theme.groveColorsFor
+import com.rrajath.grove.coreui.ui.theme.systemDarkThemeSupported
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -134,15 +134,15 @@ private val AGENDA_URI = DeepLinks.agenda().toUri()
  * `AgendaPrefs` in `AgendaViewModel`).
  */
 private data class WidgetPrefs(
-    val themeSelection: com.rrajath.grove.settings.ThemeSelection,
+    val themeSelection: com.rrajath.grove.coremodel.settings.ThemeSelection,
     val syncAppIconWithTheme: Boolean,
     val agendaWidgetDaysAhead: Int,
     val agendaWidgetTransparency: Float,
-    val agendaWidgetFontSize: com.rrajath.grove.settings.FontSizePreference,
+    val agendaWidgetFontSize: com.rrajath.grove.coremodel.settings.FontSizePreference,
     val agendaWidgetShowTags: Boolean,
     val agendaWidgetShowFileName: Boolean,
     val agendaWidgetShowPriority: Boolean,
-    val uiDateLocale: com.rrajath.grove.settings.DateLocalePreference,
+    val uiDateLocale: com.rrajath.grove.coremodel.settings.DateLocalePreference,
 ) {
     constructor(s: GroveSettings) : this(
         s.themeSelection,
@@ -185,8 +185,8 @@ class LedgerWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as GroveApplication
         val initialSettings = app.settingsRepository.settings.first()
-        com.rrajath.grove.org.DateLocales.orgOverride = initialSettings.orgDateLocale.toLocaleOverride()
-        com.rrajath.grove.org.DateLocales.uiOverride = initialSettings.uiDateLocale.toLocaleOverride()
+        com.rrajath.grove.coreorg.org.DateLocales.orgOverride = initialSettings.orgDateLocale.toLocaleOverride()
+        com.rrajath.grove.coreorg.org.DateLocales.uiOverride = initialSettings.uiDateLocale.toLocaleOverride()
         val initialSaved = app.searchRepository.savedSearches.first()
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val names = quickStartNames(context)
@@ -796,7 +796,7 @@ class MarkDoneAction : ActionCallback {
             app.reindexNow(file, text)
             app.syncManager.requestReindex(file, text, written.reason)
         }
-        written.archived?.let { app.attachmentFollow.filesRewritten(it, com.rrajath.grove.attach.FollowAction.Archived) }
+        written.archived?.let { app.attachmentFollow.filesRewritten(it, com.rrajath.grove.attachlib.attach.FollowAction.Archived) }
         LedgerWidget().updateAll(context)
     }
 }

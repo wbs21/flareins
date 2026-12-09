@@ -6,8 +6,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import com.rrajath.grove.ui.theme.GroveColors
-import com.rrajath.grove.ui.theme.starColor
+import com.rrajath.grove.coreui.ui.theme.GroveColors
+import com.rrajath.grove.coreui.ui.theme.starColor
 
 /**
  * Highlight-only colouring for the Markdown source editor. Like the org editor's

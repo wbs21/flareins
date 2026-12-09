@@ -2,7 +2,7 @@ package com.rrajath.grove.ui
 
 import androidx.navigation.NavGraphBuilder
 import com.rrajath.grove.ui.agenda.AgendaScreen
-import com.rrajath.grove.ui.attach.AttachmentViewerScreen
+import com.rrajath.grove.attachui.ui.attach.AttachmentViewerScreen
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
@@ -11,8 +11,8 @@ import com.rrajath.grove.ui.search.SearchScreen
 
 internal fun NavGraphBuilder.groveMiscGraph(
     navController: androidx.navigation.NavHostController,
-    runningClock: com.rrajath.grove.clock.RunningClock?,
-    attachmentColors: com.rrajath.grove.ui.theme.GroveColors,
+    runningClock: com.rrajath.grove.coremodel.clock.RunningClock?,
+    attachmentColors: com.rrajath.grove.coreui.ui.theme.GroveColors,
 ) {
             screen(
                 Routes.REMINDER,

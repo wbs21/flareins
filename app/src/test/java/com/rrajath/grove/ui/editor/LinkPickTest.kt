@@ -1,9 +1,13 @@
 package com.rrajath.grove.ui.editor
 
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.orgeditorui.ui.editor.LinkIdChoice
+import com.rrajath.grove.orgeditorui.ui.editor.LinkPick
+import com.rrajath.grove.orgeditorui.ui.editor.LinkSubject
+import com.rrajath.grove.orgeditorui.ui.editor.resolveLinkPick
 
 class LinkPickTest {
 

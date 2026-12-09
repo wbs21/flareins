@@ -1,6 +1,6 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 import com.rrajath.grove.vault.JvmFileStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -10,6 +10,10 @@ import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachmentLifecycle
+import com.rrajath.grove.attachlib.attach.AttachmentLifecycleSource
+import com.rrajath.grove.attachlib.attach.IdHolders
 
 class AttachmentLifecycleSourceTest {
 

@@ -1,7 +1,9 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.attach.attachDirProperty
+import com.rrajath.grove.coreorg.attach.fileAttachDirProperty
 
 /**
  * The org entry whose attachment directory a link or an attach action refers

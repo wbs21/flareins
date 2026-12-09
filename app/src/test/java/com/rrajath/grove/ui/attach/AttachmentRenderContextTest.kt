@@ -1,12 +1,12 @@
 package com.rrajath.grove.ui.attach
 
-import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.AttachmentLink
-import com.rrajath.grove.attach.AttachmentStatus
-import com.rrajath.grove.attach.AttachmentStatusCache
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.settings.AttachImageWidth
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachmentLink
+import com.rrajath.grove.attachlib.attach.AttachmentStatus
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coremodel.settings.AttachImageWidth
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachui.ui.attach.AttachmentRenderContext
 
 /** The read-mode context reads its document and callbacks at use time, so one instance survives reparses. */
 class AttachmentRenderContextTest {

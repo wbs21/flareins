@@ -6,10 +6,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.attach.AttachmentViewer
-import com.rrajath.grove.ui.theme.GroveBloomDarkColors
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.ui.theme.LocalGroveColors
+import com.rrajath.grove.attachui.ui.attach.AttachmentViewer
+import com.rrajath.grove.coreui.ui.theme.GroveBloomDarkColors
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.LocalGroveColors
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

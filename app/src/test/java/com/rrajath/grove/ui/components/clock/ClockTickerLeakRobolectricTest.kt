@@ -20,7 +20,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavHostController
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,6 +29,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDateTime
+import com.rrajath.grove.coreui.ui.components.clock.ClockTickers
+import com.rrajath.grove.coreui.ui.components.clock.LiveClockPill
+import com.rrajath.grove.coreui.ui.components.clock.ReadClockChip
 
 /**
  * The M7 perf gate's leak check: the live clocks Read, Outline and Agenda add

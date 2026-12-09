@@ -1,6 +1,6 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileEntry
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -9,6 +9,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachmentStatus
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.attachlib.attach.SettingsAttachConfigSource
+import com.rrajath.grove.attachlib.attach.onConfigChange
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AttachConfigSourceTest {

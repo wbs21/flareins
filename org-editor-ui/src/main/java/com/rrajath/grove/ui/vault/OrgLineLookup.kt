@@ -1,7 +1,7 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.orgeditorui.ui.vault
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
 
 /**
  * The heading at [lineIndex] in [this] document, or null when the line is not

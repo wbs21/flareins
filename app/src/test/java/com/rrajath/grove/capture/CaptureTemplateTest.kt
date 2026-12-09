@@ -1,7 +1,7 @@
 package com.rrajath.grove.capture
 
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

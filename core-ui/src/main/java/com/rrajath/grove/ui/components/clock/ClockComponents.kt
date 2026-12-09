@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components.clock
+package com.rrajath.grove.coreui.ui.components.clock
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -24,14 +24,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.rrajath.grove.coreui.BuildConfig
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.ClockStartSeconds
-import com.rrajath.grove.org.OrgClock
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.clockSummary
-import com.rrajath.grove.org.runningClock
-import com.rrajath.grove.ui.theme.PlexMono
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockStartSeconds
+import com.rrajath.grove.coreorg.org.OrgClock
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.clockSummary
+import com.rrajath.grove.coreorg.org.runningClock
+import com.rrajath.grove.coreui.ui.theme.PlexMono
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.LocalDateTime

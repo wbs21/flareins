@@ -1,4 +1,6 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
+
+import com.rrajath.grove.coremodel.attach.AttachmentCategory
 
 /** What a local attachment path is relative to. */
 enum class AttachmentBase {

@@ -1,10 +1,10 @@
 package com.rrajath.grove.ui.search
 
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.org.occurrenceCovering
-import com.rrajath.grove.org.repeats
-import com.rrajath.grove.search.NoteMeta
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreorg.org.occurrenceCovering
+import com.rrajath.grove.coreorg.org.repeats
+import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.search.QueryMatcher
 import com.rrajath.grove.ui.agenda.AgendaBuckets
 import java.time.LocalDate

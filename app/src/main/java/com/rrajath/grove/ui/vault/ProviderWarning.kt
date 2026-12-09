@@ -26,10 +26,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.ui.components.StorageNoticeBanner
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coreui.ui.components.StorageNoticeBanner
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 import com.rrajath.grove.vault.VaultProvider
 import kotlinx.coroutines.launch
 

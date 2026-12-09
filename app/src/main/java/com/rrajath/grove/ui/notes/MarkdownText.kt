@@ -48,12 +48,12 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.flareins.engine.Frontmatter
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.theme.GroveColors
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.PlexSerif
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.imageCacheBudgetKb
+import com.rrajath.grove.coreui.ui.theme.GroveColors
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.PlexSerif
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.imageCacheBudgetKb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

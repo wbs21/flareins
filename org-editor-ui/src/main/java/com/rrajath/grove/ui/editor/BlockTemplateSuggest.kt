@@ -1,10 +1,10 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.text.TextRange
 import com.rrajath.grove.orgeditorui.R
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
 
 /**
  * Org snippets offered as a suggestion chip when their shorthand is typed (all

@@ -3,11 +3,11 @@ package com.rrajath.grove.search
 import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.NoteEntity
-import com.rrajath.grove.data.RoomNoteIndex
-import com.rrajath.grove.data.rawQuery
-import com.rrajath.grove.data.toNoteMeta
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.NoteEntity
+import com.rrajath.grove.coredata.data.RoomNoteIndex
+import com.rrajath.grove.coredata.data.rawQuery
+import com.rrajath.grove.coredata.data.toNoteMeta
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

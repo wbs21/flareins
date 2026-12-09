@@ -1,7 +1,7 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.data.IndexedAttachOwner
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coredata.data.IndexedAttachOwner
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.vault.JvmFileStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -10,6 +10,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachDirResolver
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.AttachmentFiles
+import com.rrajath.grove.attachlib.attach.AttachmentScopeScanner
+import com.rrajath.grove.attachlib.attach.fileOwner
+import com.rrajath.grove.attachlib.attach.ownerOf
 
 class AttachmentScopeScannerTest {
 

@@ -1,9 +1,9 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
@@ -20,6 +20,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachmentLink
+import com.rrajath.grove.attachlib.attach.AttachmentStatus
+import com.rrajath.grove.attachlib.attach.AttachmentStatusCache
+import com.rrajath.grove.attachlib.attach.PreviewChipChecker
 
 /** Outline and search chips check existence themselves, through the shared cache, a few at a time. */
 @OptIn(ExperimentalCoroutinesApi::class)

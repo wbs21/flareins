@@ -1,7 +1,11 @@
 package com.rrajath.grove.clock
 
-import com.rrajath.grove.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.taskeditor.port.TaskEditorClock
+import com.rrajath.grove.coremodel.clock.ClockFix
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockResult
+import com.rrajath.grove.coremodel.clock.RunningClock
 
 /**
  * Narrows [ClockService] to the surface `:task-editor`'s view models use.

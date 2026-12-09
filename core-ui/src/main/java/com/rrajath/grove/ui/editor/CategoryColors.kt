@@ -1,8 +1,8 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.coreui.ui.editor
 
 import androidx.compose.ui.graphics.Color
-import com.rrajath.grove.attach.AttachmentCategory
-import com.rrajath.grove.ui.theme.GroveColors
+import com.rrajath.grove.coremodel.attach.AttachmentCategory
+import com.rrajath.grove.coreui.ui.theme.GroveColors
 
 /** Badge colors per category (tech design 4.5). */
 fun categoryColors(c: GroveColors, category: AttachmentCategory): Pair<Color, Color> = when (category) {

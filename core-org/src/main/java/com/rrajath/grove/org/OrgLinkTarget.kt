@@ -1,4 +1,4 @@
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 /**
  * A parsed org link target: the raw string between `[[ ]]` (or a bare URL),

@@ -2,10 +2,10 @@ package com.rrajath.grove.widget
 
 import android.util.Log
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.data.toNoteMeta
+import com.rrajath.grove.coredata.data.toNoteMeta
 import com.rrajath.grove.search.FilenameMatcher
 import com.rrajath.grove.search.MatchOptions
-import com.rrajath.grove.search.NoteMeta
+import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.search.QueryMatcher
 import com.rrajath.grove.search.QueryParser
 import com.rrajath.grove.search.loadSearchCandidates

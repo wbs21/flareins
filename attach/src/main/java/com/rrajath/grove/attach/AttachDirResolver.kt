@@ -1,6 +1,8 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
+import com.rrajath.grove.coreorg.attach.joinPath
+import com.rrajath.grove.coreorg.attach.normalizeVaultPath
 
 /** Answers whether a vault-relative directory exists. Implemented over the vault's FileStore. */
 fun interface DirExists {

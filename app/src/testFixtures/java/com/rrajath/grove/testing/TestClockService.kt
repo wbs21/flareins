@@ -2,13 +2,13 @@ package com.rrajath.grove.testing
 
 import android.annotation.SuppressLint
 import com.rrajath.grove.clock.ClockService
-import com.rrajath.grove.clock.ClockStartSeconds
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.data.RoomNoteIndex
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.settings.SettingsSource
-import com.rrajath.grove.vault.FileStore
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coremodel.clock.ClockStartSeconds
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coredata.data.RoomNoteIndex
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coremodel.settings.SettingsSource
+import com.rrajath.grove.coreorg.vault.FileStore
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

@@ -1,4 +1,4 @@
-package com.rrajath.grove.settings
+package com.rrajath.grove.coremodel.settings
 
 import androidx.annotation.StringRes
 import com.rrajath.grove.coremodel.R
@@ -111,7 +111,7 @@ enum class DateLocalePreference(val storageKey: String, @StringRes val labelRes:
     SYSTEM("system", R.string.settings_date_locale_system),
     ENGLISH("english", R.string.settings_date_locale_english);
 
-    /** Concrete locale override for [com.rrajath.grove.org.DateLocales], or null to follow the device. */
+    /** Concrete locale override for [com.rrajath.grove.coreorg.org.DateLocales], or null to follow the device. */
     fun toLocaleOverride(): java.util.Locale? = when (this) {
         SYSTEM -> null
         ENGLISH -> java.util.Locale.ENGLISH

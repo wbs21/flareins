@@ -1,8 +1,8 @@
 package com.rrajath.grove.testing
 
 import android.net.Uri
-import com.rrajath.grove.vault.FileEntry
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
 import java.io.FileNotFoundException
 import java.io.InputStream
 import java.io.OutputStream

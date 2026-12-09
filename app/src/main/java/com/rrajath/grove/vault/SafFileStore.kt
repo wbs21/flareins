@@ -1,6 +1,6 @@
 package com.rrajath.grove.vault
 
-import com.rrajath.grove.attach.AttachSkipRoots
+import com.rrajath.grove.coreorg.attach.AttachSkipRoots
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
@@ -14,6 +14,10 @@ import java.io.FileNotFoundException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
+import com.rrajath.grove.coreorg.vault.SKIP_ATTACH_SHARDS
+import com.rrajath.grove.coreorg.vault.isSkippedVaultDir
 
 /**
  * Storage Access Framework implementation over a persisted tree URI

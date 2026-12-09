@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,19 +37,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.orgeditorui.R
 import com.rrajath.grove.coreui.R as CoreR
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.ui.components.PickerRow
-import com.rrajath.grove.ui.components.PickerSearchField
-import com.rrajath.grove.ui.components.PickerSearchHeader
-import com.rrajath.grove.ui.components.notebookIcon
-import com.rrajath.grove.ui.components.pickerSearchResults
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.backArrowGlyph
-import com.rrajath.grove.ui.util.countLabel
-import com.rrajath.grove.ui.vault.headlineAtLine
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.orgeditorui.ui.components.PickerRow
+import com.rrajath.grove.orgeditorui.ui.components.PickerSearchField
+import com.rrajath.grove.orgeditorui.ui.components.PickerSearchHeader
+import com.rrajath.grove.coreui.ui.components.notebookIcon
+import com.rrajath.grove.orgeditorui.ui.components.pickerSearchResults
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.util.backArrowGlyph
+import com.rrajath.grove.coreui.ui.util.countLabel
+import com.rrajath.grove.orgeditorui.ui.vault.headlineAtLine
 import kotlinx.coroutines.launch
 
 /**
@@ -108,7 +108,7 @@ fun LinkPickerSheet(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    com.rrajath.grove.ui.components.GroveModalBottomSheet(
+    com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet(
         onDismissRequest = onCancel,
         sheetState = sheetState,
         containerColor = c.surface,

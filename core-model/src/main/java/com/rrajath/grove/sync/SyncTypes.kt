@@ -1,4 +1,4 @@
-package com.rrajath.grove.sync
+package com.rrajath.grove.coremodel.sync
 
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap

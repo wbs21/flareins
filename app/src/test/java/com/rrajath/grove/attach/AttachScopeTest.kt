@@ -4,6 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.AttachScope
+import com.rrajath.grove.attachlib.attach.fileLinkText
+import com.rrajath.grove.attachlib.attach.linkableName
+import com.rrajath.grove.attachlib.attach.relativeLinkPath
+import com.rrajath.grove.attachlib.attach.scopesFor
+import com.rrajath.grove.attachlib.attach.vaultSource
 
 class AttachScopeTest {
 

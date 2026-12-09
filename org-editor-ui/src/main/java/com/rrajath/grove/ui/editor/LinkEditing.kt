@@ -1,8 +1,8 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import com.rrajath.grove.org.TextEdit
+import com.rrajath.grove.coreorg.org.TextEdit
 
 /**
  * Pure helpers behind the formatting toolbar's link button. Everything here

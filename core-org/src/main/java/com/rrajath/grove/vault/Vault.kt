@@ -1,8 +1,8 @@
-package com.rrajath.grove.vault
+package com.rrajath.grove.coreorg.vault
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

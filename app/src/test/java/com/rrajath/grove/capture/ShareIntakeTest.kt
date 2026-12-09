@@ -1,8 +1,8 @@
 package com.rrajath.grove.capture
 
-import com.rrajath.grove.org.NotePlacement
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.NotePlacement
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

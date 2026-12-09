@@ -1,7 +1,7 @@
-package com.rrajath.grove.vault
+package com.rrajath.grove.coreorg.vault
 
 import android.net.Uri
-import com.rrajath.grove.attach.AttachSkipRoots
+import com.rrajath.grove.coreorg.attach.AttachSkipRoots
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -147,7 +147,7 @@ interface FileStore {
     /**
      * Moves [src] (keeping its leaf name) into [dstParent], creating
      * [dstParent] when missing. False when the source is missing or the
-     * destination already exists (merging is [com.rrajath.grove.attach.AttachmentFiles]'
+     * destination already exists (merging is [com.rrajath.grove.attachlib.attach.AttachmentFiles]'
      * job). Uses a provider move when possible, else copy then delete.
      */
     suspend fun moveDir(src: String, dstParent: String): Boolean = unsupported()

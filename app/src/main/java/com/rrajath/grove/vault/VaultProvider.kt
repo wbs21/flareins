@@ -1,6 +1,6 @@
 package com.rrajath.grove.vault
 
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 
 /**
  * Which app serves the vault folder, judged from its SAF tree URI. Only the device's own

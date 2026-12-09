@@ -18,17 +18,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.settings.GroveSettings
-import com.rrajath.grove.settings.ReminderLeadTime
-import com.rrajath.grove.ui.components.DropdownPicker
-import com.rrajath.grove.ui.components.SimpleTimePicker
-import com.rrajath.grove.ui.newbadge.MarkNewFeatureSeen
-import com.rrajath.grove.ui.newbadge.NewAnchors
-import com.rrajath.grove.ui.newbadge.NewDot
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.org.LocalDates
+import com.rrajath.grove.coremodel.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
+import com.rrajath.grove.coreui.ui.components.DropdownPicker
+import com.rrajath.grove.coreui.ui.components.SimpleTimePicker
+import com.rrajath.grove.coreui.ui.newbadge.MarkNewFeatureSeen
+import com.rrajath.grove.coreui.ui.newbadge.NewAnchors
+import com.rrajath.grove.coreui.ui.newbadge.NewDot
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreorg.org.LocalDates
 import java.time.LocalTime
 
 /** Settings § Reminders. */

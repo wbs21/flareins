@@ -1,9 +1,11 @@
 package com.rrajath.grove.ui.vault
 
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.headlineFor
 
 /**
  * Regression coverage for the "favorites become inaccessible after an external edit"

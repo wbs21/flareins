@@ -1,7 +1,7 @@
-package com.rrajath.grove.ui.editor
+package com.rrajath.grove.orgeditorui.ui.editor
 
-import com.rrajath.grove.ui.components.clock.ClockControl
-import com.rrajath.grove.ui.components.clock.ClockStrip
+import com.rrajath.grove.coreui.ui.components.clock.ClockControl
+import com.rrajath.grove.coreui.ui.components.clock.ClockStrip
 import android.content.ClipData
 import android.os.Build
 import androidx.compose.foundation.background
@@ -71,26 +71,26 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.rrajath.grove.orgeditorui.R
 import com.rrajath.grove.attachlib.R as AttachR
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgTags
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.ui.components.FlyUpPositionProvider
-import com.rrajath.grove.ui.components.GroveModalBottomSheet
-import com.rrajath.grove.ui.components.PlanningDatesScreen
-import com.rrajath.grove.ui.components.orgInlinePlainText
-import com.rrajath.grove.ui.screens.NoteDialog
-import com.rrajath.grove.ui.newbadge.MarkNewFeatureSeen
-import com.rrajath.grove.ui.newbadge.NewAnchors
-import com.rrajath.grove.ui.newbadge.NewDot
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.theme.priorityColor
-import com.rrajath.grove.ui.theme.prioritySoftColor
-import com.rrajath.grove.ui.util.asString
-import com.rrajath.grove.ui.util.text
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgTags
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coreui.ui.components.FlyUpPositionProvider
+import com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet
+import com.rrajath.grove.orgeditorui.ui.components.PlanningDatesScreen
+import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
+import com.rrajath.grove.coreui.ui.screens.NoteDialog
+import com.rrajath.grove.coreui.ui.newbadge.MarkNewFeatureSeen
+import com.rrajath.grove.coreui.ui.newbadge.NewAnchors
+import com.rrajath.grove.coreui.ui.newbadge.NewDot
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.priorityColor
+import com.rrajath.grove.coreui.ui.theme.prioritySoftColor
+import com.rrajath.grove.coreui.ui.util.asString
+import com.rrajath.grove.coremodel.ui.util.text
 import kotlinx.coroutines.launch
 
 /**

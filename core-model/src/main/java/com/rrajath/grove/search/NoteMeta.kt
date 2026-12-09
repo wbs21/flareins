@@ -1,6 +1,6 @@
-package com.rrajath.grove.search
+package com.rrajath.grove.coremodel.search
 
-import com.rrajath.grove.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.OrgTimestamp
 import java.time.LocalDate
 import java.time.LocalTime
 

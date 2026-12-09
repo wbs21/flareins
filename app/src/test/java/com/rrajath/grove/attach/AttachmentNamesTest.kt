@@ -2,6 +2,8 @@ package com.rrajath.grove.attach
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.attachlib.attach.sanitizeAttachmentName
+import com.rrajath.grove.attachlib.attach.uniqueAttachmentName
 
 class AttachmentNamesTest {
 

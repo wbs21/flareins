@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.theme
+package com.rrajath.grove.coreui.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -12,7 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemePreference
 
 /** Access the full Grove token set: `MaterialTheme.grove.accent`, etc. */
 val MaterialTheme.grove: GroveColors

@@ -8,10 +8,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -21,6 +21,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDateTime
+import com.rrajath.grove.coreui.ui.components.clock.ClockControl
+import com.rrajath.grove.coreui.ui.components.clock.ClockFigure
+import com.rrajath.grove.coreui.ui.components.clock.ClockStrip
+import com.rrajath.grove.coreui.ui.components.clock.ClockTickers
 
 /** The metadata sheet's clock strip and the shared clock pieces behind it. */
 @RunWith(RobolectricTestRunner::class)

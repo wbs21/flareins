@@ -9,6 +9,12 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import com.rrajath.grove.coredata.data.FavoriteNote
+import com.rrajath.grove.coredata.data.FavoriteNoteSerializer
+import com.rrajath.grove.coredata.data.NoteKey
+import com.rrajath.grove.coredata.data.rebasedFile
+import com.rrajath.grove.coredata.data.rebasedFolder
+import com.rrajath.grove.coredata.data.relocatedMissing
 
 private val Context.favoritesDataStore: DataStore<Preferences> by preferencesDataStore(name = "favorites")
 private val FAVORITES_KEY = stringPreferencesKey("favorites_json")

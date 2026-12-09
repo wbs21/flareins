@@ -1,9 +1,9 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.settings.SettingsSource
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coremodel.settings.SettingsSource
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.LocalDateTime

@@ -1,17 +1,17 @@
 package com.rrajath.grove.widget
 
 import com.rrajath.grove.R
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.PlanningKind
-import com.rrajath.grove.search.NoteMeta
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coremodel.search.NoteMeta
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.ui.agenda.AgendaBuckets
 import com.rrajath.grove.ui.agenda.AgendaMeta
 import com.rrajath.grove.ui.agenda.AgendaMetaTone
 import com.rrajath.grove.ui.agenda.AgendaRow
 import com.rrajath.grove.ui.agenda.AgendaViewModel
 import com.rrajath.grove.ui.agenda.RowPlacement
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 import kotlinx.collections.immutable.toImmutableList
 import java.time.LocalDate
 import java.time.LocalTime

@@ -1,7 +1,7 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.org.InlineTokenizer
-import com.rrajath.grove.org.InlineType
+import com.rrajath.grove.coreorg.org.InlineTokenizer
+import com.rrajath.grove.coreorg.org.InlineType
 
 /** One piece of a read-mode paragraph once its image links are pulled out (tech design 7.1). */
 sealed interface ParagraphSegment {

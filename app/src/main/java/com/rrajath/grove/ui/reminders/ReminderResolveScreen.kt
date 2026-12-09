@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.reminders.ReminderKeys
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 
 /**
  * Resolves a reminder notification's deep link (fileName + composite heading

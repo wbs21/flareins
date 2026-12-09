@@ -1,7 +1,7 @@
 package com.rrajath.grove.ui.vault
 
 import kotlinx.coroutines.test.advanceTimeBy
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.R
 import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.testing.support.english
@@ -9,25 +9,25 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.data.FavoritesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.runningClock
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.runningClock
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestClockService
-import com.rrajath.grove.ui.clock.ClockDialog
+import com.rrajath.grove.taskeditor.ui.clock.ClockDialog
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.ui.editor.filterLinkSearch
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.orgeditorui.ui.editor.filterLinkSearch
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -55,6 +55,14 @@ import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import com.rrajath.grove.clock.asTaskEditorClock
 import java.time.LocalDate
+import com.rrajath.grove.coreui.ui.vault.OutlineToast
+import com.rrajath.grove.orgeditorui.ui.vault.filterRefileSearch
+import com.rrajath.grove.orgeditorui.ui.vault.headlineAtLine
+import com.rrajath.grove.orgeditorui.ui.vault.refileExcludedRanges
+import com.rrajath.grove.taskeditor.ui.vault.DocumentUiState
+import com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.PendingEdit
 
 /**
  * Layer-1 integration coverage for [DocumentViewModel]: load/error, org-link
@@ -752,7 +760,7 @@ class DocumentViewModelIntegrationTest {
         advanceUntilIdle()
 
         val text = store.read("projects.org")
-        val backlog = com.rrajath.grove.org.OrgParser.parse(text).headlines.first { it.title == "Backlog" }
+        val backlog = com.rrajath.grove.coreorg.org.OrgParser.parse(text).headlines.first { it.title == "Backlog" }
         assertEquals(listOf(event), backlog.dedicatedActiveTimestamps.map { it.date })
 
         // Clearing it removes the line again.
@@ -779,7 +787,7 @@ class DocumentViewModelIntegrationTest {
     fun `withIntroHeading wraps the intro prose in a new heading and publishes its line`() = runTest {
         val vm = loaded("intro.org")
 
-        vm.withIntroHeading(describe = "") { doc, h -> com.rrajath.grove.org.OrgMutations.setPriority(doc, h, 'B') }
+        vm.withIntroHeading(describe = "") { doc, h -> com.rrajath.grove.coreorg.org.OrgMutations.setPriority(doc, h, 'B') }
         advanceUntilIdle()
 
         assertNotNull(vm.introPromotedLine.value)
@@ -829,7 +837,7 @@ class DocumentViewModelIntegrationTest {
 
         assertEquals("the file must be untouched", before, store.read("intro.org"))
         val fav = favoritesRepository.favorites.first().first { it.fileName == "intro.org" }
-        assertEquals(com.rrajath.grove.org.INTRO_LINE_INDEX, fav.lineIndex)
+        assertEquals(com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX, fav.lineIndex)
     }
 
     // --- open-editor pending-buffer splice --------------------------
@@ -838,7 +846,7 @@ class DocumentViewModelIntegrationTest {
     fun `a read-mode edit folds into the open editor's buffer instead of hitting disk`() = runTest {
         val vm = loaded("projects.org")
         val ship = headline(vm, "Ship v2 release")
-        val subtree = com.rrajath.grove.org.OrgMutations.subtreeText(loadedDoc(vm), ship)
+        val subtree = com.rrajath.grove.coreorg.org.OrgMutations.subtreeText(loadedDoc(vm), ship)
         val diskBefore = store.read("projects.org")
 
         var folded: String? = null
@@ -1084,7 +1092,7 @@ class DocumentViewModelIntegrationTest {
     /** The editor's unsaved edit of Ship v2's subtree, handed to [vm]; returns the buffer updates it gets. */
     private suspend fun TestScope.pendingShipEdit(vm: DocumentViewModel, persisted: () -> Unit = {}): MutableList<String> {
         val ship = headline(vm, "Ship v2 release")
-        val edited = com.rrajath.grove.org.OrgMutations.subtreeText(loadedDoc(vm), ship)
+        val edited = com.rrajath.grove.coreorg.org.OrgMutations.subtreeText(loadedDoc(vm), ship)
             .replace("* TODO Ship v2 release", "* TODO Ship v2 release, edited")
         val updates = mutableListOf<String>()
         vm.setPendingEdit(PendingEdit("projects.org", ship.lineIndex, edited), onBufferChanged = { updates += it }, onPersisted = persisted)

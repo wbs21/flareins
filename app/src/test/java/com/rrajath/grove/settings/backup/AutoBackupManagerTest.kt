@@ -1,12 +1,12 @@
 package com.rrajath.grove.settings.backup
 
-import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.data.FavoriteNote
+import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.search.SavedSearch
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.settings.SettingsSerialization
-import com.rrajath.grove.settings.SettingsSource
+import com.rrajath.grove.coremodel.settings.SettingsSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update

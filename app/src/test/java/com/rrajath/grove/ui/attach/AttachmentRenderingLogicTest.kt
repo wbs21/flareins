@@ -1,10 +1,13 @@
 package com.rrajath.grove.ui.attach
 
-import com.rrajath.grove.attach.ImageBounds
-import com.rrajath.grove.org.BlockParser
-import com.rrajath.grove.ui.screens.imageAttrRuns
+import com.rrajath.grove.attachlib.attach.ImageBounds
+import com.rrajath.grove.coreorg.org.BlockParser
+import com.rrajath.grove.orgeditorui.ui.screens.imageAttrRuns
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.attachui.ui.attach.chipLabel
+import com.rrajath.grove.attachui.ui.attach.chipLinksIn
+import com.rrajath.grove.attachui.ui.attach.imageDisplaySize
 
 /** Pure pieces of 1d rendering: sizing, chip labels, chip detection, ATTR runs. */
 class AttachmentRenderingLogicTest {

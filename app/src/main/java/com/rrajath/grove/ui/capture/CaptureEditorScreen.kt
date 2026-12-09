@@ -1,9 +1,9 @@
 package com.rrajath.grove.ui.capture
 
-import com.rrajath.grove.ui.components.clock.ClockControl
+import com.rrajath.grove.coreui.ui.components.clock.ClockControl
 import androidx.compose.runtime.rememberUpdatedState
-import com.rrajath.grove.ui.util.resolve
-import com.rrajath.grove.ui.clock.ClockDialogsHost
+import com.rrajath.grove.coreui.ui.util.resolve
+import com.rrajath.grove.taskeditor.ui.clock.ClockDialogsHost
 import android.content.res.Resources
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -106,66 +106,66 @@ import com.rrajath.grove.capture.idSwaps
 import com.rrajath.grove.capture.swapIdsKeepingSelection
 import com.rrajath.grove.capture.withIdSwaps
 import com.rrajath.grove.capture.templateSlug
-import com.rrajath.grove.attach.AttachDirChange
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.attach.withAttachedOwner
-import com.rrajath.grove.org.LineEditing
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgHeadline
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.org.newOrgId
-import com.rrajath.grove.org.orgLocale
-import com.rrajath.grove.ui.components.EditorFabMorphMillis
-import com.rrajath.grove.ui.components.ReadEditToggle
-import com.rrajath.grove.ui.components.GroveTopBar
-import com.rrajath.grove.ui.components.Pill
-import com.rrajath.grove.ui.components.annotateOrgInline
-import com.rrajath.grove.ui.components.rememberImeVisible
-import com.rrajath.grove.ui.screens.BodyBlocks
-import com.rrajath.grove.ui.editor.currentLineHighlight
-import com.rrajath.grove.ui.editor.AutoSaveTimestamp
-import com.rrajath.grove.ui.editor.BlockTemplateSuggestionStrip
-import com.rrajath.grove.ui.editor.applyBlockTemplate
-import com.rrajath.grove.ui.editor.rememberBlockTrigger
-import com.rrajath.grove.ui.editor.PropertyKeySuggestionStrip
-import com.rrajath.grove.ui.editor.applyPropertyKey
-import com.rrajath.grove.ui.editor.rememberPropertyKeySuggestions
-import com.rrajath.grove.ui.editor.rememberPropertyKeyTrigger
-import com.rrajath.grove.ui.editor.EditorBottomMarginLines
-import com.rrajath.grove.ui.editor.EditorToolbar
-import com.rrajath.grove.ui.editor.KeepCursorClearOfBottom
-import com.rrajath.grove.ui.editor.MetadataSheet
-import com.rrajath.grove.ui.editor.SuggestionSlot
-import com.rrajath.grove.ui.attach.AttachDirNoticeDialog
-import com.rrajath.grove.ui.attach.ProvideAttachmentRendering
+import com.rrajath.grove.attachlib.attach.AttachDirChange
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.withAttachedOwner
+import com.rrajath.grove.coreorg.org.LineEditing
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgHeadline
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.newOrgId
+import com.rrajath.grove.coreorg.org.orgLocale
+import com.rrajath.grove.coreui.ui.components.EditorFabMorphMillis
+import com.rrajath.grove.coreui.ui.components.ReadEditToggle
+import com.rrajath.grove.coreui.ui.components.GroveTopBar
+import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.coreui.ui.components.annotateOrgInline
+import com.rrajath.grove.coreui.ui.components.rememberImeVisible
+import com.rrajath.grove.orgeditorui.ui.screens.BodyBlocks
+import com.rrajath.grove.orgeditorui.ui.editor.currentLineHighlight
+import com.rrajath.grove.orgeditorui.ui.editor.AutoSaveTimestamp
+import com.rrajath.grove.orgeditorui.ui.editor.BlockTemplateSuggestionStrip
+import com.rrajath.grove.orgeditorui.ui.editor.applyBlockTemplate
+import com.rrajath.grove.orgeditorui.ui.editor.rememberBlockTrigger
+import com.rrajath.grove.orgeditorui.ui.editor.PropertyKeySuggestionStrip
+import com.rrajath.grove.orgeditorui.ui.editor.applyPropertyKey
+import com.rrajath.grove.orgeditorui.ui.editor.rememberPropertyKeySuggestions
+import com.rrajath.grove.orgeditorui.ui.editor.rememberPropertyKeyTrigger
+import com.rrajath.grove.orgeditorui.ui.editor.EditorBottomMarginLines
+import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar
+import com.rrajath.grove.orgeditorui.ui.editor.KeepCursorClearOfBottom
+import com.rrajath.grove.orgeditorui.ui.editor.MetadataSheet
+import com.rrajath.grove.orgeditorui.ui.editor.SuggestionSlot
+import com.rrajath.grove.attachui.ui.attach.AttachDirNoticeDialog
+import com.rrajath.grove.attachui.ui.attach.ProvideAttachmentRendering
 import androidx.activity.compose.BackHandler
-import com.rrajath.grove.ui.attach.DeleteAttachmentsCheckbox
-import com.rrajath.grove.ui.editor.SuggestionSlotHeight
+import com.rrajath.grove.attachui.ui.attach.DeleteAttachmentsCheckbox
+import com.rrajath.grove.orgeditorui.ui.editor.SuggestionSlotHeight
 import com.rrajath.grove.ui.editor.rememberAttachController
-import com.rrajath.grove.ui.editor.AttachOverlays
-import com.rrajath.grove.ui.editor.scrollAwareTopInset
-import com.rrajath.grove.ui.util.asString
+import com.rrajath.grove.orgeditorui.ui.editor.AttachOverlays
+import com.rrajath.grove.orgeditorui.ui.editor.scrollAwareTopInset
+import com.rrajath.grove.coreui.ui.util.asString
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import com.rrajath.grove.ui.editor.orgInputTransformation
-import com.rrajath.grove.ui.editor.EditorTextDirection
-import com.rrajath.grove.ui.editor.OrgSyntaxHighlight
-import com.rrajath.grove.ui.editor.applyEdit
-import com.rrajath.grove.ui.editor.applyToolbarLink
-import com.rrajath.grove.ui.editor.insertAtCursor
-import com.rrajath.grove.ui.editor.wrapSelection
-import com.rrajath.grove.ui.screens.IconGlyph
-import com.rrajath.grove.settings.FontSizePreference
-import com.rrajath.grove.ui.theme.ContentFontScale
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.PlexSerif
-import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.theme.priorityColor
+import com.rrajath.grove.orgeditorui.ui.editor.orgInputTransformation
+import com.rrajath.grove.orgeditorui.ui.editor.EditorTextDirection
+import com.rrajath.grove.orgeditorui.ui.editor.OrgSyntaxHighlight
+import com.rrajath.grove.orgeditorui.ui.editor.applyEdit
+import com.rrajath.grove.orgeditorui.ui.editor.applyToolbarLink
+import com.rrajath.grove.orgeditorui.ui.editor.insertAtCursor
+import com.rrajath.grove.orgeditorui.ui.editor.wrapSelection
+import com.rrajath.grove.coreui.ui.screens.IconGlyph
+import com.rrajath.grove.coremodel.settings.FontSizePreference
+import com.rrajath.grove.coreui.ui.theme.ContentFontScale
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.PlexSerif
+import com.rrajath.grove.coreui.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.priorityColor
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -1013,7 +1013,7 @@ fun CaptureEditorScreen(
 
 /**
  * Read mode's inline preview (design spec §8 hamburger/read-edit toggle): a
- * lighter render of the draft than [com.rrajath.grove.ui.screens.ReadNoteScreen]'s
+ * lighter render of the draft than [com.rrajath.grove.taskeditor.ui.screens.ReadNoteScreen]'s
  * NoteContent, since a capture draft has no file/vault identity yet to
  * navigate from (links, checkbox-toggle-writes-to-disk, refile all assume a
  * saved note). Body lines get inline org markup via [annotateOrgInline]; block
@@ -1094,7 +1094,7 @@ private fun DraftPreview(doc: OrgDocument, headline: OrgHeadline, modifier: Modi
  * the `#+title:` in place of a headline title, then the heading-less content --
  * what the app elsewhere calls the "intro" (see [OrgDocument.introBody]) -- via
  * [BodyBlocks], the same block renderer
- * [com.rrajath.grove.ui.screens.ReadNoteScreen] uses for a saved file's intro,
+ * [com.rrajath.grove.taskeditor.ui.screens.ReadNoteScreen] uses for a saved file's intro,
  * so lists/tables/code blocks render structured rather than as plain lines.
  * Links and checkboxes are inert here, same rationale as [DraftPreview]: a
  * capture draft has no file/vault identity yet to navigate from or write a

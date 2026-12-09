@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.components
+package com.rrajath.grove.coreui.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,12 +32,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.os.ConfigurationCompat
 import androidx.compose.ui.window.DialogProperties
 import com.rrajath.grove.coreui.R
-import com.rrajath.grove.clock.RunningClock
-import com.rrajath.grove.org.OrgClock
-import com.rrajath.grove.ui.components.clock.ClockFigure
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.org.OrgClock
+import com.rrajath.grove.coreui.ui.components.clock.ClockFigure
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * "Switch active clock?" (prototype `internal/org-clock-in-out`, A2): asked

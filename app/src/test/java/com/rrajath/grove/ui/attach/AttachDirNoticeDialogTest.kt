@@ -5,16 +5,17 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.rrajath.grove.attach.AttachDirChange
-import com.rrajath.grove.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.AttachDirChange
+import com.rrajath.grove.attachlib.attach.AttachOwner
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.attachui.ui.attach.AttachDirNoticeDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestGroveApplication::class)

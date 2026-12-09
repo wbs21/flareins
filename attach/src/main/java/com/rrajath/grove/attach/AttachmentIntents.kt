@@ -1,4 +1,4 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
 import android.app.Activity
 import android.content.ClipData
@@ -9,7 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.webkit.MimeTypeMap
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.vault.FileStore
+import com.rrajath.grove.coreorg.vault.FileStore
 
 /**
  * Hands an attachment to other apps: "Open with" (ACTION_VIEW) and Share

@@ -5,7 +5,7 @@ import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.ui.editor.linkSearchIndex
+import com.rrajath.grove.orgeditorui.ui.editor.linkSearchIndex
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coredata.data.HeadingOutlineCache
 
 /**
  * [HeadingOutlineCache] serves repeat picker opens from one snapshot, and the

@@ -1,7 +1,7 @@
 package com.rrajath.grove.attach
 
 import com.rrajath.grove.testing.support.english
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.File
 import kotlinx.coroutines.test.runTest
@@ -11,6 +11,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.attachlib.attach.AttachDirEntry
+import com.rrajath.grove.attachlib.attach.AttachmentInventory
+import com.rrajath.grove.attachlib.attach.AttachmentLifecycle
+import com.rrajath.grove.attachlib.attach.FileRewrite
+import com.rrajath.grove.attachlib.attach.IdHolders
+import com.rrajath.grove.attachlib.attach.LifecycleResult
+import com.rrajath.grove.attachlib.attach.attachDirLabel
+import com.rrajath.grove.attachlib.attach.formatTotalSize
+import com.rrajath.grove.attachlib.attach.inventoryDetail
+import com.rrajath.grove.attachlib.attach.moveSubline
+import com.rrajath.grove.attachlib.attach.notebookMoveMessage
+import com.rrajath.grove.attachlib.attach.orgIdsIn
 
 class AttachmentLifecycleTest {
 
@@ -257,7 +270,7 @@ class AttachmentLifecycleTest {
         val text = ids.joinToString("") { heading("H$it", it) }
         val jvm = JvmFileStore(tmp.root, skipAttachShards = true)
         var dirQueries = 0
-        val counting = object : com.rrajath.grove.vault.FileStore by jvm {
+        val counting = object : com.rrajath.grove.coreorg.vault.FileStore by jvm {
             override suspend fun dirExists(dir: String): Boolean { dirQueries++; return jvm.dirExists(dir) }
             override suspend fun listSubdirs(dir: String): List<String> { dirQueries++; return jvm.listSubdirs(dir) }
         }
@@ -295,7 +308,7 @@ class AttachmentLifecycleTest {
         put("Work/b/data/BB/22/b.jpg")
         put("Work/c/deep/x.org")
         val listed = mutableListOf<String>()
-        val counting = object : com.rrajath.grove.vault.FileStore by JvmFileStore(tmp.root, skipAttachShards = true) {
+        val counting = object : com.rrajath.grove.coreorg.vault.FileStore by JvmFileStore(tmp.root, skipAttachShards = true) {
             override suspend fun listSubdirs(dir: String): List<String> {
                 listed += dir
                 return JvmFileStore(tmp.root, skipAttachShards = true).listSubdirs(dir)

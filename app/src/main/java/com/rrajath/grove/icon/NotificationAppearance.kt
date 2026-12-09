@@ -4,7 +4,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.settings.ThemePreference
+import com.rrajath.grove.coremodel.settings.ThemePreference
 
 /**
  * Ties notification chrome to the "Sync App Icon with Theme" setting.

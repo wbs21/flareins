@@ -1,7 +1,7 @@
 package com.rrajath.grove.widget
 
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgTimestamp
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgTimestamp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,4 +1,4 @@
-package com.rrajath.grove.org
+package com.rrajath.grove.coreorg.org
 
 /**
  * Block-level structure of a note body, for read-mode rendering.

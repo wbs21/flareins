@@ -1,14 +1,14 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.data.ReminderDao
-import com.rrajath.grove.data.ReminderEntity
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.org.OrgTimestamp
-import com.rrajath.grove.settings.ReminderLeadTime
+import com.rrajath.grove.coredata.data.ReminderDao
+import com.rrajath.grove.coredata.data.ReminderEntity
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgTimestamp
+import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -230,6 +230,6 @@ class DeadlinePrewarningTest {
 
     @Test
     fun `a pre-warning acts on the DEADLINE line`() {
-        assertEquals(com.rrajath.grove.org.PlanningKind.DEADLINE, PlanningType.DEADLINE_WARNING.planningKind)
+        assertEquals(com.rrajath.grove.coreorg.org.PlanningKind.DEADLINE, PlanningType.DEADLINE_WARNING.planningKind)
     }
 }

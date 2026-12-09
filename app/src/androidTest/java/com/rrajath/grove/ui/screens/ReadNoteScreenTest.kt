@@ -12,17 +12,18 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.ui.support.ScreenTestEnv
 import com.rrajath.grove.ui.support.setGroveContent
-import com.rrajath.grove.ui.vault.NoteRef
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.rrajath.grove.taskeditor.ui.screens.ReadNoteScreen
 
 /**
  * Device-only text measurement & rendering checks for [ReadNoteScreen] on

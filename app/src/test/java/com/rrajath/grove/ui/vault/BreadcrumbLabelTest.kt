@@ -2,6 +2,8 @@ package com.rrajath.grove.ui.vault
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.rrajath.grove.taskeditor.ui.vault.breadcrumbFileLabel
+import com.rrajath.grove.taskeditor.ui.vault.compactFileLabel
 
 /** Locks the breadcrumb file-label contract (follow-up plan, Item 1). */
 class BreadcrumbLabelTest {

@@ -1,7 +1,7 @@
 package com.rrajath.grove.vault
 
-import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.AttachSkipRoots
+import com.rrajath.grove.attachlib.attach.AttachConfig
+import com.rrajath.grove.coreorg.attach.AttachSkipRoots
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,6 +10,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import com.rrajath.grove.coreorg.vault.isAttachShard
+import com.rrajath.grove.coreorg.vault.isSkippedVaultDir
 
 class AttachShardSkipTest {
 

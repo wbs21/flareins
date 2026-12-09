@@ -21,6 +21,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.rrajath.grove.attachlib.attach.AttachSource
+import com.rrajath.grove.attachlib.attach.ImageTranscoder
+import com.rrajath.grove.attachlib.attach.isHeicSource
+import com.rrajath.grove.attachlib.attach.isTranscodableImage
+import com.rrajath.grove.attachlib.attach.withJpegExtension
 
 /** Real decode/encode under Robolectric's native graphics, with EXIF fixtures written by ExifInterface. */
 @RunWith(RobolectricTestRunner::class)

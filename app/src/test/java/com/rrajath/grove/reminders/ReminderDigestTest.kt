@@ -1,6 +1,6 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.data.ReminderEntity
+import com.rrajath.grove.coredata.data.ReminderEntity
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate

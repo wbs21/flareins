@@ -13,11 +13,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.capture.ShortcutSyncer
 import com.rrajath.grove.icon.AppIconManager
-import com.rrajath.grove.ui.attach.LocalAttachmentHost
-import com.rrajath.grove.ui.components.LocalPlanningDatesHost
-import com.rrajath.grove.ui.theme.ContentFontScale
-import com.rrajath.grove.ui.theme.GroveTheme
-import com.rrajath.grove.ui.theme.resolveForSystem
+import com.rrajath.grove.attachui.ui.attach.LocalAttachmentHost
+import com.rrajath.grove.orgeditorui.ui.components.LocalPlanningDatesHost
+import com.rrajath.grove.coreui.ui.theme.ContentFontScale
+import com.rrajath.grove.coreui.ui.theme.GroveTheme
+import com.rrajath.grove.coreui.ui.theme.resolveForSystem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 

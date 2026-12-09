@@ -2,7 +2,7 @@ package com.rrajath.grove.testing
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.data.GroveDatabase
+import com.rrajath.grove.coredata.data.GroveDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlin.coroutines.CoroutineContext
 

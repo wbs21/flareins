@@ -1,8 +1,8 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
 
 /** Result of [insertAttachmentLinks]: the new buffer text and where the cursor goes. */
 data class AttachInsertResult(

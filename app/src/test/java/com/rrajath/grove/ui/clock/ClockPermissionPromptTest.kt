@@ -1,6 +1,6 @@
 package com.rrajath.grove.ui.clock
 
-import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,7 +38,7 @@ class ClockPermissionPromptTest {
 
     private fun hint(
         running: Boolean = true,
-        settings: com.rrajath.grove.settings.GroveSettings = spent,
+        settings: com.rrajath.grove.coremodel.settings.GroveSettings = spent,
         enabled: Boolean = false,
         askedNow: Boolean = false,
     ) = shouldHintClockNotificationsOff(running, settings, enabled, askedNow)

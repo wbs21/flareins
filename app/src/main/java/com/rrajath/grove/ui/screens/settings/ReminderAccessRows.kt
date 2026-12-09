@@ -30,8 +30,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.reminders.AlarmScheduler
 import com.rrajath.grove.ui.reminders.ReminderAccessIntents
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 import kotlinx.coroutines.launch
 
 /** Which reminder access is currently missing; each flag drives one "off" row. */

@@ -21,6 +21,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.coremodel.settings.ClockCardPlacement
+import com.rrajath.grove.coremodel.settings.GroveSettings
 
 /** The Clocking settings persist through [SettingsRepository]'s injected DataStore. */
 @RunWith(RobolectricTestRunner::class)

@@ -2,10 +2,10 @@ package com.rrajath.grove.attach
 
 import com.rrajath.grove.testing.support.english
 import kotlinx.coroutines.launch
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.testing.support.assertWaitsForVaultLock
 import com.rrajath.grove.testing.FakeFileStore
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.vault.JvmFileStore
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -20,6 +20,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.rrajath.grove.attachlib.attach.AttachDone
+import com.rrajath.grove.attachlib.attach.AttachKind
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.AttachRequest
+import com.rrajath.grove.attachlib.attach.AttachSource
+import com.rrajath.grove.attachlib.attach.AttachmentCopyManager
+import com.rrajath.grove.attachlib.attach.ImportResult
+import com.rrajath.grove.attachlib.attach.appendAttachmentLinksToFile
+import com.rrajath.grove.attachlib.attach.applyAttachDoneToFile
+import com.rrajath.grove.attachlib.attach.insertAttachmentLinksInBuffer
+import com.rrajath.grove.attachlib.attach.ownerToastLabel
+import com.rrajath.grove.attachlib.attach.successMessage
 
 class AttachmentCopyManagerTest {
 

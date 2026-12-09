@@ -7,7 +7,7 @@ import com.flareins.engine.Engine
 import com.flareins.engine.NoteQuery
 import com.flareins.engine.NoteSort
 import com.flareins.engine.NoteSummary
-import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.ui.factory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

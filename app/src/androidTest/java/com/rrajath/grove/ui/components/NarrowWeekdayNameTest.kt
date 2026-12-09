@@ -6,6 +6,7 @@ import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.rrajath.grove.orgeditorui.ui.components.narrowWeekdayName
 
 /**
  * Runs on a device because the bug (issue #122) only shows there: desugared

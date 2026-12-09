@@ -3,6 +3,7 @@ package com.rrajath.grove.ui.editor
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.rrajath.grove.orgeditorui.ui.editor.isInPreface
 
 class IsInPrefaceTest {
 

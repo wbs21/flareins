@@ -65,7 +65,7 @@ class CaptureInserterTest {
 
     @Test
     fun `outlinePath walks ancestors outermost first, skipping siblings and cousins`() {
-        val doc = com.rrajath.grove.org.OrgParser.parse(
+        val doc = com.rrajath.grove.coreorg.org.OrgParser.parse(
             """
             * Areas
             ** Home
@@ -76,7 +76,7 @@ class CaptureInserterTest {
             *** Reviews
             * Inbox
             """.trimIndent(),
-            com.rrajath.grove.org.OrgKeywords.DEFAULT,
+            com.rrajath.grove.coreorg.org.OrgKeywords.DEFAULT,
         )
         fun pathTo(title: String) = CaptureInserter.outlinePath(doc, doc.findByTitle(title)!!)
 
@@ -296,9 +296,9 @@ class CaptureInserterTest {
 
     @Test
     fun `datetree names honor org file English override on non-English device`() = withLocale(Locale.GERMANY) {
-        val savedOrg = com.rrajath.grove.org.DateLocales.orgOverride
+        val savedOrg = com.rrajath.grove.coreorg.org.DateLocales.orgOverride
         try {
-            com.rrajath.grove.org.DateLocales.orgOverride = Locale.ENGLISH
+            com.rrajath.grove.coreorg.org.DateLocales.orgOverride = Locale.ENGLISH
             val result = insert("", TargetLocation.Datetree(), "entry")
             val expected = """
                 * 2025
@@ -308,7 +308,7 @@ class CaptureInserterTest {
             """.trimIndent() + "\n"
             assertEquals(expected, result.newText)
         } finally {
-            com.rrajath.grove.org.DateLocales.orgOverride = savedOrg
+            com.rrajath.grove.coreorg.org.DateLocales.orgOverride = savedOrg
         }
     }
 

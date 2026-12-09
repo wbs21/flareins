@@ -1,4 +1,4 @@
-package com.rrajath.grove.settings
+package com.rrajath.grove.coremodel.settings
 
 import androidx.annotation.StringRes
 import com.rrajath.grove.coremodel.R

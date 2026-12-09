@@ -1,7 +1,7 @@
-package com.rrajath.grove.attach
+package com.rrajath.grove.attachlib.attach
 
-import com.rrajath.grove.data.IndexedAttachOwner
-import com.rrajath.grove.org.OrgDocument
+import com.rrajath.grove.coredata.data.IndexedAttachOwner
+import com.rrajath.grove.coreorg.org.OrgDocument
 
 /**
  * Lists attachments for the attach sheet's This file and Vault scopes: resolves

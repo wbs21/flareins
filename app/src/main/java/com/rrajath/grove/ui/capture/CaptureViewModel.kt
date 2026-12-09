@@ -1,44 +1,44 @@
 package com.rrajath.grove.ui.capture
 
-import com.rrajath.grove.clock.ClockFix
-import com.rrajath.grove.clock.ClockId
-import com.rrajath.grove.clock.ClockResult
+import com.rrajath.grove.coremodel.clock.ClockFix
+import com.rrajath.grove.coremodel.clock.ClockId
+import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.clock.ClockService
-import com.rrajath.grove.org.runningClock
-import com.rrajath.grove.ui.clock.ClockAction
-import com.rrajath.grove.ui.clock.ClockActions
+import com.rrajath.grove.coreorg.org.runningClock
+import com.rrajath.grove.taskeditor.ui.clock.ClockAction
+import com.rrajath.grove.taskeditor.ui.clock.ClockActions
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.R
-import com.rrajath.grove.attach.AttachFileContext
-import com.rrajath.grove.attach.AttachMoveOutcome
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.attach.applyMoveOutcomeText
-import com.rrajath.grove.attach.fileOwner
-import com.rrajath.grove.attach.ownerOf
-import com.rrajath.grove.attach.relocateOwner
-import com.rrajath.grove.attach.withAttachTag
+import com.rrajath.grove.attachlib.attach.AttachFileContext
+import com.rrajath.grove.attachlib.attach.AttachMoveOutcome
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.applyMoveOutcomeText
+import com.rrajath.grove.attachlib.attach.fileOwner
+import com.rrajath.grove.attachlib.attach.ownerOf
+import com.rrajath.grove.attachlib.attach.relocateOwner
+import com.rrajath.grove.attachlib.attach.withAttachTag
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.capture.CaptureContext
 import com.rrajath.grove.capture.CaptureInserter
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.TargetLocation
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.org.OrgParser
-import com.rrajath.grove.settings.SettingsSource
-import com.rrajath.grove.sync.SyncTrigger
-import com.rrajath.grove.ui.editor.AddedHeadingMarks
-import com.rrajath.grove.ui.editor.DiskHeadingMarks
-import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgDocument
+import com.rrajath.grove.coreorg.org.OrgMutations
+import com.rrajath.grove.coreorg.org.OrgParser
+import com.rrajath.grove.coremodel.settings.SettingsSource
+import com.rrajath.grove.coremodel.sync.SyncTrigger
+import com.rrajath.grove.orgeditorui.ui.editor.AddedHeadingMarks
+import com.rrajath.grove.orgeditorui.ui.editor.DiskHeadingMarks
+import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,8 +72,8 @@ class CaptureViewModel(
     private val vaultFlow: StateFlow<Vault?>,
     private val settings: SettingsSource,
     private val dispatchers: AppDispatchers,
-    /** A fresh vault-unique `:ID:` ([com.rrajath.grove.org.OrgIdAllocator] in the app). */
-    private val orgIds: suspend () -> String = { com.rrajath.grove.org.newOrgId() },
+    /** A fresh vault-unique `:ID:` ([com.rrajath.grove.coreorg.org.OrgIdAllocator] in the app). */
+    private val orgIds: suspend () -> String = { com.rrajath.grove.coreorg.org.newOrgId() },
     /** Clocking in the draft; null leaves Capture without clock actions. */
     private val clockService: ClockService? = null,
 ) : ViewModel() {

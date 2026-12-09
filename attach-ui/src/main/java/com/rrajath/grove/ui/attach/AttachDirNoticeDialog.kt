@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.attach
+package com.rrajath.grove.attachui.ui.attach
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,13 +17,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.attach.AttachDirChange
-import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.attach.shownInNotice
-import com.rrajath.grove.attach.shownTarget
-import com.rrajath.grove.ui.theme.PlexMono
-import com.rrajath.grove.ui.theme.PlexSans
-import com.rrajath.grove.ui.theme.grove
+import com.rrajath.grove.attachlib.attach.AttachDirChange
+import com.rrajath.grove.attachlib.attach.AttachOwner
+import com.rrajath.grove.attachlib.attach.shownInNotice
+import com.rrajath.grove.attachlib.attach.shownTarget
+import com.rrajath.grove.coreui.ui.theme.PlexMono
+import com.rrajath.grove.coreui.ui.theme.PlexSans
+import com.rrajath.grove.coreui.ui.theme.grove
 
 /**
  * After an explicit save: which attach dirs a `:DIR:` edit moved (or orphaned).

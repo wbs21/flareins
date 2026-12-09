@@ -10,18 +10,18 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.data.GroveDatabase
-import com.rrajath.grove.org.OrgKeywords
-import com.rrajath.grove.org.OrgParser
+import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgKeywords
+import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
 import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.ui.editor.EditorViewModel
-import com.rrajath.grove.ui.vault.NoteRef
-import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
+import com.rrajath.grove.taskeditor.ui.vault.NoteRef
+import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -150,7 +150,7 @@ class EditorProcessDeathTest {
     /**
      * Known, not fixed (whitespace only, predates M5): an auto-save of a buffer
      * ending in a newline writes a trailing blank line into the subtree's span,
-     * and Discard can't take it out again, because [com.rrajath.grove.org.OrgMutations.replaceSpan]
+     * and Discard can't take it out again, because [com.rrajath.grove.coreorg.org.OrgMutations.replaceSpan]
      * keeps a span's old trailing blank lines when the new text has fewer. The
      * idle auto-save does the same. Logged in internal/testing-overhaul/write-paths.md.
      */

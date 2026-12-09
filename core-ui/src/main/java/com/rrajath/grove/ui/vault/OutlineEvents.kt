@@ -1,6 +1,6 @@
-package com.rrajath.grove.ui.vault
+package com.rrajath.grove.coreui.ui.vault
 
-import com.rrajath.grove.ui.util.UiText
+import com.rrajath.grove.coremodel.ui.util.UiText
 
 /** Transient bottom-center pill message (design spec: ~1.9s). */
 data class OutlineToast(val message: UiText, val id: Long)
