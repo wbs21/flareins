@@ -734,11 +734,6 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             syncManager.requestReindex(file, text, "attach")
         }
 
-    /** Today's daily note, warmed when the drawer opens so Dailies renders at once. */
-    val dailyNoteLookup: com.rrajath.grove.dailies.DailyNoteLookup by lazy {
-        com.rrajath.grove.dailies.DailyNoteLookup(vault, settingsRepository, appScope, dispatchers.io)
-    }
-
     private val fileIndexedEvents =
         MutableSharedFlow<String>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 

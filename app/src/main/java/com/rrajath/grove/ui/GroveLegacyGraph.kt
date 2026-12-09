@@ -261,30 +261,6 @@ internal fun NavGraphBuilder.groveLegacyGraph(
             )
         }
     }
-    // Date-to-date navigation (swipe / nav pill / Today / date picker) happens
-    // inside DailyNoteScreen, not by re-navigating this route, so the route's
-    // {date} is only the day it opens on.
-    screen(Routes.DAILIES) { entry ->
-        val dateArg = entry.arguments?.getString("date")
-        val date = dateArg?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
-            ?: java.time.LocalDate.now()
-        com.rrajath.grove.ui.dailies.DailyNoteScreen(
-            initialDate = date,
-            onBack = { navController.popBackStack() },
-            onOpenNote = { target -> navController.navigate(Routes.note(target.encode())) },
-            onOpenOutline = { target -> navController.navigate(Routes.outline(target)) },
-            showBacklinks = settings.roamFeaturesEnabled && settings.roamShowBacklinks,
-            roamSuggestionsEnabled = settings.roamSuggestionsActive,
-            showPreface = settings.showPreface,
-            showPropertyDrawers = settings.showPropertyDrawers,
-            readModeFontSize = settings.readModeFontSize,
-            editModeFontSize = settings.editModeFontSize,
-            capitalizeHeadings = settings.capitalizeHeadings,
-            highlightCurrentLine = settings.highlightCurrentLine,
-            showLineNumbers = settings.showLineNumbers,
-            onOpenImage = { path, name -> navController.navigate(Routes.attachmentViewer(path, name)) },
-        )
-    }
     screen(
         Routes.NOTE,
         deepLinks = DeepLinks.navDeepLinks(Routes.NOTE),

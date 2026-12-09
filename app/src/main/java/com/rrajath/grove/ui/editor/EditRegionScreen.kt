@@ -521,8 +521,7 @@ fun EditRegionScreen(
  * The whole-file editor's content area (text field, toolbar, stale-file banner,
  * scroll jump buttons, auto-link suggestions, Backlinks bar) -- everything
  * [EditRegionScreen] puts inside its `Scaffold`'s content padding, minus the
- * `Scaffold`/`GroveTopBar` wrapper itself. Shared with `com.rrajath.grove.ui.dailies.DailyNoteScreen`,
- * which supplies its own top bar around the same body.
+ * `Scaffold`/`GroveTopBar` wrapper itself.
  */
 @Composable
 internal fun WholeFileEditorBody(

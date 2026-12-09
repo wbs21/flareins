@@ -197,9 +197,6 @@ data class SettingsExport(
     val roamShowBacklinks: Boolean = false,
     val roamShowSuggestions: Boolean = false,
     val roamOpenWholeFile: Boolean = false,
-    val dailiesDirectory: String = "",
-    val dailiesFilenamePattern: String = "%<%Y-%m-%d>.org",
-    val dailiesHeaderTemplate: String = ":PROPERTIES:\n:ID: %(id)\n:END:\n#+title: %date\n%?",
     val attachPhotoSize: String = AttachPhotoSize.ORIGINAL.storageKey,
     val attachImageWidth: String = AttachImageWidth.FIT.storageKey,
     val attachImageWidthPx: Int = AttachImageWidth.DEFAULT_PX,
@@ -301,9 +298,6 @@ data class SettingsExport(
         roamShowBacklinks = roamShowBacklinks,
         roamShowSuggestions = roamShowSuggestions,
         roamOpenWholeFile = roamOpenWholeFile,
-        dailiesDirectory = dailiesDirectory,
-        dailiesFilenamePattern = dailiesFilenamePattern,
-        dailiesHeaderTemplate = dailiesHeaderTemplate,
         attachPhotoSize = AttachPhotoSize.fromStorage(attachPhotoSize),
         attachImageWidth = AttachImageWidth.fromStorage(attachImageWidth),
         attachImageWidthPx = AttachImageWidth.clampPx(attachImageWidthPx),
@@ -328,9 +322,7 @@ data class SettingsExport(
         // note). Additive — older exports omit it and import at its default (off).
         // v8: added ignoreList (Settings § Notebooks). Additive — older exports
         // omit it and import at its default (empty list).
-        // v9: added the Dailies fields (dailiesDirectory/dailiesFilenamePattern/
-        // dailiesHeaderTemplate). Additive — older exports omit them and import
-        // at their defaults (vault root, %<%Y-%m-%d>.org, the ID+title template).
+        // v9: added Dailies fields, retired when the Dailies feature was removed.
         // v10: added the widget quick-add target (quickAddTargetFile/
         // quickAddHeadingPath). Additive: older exports omit them and import as
         // null/empty, which keeps quick-add following the share target.
@@ -450,9 +442,6 @@ data class SettingsExport(
             roamShowBacklinks = s.roamShowBacklinks,
             roamShowSuggestions = s.roamShowSuggestions,
             roamOpenWholeFile = s.roamOpenWholeFile,
-            dailiesDirectory = s.dailiesDirectory,
-            dailiesFilenamePattern = s.dailiesFilenamePattern,
-            dailiesHeaderTemplate = s.dailiesHeaderTemplate,
             attachPhotoSize = s.attachPhotoSize.storageKey,
             attachImageWidth = s.attachImageWidth.storageKey,
             attachImageWidthPx = s.attachImageWidthPx,

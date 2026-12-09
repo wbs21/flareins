@@ -38,7 +38,6 @@ import androidx.navigation.compose.rememberNavController
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.capture.ShortcutSyncer
-import com.rrajath.grove.org.LocalDates
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.ui.components.FlareInsBackController
 import com.rrajath.grove.ui.components.FlareInsTopBar
@@ -331,16 +330,6 @@ internal fun GroveNavigation(
     val onFeaturesSeen by rememberUpdatedState(viewModel::markNewFeaturesSeen)
     val newBadges = remember(newBadgeState) { NewBadges(newBadgeState) { ids -> onFeaturesSeen(ids) } }
 
-    val whatsNewHistory by viewModel.whatsNewHistory.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.loadWhatsNewHistory() }
-    // Resolve today's daily note while the drawer is opening, so a tap on its Dailies
-    // row finds the note already parsed (DailyNoteLookup) and renders at once.
-    LaunchedEffect(drawerState.targetValue, settings.roamFeaturesEnabled) {
-        if (drawerState.targetValue == DrawerValue.Open && settings.roamFeaturesEnabled) {
-            app.dailyNoteLookup.warm()
-        }
-    }
-
     val liveClock by viewModel.liveClock.collectAsStateWithLifecycle()
     // ModalNavigationDrawer keeps drawerContent composed offscreen while closed;
     // don't mount SidebarClockCard's 1s ticker and pulse animation until visible.
@@ -368,10 +357,6 @@ internal fun GroveNavigation(
                     savedSearches = viewModel.savedSearches.collectAsStateWithLifecycle().value,
                     favorites = favorites,
                     logoFollowsTheme = settings.syncAppIconWithTheme,
-                    roamFeaturesEnabled = settings.roamFeaturesEnabled,
-                    todayShortLabel = remember {
-                        LocalDates.format(java.time.LocalDate.now(), "EEEd", "EEE d")
-                    },
                     onNavigate = { route -> closeDrawerAnd { navController.navigate(route) } },
                     onDeleteSavedSearch = { viewModel.deleteSavedSearch(it.id) },
                     onRenameSavedSearch = { id, name -> viewModel.renameSavedSearch(id, name) },
@@ -541,25 +526,20 @@ internal fun GroveNavigation(
 
     LaunchedEffect(settings.onboardingDone) {
         if (settings.onboardingDone) {
-            viewModel.checkWhatsNew()
             viewModel.ensureNewBadgeBaseline()
         }
     }
-    val whatsNew by viewModel.whatsNew.collectAsStateWithLifecycle()
-    if (whatsNew.isNotEmpty()) {
-        com.rrajath.grove.ui.screens.WhatsNewDialog(versions = whatsNew, onDismiss = viewModel::dismissWhatsNew)
-    }
 
     // One-time exact-alarm prompt: checked on every resume, and again once onboarding
-    // finishes or What's New closes, so it queues behind those instead of stacking.
+    // finishes, so it queues behind that instead of stacking.
     androidx.lifecycle.compose.LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.checkExactAlarmPrompt()
     }
-    LaunchedEffect(settings.onboardingDone, whatsNew.isEmpty()) {
-        if (whatsNew.isEmpty()) viewModel.checkExactAlarmPrompt()
+    LaunchedEffect(settings.onboardingDone) {
+        viewModel.checkExactAlarmPrompt()
     }
     val exactAlarmPrompt by viewModel.exactAlarmPrompt.collectAsStateWithLifecycle()
-    if (exactAlarmPrompt && whatsNew.isEmpty()) {
+    if (exactAlarmPrompt) {
         val context = androidx.compose.ui.platform.LocalContext.current
         ExactAlarmPromptDialog(
             onAllow = {
@@ -573,7 +553,7 @@ internal fun GroveNavigation(
     // One-time notification access ask on the first clock-in, queued behind the above.
     com.rrajath.grove.ui.clock.ClockPermissionPrompt(
         settings = settings,
-        enabled = settings.onboardingDone && whatsNew.isEmpty() && !exactAlarmPrompt,
+        enabled = settings.onboardingDone && !exactAlarmPrompt,
         onNotificationsOff = viewModel::showClockNotificationsOff,
     )
 
@@ -596,7 +576,7 @@ internal fun GroveNavigation(
         }
     }
     val warnUri = settings.vaultTreeUri
-    if (warnUri != null && !pickingVaultFolder && whatsNew.isEmpty() && !exactAlarmPrompt &&
+    if (warnUri != null && !pickingVaultFolder && !exactAlarmPrompt &&
         com.rrajath.grove.vault.VaultProvider.shouldShowWarningDialog(settings)
     ) {
         com.rrajath.grove.ui.vault.ProviderWarningDialog(

@@ -60,8 +60,6 @@ import com.rrajath.grove.ui.vault.headlineAtLine
 import com.rrajath.grove.vault.Vault
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import com.rrajath.grove.whatsnew.ChangelogParser
-import com.rrajath.grove.whatsnew.ChangelogVersion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -473,39 +471,6 @@ class AppViewModel(
         settingsRepository.setOnboardingDone(true, com.rrajath.grove.BuildConfig.VERSION_CODE)
     }
 
-    private val _whatsNew = MutableStateFlow<List<ChangelogVersion>>(emptyList())
-    val whatsNew: StateFlow<List<ChangelogVersion>> = _whatsNew
-
-    /**
-     * Loads CHANGELOG.md's bundled asset and shows whatever's new since the version last
-     * recorded as seen. Call once onboarding is confirmed done (see [completeOnboarding]).
-     */
-    fun checkWhatsNew() = viewModelScope.launch(dispatchers.io) {
-        val current = com.rrajath.grove.BuildConfig.VERSION_CODE
-        // Read straight from the store rather than settings.value: this runs off a
-        // recomposition triggered by onboardingDone flipping, and the cached
-        // StateFlow value can still be a step behind the transaction that also
-        // stamped lastSeenChangelogBuild on a fresh install.
-        val lastSeen = settingsRepository.settings.first().lastSeenChangelogBuild
-        if (lastSeen == current) return@launch
-        val text = runCatching {
-            app.assets.open("CHANGELOG.md").bufferedReader().use { it.readText() }
-        }.getOrNull() ?: return@launch
-        val entries = if (lastSeen == null) {
-            // Existing install seeing this feature for the first time: no recorded baseline to
-            // diff against, so show just the newest shipped version instead of the full history.
-            ChangelogParser.parse(text)
-                .filter { it.subsections.any { s -> s.items.isNotEmpty() } }
-                .firstOrNull { it.versionCode != null }
-                ?.let { listOf(it) } ?: emptyList()
-        } else {
-            ChangelogParser.entriesSince(text, lastSeen)
-        }
-        if (entries.isNotEmpty()) _whatsNew.value = entries
-    }
-
-    fun dismissWhatsNew() = markWhatsNewSeen()
-
     private val _exactAlarmPrompt = MutableStateFlow(false)
     /** The one-time "Get reminders on time" dialog; see [ExactAlarmPrompt] for when. */
     val exactAlarmPrompt: StateFlow<Boolean> = _exactAlarmPrompt
@@ -537,31 +502,6 @@ class AppViewModel(
             settingsRepository.markExactAlarmPromptHandled()
             toast(R.string.settings_exact_alarm_later_hint, duration = android.widget.Toast.LENGTH_LONG)
         }
-    }
-
-    /**
-     * Full shipped-release history for Settings › About › What's New, loaded once from the
-     * bundled CHANGELOG.md asset. Empty until [loadWhatsNewHistory] has run.
-     */
-    private val _whatsNewHistory = MutableStateFlow<List<ChangelogVersion>>(emptyList())
-    val whatsNewHistory: StateFlow<List<ChangelogVersion>> = _whatsNewHistory
-
-    fun loadWhatsNewHistory() = viewModelScope.launch(dispatchers.io) {
-        if (_whatsNewHistory.value.isNotEmpty()) return@launch
-        val text = runCatching {
-            app.assets.open("CHANGELOG.md").bufferedReader().use { it.readText() }
-        }.getOrNull() ?: return@launch
-        _whatsNewHistory.value = ChangelogParser.shippedReleases(text)
-    }
-
-    /**
-     * Records the current build as the last one whose changes the user has seen and clears any
-     * pending launch-time modal. Called both when that modal is dismissed and when the What's
-     * New screen is opened, so seeing it in one place suppresses it in the other.
-     */
-    fun markWhatsNewSeen() {
-        _whatsNew.value = emptyList()
-        viewModelScope.launch { settingsRepository.setLastSeenChangelogBuild(com.rrajath.grove.BuildConfig.VERSION_CODE) }
     }
 
     /** Which "NEW" feature badges are live (see `ui/newbadge`). */
@@ -761,15 +701,6 @@ class AppViewModel(
 
     fun setRoamOpenWholeFile(enabled: Boolean) =
         viewModelScope.launch { settingsRepository.setRoamOpenWholeFile(enabled) }
-
-    fun setDailiesDirectory(dir: String) =
-        viewModelScope.launch { settingsRepository.setDailiesDirectory(dir) }
-
-    fun setDailiesFilenamePattern(pattern: String) =
-        viewModelScope.launch { settingsRepository.setDailiesFilenamePattern(pattern) }
-
-    fun setDailiesHeaderTemplate(template: String) =
-        viewModelScope.launch { settingsRepository.setDailiesHeaderTemplate(template) }
 
     // --- location picker (Settings § Notes' archive location, Settings § Widget's
     // quick-add target): same drill-down flow as RefileSheet, just picking a

@@ -92,9 +92,6 @@ class SettingsSerializationTest {
         roamShowBacklinks = false,
         roamShowSuggestions = true,
         roamOpenWholeFile = true,
-        dailiesDirectory = "roam/daily",
-        dailiesFilenamePattern = "%<%Y%m%d>.org",
-        dailiesHeaderTemplate = ":PROPERTIES:\n:ID: %(id)\n:END:\n#+title: %<%Y-%m-%d>\n%?",
         // Device-specific fields that must NOT travel with an export.
         vaultTreeUri = "content://com.android.externalstorage/tree/primary%3Aorg",
         onboardingDone = true,
@@ -180,9 +177,6 @@ class SettingsSerializationTest {
         assertEquals(sample.roamShowBacklinks, restored.roamShowBacklinks)
         assertEquals(sample.roamShowSuggestions, restored.roamShowSuggestions)
         assertEquals(sample.roamOpenWholeFile, restored.roamOpenWholeFile)
-        assertEquals(sample.dailiesDirectory, restored.dailiesDirectory)
-        assertEquals(sample.dailiesFilenamePattern, restored.dailiesFilenamePattern)
-        assertEquals(sample.dailiesHeaderTemplate, restored.dailiesHeaderTemplate)
     }
 
     @Test
@@ -518,15 +512,6 @@ class SettingsSerializationTest {
         val json = SettingsSerialization.export(GroveSettings(clockCardPlacement = ClockCardPlacement.NONE))
         assertTrue(json.contains("\"clockCardPlacement\": \"none\"") || json.contains("\"clockCardPlacement\":\"none\""))
         assertFalse(json.contains("showClockOnNotebooks\": true") || json.contains("showClockOnNotebooks\": false"))
-    }
-
-    @Test
-    fun `a pre-v9 export without dailies fields imports at their defaults`() {
-        val legacy = """{"version": 8, "roamOpenWholeFile": true}"""
-        val restored = SettingsSerialization.import(legacy)
-        assertEquals("", restored.dailiesDirectory)
-        assertEquals(GroveSettings().dailiesFilenamePattern, restored.dailiesFilenamePattern)
-        assertEquals(GroveSettings().dailiesHeaderTemplate, restored.dailiesHeaderTemplate)
     }
 
     @Test

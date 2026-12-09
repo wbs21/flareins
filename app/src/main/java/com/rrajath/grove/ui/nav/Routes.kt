@@ -73,8 +73,6 @@ object Routes {
      * path, [title] the filename shown in the top chrome.
      */
     const val ATTACHMENT_VIEWER = "attachment/view?path={path}&title={title}"
-    /** A daily journal note; [date] is ISO yyyy-MM-dd, absent = today. */
-    const val DAILIES = "dailies?date={date}"
     const val TEMPLATE_EDIT = "template/{templateId}"
     /**
      * Tapping a reminder notification's *body*: the heading is identified by its
@@ -162,6 +160,4 @@ object Routes {
         "attachment/view?path=${encode(path)}&title=${encode(title)}"
     /** NavHost pattern for a settings page with an optional `highlight` argument. */
     fun settingsPagePattern(route: String) = "$route?highlight={highlight}"
-
-    fun dailies(date: String? = null) ="dailies" + (date?.let { "?date=${encode(it)}" } ?: "")
 }
