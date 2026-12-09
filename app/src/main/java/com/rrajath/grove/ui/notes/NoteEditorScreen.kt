@@ -35,6 +35,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -196,8 +197,8 @@ fun NoteEditorScreen(
     var renameOpen by remember(path) { mutableStateOf(false) }
     var deleteOpen by remember(path) { mutableStateOf(false) }
     var deleteAttachments by remember(path) { mutableStateOf(false) }
-    var attachmentCount by remember(path) { mutableStateOf(0) }
-    var backlinkCount by remember(path) { mutableStateOf(0) }
+    var attachmentCount by remember(path) { mutableIntStateOf(0) }
+    var backlinkCount by remember(path) { mutableIntStateOf(0) }
     var menuOpen by remember(path) { mutableStateOf(false) }
     var saveFailed by remember(path) { mutableStateOf(false) }
     val saveLock = remember(path) { Mutex() }

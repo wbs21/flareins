@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,7 +66,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     val resources = LocalResources.current
     val app = context.applicationContext as GroveApplication
     var working by remember { mutableStateOf(false) }
-    var lastExport by remember { mutableStateOf(VaultBackup.lastExportAt(context)) }
+    var lastExport by remember { mutableLongStateOf(VaultBackup.lastExportAt(context)) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
     var pendingNotesRestore by remember { mutableStateOf<Uri?>(null) }
     var restoreDetail by remember { mutableStateOf<VaultBackup.NotesRestoreResult?>(null) }

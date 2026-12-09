@@ -4,6 +4,7 @@ package com.rrajath.grove.debug
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import android.graphics.Color
 import com.flareins.app.data.ConflictCopyStore
 import com.flareins.app.lan.ConflictType
@@ -245,7 +246,7 @@ object DebugTestVault {
         listOf("test-asset.png", "test-shared.png").forEach { name ->
             val path = "attachments/$name"
             if (engine.vault.exists(path)) return@forEach
-            val bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(96, 96)
                 .apply { eraseColor(Color.rgb(200, 80, 80)) }
             val bytes = ByteArrayOutputStream().use { output ->
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
@@ -279,7 +280,7 @@ object DebugTestVault {
         }
         if (images > 0) {
             val attachments = File(dir, "attachments").apply { mkdirs() }
-            val bitmap = Bitmap.createBitmap(1200, 800, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(1200, 800)
                 .apply { eraseColor(Color.rgb(80, 140, 220)) }
             try {
                 val imageCount = images.coerceAtMost(count)

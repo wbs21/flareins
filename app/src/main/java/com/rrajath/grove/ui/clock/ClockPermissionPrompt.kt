@@ -1,6 +1,7 @@
 package com.rrajath.grove.ui.clock
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.AlertDialog
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -91,6 +93,9 @@ internal fun liveUpdatesAllowed(context: Context): Boolean =
  * spent, a clock running with notifications blocked calls [onNotificationsOff]
  * once (see [shouldHintClockNotificationsOff]).
  */
+// POST_NOTIFICATIONS is a compile-time String constant; the launcher only fires
+// when `shouldAskClockNotificationPermission` has already gated on sdk >= 33.
+@SuppressLint("InlinedApi") // i18n: lint suppression id, not UI text
 @Composable
 internal fun ClockPermissionPrompt(settings: GroveSettings, enabled: Boolean, onNotificationsOff: () -> Unit) {
     val context = LocalContext.current
@@ -101,7 +106,7 @@ internal fun ClockPermissionPrompt(settings: GroveSettings, enabled: Boolean, on
     var asked by remember { mutableStateOf(false) }
     // Bumped when the permission prompt is answered, so the Live Updates check
     // below re-reads notification access right after a grant.
-    var permissionAnswers by remember { mutableStateOf(0) }
+    var permissionAnswers by remember { mutableIntStateOf(0) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         permissionAnswers++
         if (granted) {

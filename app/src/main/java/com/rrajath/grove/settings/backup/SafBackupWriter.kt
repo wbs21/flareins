@@ -1,7 +1,7 @@
 package com.rrajath.grove.settings.backup
 
 import android.content.ContentResolver
-import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.DocumentsContract
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -122,7 +122,7 @@ class SafBackupWriter(
 class SafBackupDocuments(private val resolver: ContentResolver) : BackupDocuments {
 
     override suspend fun find(treeUri: String, name: String): String? {
-        val tree = Uri.parse(treeUri)
+        val tree = treeUri.toUri()
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val projection = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,
@@ -153,7 +153,7 @@ class SafBackupDocuments(private val resolver: ContentResolver) : BackupDocument
     }
 
     override suspend fun create(treeUri: String, name: String): String? {
-        val tree = Uri.parse(treeUri)
+        val tree = treeUri.toUri()
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val doc = DocumentsContract.createDocument(resolver, parent, "application/json", name) ?: return null
         Log.i(TAG, "created backup file $doc")
@@ -161,10 +161,10 @@ class SafBackupDocuments(private val resolver: ContentResolver) : BackupDocument
     }
 
     override suspend fun open(docUri: String, mode: String): OutputStream =
-        resolver.openOutputStream(Uri.parse(docUri), mode) ?: throw IOException("no output stream for $docUri")
+        resolver.openOutputStream(docUri.toUri(), mode) ?: throw IOException("no output stream for $docUri")
 
     override suspend fun remove(docUri: String): Boolean =
-        runCatching { DocumentsContract.deleteDocument(resolver, Uri.parse(docUri)) }.getOrDefault(false)
+        runCatching { DocumentsContract.deleteDocument(resolver, docUri.toUri()) }.getOrDefault(false)
 
     private companion object {
         const val TAG = "AutoBackup" // i18n: log tag

@@ -2,6 +2,7 @@ package com.rrajath.grove.vault
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.content.edit
 import com.flareins.engine.Engine
 import com.rrajath.grove.account.AccountOrg
 import com.rrajath.grove.checkin.CheckinOrg
@@ -56,10 +57,9 @@ object VaultBackup {
         } finally {
             runCatching { output.close() }
         }
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putLong(KEY_LAST, System.currentTimeMillis())
-            .apply()
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putLong(KEY_LAST, System.currentTimeMillis())
+        }
         result
     }
 
@@ -151,10 +151,9 @@ object VaultBackup {
         } finally {
             runCatching { output.close() }
         }
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putLong(KEY_LAST, System.currentTimeMillis())
-            .apply()
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putLong(KEY_LAST, System.currentTimeMillis())
+        }
         count
     }
 
@@ -240,10 +239,10 @@ object VaultBackup {
         val result = input.use { restoreTasksZip(it, tasks, safety, conflictRoot, checkins, account) }
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (result.conflicts > 0 && conflictRoot.isDirectory) {
-            prefs.edit().putString(KEY_CONFLICT_BATCH, conflictRoot.path).apply()
+            prefs.edit { putString(KEY_CONFLICT_BATCH, conflictRoot.path) }
         } else {
             conflictRoot.deleteRecursively()
-            prefs.edit().remove(KEY_CONFLICT_BATCH).apply()
+            prefs.edit { remove(KEY_CONFLICT_BATCH) }
         }
         result
     }
@@ -555,14 +554,14 @@ object VaultBackup {
             tasks.dropRawSnapshots()
             batch.deleteRecursively()
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().remove(KEY_CONFLICT_BATCH).apply()
+                .edit { remove(KEY_CONFLICT_BATCH) }
             restored
         }
 
     fun discardConflicts(context: Context) {
         lastConflictBatch(context)?.deleteRecursively()
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().remove(KEY_CONFLICT_BATCH).apply()
+            .edit { remove(KEY_CONFLICT_BATCH) }
     }
 
     fun lastConflictBatch(context: Context): File? {

@@ -384,8 +384,8 @@ private fun InlineText(
     c: GroveColors,
     style: TextStyle,
     onWikiClick: (String) -> Unit,
-    danglingLinks: Set<String> = emptySet(),
     modifier: Modifier = Modifier,
+    danglingLinks: Set<String> = emptySet(),
 ) {
     val annotated = remember(text, c, danglingLinks) { inline(text, c, danglingLinks) }
     ClickableText(

@@ -2,6 +2,7 @@
 package com.rrajath.grove.debug
 
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -44,7 +45,7 @@ internal object DebugTestAttachments {
     /** A small two-band JPEG, enough for Read mode to show it inline. */
     private fun writeJpeg(file: File, color: Int) {
         file.parentFile?.mkdirs()
-        val bitmap = Bitmap.createBitmap(320, 200, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(320, 200)
         Canvas(bitmap).apply {
             drawColor(color)
             drawRect(0f, 140f, 320f, 200f, Paint().apply { this.color = Color.rgb(230, 200, 120) })

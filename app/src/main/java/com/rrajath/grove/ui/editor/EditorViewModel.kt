@@ -10,6 +10,7 @@ import com.rrajath.grove.ui.clock.ClockAction
 import com.rrajath.grove.ui.clock.ClockActions
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import android.annotation.SuppressLint
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -179,6 +180,9 @@ data class LinkPickerUiState(
     val searchIndex: ImmutableList<LinkSearchItem>? = null,
 )
 
+// The clock service and ProcessLifecycleOwner are app-scoped singletons, not
+// Activity/View contexts, so holding them in this ViewModel is safe.
+@SuppressLint("StaticFieldLeak") // i18n: lint suppression id, not UI text
 class EditorViewModel(
     private val vaultFlow: StateFlow<Vault?>,
     private val sync: SyncTrigger,
@@ -193,12 +197,14 @@ class EditorViewModel(
     /** A fresh vault-unique `:ID:` ([com.rrajath.grove.org.OrgIdAllocator] in the app). */
     private val orgIds: suspend () -> String = { newOrgId() },
     /** Clocking in the buffer; null leaves the editor without clock actions. */
+    // App-scoped ClockService (GroveApplication owns it), not an Activity context.
     private val clockService: ClockService? = null,
     /**
      * The app's process lifecycle ([androidx.lifecycle.ProcessLifecycleOwner] in
      * the app): its ON_STOP writes a dirty buffer, see [saveOnBackground]. Null
      * leaves only the idle auto-save.
      */
+    // App-scoped ProcessLifecycleOwner, not an Activity/View context.
     private val appLifecycle: Lifecycle? = null,
 ) : ViewModel() {
 

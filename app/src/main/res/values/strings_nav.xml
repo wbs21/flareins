@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Navigation drawer (ui/screens/DrawerContent.kt). -->
     <!-- The list of .org files in the notes folder. -->
     <string name="nav_notebooks">Notebooks</string>
@@ -19,7 +19,7 @@
     </plurals>
     <string name="note_backlinks_less">Show fewer backlinks</string>
     <string name="note_backlinks">Backlinks</string>
-    <string name="note_refs">%1$d links · %2$d backlinks</string>
+    <string name="note_refs" tools:ignore="PluralsCandidate">%1$d links · %2$d backlinks</string>
     <string name="note_empty_body">This note is empty.</string>
     <string name="note_new">New note</string>
     <string name="note_edit">Edit note</string>
@@ -28,7 +28,7 @@
     <string name="note_sync_offline">Offline</string>
     <string name="note_sync_last">Last sync</string>
     <string name="note_sync_never">Never</string>
-    <string name="note_sync_summary">↑%1$d ↓%2$d · %3$d conflicts</string>
+    <string name="note_sync_summary" tools:ignore="PluralsCandidate">↑%1$d ↓%2$d · %3$d conflicts</string>
     <string name="note_sync_now">Sync now</string>
     <string name="note_sync_disconnect">Disconnect</string>
     <string name="note_sync_devices">Paired devices</string>
@@ -41,7 +41,7 @@
     <string name="note_sync_background">Background sync</string>
     <string name="note_sync_attachments">Sync attachments</string>
     <string name="note_sync_history">Sync recovery history</string>
-    <string name="note_sync_conflict_summary">%1$d conflicts · %2$d modified · %3$d deleted</string>
+    <string name="note_sync_conflict_summary" tools:ignore="PluralsCandidate">%1$d conflicts · %2$d modified · %3$d deleted</string>
     <string name="note_sync_conflict_view">View</string>
     <string name="note_sync_conflict_view_title">Conflict versions</string>
     <string name="note_sync_conflict_local">This device</string>
@@ -53,8 +53,8 @@
     <string name="note_sync_keep_all_local">Keep all local</string>
     <string name="note_sync_keep_all_remote">Keep all from desktop</string>
     <string name="note_sync_resolve_all_title">Resolve all conflicts?</string>
-    <string name="note_sync_resolve_all_body">Apply “%1$s” to %2$d conflicts? A safety backup is created for each.</string>
-    <string name="note_sync_resolve_all_done">Resolved %1$d conflicts</string>
+    <string name="note_sync_resolve_all_body" tools:ignore="PluralsCandidate">Apply “%1$s” to %2$d conflicts? A safety backup is created for each.</string>
+    <string name="note_sync_resolve_all_done" tools:ignore="PluralsCandidate">Resolved %1$d conflicts</string>
     <string name="note_sync_resolve_all_confirm">Resolve</string>
     <string name="note_sync_keep_local">Keep local</string>
     <string name="note_sync_keep_remote">Keep remote</string>
@@ -119,7 +119,7 @@
     <string name="settings_backup_notes_restore_confirm_message">Files from the backup will be added. Existing files stay; when a note differs, the backup version is saved beside it as a copy. A safety backup is written first.</string>
     <string name="settings_backup_notes_skipped_title">Some backup entries were skipped</string>
     <string name="settings_backup_notes_skipped_summary">Added %1$d · copies %2$d · unchanged %3$d · skipped %4$d</string>
-    <string name="settings_backup_notes_restored">Added %1$d files and %2$d restored copies</string>
+    <string name="settings_backup_notes_restored" tools:ignore="PluralsCandidate">Added %1$d files and %2$d restored copies</string>
     <string name="settings_backup_all_export">Back up everything</string>
     <string name="settings_backup_all_export_desc">Save tasks/, checkins/, account/ and notes/ in one zip.</string>
     <string name="settings_backup_restore_action">Merge</string>
@@ -127,11 +127,11 @@
     <string name="settings_backup_restore_confirm_message">Tasks in the backup will update same-name tasks; check-ins keep the larger count per day; accounting keeps the current version of each record and adds backup-only records. Other entries stay. A safety copy is saved first; notes are untouched.</string>
     <string name="settings_backup_conflicts_section">Merge conflicts</string>
     <string name="settings_backup_conflicts_restore">Restore pre-merge versions</string>
-    <string name="settings_backup_conflicts_desc">%1$d tasks changed during the merge. Restore their previous versions?</string>
+    <string name="settings_backup_conflicts_desc" tools:ignore="PluralsCandidate">%1$d tasks changed during the merge. Restore their previous versions?</string>
     <string name="settings_backup_conflicts_discard">Discard</string>
-    <string name="settings_backup_conflicts_restored">Restored %1$d pre-merge task files</string>
-    <string name="settings_backup_merged_conflicts">Merged %1$d tasks, %2$d check-in projects and %3$d accounting entries; %4$d conflicts preserved</string>
-    <string name="settings_backup_restored">Merged %1$d task files, %2$d check-in projects and %3$d accounting entries</string>
+    <string name="settings_backup_conflicts_restored" tools:ignore="PluralsCandidate">Restored %1$d pre-merge task files</string>
+    <string name="settings_backup_merged_conflicts" tools:ignore="PluralsCandidate">Merged %1$d tasks, %2$d check-in projects and %3$d accounting entries; %4$d conflicts preserved</string>
+    <string name="settings_backup_restored" tools:ignore="PluralsCandidate">Merged %1$d task files, %2$d check-in projects and %3$d accounting entries</string>
     <string name="settings_backup_restore_failed">Could not restore that backup</string>
     <string name="settings_backup_cancel">Cancel</string>
     <string name="scanner_title">Scan pairing QR</string>
@@ -143,7 +143,7 @@
     <string name="settings_backup_export_action">Export</string>
     <string name="settings_backup_last">Last export</string>
     <string name="settings_backup_done">Saved</string>
-    <string name="settings_backup_exported_count">Backup exported: %1$d files</string>
+    <string name="settings_backup_exported_count" tools:ignore="PluralsCandidate">Backup exported: %1$d files</string>
     <string name="settings_backup_failed">Could not export the backup</string>
     <string name="settings_backup_note">The zip contains tasks/, checkins/, account/, notes/ and a manifest. Task restore merges into the current tasks; check-ins keep the larger count per day; accounting merges by record ID; notes are never touched.</string>
     <string name="settings_backup_row">Backup &amp; export</string>

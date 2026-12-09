@@ -2,6 +2,7 @@ package com.rrajath.grove.vault
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.content.edit
 
 /**
  * Persisted vault-root choice. SharedPreferences (not DataStore) so the
@@ -41,36 +42,32 @@ object VaultLocation {
     }
 
     fun save(context: Context, roots: SafVaultRoots) {
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_ROOT, roots.root.toString())
-            .putString(KEY_TASKS, roots.tasksDocId)
-            .putString(KEY_NOTES, roots.notesDocId)
-            .putString(KEY_CHECKINS, roots.checkinsDocId)
-            .putString(KEY_ACCOUNT, roots.accountDocId)
-            .commit()
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putString(KEY_ROOT, roots.root.toString())
+            putString(KEY_TASKS, roots.tasksDocId)
+            putString(KEY_NOTES, roots.notesDocId)
+            putString(KEY_CHECKINS, roots.checkinsDocId)
+            putString(KEY_ACCOUNT, roots.accountDocId)
+        }
     }
 
     /** Persists the lazily-created `checkins/` document id for an existing SAF vault. */
     fun saveCheckinsDocId(context: Context, docId: String) {
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_CHECKINS, docId)
-            .commit()
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putString(KEY_CHECKINS, docId)
+        }
     }
 
     /** Persists the lazily-created `account/` document id for an existing SAF vault. */
     fun saveAccountDocId(context: Context, docId: String) {
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_ACCOUNT, docId)
-            .commit()
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putString(KEY_ACCOUNT, docId)
+        }
     }
 
     fun clear(context: Context) {
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .clear()
-            .commit()
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            clear()
+        }
     }
 }

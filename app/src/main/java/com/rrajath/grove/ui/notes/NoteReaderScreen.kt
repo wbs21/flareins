@@ -80,8 +80,8 @@ fun NoteReaderScreen(
     var renameOpen by remember(path) { mutableStateOf(false) }
     var deleteOpen by remember(path) { mutableStateOf(false) }
     var deleteAttachments by remember(path) { mutableStateOf(false) }
-    var attachmentCount by remember(path) { mutableStateOf(0) }
-    var backlinkCount by remember(path) { mutableStateOf(0) }
+    var attachmentCount by remember(path) { mutableIntStateOf(0) }
+    var backlinkCount by remember(path) { mutableIntStateOf(0) }
     var danglingLinks by remember(path) { mutableStateOf<Set<String>>(emptySet()) }
     var missingLink by remember(path) { mutableStateOf<String?>(null) }
     var allBacklinksShown by remember(path) { mutableStateOf(false) }

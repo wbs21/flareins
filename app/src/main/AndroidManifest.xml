@@ -70,12 +70,15 @@
           means this window is never actually shown, which requires finishing
           before the activity would need to draw — see ShareReceiverActivity.
         -->
+        <!-- Portrait is deliberate: the QR scanner's camera window is laid out for
+             portrait, and rotating mid-scan only loses the framing. -->
         <activity
             android:name=".ui.notes.CompactCaptureActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:stateNotNeeded="true"
-            android:theme="@style/FlareInsScannerTheme" />
+            android:theme="@style/FlareInsScannerTheme"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
             android:name=".capture.ShareReceiverActivity"
             android:exported="true"

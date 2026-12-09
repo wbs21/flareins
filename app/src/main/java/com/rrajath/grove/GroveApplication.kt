@@ -221,6 +221,11 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             ComponentCallbacks2.TRIM_MEMORY_MODERATE,
             ComponentCallbacks2.TRIM_MEMORY_COMPLETE,
             -> clearImageCaches()
+            // Routine levels where the caches are worth keeping warm.
+            ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE,
+            ComponentCallbacks2.TRIM_MEMORY_BACKGROUND,
+            ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN,
+            -> Unit
         }
     }
 
