@@ -93,23 +93,6 @@ import kotlinx.coroutines.launch
  * double-tapping the outline's PREFACE section. Covers only that keyword run: the
  * property drawer above it and the intro below it have their own editors.
  */
-@Composable
-fun EditPrefaceScreen(
-    fileName: String,
-    onBack: () -> Unit,
-    editModeFontSize: FontSizePreference = FontSizePreference.MEDIUM,
-    capitalizeHeadings: Boolean = true,
-    /** Settings § Notes: tint the logical line holding the caret. */
-    highlightCurrentLine: Boolean = true,
-    /** Settings § Notes: gutter of real file line numbers. */
-    showLineNumbers: Boolean = false,
-    viewModel: EditorViewModel = viewModel(factory = EditorViewModel.Factory),
-) = EditRegionScreen(
-    fileName, EditRegion.PREFACE, noteId = null, onBack = onBack,
-    editModeFontSize = editModeFontSize, capitalizeHeadings = capitalizeHeadings,
-    highlightCurrentLine = highlightCurrentLine, showLineNumbers = showLineNumbers, viewModel = viewModel,
-)
-
 /**
  * Raw org editor scoped to the file's intro: the heading-less content between the
  * preface and the first `*` heading. Opened by double-tapping that content in read
