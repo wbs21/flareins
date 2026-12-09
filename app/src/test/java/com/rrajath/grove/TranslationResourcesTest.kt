@@ -27,7 +27,7 @@ class TranslationResourcesTest {
     private val modules = listOf(
         "app", "core-org", "core-model", "core-data", "core-ui",
         "attach", "attach-ui", "org-editor-ui", "task-editor", "feature-capture",
-        "feature-notes", "feature-agenda", "feature-checkin", "feature-account",
+        "feature-notes", "feature-agenda", "feature-widget", "feature-checkin", "feature-account",
     )
 
     @Test

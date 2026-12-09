@@ -13,5 +13,4 @@
     <string name="agenda_day_with_date">%1$s、%2$s</string>
     <string name="agenda_section_overdue">期限を過ぎました</string>
     <string name="task_detail_complete">完了</string>
-    <string name="agenda_empty_title">予定はありません</string>
 </resources>

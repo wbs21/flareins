@@ -73,6 +73,7 @@ class WritePathRegistryTest {
             File(appModuleDir, "src/test/java"),
             File(repoRoot, "feature-checkin/src/test/java"),
             File(repoRoot, "feature-account/src/test/java"),
+            File(repoRoot, "feature-widget/src/test/java"),
         ).flatMap { dir ->
             dir.walkTopDown().filter { it.isFile && it.extension == "kt" }
                 .map { it.nameWithoutExtension }
@@ -189,6 +190,7 @@ class WritePathRegistryTest {
             com.rrajath.grove.checkinfeature.checkin.CheckinRepository::class.java,
             com.rrajath.grove.accountfeature.account.AccountRepository::class.java,
             com.rrajath.grove.GroveApplication::class.java,
+            com.rrajath.grove.widgetfeature.widget.LedgerWidget::class.java,
         ).map { it.protectionDomain.codeSource.location.toURI() }
             .map(::File)
             .distinct()
@@ -251,7 +253,7 @@ class WritePathRegistryTest {
         val MODULE_PREFIXES = setOf(
             "coreorg", "coremodel", "coredata", "coreui",
             "attachlib", "attachui", "orgeditorui", "capturefeature", "agendafeature",
-            "checkinfeature", "accountfeature",
+            "checkinfeature", "accountfeature", "widgetfeature",
         )
         const val VAULT = "com/rrajath/grove/coreorg/vault/Vault"
         const val FILE_STORE = "com/rrajath/grove/coreorg/vault/FileStore"

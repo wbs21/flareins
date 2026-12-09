@@ -5,7 +5,7 @@ import androidx.glance.appwidget.updateAll
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.clockSummary
 import com.rrajath.grove.coreorg.org.clocks
-import com.rrajath.grove.widget.ClockWidget
+import com.rrajath.grove.widgetfeature.widget.ClockWidget
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged

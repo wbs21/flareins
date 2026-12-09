@@ -23,7 +23,7 @@ import com.rrajath.grove.vault.JvmFileStore
 import com.rrajath.grove.vault.LineEndingFileStore
 import com.rrajath.grove.taskeditor.vault.StateChangeResult
 import com.rrajath.grove.coreorg.vault.Vault
-import com.rrajath.grove.widget.composeQuickAdd
+import com.rrajath.grove.widgetfeature.widget.composeQuickAdd
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

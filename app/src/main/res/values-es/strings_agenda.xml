@@ -13,5 +13,4 @@
     <string name="agenda_day_with_date">%1$s, %2$s</string>
     <string name="agenda_section_overdue">Vencido</string>
     <string name="task_detail_complete">completo</string>
-    <string name="agenda_empty_title">Nada programado</string>
 </resources>

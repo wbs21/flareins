@@ -4,6 +4,8 @@ import java.time.LocalDate
 import com.rrajath.grove.attachlib.R as AttachR
 import android.app.Application
 import android.content.ComponentCallbacks2
+import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
 import android.text.format.DateFormat
@@ -64,9 +66,11 @@ import com.rrajath.grove.vault.TestVaultHook
 import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.vault.VaultLocation
 import com.rrajath.grove.vault.VaultMigration
-import com.rrajath.grove.widget.CaptureNotification
-import com.rrajath.grove.widget.ClockWidget
-import com.rrajath.grove.widget.LedgerWidget
+import com.rrajath.grove.widgetfeature.widget.CaptureNotification
+import com.rrajath.grove.widgetfeature.widget.ClockWidget
+import com.rrajath.grove.widgetfeature.widget.LedgerWidget
+import com.rrajath.grove.widgetfeature.widget.WidgetClockAction
+import com.rrajath.grove.widgetfeature.widget.WidgetHost
 import androidx.glance.appwidget.updateAll
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -114,7 +118,30 @@ private const val LEGACY_IGNORE_FILE_NAME = ".orgzlyignore"
 open class GroveApplication : Application(), SingletonImageLoader.Factory,
     com.rrajath.grove.attachlib.attach.AttachmentHost,
     com.rrajath.grove.orgeditorui.ui.components.PlanningDatesHost,
-    com.rrajath.grove.taskeditor.port.TaskEditorAppPort {
+    com.rrajath.grove.taskeditor.port.TaskEditorAppPort,
+    WidgetHost {
+
+    /** `:feature-widget`'s host port; the components cast the application to [WidgetHost]. */
+    private val widgetHostDelegate: WidgetHost by lazy { com.rrajath.grove.ui.AppWidgetHost(this) }
+
+    override val settings get() = widgetHostDelegate.settings
+    override val savedSearches get() = widgetHostDelegate.savedSearches
+    override val runningClocks get() = widgetHostDelegate.runningClocks
+    override val search get() = widgetHostDelegate.search
+
+    override fun mainIntent(): Intent = widgetHostDelegate.mainIntent()
+    override fun mainIntent(uri: String): Intent = widgetHostDelegate.mainIntent(uri)
+    override fun clockActionIntent(context: Context, action: WidgetClockAction, clock: com.rrajath.grove.coremodel.clock.RunningClock): Intent =
+        widgetHostDelegate.clockActionIntent(context, action, clock)
+    override fun displayStart(clock: com.rrajath.grove.coremodel.clock.RunningClock) = widgetHostDelegate.displayStart(clock)
+    override fun widgetIconRes(syncWithTheme: Boolean, theme: ThemePreference): Int =
+        widgetHostDelegate.widgetIconRes(syncWithTheme, theme)
+    override suspend fun newOrgId(): String = widgetHostDelegate.newOrgId()
+    override suspend fun reindexNow(fileName: String, text: String) = widgetHostDelegate.reindexNow(fileName, text)
+    override fun requestSyncReindex(fileName: String, text: String, reason: String) =
+        widgetHostDelegate.requestSyncReindex(fileName, text, reason)
+    override suspend fun filesArchived(rewrites: List<com.rrajath.grove.attachlib.attach.FileRewrite>) =
+        widgetHostDelegate.filesArchived(rewrites)
 
     /** Coil's singleton loader, built lazily on the first image request (attachments). */
     override fun newImageLoader(context: PlatformContext): ImageLoader = AttachmentImageLoader.build(context)
@@ -205,7 +232,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      * which only fires while the process is alive; consumers that act later
      * (icon alias at ON_STOP, notifications) read it then.
      */
-    val systemNightMode: MutableStateFlow<Boolean> by lazy {
+    override val systemNightMode: MutableStateFlow<Boolean> by lazy {
         MutableStateFlow(resources.configuration.isNightMode())
     }
 
@@ -322,7 +349,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      */
     val pendingShare = kotlinx.coroutines.flow.MutableStateFlow<SharedPayload?>(null)
 
-    val database: GroveDatabase by lazy { GroveDatabase.build(this) }
+    override val database: GroveDatabase by lazy { GroveDatabase.build(this) }
 
     /**
      * Days other notes already mention, for the shared planning-date picker in
@@ -358,7 +385,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     }
 
     /** Current TODO keyword config; parser consumers read this. */
-    val keywords: StateFlow<OrgKeywords> by lazy {
+    override val keywords: StateFlow<OrgKeywords> by lazy {
         settingsRepository.settings
             .map { it.todoKeywords }
             .distinctUntilChanged()
@@ -376,7 +403,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      * the upstream first emits, so a lazily-created flow would tint the very
      * first notification with the default mark regardless of the setting.
      */
-    val notificationMarkColor: StateFlow<Int> by lazy {
+    override val notificationMarkColor: StateFlow<Int> by lazy {
         resolvedSettingsTheme
             .map { (s, theme) -> AppIconManager.markColor(s.syncAppIconWithTheme, theme) }
             .distinctUntilChanged()
@@ -625,7 +652,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         }.stateIn(appScope, SharingStarted.Eagerly, null)
     }
 
-    val vault: StateFlow<Vault?> by lazy {
+    override val vault: StateFlow<Vault?> by lazy {
         combine(fileStore, keywords) { store, kw -> store?.let { Vault(it, kw) } }
             .stateIn(appScope, SharingStarted.Eagerly, null)
     }

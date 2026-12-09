@@ -13,5 +13,4 @@
     <string name="agenda_day_with_date">%1$s，%2$s</string>
     <string name="agenda_section_overdue">逾期</string>
     <string name="task_detail_complete">完成</string>
-    <string name="agenda_empty_title">沒有安排</string>
 </resources>

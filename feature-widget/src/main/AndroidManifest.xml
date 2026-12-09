@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <receiver
+            android:name="com.rrajath.grove.widgetfeature.widget.CaptureWidgetReceiver"
+            android:exported="true"
+            android:label="Capture">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/capture_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.rrajath.grove.widgetfeature.widget.ClockWidgetReceiver"
+            android:exported="true"
+            android:label="@string/clock_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/clock_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.rrajath.grove.widgetfeature.widget.LedgerWidgetReceiver"
+            android:exported="true"
+            android:label="Agenda">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ledger_widget_info" />
+        </receiver>
+
+        <!--
+          The Ledger widget's "+" button: one-shot errand with an empty
+          taskAffinity, transparent window, excluded from recents, so the small
+          composer overlays whatever app the user was in.
+        -->
+        <activity
+            android:name="com.rrajath.grove.widgetfeature.widget.WidgetQuickAddActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Transparent"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- The Agenda widget's view picker (tap the widget title): same overlay pattern. -->
+        <activity
+            android:name="com.rrajath.grove.widgetfeature.widget.WidgetViewPickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Transparent" />
+    </application>
+
+</manifest>

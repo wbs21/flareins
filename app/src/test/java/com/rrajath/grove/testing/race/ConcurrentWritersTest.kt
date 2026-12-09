@@ -37,7 +37,7 @@ import com.rrajath.grove.taskeditor.ui.vault.DocumentUiState
 import com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel
 import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import com.rrajath.grove.coreorg.vault.Vault
-import com.rrajath.grove.widget.markLedgerRowDone
+import com.rrajath.grove.widgetfeature.widget.markLedgerRowDone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel

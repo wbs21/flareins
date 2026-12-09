@@ -11,6 +11,7 @@ import com.rrajath.grove.coreui.R as CoreUiR
 import com.rrajath.grove.notesfeature.R as NotesFeatureR
 import com.rrajath.grove.orgeditorui.R as OrgEditorUiR
 import com.rrajath.grove.taskeditor.R as TaskEditorR
+import com.rrajath.grove.widgetfeature.R as WidgetFeatureR
 import com.rrajath.grove.coremodel.ui.util.UiText
 import org.w3c.dom.Element
 import java.io.File
@@ -66,6 +67,7 @@ private object EnglishStrings {
         modulePath("feature-capture/src/main/res/values"),
         modulePath("feature-notes/src/main/res/values"),
         modulePath("feature-agenda/src/main/res/values"),
+        modulePath("feature-widget/src/main/res/values"),
         modulePath("feature-checkin/src/main/res/values"),
         modulePath("feature-account/src/main/res/values"),
     )
@@ -101,13 +103,13 @@ private object EnglishStrings {
         CoreModelR.string::class.java, CoreUiR.string::class.java,
         OrgEditorUiR.string::class.java, TaskEditorR.string::class.java,
         CaptureFeatureR.string::class.java, NotesFeatureR.string::class.java,
-        FeatureAgendaR.string::class.java, CheckinFeatureR.string::class.java,
+        FeatureAgendaR.string::class.java, WidgetFeatureR.string::class.java, CheckinFeatureR.string::class.java,
         AccountFeatureR.string::class.java,
     )
     private val PLURAL_HOLDERS = listOf(
         R.plurals::class.java, AttachR.plurals::class.java,
         OrgEditorUiR.plurals::class.java, TaskEditorR.plurals::class.java,
         CaptureFeatureR.plurals::class.java, NotesFeatureR.plurals::class.java,
-        FeatureAgendaR.plurals::class.java,
+        FeatureAgendaR.plurals::class.java, WidgetFeatureR.plurals::class.java,
     )
 }
