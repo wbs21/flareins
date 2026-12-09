@@ -21,7 +21,6 @@ import org.junit.runner.RunWith
 /**
  * Device-only checks for settings screens that branch on real Android OS APIs:
  * - [SettingsAppearanceScreen]: API 26+ adaptive icon (`Sync App Icon with Theme`).
- * - [SettingsClockingScreen]: API 36+ Live Updates (`NotificationManager.canPostPromotedNotifications`).
  * - [SettingsRemindersScreen]: real `AlarmManager.canScheduleExactAlarms` and
  *   `NotificationManagerCompat.areNotificationsEnabled` permission rows.
  */
@@ -46,28 +45,6 @@ class SettingsDeviceApiTest {
         }
         val label = composeRule.activity.getString(R.string.settings_appearance_sync_icon)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            composeRule.onNodeWithText(label).performScrollTo().assertIsDisplayed()
-        } else {
-            composeRule.onAllNodesWithText(label).assertCountEquals(0)
-        }
-    }
-
-    @Test
-    fun clockingLiveUpdatesRowMatchesRealSdkLevel() {
-        composeRule.setGroveContent {
-            SettingsClockingScreen(
-                settings = GroveSettings(clockNotification = true),
-                onBack = {},
-                onSetClockInState = {},
-                onSetClockOutState = {},
-                onSetClockOutWhenDone = {},
-                onSetDiscardZeroClocks = {},
-                onSetClockNotification = {},
-                onSetClockCardPlacement = {},
-            )
-        }
-        val label = composeRule.activity.getString(R.string.settings_clock_live_updates)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
             composeRule.onNodeWithText(label).performScrollTo().assertIsDisplayed()
         } else {
             composeRule.onAllNodesWithText(label).assertCountEquals(0)

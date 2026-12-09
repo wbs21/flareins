@@ -480,7 +480,6 @@ internal fun GroveNavigation(
                 settings = settings,
                 viewModel = viewModel,
                 notesSyncSettings = app.notesSyncSettings,
-                whatsNewHistory = whatsNewHistory,
             )
                 }
             }

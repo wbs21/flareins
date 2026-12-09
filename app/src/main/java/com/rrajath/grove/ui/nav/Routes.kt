@@ -66,19 +66,8 @@ object Routes {
     const val SETTINGS_NOTES_SYNC = "settings/notes-sync"
     const val SETTINGS_VAULT_BACKUP = "settings/vault-backup"
     const val SETTINGS_APPEARANCE = "settings/appearance"
-    const val SETTINGS_NOTEBOOKS = "settings/notebooks"
     const val SETTINGS_CAPTURE_TEMPLATES = "settings/templates"
-    const val SETTINGS_SYNC = "settings/sync"
-    const val SETTINGS_NOTES = "settings/notes"
-    const val SETTINGS_AGENDA = "settings/agenda"
-    const val SETTINGS_CLOCKING = "settings/clocking"
-    const val SETTINGS_WIDGET = "settings/widget"
     const val SETTINGS_REMINDERS = "settings/reminders"
-    const val SETTINGS_SHARING = "settings/sharing"
-    /** Experimental Roam-style features: backlinks bar, auto-link suggestions while typing. */
-    const val SETTINGS_ROAM = "settings/roam"
-    /** Experimental attachments: photo size and default image width */
-    const val SETTINGS_ATTACHMENTS = "settings/attachments"
     /**
      * Full-screen image viewer (attachments 1h): [path] is the image's vault
      * path, [title] the filename shown in the top chrome.
@@ -86,15 +75,7 @@ object Routes {
     const val ATTACHMENT_VIEWER = "attachment/view?path={path}&title={title}"
     /** A daily journal note; [date] is ISO yyyy-MM-dd, absent = today. */
     const val DAILIES = "dailies?date={date}"
-    const val SETTINGS_BACKUP = "settings/backup"
-    const val SETTINGS_BUG_REPORT = "settings/bug"
-    const val SETTINGS_TIPS = "settings/tips"
-    const val SETTINGS_WHATS_NEW = "settings/whatsnew"
-
-    /** Debug-only: reset the "NEW" feature badges and other dev actions (see [SETTINGS] gate). */
-    const val SETTINGS_DEVELOPER = "settings/developer"
     const val TEMPLATE_EDIT = "template/{templateId}"
-    const val SYNC_LOG = "settings/synclog"
     /**
      * Tapping a reminder notification's *body*: the heading is identified by its
      * composite key, which has to be resolved against the vault to get a line

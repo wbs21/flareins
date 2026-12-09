@@ -1,33 +1,17 @@
 package com.rrajath.grove.ui.screens.settings
 
 import android.content.res.Resources
-import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalResources
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.vault.WHOLE_FILE_LINE_LIMIT
 
-/** A Settings sub-page. */
+/** A Settings sub-page with anchored, searchable rows. */
 enum class SettingsPageId {
     APPEARANCE,
-    NOTEBOOKS,
     CAPTURE_TEMPLATES,
-    SYNC,
-    NOTES,
-    AGENDA,
-    CLOCKING,
-    WIDGET,
     REMINDERS,
-    ROAM,
-    ATTACHMENTS,
-    SHARING,
-    BACKUP,
-    BUG_REPORT,
-    TIPS,
-    WHATS_NEW,
-    DEVELOPER,
 }
 
 enum class SettingKind {
@@ -40,9 +24,6 @@ enum class SettingKind {
     PAGE,
 }
 
-/** Stands in for the app name in [SettingSpec.descriptionArgs]. */
-object AppNameArg
-
 /**
  * One settings row: the single source of its label and description, and the id its row is
  * tagged with for the reveal.
@@ -50,8 +31,7 @@ object AppNameArg
  * [description] is a representative hint. Pages whose hint depends on the current value
  * (or carries styling) keep their own hint and leave this as a representative one, or null.
  *
- * [revealFallback] is revealed instead when this row is hidden behind another setting
- * (e.g. Archive location only shows while Auto-archive is on).
+ * [revealFallback] is revealed instead when this row is hidden behind another setting.
  */
 class SettingSpec(
     val id: String,
@@ -70,7 +50,7 @@ class SettingSpec(
 fun SettingSpec.labelString(res: Resources): String = res.getString(label)
 
 fun SettingSpec.descriptionString(res: Resources): String? = description?.let { d ->
-    val args = descriptionArgs.map { if (it === AppNameArg) res.getString(R.string.app_name) else it }
+    val args = descriptionArgs
     if (args.isEmpty()) res.getString(d) else res.getString(d, *args.toTypedArray())
 }
 
@@ -112,161 +92,11 @@ object SettingSpecs {
         R.string.settings_appearance_date_language, R.string.settings_appearance_date_language_hint, CHOICE,
     )
 
-    // Notebooks
-    val NotebooksFileIcons = s(
-        "notebooks.fileIcons", SettingsPageId.NOTEBOOKS,
-        R.string.settings_notebooks_file_icons, R.string.settings_notebooks_file_icons_hint, TOGGLE,
-    )
-    val NotebooksFlatten = s(
-        "notebooks.flatten", SettingsPageId.NOTEBOOKS,
-        R.string.settings_notebooks_flatten, R.string.settings_notebooks_flatten_hint, TOGGLE,
-    )
-    val NotebooksDisplayName = s(
-        "notebooks.displayName", SettingsPageId.NOTEBOOKS, R.string.settings_notebooks_display_name, kind = CHOICE,
-    )
-    val NotebooksSort = s(
-        "notebooks.sort", SettingsPageId.NOTEBOOKS,
-        R.string.settings_notebooks_sort, R.string.settings_notebooks_sort_hint, CHOICE,
-    )
-    val NotebooksOrder = s("notebooks.order", SettingsPageId.NOTEBOOKS, R.string.settings_notebooks_order, kind = CHOICE)
-    val NotebooksIgnoreList = s(
-        "notebooks.ignoreList", SettingsPageId.NOTEBOOKS,
-        R.string.settings_notebooks_ignore_list, R.string.settings_notebooks_ignore_list_hint,
-    )
-
     // Capture templates
     val TemplatesNew = s("templates.new", SettingsPageId.CAPTURE_TEMPLATES, R.string.settings_templates_new)
     val TemplatesNotification = s(
         "templates.notification", SettingsPageId.CAPTURE_TEMPLATES, R.string.settings_templates_notification, kind = TOGGLE,
     )
-
-    // Sync
-    val SyncFolder = s("sync.folder", SettingsPageId.SYNC, R.string.settings_sync_folder)
-    val SyncAuto = s("sync.auto", SettingsPageId.SYNC, R.string.settings_sync_auto, kind = CHOICE)
-    val SyncInterval = s("sync.interval", SettingsPageId.SYNC, R.string.settings_sync_interval, kind = CHOICE, fallback = "sync.auto")
-    val SyncLog = s("sync.log", SettingsPageId.SYNC, R.string.settings_sync_view_log)
-
-    // Notes
-    val NotesTodoKeywords = s(
-        "notes.todoKeywords", SettingsPageId.NOTES, R.string.settings_notes_todo_keywords, R.string.settings_notes_todo_keywords_hint,
-    )
-    val NotesDefaultPriority = s(
-        "notes.defaultPriority", SettingsPageId.NOTES,
-        R.string.settings_notes_default_priority, R.string.settings_notes_default_priority_hint, CHOICE,
-    )
-    val NotesDateLanguage = s(
-        "notes.dateLanguage", SettingsPageId.NOTES,
-        R.string.settings_notes_date_language, R.string.settings_notes_date_language_hint, CHOICE,
-    )
-    val NotesDefaultMode = s("notes.defaultMode", SettingsPageId.NOTES, R.string.settings_notes_default_mode, kind = CHOICE)
-    val NotesFontSize = s("notes.fontSize", SettingsPageId.NOTES, R.string.settings_notes_font_size, R.string.settings_notes_font_size_hint, CHOICE)
-    val NotesShowPreface = s(
-        "notes.showPreface", SettingsPageId.NOTES,
-        R.string.settings_notes_show_preface, R.string.settings_notes_show_preface_hint, TOGGLE,
-    )
-    val NotesShowDrawers = s(
-        "notes.showDrawers", SettingsPageId.NOTES,
-        R.string.settings_notes_show_drawers, R.string.settings_notes_show_drawers_hint, TOGGLE,
-    )
-    val NotesAddId = s(
-        "notes.addId", SettingsPageId.NOTES, R.string.settings_notes_add_id, R.string.settings_notes_add_id_hint, TOGGLE,
-    )
-    val NotesAddCreated = s(
-        "notes.addCreated", SettingsPageId.NOTES,
-        R.string.settings_notes_add_created, R.string.settings_notes_add_created_hint, TOGGLE,
-    )
-    val NotesNewNoteCursor = s(
-        "notes.newNoteCursor", SettingsPageId.NOTES,
-        R.string.settings_notes_new_note_cursor, R.string.settings_notes_new_note_cursor_hint, CHOICE,
-    )
-    val NotesAutoSave = s(
-        "notes.autoSave", SettingsPageId.NOTES, R.string.settings_notes_auto_save, R.string.settings_notes_auto_save_hint, TOGGLE,
-    )
-    val NotesCapitalize = s(
-        "notes.capitalize", SettingsPageId.NOTES,
-        R.string.settings_notes_capitalize, R.string.settings_notes_capitalize_hint, TOGGLE,
-    )
-    val NotesHighlightLine = s(
-        "notes.highlightLine", SettingsPageId.NOTES,
-        R.string.settings_notes_highlight_line, R.string.settings_notes_highlight_line_hint, TOGGLE,
-    )
-    val NotesLineNumbers = s(
-        "notes.lineNumbers", SettingsPageId.NOTES,
-        R.string.settings_notes_line_numbers, R.string.settings_notes_line_numbers_hint, TOGGLE,
-    )
-    val NotesAutoArchive = s(
-        "notes.autoArchive", SettingsPageId.NOTES,
-        R.string.settings_notes_auto_archive, R.string.settings_notes_auto_archive_hint, TOGGLE,
-    )
-    val NotesArchiveLocation = s(
-        "notes.archiveLocation", SettingsPageId.NOTES,
-        R.string.settings_notes_archive_location, R.string.settings_notes_archive_location_hint, fallback = "notes.autoArchive",
-    )
-
-    // Agenda
-    val AgendaSwipeLeft = s("agenda.swipeLeft", SettingsPageId.AGENDA, R.string.settings_agenda_swipe_left, kind = CHOICE)
-    val AgendaSwipeRight = s("agenda.swipeRight", SettingsPageId.AGENDA, R.string.settings_agenda_swipe_right, kind = CHOICE)
-    val AgendaDeadlineWarning = s(
-        "agenda.deadlineWarning", SettingsPageId.AGENDA,
-        R.string.settings_agenda_deadline_warning, R.string.settings_agenda_deadline_warning_hint,
-    )
-    val AgendaWeekStart = s(
-        "agenda.weekStart", SettingsPageId.AGENDA, R.string.settings_agenda_week_start, R.string.settings_agenda_week_start_hint, CHOICE,
-    )
-
-    // Clocking
-    val ClockingInState = s(
-        "clocking.inState", SettingsPageId.CLOCKING, R.string.settings_clock_in_state, R.string.settings_clock_in_state_desc, CHOICE,
-    )
-    val ClockingOutState = s(
-        "clocking.outState", SettingsPageId.CLOCKING, R.string.settings_clock_out_state, R.string.settings_clock_out_state_desc, CHOICE,
-    )
-    val ClockingOutWhenDone = s(
-        "clocking.outWhenDone", SettingsPageId.CLOCKING,
-        R.string.settings_clock_out_when_done, R.string.settings_clock_out_when_done_desc, TOGGLE,
-    )
-    val ClockingDiscardZero = s(
-        "clocking.discardZero", SettingsPageId.CLOCKING,
-        R.string.settings_discard_zero_clocks, R.string.settings_discard_zero_clocks_desc, TOGGLE,
-    )
-    val ClockingNotification = s(
-        "clocking.notification", SettingsPageId.CLOCKING,
-        R.string.settings_clock_notification, R.string.settings_clock_notification_desc, TOGGLE,
-    )
-    // Android 16+: Live Updates are an Android 16 feature, so the row (and its search result) only exists there.
-    val ClockingLiveUpdates = s(
-        "clocking.liveUpdates", SettingsPageId.CLOCKING,
-        R.string.settings_clock_live_updates, R.string.settings_clock_live_updates_desc, minSdk = Build.VERSION_CODES.BAKLAVA,
-    )
-    val ClockingCardPlacement = s(
-        "clocking.cardPlacement", SettingsPageId.CLOCKING,
-        R.string.settings_clock_card_placement, R.string.settings_clock_card_placement_desc, CHOICE,
-    )
-
-    // Widget
-    val WidgetTransparency = s(
-        "widget.transparency", SettingsPageId.WIDGET, R.string.settings_widget_transparency, R.string.settings_widget_transparency_hint,
-    )
-    val WidgetDaysAhead = s(
-        "widget.daysAhead", SettingsPageId.WIDGET, R.string.settings_widget_days_ahead, R.string.settings_widget_days_ahead_hint,
-    )
-    val WidgetShowFileName = s(
-        "widget.showFileName", SettingsPageId.WIDGET,
-        R.string.settings_widget_show_filename, R.string.settings_widget_show_filename_hint, TOGGLE,
-    )
-    val WidgetShowTags = s(
-        "widget.showTags", SettingsPageId.WIDGET,
-        R.string.settings_widget_show_tags, R.string.settings_widget_show_tags_hint, TOGGLE,
-    )
-    val WidgetShowPriority = s(
-        "widget.showPriority", SettingsPageId.WIDGET,
-        R.string.settings_widget_show_priority, R.string.settings_widget_show_priority_hint, TOGGLE,
-    )
-    val WidgetQuickAddTarget = s(
-        "widget.quickAddTarget", SettingsPageId.WIDGET,
-        R.string.settings_widget_quick_add_target, R.string.settings_widget_quick_add_target_default_hint,
-    )
-    val WidgetFontSize = s("widget.fontSize", SettingsPageId.WIDGET, R.string.settings_widget_font_size, kind = CHOICE)
 
     // Reminders: all navigate-only, the page owns the permission rows.
     val RemindersEnable = s(
@@ -290,109 +120,11 @@ object SettingSpecs {
         R.string.settings_reminders_send_at, R.string.settings_reminders_send_at_hint, fallback = "reminders.morningBrief",
     )
 
-    // Roam (debug and perf builds only)
-    val RoamEnable = s(
-        "roam.enable", SettingsPageId.ROAM, R.string.settings_page_roam_title, R.string.settings_roam_enable_hint, TOGGLE,
-    )
-    val RoamBacklinks = s(
-        "roam.backlinks", SettingsPageId.ROAM,
-        R.string.settings_roam_backlinks, R.string.settings_roam_backlinks_hint, TOGGLE, fallback = "roam.enable",
-    )
-    val RoamSuggestions = s(
-        "roam.suggestions", SettingsPageId.ROAM,
-        R.string.settings_roam_suggestions, R.string.settings_roam_suggestions_hint, TOGGLE, fallback = "roam.enable",
-    )
-    val RoamWholeFile = s(
-        "roam.wholeFile", SettingsPageId.ROAM, R.string.settings_roam_whole_file, R.string.settings_roam_whole_file_hint,
-        TOGGLE, args = listOf(WHOLE_FILE_LINE_LIMIT), fallback = "roam.enable",
-    )
-    val RoamDailiesLocation = s(
-        "roam.dailiesLocation", SettingsPageId.ROAM,
-        R.string.settings_roam_dailies_location, R.string.settings_roam_dailies_location_hint, fallback = "roam.enable",
-    )
-    val RoamDailiesPattern = s(
-        "roam.dailiesPattern", SettingsPageId.ROAM, R.string.settings_roam_dailies_pattern, R.string.settings_roam_dailies_pattern_hint,
-        args = listOf("%<%Y-%m-%d>.org"), fallback = "roam.enable", // i18n: org-roam filename pattern
-    )
-    val RoamDailiesHeader = s(
-        "roam.dailiesHeader", SettingsPageId.ROAM, R.string.settings_roam_dailies_header, R.string.settings_roam_dailies_header_hint,
-        args = listOf("%?"), fallback = "roam.enable", // i18n: template placeholder
-    )
-
-    // Attachments
-    val AttachPhotoSize = s(
-        "attachments.photoSize", SettingsPageId.ATTACHMENTS,
-        R.string.settings_attach_photo_size, R.string.settings_attach_photo_size_hint, CHOICE,
-    )
-    val AttachImageWidth = s(
-        "attachments.imageWidth", SettingsPageId.ATTACHMENTS, R.string.settings_attach_image_width, R.string.settings_attach_image_width_hint,
-        CHOICE, args = listOf("#+ATTR_ORG: :width"), // i18n: org syntax
-    )
-    val AttachFolder = s(
-        "attachments.folder", SettingsPageId.ATTACHMENTS, R.string.settings_attach_folder, R.string.settings_attach_folder_hint,
-        args = listOf("org-attach-id-dir"), // i18n: Emacs variable name
-    )
-    val AttachTag = s(
-        "attachments.tag", SettingsPageId.ATTACHMENTS, R.string.settings_attach_tag, R.string.settings_attach_tag_none_hint,
-        args = listOf("org-attach-auto-tag"), // i18n: Emacs variable name
-    )
-
-    // Sharing
-    val SharingTarget = s(
-        "sharing.target", SettingsPageId.SHARING, R.string.settings_share_target, R.string.settings_share_target_hint,
-        args = listOf(AppNameArg),
-    )
-    val SharingPlacement = s("sharing.placement", SettingsPageId.SHARING, R.string.settings_share_placement, kind = CHOICE)
-    val SharingFetchTitles = s(
-        "sharing.fetchTitles", SettingsPageId.SHARING,
-        R.string.settings_share_fetch_titles, R.string.settings_share_fetch_titles_hint, TOGGLE,
-    )
-
-    // Backup: the page has no row label, so the result names both buttons.
-    val BackupFile = s("backup.file", SettingsPageId.BACKUP, R.string.settings_search_backup_label, R.string.settings_backup_intro)
-
-    // Turning it on may need the folder picker first.
-    val BackupAuto = s("backup.auto", SettingsPageId.BACKUP, R.string.settings_auto_backup_toggle, R.string.settings_auto_backup_toggle_hint, TOGGLE)
-    val BackupFolder = s("backup.folder", SettingsPageId.BACKUP, R.string.settings_auto_backup_folder)
-    val BackupRestore = s("backup.restore", SettingsPageId.BACKUP, R.string.settings_auto_backup_restore)
-
-    // Help and About: page entries, nothing on the page is revealed.
-    val BugReportPage = s(
-        "page.bugReport", SettingsPageId.BUG_REPORT,
-        R.string.settings_page_bug_report_title, R.string.settings_page_bug_report_summary, SettingKind.PAGE,
-    )
-    val TipsPage = s("page.tips", SettingsPageId.TIPS, R.string.settings_page_tips_title, R.string.settings_page_tips_summary, SettingKind.PAGE)
-    val WhatsNewPage = s(
-        "page.whatsNew", SettingsPageId.WHATS_NEW,
-        R.string.settings_page_whats_new_title, R.string.settings_page_whats_new_summary, SettingKind.PAGE,
-    )
-    val DeveloperPage = s(
-        "page.developer", SettingsPageId.DEVELOPER,
-        R.string.settings_page_developer_title, R.string.settings_page_developer_summary, SettingKind.PAGE,
-    )
-
     val all: List<SettingSpec> = listOf(
         AppearanceTheme, AppearanceSyncIcon, AppearanceTextSize, AppearanceDateLanguage,
-        NotebooksFileIcons, NotebooksFlatten, NotebooksDisplayName, NotebooksSort, NotebooksOrder, NotebooksIgnoreList,
         TemplatesNew, TemplatesNotification,
-        SyncFolder, SyncAuto, SyncInterval, SyncLog,
-        NotesTodoKeywords, NotesDefaultPriority, NotesDateLanguage, NotesDefaultMode, NotesFontSize, NotesShowPreface, NotesShowDrawers,
-        NotesAddId, NotesAddCreated, NotesNewNoteCursor, NotesAutoSave, NotesCapitalize, NotesHighlightLine,
-        NotesLineNumbers, NotesAutoArchive, NotesArchiveLocation,
-        AgendaSwipeLeft, AgendaSwipeRight, AgendaDeadlineWarning, AgendaWeekStart,
-        ClockingInState, ClockingOutState, ClockingOutWhenDone, ClockingDiscardZero, ClockingNotification,
-        ClockingLiveUpdates, ClockingCardPlacement,
-        WidgetTransparency, WidgetDaysAhead, WidgetShowFileName, WidgetShowTags, WidgetShowPriority,
-        WidgetQuickAddTarget, WidgetFontSize,
         RemindersEnable, RemindersLeadTime, RemindersUntimed, RemindersMorningBrief, RemindersSendAt,
-        RoamEnable, RoamBacklinks, RoamSuggestions, RoamWholeFile, RoamDailiesLocation, RoamDailiesPattern, RoamDailiesHeader,
-        AttachPhotoSize, AttachImageWidth, AttachFolder, AttachTag,
-        SharingTarget, SharingPlacement, SharingFetchTitles,
-        BackupAuto, BackupFolder, BackupRestore, BackupFile,
-        BugReportPage, TipsPage, WhatsNewPage, DeveloperPage,
     )
-
-    /** What search offers in this build (debug-only pages stay hidden, as on the hub, and rows this Android version doesn't show). */
 
     fun byId(id: String): SettingSpec? = all.firstOrNull { it.id == id }
 }

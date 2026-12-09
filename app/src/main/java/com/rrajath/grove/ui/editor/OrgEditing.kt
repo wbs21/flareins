@@ -57,9 +57,8 @@ fun orgInputTransformation(
  * doesn't hide the newline insertion inside a larger "more than one character
  * changed" diff and get mistaken for something other than Enter.
  *
- * `internal` rather than `private`: the bug-report screen's list-only
- * transformation (`SettingsBugReportScreen.kt`) reuses this rather than
- * duplicating it.
+ * `internal` rather than `private` so the list-continuation behaviour can be
+ * exercised from unit tests.
  */
 @OptIn(ExperimentalFoundationApi::class)
 internal fun TextFieldBuffer.insertedSoloNewlineAt(cursor: Int): Boolean {

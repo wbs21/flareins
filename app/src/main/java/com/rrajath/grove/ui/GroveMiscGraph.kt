@@ -8,7 +8,6 @@ import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
 import com.rrajath.grove.ui.reminders.ReminderResolveScreen
 import com.rrajath.grove.ui.screens.ConflictScreen
-import com.rrajath.grove.ui.screens.SyncLogScreen
 import com.rrajath.grove.ui.search.SearchScreen
 
 internal fun NavGraphBuilder.groveMiscGraph(
@@ -36,9 +35,6 @@ internal fun NavGraphBuilder.groveMiscGraph(
                         }
                     },
                 )
-            }
-            screen(Routes.SYNC_LOG) {
-                SyncLogScreen(onBack = { navController.popBackStack() })
             }
             screen(
                 Routes.SEARCH,

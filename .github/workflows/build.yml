@@ -15,22 +15,13 @@ name: Build & Release
 # distribute a release. `branches: ['**']` is listed alongside `tags` below
 # because specifying only `tags` would stop plain branch pushes from
 # triggering this workflow at all.
-# docs-site/ is excluded: it's a separate Astro/Starlight site deployed via
-# Cloudflare Pages (which has its own build watch path on docs-site/**), so an
-# app CI run here would be redundant for docs-only changes. paths-ignore has
-# no effect on tag pushes (GitHub doesn't evaluate path filters for tags), so
-# a version tag always triggers regardless of what it touches.
 on:
   push:
     branches:
       - '**'
     tags:
       - 'v*.*.*'
-    paths-ignore:
-      - 'docs-site/**'
   pull_request:
-    paths-ignore:
-      - 'docs-site/**'
   workflow_dispatch:
   # Nightly run of the Layer-2 Compose UI tests (ui-tests job below) on an
   # emulator — too slow for the per-push net. Also reachable via "Run workflow".
