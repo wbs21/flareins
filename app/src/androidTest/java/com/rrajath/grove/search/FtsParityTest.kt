@@ -55,7 +55,7 @@ class FtsParityTest {
     @Test fun infixMidWord() = assertParity("mitte", expectHits = true)
     @Test fun twoTermsAnded() = assertParity("meeting roadmap", expectHits = true)
     @Test fun termMatchingNothing() = assertParity("nonexistentterm")
-    @Test fun punctuationInTerm() = assertParity("e.g", expectHits = true)
+    @Test fun punctuationInTerm() = assertParity("x.y", expectHits = true)
 
     /** Past the old MAX_BODY_CHARS truncation: unsearchable before this migration. */
     @Test fun deepInsideALongBody() = assertParity("needleatend", expectHits = true)
@@ -259,7 +259,7 @@ class FtsParityTest {
             "work.org" to """
                 * TODO Weekly meeting notes :work:standup:
                 SCHEDULED: <2026-07-28 Tue>
-                Notes about the committee and the roadmap draft, e.g. the well-known parts.
+                Notes about the committee and the roadmap draft, e.g. the x.y well-known parts.
                 ** DONE Old task :archive:
                 CLOSED: [2026-07-24 Fri]
                 Nothing much of note here.

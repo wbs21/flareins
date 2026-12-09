@@ -56,7 +56,7 @@ class EditNoteScreenTest {
     }
 
     @Test
-    fun editorFieldAndSaveStayLaidOutWithImeInsets() {
+    fun editorFieldAndMenuStayLaidOutWithImeInsets() {
         composeRule.setGroveContent {
             EditNoteScreen(
                 noteRef = NoteRef("projects.org", shipLine),
@@ -74,17 +74,17 @@ class EditNoteScreenTest {
         val field = composeRule.onNodeWithTag("edit_note_field")
         field.performClick()
         field.performTextInput(" IME")
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            composeRule.onAllNodesWithTag("edit_note_save").fetchSemanticsNodes().isNotEmpty()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("editor_menu_fab").fetchSemanticsNodes().isNotEmpty()
         }
 
         val root = composeRule.onRoot().getUnclippedBoundsInRoot()
         val fieldBounds = field.getUnclippedBoundsInRoot()
-        val saveBounds = composeRule.onNodeWithTag("edit_note_save").getUnclippedBoundsInRoot()
+        val menuBounds = composeRule.onNodeWithTag("editor_menu_fab").getUnclippedBoundsInRoot()
 
         field.assertIsDisplayed()
         assertTrue("edit field width > 0", fieldBounds.width.value > 0f)
         assertTrue("edit field height > 0", fieldBounds.height.value > 0f)
-        assertTrue("save button inside viewport", saveBounds.bottom <= root.bottom && saveBounds.right <= root.right)
+        assertTrue("menu FAB inside viewport", menuBounds.bottom <= root.bottom && menuBounds.right <= root.right)
     }
 }

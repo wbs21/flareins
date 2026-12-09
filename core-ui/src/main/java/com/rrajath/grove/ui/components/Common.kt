@@ -750,6 +750,7 @@ fun EditorMenuFab(onClick: () -> Unit, modifier: Modifier = Modifier, compact: B
             )
             .clip(shape)
             .background(c.accent)
+            .testTag("editor_menu_fab")
             .clickable(onClickLabel = stringResource(R.string.metadata_fab_open), onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
