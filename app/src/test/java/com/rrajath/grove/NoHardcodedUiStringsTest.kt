@@ -32,8 +32,17 @@ import java.io.File
  */
 class NoHardcodedUiStringsTest {
 
-    private val srcDir = File(appModuleDir, "src/main/java")
+    /** Every module that ships UI code; the ratchet must cover the moved modules too. */
+    private val modules = listOf(
+        "app", "core-org", "core-model", "core-data", "core-ui",
+        "attach", "org-editor-ui", "task-editor",
+    )
+    private val repoRoot = appModuleDir.canonicalFile.parentFile
     private val baselineFile = File(appModuleDir, "src/test/resources/hardcoded-strings-baseline.txt")
+
+    private fun moduleSource(module: String): File =
+        if (module == "app") File(appModuleDir, "src/main/java")
+        else File(repoRoot, "$module/src/main/java")
 
     @Test
     fun `hardcoded UI strings match the baseline`() {
@@ -51,7 +60,7 @@ class NoHardcodedUiStringsTest {
         val shrank = (baseline.keys + actual.keys).filter { (actual[it] ?: 0) < (baseline[it] ?: 0) }
         if (grew.isNotEmpty()) {
             val detail = grew.keys.sorted().joinToString("\n") { path ->
-                val lines = prose(File(srcDir, path)).joinToString("\n") { "    ${it.line}: \"${it.text}\"" }
+                val lines = prose(fileFor(path)).joinToString("\n") { "    ${it.line}: \"${it.text}\"" }
                 "$path: ${baseline[path] ?: 0} -> ${grew[path]}\n$lines"
             }
             fail(
@@ -108,11 +117,25 @@ class NoHardcodedUiStringsTest {
         assertEquals(listOf("Still counted"), proseLiterals(lines).map { it.text })
     }
 
-    private fun countsByFile(): Map<String, Int> =
-        srcDir.walkTopDown()
-            .filter { it.isFile && it.extension == "kt" }
-            .mapNotNull { f -> prose(f).size.takeIf { it > 0 }?.let { f.relativeTo(srcDir).invariantSeparatorsPath to it } }
-            .toMap()
+    private fun countsByFile(): Map<String, Int> = buildMap {
+        for (module in modules) {
+            val src = moduleSource(module)
+            if (!src.isDirectory) continue
+            src.walkTopDown()
+                .filter { it.isFile && it.extension == "kt" }
+                .forEach { f ->
+                    val n = prose(f).size
+                    if (n > 0) put("$module/${f.relativeTo(src).invariantSeparatorsPath}", n)
+                }
+        }
+    }
+
+    /** Baseline keys are `module/<path under src/main/java>`. */
+    private fun fileFor(key: String): File {
+        val module = key.substringBefore('/')
+        val rel = key.substringAfter('/')
+        return File(moduleSource(module), rel)
+    }
 
     private fun prose(file: File): List<KotlinLiteral> = proseLiterals(file.readText())
 

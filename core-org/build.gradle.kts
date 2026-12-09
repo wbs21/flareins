@@ -19,7 +19,16 @@ android {
     }
 
     testOptions {
-        unitTests.isIncludeAndroidResources = true
+        unitTests {
+            isIncludeAndroidResources = true
+            // Same locale pin as :app: weekday/month names follow the device
+            // locale (orgLocale()), so assertions must not depend on the host.
+            all {
+                it.systemProperty("user.language", "en")
+                it.systemProperty("user.country", "US")
+                it.systemProperty("user.script", "Latn")
+            }
+        }
     }
 }
 
@@ -29,4 +38,5 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

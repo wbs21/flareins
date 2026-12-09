@@ -23,9 +23,21 @@ class TranslationResourcesTest {
 
     @get:Rule val tmp = TemporaryFolder()
 
+    /** Every module that owns resources must pass the same checks. */
+    private val modules = listOf(
+        "app", "core-org", "core-model", "core-data", "core-ui",
+        "attach", "org-editor-ui", "task-editor",
+    )
+
     @Test
-    fun `app string resources pass the translation checks`() {
-        val problems = TranslationChecker(File(appModuleDir, "src/main/res")).problems()
+    fun `module string resources pass the translation checks`() {
+        val repoRoot = appModuleDir.canonicalFile.parentFile
+        val problems = modules.flatMap { module ->
+            val res = if (module == "app") File(appModuleDir, "src/main/res")
+            else File(repoRoot, "$module/src/main/res")
+            if (!res.isDirectory) emptyList()
+            else TranslationChecker(res).problems().map { "$module: $it" }
+        }
         assertTrue("Translation resource problems:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
 

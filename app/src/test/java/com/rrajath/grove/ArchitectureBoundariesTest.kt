@@ -37,6 +37,30 @@ class ArchitectureBoundariesTest {
     }
 
     @Test
+    fun `library modules do not depend on app-only code`() {
+        val modules = listOf(
+            "notes-engine", "notes-sync", "core-org", "core-model", "core-data",
+            "core-ui", "attach", "org-editor-ui", "task-editor",
+        )
+        val appOnlyUi = Regex(
+            """^import com\.rrajath\.grove\.ui\.(agenda|capture|home|checkin|account|settings|widget|search|reminders)\..*""",
+        )
+        val violations = imports(
+            roots = modules.map { "$it/src/main/java" },
+            forbidden = {
+                it.startsWith("import com.rrajath.grove.GroveApplication") ||
+                    it.startsWith("import com.rrajath.grove.MainActivity") ||
+                    it.startsWith("import com.rrajath.grove.settings.SettingsRepository") ||
+                    it.startsWith("import com.rrajath.grove.clock.ClockService") ||
+                    it.startsWith("import com.rrajath.grove.capture.TemplatesRepository") ||
+                    it.startsWith("import com.rrajath.grove.data.FavoritesRepository") ||
+                    appOnlyUi.matches(it)
+            },
+        )
+        assertTrue("library->app dependency violations:\n${violations.joinToString("\n")}", violations.isEmpty())
+    }
+
+    @Test
     fun `note UI does not depend on Bloom task and org UI`() {
         val violations = imports(
             roots = listOf(

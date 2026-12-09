@@ -159,11 +159,14 @@ class WritePathRegistryTest {
     )
 
     private fun loadClasses(): List<ClassInfo> {
-        // Vault lives in :core-org, the attachment writers in :attach and the rest
-        // in :app; scan every module's compiled output so the registry stays whole.
+        // Vault lives in :core-org, attachment writers in :attach, editor write
+        // sites in :task-editor and the rest in :app; scan every module's compiled
+        // output so the registry stays whole.
         val roots = listOf(
             Vault::class.java,
             com.rrajath.grove.attach.AttachmentCopyManager::class.java,
+            com.rrajath.grove.ui.editor.EditorViewModel::class.java,
+            com.rrajath.grove.ui.vault.DocumentViewModel::class.java,
             com.rrajath.grove.GroveApplication::class.java,
         ).map { it.protectionDomain.codeSource.location.toURI() }
             .map(::File)
