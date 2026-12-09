@@ -6,7 +6,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.rrajath.grove.capture.TemplateKind
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.ui.capture.TemplatesViewModel
 
@@ -20,7 +19,7 @@ fun SettingsCaptureTemplatesScreen(
     templatesViewModel: TemplatesViewModel = viewModel(factory = TemplatesViewModel.Factory),
 ) {
     val allTemplates by templatesViewModel.templates.collectAsStateWithLifecycle()
-    val templates = allTemplates.filterNot { it.kind == TemplateKind.ROAM_NODE }
+    val templates = allTemplates
     SettingsPageScaffold(title = stringResource(R.string.settings_page_capture_templates_title), onBack = onBack) {
         SettingsGroup {
             templates.forEachIndexed { i, template ->

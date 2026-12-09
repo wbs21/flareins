@@ -44,11 +44,6 @@ object WritePathRegistry {
             tests = listOf("CheckinRepositoryTest"),
         ),
         WriteSite(
-            "capture/RoamNodeSuggest.kt", calls = 3,
-            harness = listOf("roam: append to an existing node"),
-            tests = listOf("RoamNodeSuggestTest"),
-        ),
-        WriteSite(
             "capture/ShareIntake.kt", calls = 2,
             harness = listOf("share: into a heading", "share: top of the file"),
             tests = listOf("ShareIntakeConsumeShareTest"),
@@ -77,7 +72,7 @@ object WritePathRegistry {
             tests = listOf("AgendaViewModelIntegrationTest"),
         ),
         WriteSite(
-            "ui/capture/CaptureViewModel.kt", calls = 14,
+            "ui/capture/CaptureViewModel.kt", calls = 8,
             harness = listOf(
                 "capture: under a heading, first child", "capture: under a heading, last child",
                 "capture: into a heading's body", "capture: top of the file", "capture: bottom of the file",

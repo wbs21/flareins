@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,9 +20,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.ui.theme.PlexSans
@@ -29,6 +36,27 @@ import com.rrajath.grove.ui.theme.grove
 
 /** Height of the editor suggestion strip ("1c Lead suggestion" in the Suggestion Strip prototype). */
 internal val SuggestionSlotHeight = 50.dp
+
+/** Padding shared by every suggestion strip: a 10dp lead-in, and room to scroll the last chip clear of the fade. */
+internal val SuggestionStripPadding = PaddingValues(start = 10.dp, end = 24.dp)
+
+internal val SuggestionFadeWidth = 28.dp
+
+/** A trailing-edge fade for suggestion rows that scroll horizontally. */
+internal fun Modifier.fadingTrailingEdge(width: Dp) = this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        val fadePx = width.toPx()
+        drawRect(
+            brush = Brush.horizontalGradient(
+                colors = listOf(Color.Black, Color.Transparent),
+                startX = size.width - fadePx,
+                endX = size.width,
+            ),
+            blendMode = BlendMode.DstIn,
+        )
+    }
 
 /**
  * The editor suggestion strip's container: a full-width slot that is always exactly
@@ -72,8 +100,7 @@ internal fun SuggestionSlot(
 
 /**
  * One suggestion in the strip: an outlined, unfilled chip. [color] tints the outline
- * and label (`line` / `ink` by default; Roam-node chips pass their template colour).
- * [glyph] draws an optional leading marker.
+ * and label (`line` / `ink` by default). [glyph] draws an optional leading marker.
  */
 @Composable
 internal fun SuggestionChip(

@@ -98,22 +98,16 @@ import com.rrajath.grove.capture.CaptureContext
 import com.rrajath.grove.capture.CaptureInserter
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.DatetreeType
-import com.rrajath.grove.capture.FilenamePattern
 import com.rrajath.grove.capture.ExpandedTemplate
 import com.rrajath.grove.capture.PlaceholderExpander
-import com.rrajath.grove.capture.RoamFileId
-import com.rrajath.grove.capture.RoamNodeResult
 import com.rrajath.grove.capture.TargetLocation
-import com.rrajath.grove.capture.TemplateKind
 import com.rrajath.grove.capture.captureIdCount
 import com.rrajath.grove.capture.idSwaps
 import com.rrajath.grove.capture.swapIdsKeepingSelection
 import com.rrajath.grove.capture.withIdSwaps
-import com.rrajath.grove.capture.formatLink
 import com.rrajath.grove.capture.templateSlug
 import com.rrajath.grove.attach.AttachDirChange
 import com.rrajath.grove.attach.AttachOwner
-import com.rrajath.grove.attach.fileOwner
 import com.rrajath.grove.attach.withAttachedOwner
 import com.rrajath.grove.org.LineEditing
 import com.rrajath.grove.org.OrgDocument
@@ -131,7 +125,6 @@ import com.rrajath.grove.ui.components.annotateOrgInline
 import com.rrajath.grove.ui.components.rememberImeVisible
 import com.rrajath.grove.ui.screens.BodyBlocks
 import com.rrajath.grove.ui.editor.currentLineHighlight
-import com.rrajath.grove.ui.editor.AutoLinkSuggestionStrip
 import com.rrajath.grove.ui.editor.AutoSaveTimestamp
 import com.rrajath.grove.ui.editor.BlockTemplateSuggestionStrip
 import com.rrajath.grove.ui.editor.applyBlockTemplate
@@ -144,7 +137,6 @@ import com.rrajath.grove.ui.editor.EditorBottomMarginLines
 import com.rrajath.grove.ui.editor.EditorToolbar
 import com.rrajath.grove.ui.editor.KeepCursorClearOfBottom
 import com.rrajath.grove.ui.editor.MetadataSheet
-import com.rrajath.grove.ui.editor.RoamNodeSuggestionStrip
 import com.rrajath.grove.ui.editor.SuggestionSlot
 import com.rrajath.grove.ui.attach.AttachDirNoticeDialog
 import com.rrajath.grove.ui.attach.ProvideAttachmentRendering
@@ -153,12 +145,7 @@ import com.rrajath.grove.ui.attach.DeleteAttachmentsCheckbox
 import com.rrajath.grove.ui.editor.SuggestionSlotHeight
 import com.rrajath.grove.ui.editor.rememberAttachController
 import com.rrajath.grove.ui.editor.AttachOverlays
-import com.rrajath.grove.ui.editor.WordAtCursor
 import com.rrajath.grove.ui.editor.scrollAwareTopInset
-import com.rrajath.grove.ui.editor.filterAutoLinkSuggestions
-import com.rrajath.grove.ui.editor.formatAutoLinkInsertion
-import com.rrajath.grove.ui.editor.isInPreface
-import com.rrajath.grove.ui.editor.wordAtCursor
 import com.rrajath.grove.ui.util.asString
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -185,19 +172,6 @@ import java.time.LocalTime
 import java.time.temporal.IsoFields
 
 /**
- * Whether a Roam capture is a brand-new node or a continuation of a file that
- * already exists (e.g. a second capture into today's daily note). Resolved
- * once from the template's fresh expansion, before the user types anything,
- * and held fixed for the rest of the capture session -- it must not flip
- * back and forth as a title-driven filename changes while typing.
- */
-private sealed class RoamAppendState {
-    data object Checking : RoamAppendState()
-    data object New : RoamAppendState()
-    data class ExistingFile(val path: String) : RoamAppendState()
-}
-
-/**
  * Capture editor (design spec §8): prompts for `%^{…}` values, then a
  * pre-expanded mono editor with the cursor at `%cursor`. Save inserts into
  * the template's target file.
@@ -207,29 +181,14 @@ private sealed class RoamAppendState {
 fun CaptureEditorScreen(
     templateId: String,
     onClose: () -> Unit,
-    /**
-     * Fired once the draft is persisted. [savedRoamFilePath] is the vault path
-     * of the file just written, but only for a [TemplateKind.ROAM_NODE]
-     * capture (null for a PLAIN entry) -- that's what the caller uses to
-     * offer a "Visit file" snackbar action; a PLAIN capture inserts into an
-     * existing notebook the user is presumably already looking at, so no
-     * snackbar is warranted there.
-     */
-    onSaved: (savedRoamFilePath: String?) -> Unit,
+    /** Fired once the draft is persisted. */
+    onSaved: () -> Unit,
     /** Settings § Notes: font-size lever for the editor field. App chrome is unaffected. */
     editModeFontSize: FontSizePreference = FontSizePreference.MEDIUM,
     /** Settings § Notes: uppercase the first letter typed into a heading. */
     capitalizeHeadings: Boolean = true,
     /** Settings § Notes: tint the logical line holding the caret. */
     highlightCurrentLine: Boolean = true,
-    /**
-     * Settings § Roam Features (experimental) suggestions
-     * ([com.rrajath.grove.settings.GroveSettings.roamSuggestionsActive]): gates the Roam
-     * providers (file/heading link chips, roam-node chips), which only ever apply to a
-     * [TemplateKind.ROAM_NODE] capture. The suggestion strip slot itself is present for
-     * every capture kind while the keyboard is up.
-     */
-    roamSuggestionsEnabled: Boolean = false,
     /** Opens an inline image from the Read preview in the full-screen viewer. */
     onOpenImage: ((path: String, name: String) -> Unit)? = null,
     viewModel: CaptureViewModel = viewModel(factory = CaptureViewModel.Factory),
@@ -251,14 +210,14 @@ fun CaptureEditorScreen(
     val keywords by app.keywords.collectAsStateWithLifecycle()
 
     // An explicit save finished; the attach-dir check below runs before onSaved.
-    var savedEvent by remember { mutableStateOf<CaptureSavedEvent?>(null) }
+    var savedEvent by remember { mutableStateOf(false) }
     // Set once the draft is thrown away, so a background flush can't write it back.
     var discarded by remember { mutableStateOf(false) }
     LaunchedEffect(saveState) {
         val saved = saveState as? SaveState.Saved
         if (saved != null) {
             viewModel.resetSaveState()
-            savedEvent = CaptureSavedEvent(saved.filePath.takeIf { template?.kind == TemplateKind.ROAM_NODE })
+            savedEvent = true
         }
     }
 
@@ -281,14 +240,14 @@ fun CaptureEditorScreen(
     if (template == null) return
 
     val now = remember { LocalDateTime.now() }
-    // The capture's org IDs: one per %id / %(id), and always one for a Roam node's
-    // file :ID: (captureIdCount). Checking an ID against the vault queries the index,
-    // which on a cold share or widget launch can be the first Room access, so the
-    // editor doesn't wait for it: it renders on its first frame with provisional IDs
-    // (unchecked newOrgId()s), and the allocator confirms them afterwards (claim). A
-    // provisional ID the vault already uses (with random UUIDs, practically never)
-    // maps to its replacement in idSwaps, which is applied to the buffer below and to
-    // everything a save writes. Null until confirmed; saves wait for it (awaitIds).
+    // The capture's org IDs: one per %id / %(id) (captureIdCount). Checking an ID
+    // against the vault queries the index, which on a cold share or widget launch
+    // can be the first Room access, so the editor doesn't wait for it: it renders
+    // on its first frame with provisional IDs (unchecked newOrgId()s), and the
+    // allocator confirms them afterwards (claim). A provisional ID the vault
+    // already uses (with random UUIDs, practically never) maps to its replacement
+    // in idSwaps, which is applied to the buffer below and to everything a save
+    // writes. Null until confirmed; saves wait for it (awaitIds).
     val idCount = remember(template) { template.captureIdCount() }
     val provisionalIds = remember(template) { List(idCount) { newOrgId() } }
     var confirmedIdSwaps by remember(template) {
@@ -297,10 +256,7 @@ fun CaptureEditorScreen(
     LaunchedEffect(template) {
         if (idCount > 0) confirmedIdSwaps = idSwaps(provisionalIds, app.orgIdAllocator.claim(provisionalIds))
     }
-    val prompts = remember(template) {
-        val body = if (template.kind == TemplateKind.ROAM_NODE) template.newFileTemplate else template.template
-        PlaceholderExpander.prompts(body)
-    }
+    val prompts = remember(template) { PlaceholderExpander.prompts(template.template) }
     var promptValues by remember(template) { mutableStateOf<Map<String, String>?>(null) }
 
     if (prompts.isNotEmpty() && promptValues == null) {
@@ -315,12 +271,11 @@ fun CaptureEditorScreen(
 
     val context = remember(template, promptValues, ids) {
         val share = app.pendingShare.value
-        val body = if (template.kind == TemplateKind.ROAM_NODE) template.newFileTemplate else template.template
         // Only read the clipboard when the template actually uses %clipboard.
         // Android 13+ shows a system toast on every clipboard read, so reading
         // unconditionally would confuse users whose templates don't need it.
         val clipboardText =
-            if (body.contains("%clipboard")) {
+            if (template.template.contains("%clipboard")) {
                 // getClipEntry() has no real suspension point on Android (it's a
                 // synchronous Binder call under the hood), so runBlocking here
                 // just reads it inline instead of introducing an async gap that
@@ -343,32 +298,15 @@ fun CaptureEditorScreen(
             extraIds = ids.drop(1),
         )
     }
-    // The file :ID: a new Roam node is saved with, for what needs it before Save
-    // (attachment dirs, the Read-mode preview): the provisional one until confirmed.
-    val roamFileId = confirmedIdSwaps?.get(context.id) ?: context.id
     // The share payload is one-shot: consumed by this capture.
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose { app.pendingShare.value = null }
     }
-    // A Roam draft never shows the file-level :PROPERTIES: drawer: the :ID: is
-    // added by the view model on save, and any other properties the template's
-    // drawer carries are held here and put back on top of the draft on save.
-    val roamSplit = remember(template, context) {
-        if (template.kind != TemplateKind.ROAM_NODE) return@remember null
-        // The title is never prompted for: it expands blank with the
-        // cursor on it, and the user types it straight into the draft.
-        val full = PlaceholderExpander.expand(template.newFileTemplate, context)
-        RoamFileId.splitDrawer(full.text, full.cursorOffset)
-    }
     val expanded = remember(template, context) {
-        if (roamSplit != null) {
-            ExpandedTemplate(roamSplit.second, roamSplit.third)
-        } else {
-            CaptureInserter.withHeadingStars(
-                PlaceholderExpander.expand(template.template, context),
-                template.location,
-            )
-        }
+        CaptureInserter.withHeadingStars(
+            PlaceholderExpander.expand(template.template, context),
+            template.location,
+        )
     }
 
     // An "under heading" template whose first line isn't a heading (e.g. a
@@ -376,7 +314,7 @@ fun CaptureEditorScreen(
     // that heading's body. The heading shows read-only above the field, and
     // the draft is body text, so the empty-heading guard doesn't apply.
     val bodyOnly = remember(template, expanded) {
-        template.kind == TemplateKind.PLAIN && CaptureInserter.isBodyOnly(expanded.text, template.location)
+        CaptureInserter.isBodyOnly(expanded.text, template.location)
     }
     // An "under heading" target's outline path for the target bar, and whether
     // the heading couldn't be found in the file, so the user is warned before
@@ -391,152 +329,71 @@ fun CaptureEditorScreen(
         val location = template.location
         val hasHeading = location is TargetLocation.UnderHeading ||
             (location is TargetLocation.Datetree && location.hasHeading)
-        if (template.kind != TemplateKind.PLAIN || !hasHeading) return@LaunchedEffect
+        if (!hasHeading) return@LaunchedEffect
         val info = viewModel.loadTargetInfo(template)
         targetOutline = info?.outline
         targetHeadingMissing = info == null
         targetEntryLevel = info?.entryLevel
     }
 
-    /** [text]'s preamble (`#+KEY:` lines) head vs. everything after it --
-     *  the same boundary CaptureViewModel.roamBody splits on when a Roam
-     *  capture lands on an already-existing file. */
-    fun roamBodySplit(text: String): Pair<String, String> {
-        val doc = OrgParser.parse(text, keywords)
-        val drawerEnd = OrgMutations.fileDrawerRange(doc)?.last ?: -1
-        val prefaceEnd = OrgMutations.prefaceRange(doc)?.last ?: -1
-        val headLineCount = maxOf(drawerEnd, prefaceEnd) + 1
-        val lines = doc.lines
-        return lines.take(headLineCount).joinToString("\n") to lines.drop(headLineCount).joinToString("\n")
-    }
 
-    fun resolvedRoamPathFor(text: String): String? {
-        val title = FilenamePattern.titleFromDraft(text) ?: return null
-        val slug = FilenamePattern.slugFromTitle(title)
-        val stem = FilenamePattern.expand(template.filenamePattern, now, slug)
-        return if (template.roamDirectory.isBlank()) "$stem.org" else "${template.roamDirectory}/$stem.org"
-    }
-
-    var roamAppendState by remember(expanded) {
-        mutableStateOf<RoamAppendState>(
-            if (template.kind == TemplateKind.ROAM_NODE) RoamAppendState.Checking else RoamAppendState.New,
-        )
-    }
-    LaunchedEffect(expanded) {
-        if (template.kind != TemplateKind.ROAM_NODE) return@LaunchedEffect
-        val path = resolvedRoamPathFor(expanded.text)
-        roamAppendState = if (path == null) {
-            RoamAppendState.New
-        } else {
-            if (viewModel.roamFileExists(path)) RoamAppendState.ExistingFile(path) else RoamAppendState.New
-        }
-    }
-
-    // For a continuation of an existing file, only the new body is editable
-    // (the file's existing content isn't shown, just like a plain capture;
-    // the target bar says it's an existing file), so the field starts
-    // out holding just the body half of the fresh expansion, cursor re-based
-    // into it.
     // A var so re-leveling the untouched draft to the target's depth (below)
     // moves the baseline with it and doesn't count as an edit.
-    var initialText by remember(expanded, roamAppendState) {
-        mutableStateOf(
-            (roamAppendState as? RoamAppendState.ExistingFile)?.let { roamBodySplit(expanded.text).second } ?: expanded.text
-        )
-    }
-    val textState = remember(expanded, roamAppendState) {
-        val appendState = roamAppendState
-        if (appendState is RoamAppendState.ExistingFile) {
-            val (head, body) = roamBodySplit(expanded.text)
-            val headOffset = if (head.isEmpty()) 0 else head.length + 1
-            TextFieldState(body, TextRange((expanded.cursorOffset - headOffset).coerceIn(0, body.length)))
-        } else {
-            TextFieldState(expanded.text, TextRange(expanded.cursorOffset))
-        }
+    var initialText by remember(expanded) { mutableStateOf(expanded.text) }
+    val textState = remember(expanded) {
+        TextFieldState(expanded.text, TextRange(expanded.cursorOffset))
     }
     // Snapshot-backed, so every keystroke recomposes the draft-dependent UI
     // (auto-save indicator, discard prompt) just as the old TextFieldValue did.
     // derivedStateOf so an unrelated recomposition (readMode, metadataOpen, …)
-    // doesn't re-copy the whole buffer; only an actual text change does. Keyed
-    // on textState itself: a Roam capture's Checking -> New/ExistingFile
-    // transition recreates textState with a fresh TextFieldState (see its own
-    // remember above), and an unkeyed derivedStateOf here would permanently
-    // close over the original Checking-era instance -- silently orphaning
-    // every keystroke into the field the user actually sees and edits.
+    // doesn't re-copy the whole buffer; only an actual text change does.
     val draftText by remember(textState) { derivedStateOf { textState.text.toString() } }
     // Attachments. The buffer is a snippet bound for the target file, so the attach
     // dir and file links resolve against that file. A heading at the cursor owns the
     // files as in the note editor; with none, attach falls back to the target file on
-    // disk. A new Roam node is the exception: its buffer is the whole new file, so its
-    // own file-level :ID: owns them. The path is fixed when the field is created (the
-    // Roam filename follows the title as it's typed); only its folder matters for the
-    // :ID: dir, and links into a new Roam node are [[attachment:…]], not relative.
-    val roamNewFile = template.kind == TemplateKind.ROAM_NODE && roamAppendState is RoamAppendState.New
-    val attachTarget = remember(textState) {
-        when (val appendState = roamAppendState) {
-            is RoamAppendState.ExistingFile -> appendState.path
-            RoamAppendState.Checking, RoamAppendState.New -> if (template.kind == TemplateKind.ROAM_NODE) {
-                resolvedRoamPathFor(expanded.text)
-                    ?: if (template.roamDirectory.isBlank()) "capture.org" else "${template.roamDirectory}/capture.org"
-            } else {
-                template.targetFile
-            }
-        }
-    }
+    // disk.
+    val attachTarget = template.targetFile
     // Owners this capture attached files to, so a :DIR: added, removed or changed
     // before Save moves those files (see AttachDirChange). The no-heading fallback's
     // owner is the target file on disk, which the snippet can't edit, so it's left out.
     var attachBaseline by remember(textState) { mutableStateOf(emptyList<AttachOwner>()) }
     val attach = rememberAttachController(
         textState, attachTarget, bufferReady = true,
-        addDiskFileId = if (roamNewFile) null else viewModel::addFileId,
+        addDiskFileId = viewModel::addFileId,
         // Resolve against the target file with the entry where Save puts it, so a
-        // target heading's or the file's :DIR: is inherited. Roam nodes keep the
-        // file as owner (an append isn't meant for the file's last heading).
-        fileContext = if (template.kind == TemplateKind.ROAM_NODE) {
-            null
-        } else {
-            {
-                viewModel.attachFileContext(
-                    template, textState.text.toString(), context.withIdSwaps(confirmedIdSwaps.orEmpty()), bodyOnly,
-                )
-            }
+        // target heading's or the file's :DIR: is inherited.
+        fileContext = {
+            viewModel.attachFileContext(
+                template, textState.text.toString(), context.withIdSwaps(confirmedIdSwaps.orEmpty()), bodyOnly,
+            )
         },
-        markDiskHeading = if (template.kind == TemplateKind.ROAM_NODE) null else viewModel::markAttachHeading,
-        // The new node's :ID: is added on save (RoamFileId.withFileId), not shown in
-        // the field, so attach must use that same ID rather than mint another one.
-        pendingFileId = if (roamNewFile) roamFileId else null,
+        markDiskHeading = viewModel::markAttachHeading,
         onOwnerAttached = { owner ->
-            if (owner !is AttachOwner.File || roamNewFile) attachBaseline = withAttachedOwner(attachBaseline, owner)
+            if (owner !is AttachOwner.File) attachBaseline = withAttachedOwner(attachBaseline, owner)
         },
     )
-    var attachDirNotice by remember { mutableStateOf<Pair<List<AttachDirChange>, CaptureSavedEvent>?>(null) }
+    var attachDirNotice by remember { mutableStateOf<List<AttachDirChange>?>(null) }
     var attachDirMoving by remember { mutableStateOf(false) }
     val attachDirScope = rememberCoroutineScope()
     /** The `:DIR:` moves the draft's text implies for owners this capture attached files to. */
     suspend fun pendingAttachDirChanges(): List<AttachDirChange> {
         if (attachBaseline.isEmpty()) return emptyList()
         return runCatching {
-            var doc = OrgParser.parse(draftText)
-            // A new Roam node gets its file :ID: on save, not in the field.
-            val file = doc.fileOwner()
-            if (roamNewFile && file.id == null && file.dirProperty == null) {
-                doc = OrgParser.parse(OrgMutations.upsertFileProperty(doc, "ID", roamFileId))
-            }
+            val doc = OrgParser.parse(draftText)
             app.attachDirMoves.detect(attachTarget, attachBaseline, doc)
         }.getOrDefault(emptyList())
     }
     LaunchedEffect(savedEvent) {
-        val event = savedEvent ?: return@LaunchedEffect
+        if (!savedEvent) return@LaunchedEffect
         val changes = pendingAttachDirChanges()
         if (changes.isEmpty()) {
-            savedEvent = null
-            onSaved(event.roamFilePath)
+            savedEvent = false
+            onSaved()
         } else {
-            attachDirNotice = changes to event
+            attachDirNotice = changes
         }
     }
-    attachDirNotice?.let { (changes, event) ->
+    attachDirNotice?.let { changes ->
         AttachDirNoticeDialog(changes, busy = attachDirMoving) {
             if (attachDirMoving) return@AttachDirNoticeDialog
             attachDirMoving = true
@@ -544,20 +401,18 @@ fun CaptureEditorScreen(
                 val outcome = app.attachDirMoves.apply(changes)
                 // A clash renamed a file (point the links at the new name), or a heading needs its new :ID:.
                 if (outcome.editsText) {
-                    viewModel.renameLinksAfterMove(event.roamFilePath ?: attachTarget, outcome)
+                    viewModel.renameLinksAfterMove(attachTarget, outcome)
                 }
                 attachDirNotice = null
                 attachDirMoving = false
-                savedEvent = null
-                onSaved(event.roamFilePath)
+                savedEvent = false
+                onSaved()
             }
         }
     }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(roamAppendState) {
-        if (roamAppendState !is RoamAppendState.Checking) focusRequester.requestFocus()
-    }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
     val scrollState = rememberScrollState()
     // Written from the field's onTextLayout; read only by KeepCursorClearOfBottom's flow.
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -567,58 +422,14 @@ fun CaptureEditorScreen(
     // The discard dialog's "Also delete attachments" box; starts checked, as in the notebook delete sheet.
     var deleteAttachmentsOnDiscard by remember { mutableStateOf(true) }
     var showEmptyHeadingAlert by remember { mutableStateOf(false) }
-    var showEmptyTitleAlert by remember { mutableStateOf(false) }
     var metadataOpen by remember { mutableStateOf(false) }
     var readMode by remember { mutableStateOf(false) }
     val allTags by viewModel.allTags.collectAsStateWithLifecycle()
 
-    // Inline auto-link suggestion strip -- same mechanism as EditNoteScreen,
-    // gated on the Roam capture flow only.
-    val roamSuggestionsActive = roamSuggestionsEnabled && template.kind == TemplateKind.ROAM_NODE
-    LaunchedEffect(Unit) { if (roamSuggestionsActive) viewModel.loadAutoLinkIndex() }
-    val autoLinkIndex by viewModel.autoLinkIndex.collectAsStateWithLifecycle()
-    var autoLinkTrigger by remember { mutableStateOf<WordAtCursor?>(null) }
-    var expandedChipKeys by remember(autoLinkTrigger?.range) { mutableStateOf(emptySet<String>()) }
-    val autoLinkSuggestions = remember(autoLinkTrigger?.text, autoLinkIndex) {
-        val idx = autoLinkIndex
-        val word = autoLinkTrigger?.text
-        if (idx == null || word == null) emptyList() else filterAutoLinkSuggestions(idx, word)
-    }
-
-    // Selection-triggered roam-node suggestions: parallel to the typing-triggered
-    // auto-link strip above, but for a non-collapsed selection instead of a word
-    // at a collapsed cursor. Gated the same way roamSuggestionsActive already gates
-    // the typing-based strip.
     val coroutineScope = rememberCoroutineScope()
-    val roamNodeTemplates by viewModel.roamNodeSuggestionTemplates.collectAsStateWithLifecycle()
-    var roamNodeSelection by remember { mutableStateOf<Pair<String, TextRange>?>(null) }
-    var roamNodeExpandedKeys by remember(roamNodeSelection?.second) { mutableStateOf(emptySet<String>()) }
     // One parse per draft change, shared by draftHeadline and the Read-mode
     // preview (each used to parse the draft on its own).
     val draftDoc = remember(draftText, keywords) { OrgParser.parse(draftText, keywords) }
-    // Every Roam capture's file gets an :ID: on save (RoamFileId), so it's always
-    // a linkable roam file; roamNodeSelection is only ever set for a Roam capture.
-    val roamNodeSuggestionActive = roamNodeSelection != null && roamNodeTemplates.isNotEmpty()
-
-    // Keyed on textState too: a Roam capture's Checking -> New/ExistingFile
-    // transition (below) recreates textState with a fresh TextFieldState, same
-    // as draftText's derivedStateOf above. Keying on roamSuggestionsActive alone
-    // left this permanently watching the abandoned Checking-era instance,
-    // so real keystrokes never reached it and the strip never had anything
-    // to show.
-    LaunchedEffect(roamSuggestionsActive, textState) {
-        if (!roamSuggestionsActive) {
-            autoLinkTrigger = null
-            roamNodeSelection = null
-            return@LaunchedEffect
-        }
-        snapshotFlow { textState.text.toString() to textState.selection }.collect { (text, selection) ->
-            autoLinkTrigger = wordAtCursor(text, selection)?.takeIf { it.text.length >= 3 && !isInPreface(text, selection.start) }
-            roamNodeSelection = selection.takeIf { !it.collapsed && !isInPreface(text, it.min) }
-                ?.let { sel -> text.substring(sel.min, sel.max) to sel }
-                ?.takeIf { (selected, _) -> !selected.contains('\n') }
-        }
-    }
 
     // `<q` / `<e` / `<s` block-template chip: every capture kind, no setting gate.
     val blockTrigger by rememberBlockTrigger(textState)
@@ -667,7 +478,7 @@ fun CaptureEditorScreen(
     // saved-toast once clean, exactly like EditNoteScreen/EditRegionScreen.
     var lastAutoSavedAt by remember { mutableStateOf<LocalTime?>(null) }
     // Text as of the last auto-save, so dirty can be computed by comparison.
-    var lastAutoSavedText by remember(expanded, roamAppendState) { mutableStateOf(initialText) }
+    var lastAutoSavedText by remember(expanded) { mutableStateOf(initialText) }
     val dirty = draftText != lastAutoSavedText
 
     // Under a heading, the entry's depth is only known once the file loads:
@@ -692,8 +503,6 @@ fun CaptureEditorScreen(
     }
     // A provisional ID the allocator replaced: swap it in the field (keeping the
     // cursor) and in the dirty/discard baselines, so the swap reads as no edit.
-    // Keyed on textState too: a Roam capture's Checking -> New/ExistingFile
-    // transition rebuilds the field from the provisional expansion.
     LaunchedEffect(confirmedIdSwaps, textState) {
         val swaps = confirmedIdSwaps ?: return@LaunchedEffect
         if (swaps.isEmpty()) return@LaunchedEffect
@@ -706,14 +515,6 @@ fun CaptureEditorScreen(
     val toastContext = LocalContext.current
     val resources = LocalResources.current
 
-    /**
-     * The Roam node's target file. A continuation of an already-existing file
-     * keeps the path resolved once at capture start ([RoamAppendState]); a
-     * brand-new node keeps recomputing from the draft's live `#+title:` line
-     * (same `now` the rest of the draft's timestamps use, so a `%<...>`
-     * filename pattern doesn't drift while the user is still typing). Null
-     * when the title is blank/missing, or the existence check hasn't landed yet.
-     */
     /** Runs [save] once the provisional IDs are confirmed: at once, nearly always. */
     fun awaitIds(save: () -> Unit) {
         if (confirmedIdSwaps != null) save()
@@ -726,31 +527,12 @@ fun CaptureEditorScreen(
     /** [text] with confirmed IDs, in case the buffer swap above hasn't run yet. */
     fun savedText(text: String): String = text.withIdSwaps(confirmedIdSwaps.orEmpty())
 
-    /** [context] with confirmed IDs: a Roam node's file :ID: comes from it at save. */
+    /** [context] with confirmed IDs. */
     fun savedContext(): CaptureContext = context.withIdSwaps(confirmedIdSwaps.orEmpty())
-
-    /** What the view model writes for a Roam capture: a new file's draft with the
-     *  template's hidden non-ID drawer properties back on top, or just the body. */
-    fun roamSaveText(): String = savedText(
-        if (roamAppendState is RoamAppendState.ExistingFile) draftText
-        else RoamFileId.joinDrawer(roamSplit?.first.orEmpty(), draftText),
-    )
-
-    fun resolvedRoamPath(): String? = when (val appendState = roamAppendState) {
-        is RoamAppendState.ExistingFile -> appendState.path
-        RoamAppendState.Checking -> null
-        RoamAppendState.New -> resolvedRoamPathFor(draftText)
-    }
 
     /** Immediate autosave, used by the idle timer and by tapping the dirty save icon. */
     fun saveNow() = awaitIds {
-        if (template.kind == TemplateKind.ROAM_NODE) {
-            resolvedRoamPath()?.let { path ->
-                viewModel.autosaveRoam(path, roamSaveText(), savedContext())
-                lastAutoSavedAt = LocalTime.now()
-                lastAutoSavedText = draftText
-            }
-        } else if (bodyOnly) {
+        if (bodyOnly) {
             if (draftText.isNotBlank()) {
                 viewModel.autosave(template, savedText(draftText), savedContext(), bodyOnly = true)
                 lastAutoSavedAt = LocalTime.now()
@@ -776,11 +558,7 @@ fun CaptureEditorScreen(
      */
     fun discard(deleteAttachments: Boolean) {
         discarded = true
-        if (template.kind == TemplateKind.ROAM_NODE) {
-            resolvedRoamPath()?.let { viewModel.discardRoamDraft(it) }
-        } else {
-            viewModel.discardDraft(template)
-        }
+        viewModel.discardDraft(template)
         if (deleteAttachments) {
             attach.addedDiskFileId?.let { viewModel.removeAddedFileId(attachTarget, it) }
             attach.addedDiskHeading?.let { viewModel.removeAddedHeadingMarks(attachTarget, it) }
@@ -798,7 +576,7 @@ fun CaptureEditorScreen(
         delay(5_000)
         // Not once Save went through (the attach-folder notice can keep the screen up),
         // nor after a discard (the screen stays composed while it animates out).
-        if (dirty && savedEvent == null && !discarded) saveNow()
+        if (dirty && !savedEvent && !discarded) saveNow()
     }
 
     // The app going to the background: write what the idle timer hasn't yet, so
@@ -808,19 +586,12 @@ fun CaptureEditorScreen(
     val activity = LocalActivity.current as? LifecycleOwner
     if (activity != null) {
         LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner = activity) {
-            if (!discarded && savedEvent == null && draftText != lastAutoSavedText) saveNow()
+            if (!discarded && !savedEvent && draftText != lastAutoSavedText) saveNow()
         }
     }
 
     fun trySave() = awaitIds {
-        if (template.kind == TemplateKind.ROAM_NODE) {
-            val resolvedPath = resolvedRoamPath()
-            if (resolvedPath == null) {
-                showEmptyTitleAlert = true
-            } else {
-                viewModel.saveRoam(resolvedPath, roamSaveText(), savedContext())
-            }
-        } else if (bodyOnly) {
+        if (bodyOnly) {
             // A blank body is refused by the view model ("Nothing to save").
             viewModel.save(template, savedText(draftText), savedContext(), bodyOnly = true)
         } else if (CaptureInserter.hasBlankHeading(draftText)) {
@@ -840,7 +611,7 @@ fun CaptureEditorScreen(
      */
     var leaving by remember { mutableStateOf(false) }
     fun leaveOnBack() {
-        if (leaving || savedEvent != null || saveState is SaveState.Saving) return
+        if (leaving || savedEvent || saveState is SaveState.Saving) return
         when {
             attach.isCopying -> showDiscardDialog = true
             draftText == initialText ->
@@ -905,11 +676,9 @@ fun CaptureEditorScreen(
                 },
                 actions = {
                     // The metadata sheet edits keyword/priority/tags/planning on the
-                    // draft's single headline, which a Roam-node draft doesn't have
-                    // (it starts headline-less: file-level :PROPERTIES:/#+title: plus
-                    // body). Hidden for that kind rather than shown-but-inert, and for
-                    // a body-only capture, whose heading already exists in the file.
-                    if (template.kind != TemplateKind.ROAM_NODE && !bodyOnly) {
+                    // draft's single headline. Hidden for a body-only capture, whose
+                    // heading already exists in the file.
+                    if (!bodyOnly) {
                         IconGlyph("☰", onClick = { metadataOpen = true })
                     }
                     ReadEditToggle(isEditing = !readMode, onToggle = { readMode = !readMode })
@@ -931,17 +700,12 @@ fun CaptureEditorScreen(
                 // left a gap above the keyboard.
                 .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)),
         ) {
-            val roamPath = remember(draftText, roamAppendState) {
-                if (template.kind == TemplateKind.ROAM_NODE) resolvedRoamPath() else null
-            }
             CaptureTargetBar(
                 template = template,
                 today = now.toLocalDate(),
                 targetOutline = targetOutline,
                 targetHeadingMissing = targetHeadingMissing,
                 bodyOnly = bodyOnly,
-                roamPath = roamPath,
-                roamFileExists = roamAppendState is RoamAppendState.ExistingFile,
             )
             (saveState as? SaveState.Failed)?.let { failed ->
                 Text(
@@ -950,18 +714,12 @@ fun CaptureEditorScreen(
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
                 )
             }
-            // The suggestion slot: there for every capture kind whenever the keyboard
-            // is up, chips or not and whichever providers are on (the Roam ones only
-            // ever fill it for a Roam capture).
-            val slotShown = roamAppendState !is RoamAppendState.Checking &&
-                (imeVisible || roamNodeSuggestionActive)
+            // The suggestion slot: there whenever the keyboard is up, chips or not.
+            val slotShown = imeVisible
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (readMode) {
                   // Inline images and attachment chips, resolved against the target file.
-                  // A new Roam node's :ID: only lands on save, so the preview sees it added.
-                  val previewDoc = remember(draftDoc, roamNewFile) {
-                      if (roamNewFile) OrgParser.parse(RoamFileId.withFileId(draftText, roamFileId), keywords) else draftDoc
-                  }
+                  val previewDoc = draftDoc
                   val previewHeadline = previewDoc.headlines.firstOrNull()
                   ProvideAttachmentRendering(
                     orgFile = attachTarget,
@@ -984,16 +742,13 @@ fun CaptureEditorScreen(
                             modifier = Modifier.fillMaxSize().padding(bottom = 80.dp),
                         )
                     } else {
-                        // A Roam-node draft starts headline-less (#+title: plus
-                        // body, no leading "* " yet), so
-                        // there's no OrgHeadline for DraftPreview to key off of.
                         DraftIntroPreview(
                             doc = previewDoc,
                             modifier = Modifier.fillMaxSize().padding(bottom = 80.dp),
                         )
                     }
                   }
-                } else if (roamAppendState !is RoamAppendState.Checking) {
+                } else {
                     ContentFontScale(editModeFontSize) {
                         // The field owns its own vertical scrolling (rather than
                         // being wrapped in Modifier.verticalScroll): that is what
@@ -1084,65 +839,13 @@ fun CaptureEditorScreen(
                                     onPick = { textState.applyBlockTemplate(block) },
                                     modifier = Modifier.align(Alignment.CenterStart),
                                 )
-                            } else if (imeVisible && autoLinkSuggestions.isNotEmpty()) {
-                                AutoLinkSuggestionStrip(
-                                    suggestions = autoLinkSuggestions,
-                                    expandedKeys = expandedChipKeys,
-                                    onToggleExpand = { key -> expandedChipKeys = expandedChipKeys + key },
-                                    onPick = { suggestion ->
-                                        val range = autoLinkTrigger?.range ?: return@AutoLinkSuggestionStrip
-                                        val linkText = formatAutoLinkInsertion(suggestion)
-                                        textState.edit {
-                                            replace(range.start, range.end, linkText)
-                                            selection = TextRange(range.start + linkText.length)
-                                        }
-                                        autoLinkTrigger = null
-                                    },
-                                    modifier = Modifier.align(Alignment.CenterStart),
-                                )
-                            } else if (roamNodeSuggestionActive) {
-                                // Unlike link chips, not tied to the keyboard: a long-press
-                                // selection is often made with it down, and the strip sits in
-                                // the field's bottom clearance either way.
-                                val (selectedText, selectedRange) = roamNodeSelection!!
-                                RoamNodeSuggestionStrip(
-                                    templates = roamNodeTemplates,
-                                    selectedText = selectedText,
-                                    matchesExistingNode = remember(selectedText, autoLinkIndex) {
-                                        autoLinkIndex?.any { it.titleLower == selectedText.lowercase() } == true
-                                    },
-                                    expandedKeys = roamNodeExpandedKeys,
-                                    onToggleExpand = { key -> roamNodeExpandedKeys = roamNodeExpandedKeys + key },
-                                    onPick = { template ->
-                                        roamNodeSelection = null
-                                        coroutineScope.launch {
-                                            val result = viewModel.createOrLinkRoamNode(template, selectedText)
-                                            if (result == null) return@launch
-                                            val lo = selectedRange.min.coerceIn(0, textState.text.length)
-                                            val hi = selectedRange.max.coerceIn(lo, textState.text.length)
-                                            val linkText = result.formatLink()
-                                            textState.edit {
-                                                replace(lo, hi, linkText)
-                                                selection = TextRange(lo + linkText.length)
-                                            }
-                                            val message = when (result) {
-                                                is RoamNodeResult.Linked ->
-                                                    resources.getString(R.string.capture_roam_linked, result.title)
-                                                is RoamNodeResult.Created ->
-                                                    resources.getString(R.string.capture_roam_created, result.title)
-                                            }
-                                            Toast.makeText(toastContext, message, Toast.LENGTH_SHORT).show()
-                                        }
-                                    },
-                                    modifier = Modifier.align(Alignment.CenterStart),
-                                )
                             }
                         }
                     }
                     CaptureSaveButton(
                         compact = slotShown,
                         saving = saveState is SaveState.Saving,
-                        enabled = saveState !is SaveState.Saving && roamAppendState !is RoamAppendState.Checking,
+                        enabled = saveState !is SaveState.Saving,
                         onClick = { trySave() },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
@@ -1172,13 +875,9 @@ fun CaptureEditorScreen(
                             ?.let { edit -> TextFieldValue(edit.text, TextRange(edit.cursor)) }
                     }
                 },
-                // Not while a Roam capture is still checking whether its file exists:
-                // the field is about to be replaced.
-                onAttach = if (roamAppendState is RoamAppendState.Checking) null else {
-                    {
-                        keyboard?.hide()
-                        attach.open()
-                    }
+                onAttach = {
+                    keyboard?.hide()
+                    attach.open()
                 },
             )
         }
@@ -1254,31 +953,6 @@ fun CaptureEditorScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showEmptyHeadingAlert = false }) {
-                    Text(stringResource(R.string.action_ok), color = c.accent, fontWeight = FontWeight.SemiBold)
-                }
-            },
-        )
-    }
-
-    if (showEmptyTitleAlert) {
-        AlertDialog(
-            onDismissRequest = { showEmptyTitleAlert = false },
-            containerColor = c.surface,
-            title = {
-                Text(
-                    stringResource(R.string.capture_add_title_title),
-                    fontFamily = PlexSans, fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp, color = c.ink,
-                )
-            },
-            text = {
-                Text(
-                    stringResource(R.string.capture_add_title_body),
-                    fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { showEmptyTitleAlert = false }) {
                     Text(stringResource(R.string.action_ok), color = c.accent, fontWeight = FontWeight.SemiBold)
                 }
             },
@@ -1415,17 +1089,17 @@ private fun DraftPreview(doc: OrgDocument, headline: OrgHeadline, modifier: Modi
 }
 
 /**
- * Read mode's inline preview for a headline-less draft: a Roam-node capture
- * expanded from `newFileTemplate` (file-level `:PROPERTIES:`/`#+title:` plus
- * body, no leading `* ` headline yet). Renders the `#+title:` in place of a
- * headline title, then the heading-less content -- what the app elsewhere
- * calls the "intro" (see [OrgDocument.introBody]) -- via [BodyBlocks], the
- * same block renderer [com.rrajath.grove.ui.screens.ReadNoteScreen] uses for
- * a saved file's intro, so lists/tables/code blocks render structured rather
- * than as plain lines. Links and checkboxes are inert here, same rationale as
- * [DraftPreview]: a capture draft has no file/vault identity yet to navigate
- * from or write a checkbox toggle to. Any headlines the user has since typed
- * into the draft render below the intro, in file order.
+ * Read mode's inline preview for a headline-less draft (file-level
+ * `:PROPERTIES:`/`#+title:` plus body, no leading `* ` headline yet). Renders
+ * the `#+title:` in place of a headline title, then the heading-less content --
+ * what the app elsewhere calls the "intro" (see [OrgDocument.introBody]) -- via
+ * [BodyBlocks], the same block renderer
+ * [com.rrajath.grove.ui.screens.ReadNoteScreen] uses for a saved file's intro,
+ * so lists/tables/code blocks render structured rather than as plain lines.
+ * Links and checkboxes are inert here, same rationale as [DraftPreview]: a
+ * capture draft has no file/vault identity yet to navigate from or write a
+ * checkbox toggle to. Any headlines the user has since typed into the draft
+ * render below the intro, in file order.
  */
 @Composable
 private fun DraftIntroPreview(doc: OrgDocument, modifier: Modifier = Modifier, showTitle: Boolean = true) {
@@ -1526,44 +1200,27 @@ private fun CaptureTargetBar(
     targetOutline: List<String>?,
     targetHeadingMissing: Boolean,
     bodyOnly: Boolean,
-    /** Roam node: the resolved file path, or null until the draft has a title. */
-    roamPath: String?,
-    roamFileExists: Boolean,
 ) {
     val c = MaterialTheme.grove
     val location = template.location
-    if (template.kind == TemplateKind.PLAIN && location is TargetLocation.Datetree) {
+    if (location is TargetLocation.Datetree) {
         DatetreeBreadcrumb(template, location, today, targetOutline, targetHeadingMissing)
         return
     }
     val label = buildAnnotatedString {
         val fileStyle = SpanStyle(color = c.accent, fontWeight = FontWeight.SemiBold)
-        if (template.kind == TemplateKind.ROAM_NODE) {
-            if (roamPath != null) {
-                withStyle(fileStyle) { append(roamPath) }
-            } else {
-                if (template.roamDirectory.isNotBlank()) {
-                    withStyle(fileStyle) { append(template.roamDirectory.trimEnd('/') + "/") }
-                }
-                withStyle(SpanStyle(color = c.ink3)) { append("…") }
+        withStyle(fileStyle) { append(template.targetFile) }
+        withStyle(SpanStyle(color = c.ink2)) {
+            val headings = when {
+                targetOutline != null -> targetOutline
+                targetHeadingMissing && location is TargetLocation.UnderHeading ->
+                    listOf(location.headingLabel.orEmpty())
+                else -> emptyList()
             }
-        } else {
-            withStyle(fileStyle) { append(template.targetFile) }
-            withStyle(SpanStyle(color = c.ink2)) {
-                val headings = when {
-                    targetOutline != null -> targetOutline
-                    targetHeadingMissing && location is TargetLocation.UnderHeading ->
-                        listOf(location.headingLabel.orEmpty())
-                    else -> emptyList()
-                }
-                headings.forEach { append(" › "); append(it) }
-            }
+            headings.forEach { append(" › "); append(it) }
         }
     }
     val (pill, pillFg, pillBg) = when {
-        template.kind == TemplateKind.ROAM_NODE ->
-            if (roamFileExists) Triple(R.string.capture_pill_existing, c.accent, c.accentSoft)
-            else Triple(R.string.capture_pill_new_file, c.green, c.greenSoft)
         location is TargetLocation.UnderHeading -> when {
             targetHeadingMissing -> Triple(R.string.capture_pill_not_found, c.red, c.redSoft)
             bodyOnly -> Triple(R.string.capture_pill_under_heading, c.accent, c.accentSoft)
@@ -1765,9 +1422,6 @@ private fun CaptureSaveButton(
  * `, and the :ID: added to inbox.org` when the no-heading fallback gave the
  * target file one.
  */
-/** A finished explicit save, waiting on the attach-dir check before the screen closes. */
-private class CaptureSavedEvent(val roamFilePath: String?)
-
 /** The discard checkbox's detail: the files, plus the `:ID:` and/or attachment tag added to [addedTo] on disk. */
 internal fun captureAttachmentsDetail(
     res: Resources,

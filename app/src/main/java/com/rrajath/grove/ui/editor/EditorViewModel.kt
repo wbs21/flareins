@@ -34,11 +34,7 @@ import com.rrajath.grove.attach.fileOwner
 import com.rrajath.grove.attach.rewritesFor
 import com.rrajath.grove.attach.withAttachedOwner
 import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.RoamNodeCreator
-import com.rrajath.grove.capture.RoamNodeResult
-import com.rrajath.grove.capture.TemplateKind
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.capture.hasUserDefinedTitle
 import com.rrajath.grove.data.GroveDatabase
 import com.rrajath.grove.org.OrgDocument
 import com.rrajath.grove.org.OrgHeadline
@@ -97,11 +93,6 @@ data class EditorUiState(
     val loading: Boolean = true,
     val fileName: String = "",
     val lineIndex: Int = 0,
-    /** The whole file's file-level `:ID:` ([OrgDocument.fileId]), captured once at [EditorViewModel.load]
-     *  time -- null for a non-roam file, and always null for a scoped [region] (loaded via
-     *  [EditorViewModel.loadRegion], which never sets it): selection-triggered roam-node
-     *  suggestions only ever apply to the main subtree editor. */
-    val fileOrgId: String? = null,
     /** Non-null when this session edits a scoped region (see [EditorViewModel.loadRegion])
      *  rather than a headline's subtree. [lineIndex] anchors the headline for the
      *  HEADING_* regions and is meaningless for INTRO / PREFACE / FILE_PROPERTIES. */
@@ -376,7 +367,6 @@ class EditorViewModel(
                 loading = false,
                 fileName = ref.fileName,
                 lineIndex = headline.lineIndex,
-                fileOrgId = doc.fileId,
                 buffer = OrgMutations.subtreeText(doc, headline),
                 ownedSpan = headline.lineIndex until doc.subtreeEndLine(headline),
                 ownedLines = linesIn(doc.lines, headline.lineIndex until doc.subtreeEndLine(headline)),
@@ -1274,19 +1264,6 @@ class EditorViewModel(
     private val _linkPicker = MutableStateFlow<LinkPickerUiState?>(null)
     val linkPicker: StateFlow<LinkPickerUiState?> = _linkPicker
 
-    // --- inline auto-link suggester (prototype) ---
-    // Vault-wide index of id-linkable files/headings, loaded once when the
-    // editor opens (not lazily on first keystroke) so the strip can appear the
-    // moment a 3-character word is typed. Null while still loading.
-    private val _autoLinkIndex = MutableStateFlow<ImmutableList<AutoLinkSuggestion>?>(null)
-    val autoLinkIndex: StateFlow<ImmutableList<AutoLinkSuggestion>?> = _autoLinkIndex
-
-    /** The Roam suggestion index is gone; kept as a no-op for the editor screens. */
-    fun loadAutoLinkIndex() = Unit
-
-    private suspend fun fetchAutoLinkIndex(): ImmutableList<AutoLinkSuggestion> =
-        database.headingOutlines.snapshot().autoLinkIndex()
-
     // Property-key suggestions: how often the vault uses each drawer key, loaded
     // when a property key is first typed (rememberPropertyKeySuggestions), not on
     // open. Cached vault-wide in HeadingOutlineCache, so a reload is a map lookup
@@ -1300,36 +1277,6 @@ class EditorViewModel(
         propertyKeyCountsJob = viewModelScope.launch {
             _propertyKeyCounts.value = database.headingOutlines.propertyKeyCounts()
         }
-    }
-
-    // --- selection-triggered roam-node suggestions ---
-    // Parallel to the typing-triggered auto-link suggester above: offers to
-    // turn a non-collapsed selection into a link to a new or existing roam
-    // node. See capture/RoamNodeSuggest.kt.
-
-    /** Roam suggestion templates have no entry point since the Roam feature was removed. */
-    val roamNodeSuggestionTemplates: StateFlow<List<CaptureTemplate>> =
-        MutableStateFlow<List<CaptureTemplate>>(emptyList())
-
-    /**
-     * Selection-triggered chip tap: links [selectedTitle] to an already-existing
-     * same-titled node, or expands [template] into a brand-new one. Refreshes
-     * [autoLinkIndex] after a create so a second identical selection later in
-     * this session hits the match branch instead of duplicating the node.
-     */
-    suspend fun createOrLinkRoamNode(template: CaptureTemplate, selectedTitle: String): RoamNodeResult? {
-        val vault = vaultFlow.value ?: return null
-        // The eager load may not have landed yet (or the screen never asked for it);
-        // build it now, on the one tap that needs it, so an existing same-titled node still matches.
-        val index = autoLinkIndex.value ?: fetchAutoLinkIndex()
-        val result = RoamNodeCreator.createOrLink(
-            vault, sync, template, selectedTitle, index, LocalDateTime.now(), orgIds,
-        )
-        if (result is RoamNodeResult.Created) {
-            database.headingOutlines.invalidate()
-            _autoLinkIndex.value = fetchAutoLinkIndex()
-        }
-        return result
     }
 
     fun startLinkPicker() {

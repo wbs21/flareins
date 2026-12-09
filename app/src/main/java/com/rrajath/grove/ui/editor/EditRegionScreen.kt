@@ -68,8 +68,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.R
 import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.RoamNodeResult
-import com.rrajath.grove.capture.formatLink
 import com.rrajath.grove.org.LineEditing
 import com.rrajath.grove.org.OrgParser
 import com.rrajath.grove.settings.FontSizePreference
@@ -226,16 +224,6 @@ fun EditRegionScreen(
      * leaving that Read view is what asks to save.
      */
     onSwitchToRead: (() -> Unit)? = null,
-    /**
-     * Settings § Roam Features (experimental) "Show suggestions while typing"
-     * ([com.rrajath.grove.settings.GroveSettings.roamSuggestionsActive]): gates the
-     * Roam suggestion providers (file/heading link chips and roam-node chips) only.
-     * The suggestion strip slot itself is always present in the [EditRegion.WHOLE_FILE]
-     * editor while the keyboard is up; the other region editors have no strip.
-     */
-    roamSuggestionsEnabled: Boolean = false,
-    /** [EditRegion.WHOLE_FILE] only: the Backlinks sheet's "open" action. */
-    onOpenNote: (NoteRef) -> Unit = {},
     viewModel: EditorViewModel = viewModel(factory = EditorViewModel.Factory),
 ) {
     val c = MaterialTheme.grove
@@ -258,19 +246,7 @@ fun EditRegionScreen(
     // loads, not on every keystroke -- fileId/title don't change mid-edit, and
     // reparsing the whole buffer per keystroke would be wasted work.
     var wholeFileMeta by remember(fileName) { mutableStateOf<Pair<String?, String>?>(null) }
-    // Inline auto-link suggestion strip (whole-file editor only) -- same
-    // mechanism as EditNoteScreen: an index loaded once, and a trigger word
-    // recomputed on every text/selection change.
-    val autoLinkIndex by viewModel.autoLinkIndex.collectAsStateWithLifecycle()
     val propertyKeyCounts by viewModel.propertyKeyCounts.collectAsStateWithLifecycle()
-    val roamNodeTemplates by viewModel.roamNodeSuggestionTemplates.collectAsStateWithLifecycle()
-    var autoLinkTrigger by remember { mutableStateOf<WordAtCursor?>(null) }
-    var expandedChipKeys by remember(autoLinkTrigger?.range) { mutableStateOf(emptySet<String>()) }
-    val autoLinkSuggestions = remember(autoLinkTrigger?.text, autoLinkIndex) {
-        val idx = autoLinkIndex
-        val word = autoLinkTrigger?.text
-        if (idx == null || word == null) emptyList() else filterAutoLinkSuggestions(idx, word)
-    }
     val focusRequester = remember { FocusRequester() }
     // False until the region has been loaded into the text field: the field's
     // pre-load contents are not the user's edits and must not be reported.
@@ -323,18 +299,6 @@ fun EditRegionScreen(
     }
     LaunchedEffect(fileName, noteId, region) {
         if (!resumedDirty) viewModel.loadRegion(fileName, noteId, region, blockLine)
-    }
-    LaunchedEffect(Unit) { if (region == EditRegion.WHOLE_FILE) viewModel.loadAutoLinkIndex() }
-    // Recomputed on every text/selection change so it tracks whatever word is
-    // being typed right now; see EditNoteScreen's identical wiring.
-    LaunchedEffect(roamSuggestionsEnabled, region) {
-        if (!roamSuggestionsEnabled || region != EditRegion.WHOLE_FILE) {
-            autoLinkTrigger = null
-            return@LaunchedEffect
-        }
-        snapshotFlow { textState.text.toString() to textState.selection }.collect { (text, selection) ->
-            autoLinkTrigger = wordAtCursor(text, selection)?.takeIf { it.text.length >= 3 && !isInPreface(text, selection.start) }
-        }
     }
     LaunchedEffect(state.loading, state.loadRevision) {
         if (!state.loading && state.error == null) {
@@ -438,11 +402,6 @@ fun EditRegionScreen(
                 scrollState = scrollState,
                 highlight = highlight,
                 focusRequester = focusRequester,
-                autoLinkSuggestions = autoLinkSuggestions,
-                expandedChipKeys = expandedChipKeys,
-                autoLinkTriggerRange = autoLinkTrigger?.range,
-                onToggleExpandChip = { key -> expandedChipKeys = expandedChipKeys + key },
-                onClearAutoLinkTrigger = { autoLinkTrigger = null },
                 onOverwriteStale = { viewModel.save(force = true) },
                 onReloadStale = { viewModel.dismissStale(); viewModel.loadRegion(fileName, noteId, region, blockLine) },
                 editModeFontSize = editModeFontSize,
@@ -453,16 +412,11 @@ fun EditRegionScreen(
                 onLink = { textState.applyToolbarLink(clipboard) },
                 modifier = Modifier.fillMaxSize(),
                 // Intro gets the slot too, for the block-template chip, and the property
-                // drawers for the property-key chips; the Roam providers below stay
-                // whole-file only.
+                // drawers for the property-key chips.
                 suggestionSlotEnabled = region == EditRegion.WHOLE_FILE || region == EditRegion.INTRO ||
                     region == EditRegion.FILE_PROPERTIES || region == EditRegion.HEADING_PROPERTIES,
-                roamNodeEnabled = roamSuggestionsEnabled && region == EditRegion.WHOLE_FILE && wholeFileMeta?.first != null,
-                roamNodeTemplates = roamNodeTemplates,
-                autoLinkIndex = autoLinkIndex,
                 propertyKeyCounts = propertyKeyCounts,
                 loadPropertyKeyCounts = viewModel::loadPropertyKeyCounts,
-                createOrLinkRoamNode = viewModel::createOrLinkRoamNode,
             )
         }
     }
@@ -484,11 +438,6 @@ internal fun WholeFileEditorBody(
     scrollState: ScrollState,
     highlight: OrgSyntaxHighlight,
     focusRequester: FocusRequester,
-    autoLinkSuggestions: List<AutoLinkSuggestion>,
-    expandedChipKeys: Set<String>,
-    autoLinkTriggerRange: TextRange?,
-    onToggleExpandChip: (String) -> Unit,
-    onClearAutoLinkTrigger: () -> Unit,
     onOverwriteStale: () -> Unit,
     onReloadStale: () -> Unit,
     editModeFontSize: FontSizePreference,
@@ -506,23 +455,13 @@ internal fun WholeFileEditorBody(
      *  pills (shown with the keyboard down) don't cover the last line. */
     bottomClearance: androidx.compose.ui.unit.Dp = 18.dp,
     /** Whether this editor has the suggestion strip at all. When true, its [SuggestionSlot]
-     *  is reserved above the toolbar whenever the keyboard is up, chips or not, regardless
-     *  of which suggestion providers are on (callers gate those: [autoLinkSuggestions] and
-     *  [roamNodeEnabled]). */
+     *  is reserved above the toolbar whenever the keyboard is up, chips or not. */
     suggestionSlotEnabled: Boolean = false,
-    /** Selection-triggered roam-node chips (as in EditNoteScreen): the caller gates
-     *  this on Settings § Roam Features suggestions and the file having a file-level `:ID:`.
-     *  Only takes effect with [suggestionSlotEnabled]. */
-    roamNodeEnabled: Boolean = false,
-    roamNodeTemplates: List<CaptureTemplate> = emptyList(),
-    /** For flipping the roam-node prompt to "link" when the selection names an existing node. */
-    autoLinkIndex: List<AutoLinkSuggestion>? = null,
     /** Vault-wide drawer-key usage counts for the property-key chips ([PropertyKeySuggestionStrip]);
      *  only takes effect with [suggestionSlotEnabled]. */
     propertyKeyCounts: Map<String, Int> = emptyMap(),
     /** Loads [propertyKeyCounts]; called the first time a property key is typed. */
     loadPropertyKeyCounts: () -> Unit = {},
-    createOrLinkRoamNode: suspend (CaptureTemplate, String) -> RoamNodeResult? = { _, _ -> null },
     /** Whether the suggestion slot is on screen; Dailies hides its floating date pills
      *  while it is, since with the keyboard down they'd sit on top of the strip. */
     onSuggestionSlotShownChange: (Boolean) -> Unit = {},
@@ -542,24 +481,7 @@ internal fun WholeFileEditorBody(
     val context = LocalContext.current
     val resources = LocalResources.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val coroutineScope = rememberCoroutineScope()
     val scrollButtonThresholdPx = with(LocalDensity.current) { (13.5f * 1.85f * 5).sp.toPx() }
-    // A non-collapsed, single-line selection; the auto-link trigger needs a collapsed
-    // cursor (see wordAtCursor), so the two strips never compete for the same row.
-    var roamNodeSelection by remember { mutableStateOf<Pair<String, TextRange>?>(null) }
-    var roamNodeExpandedKeys by remember(roamNodeSelection?.second) { mutableStateOf(emptySet<String>()) }
-    LaunchedEffect(roamNodeEnabled) {
-        if (!roamNodeEnabled) {
-            roamNodeSelection = null
-            return@LaunchedEffect
-        }
-        snapshotFlow { textState.text.toString() to textState.selection }.collect { (text, selection) ->
-            roamNodeSelection = selection.takeIf { !it.collapsed && !isInPreface(text, it.min) }
-                ?.let { sel -> text.substring(sel.min, sel.max) to sel }
-                ?.takeIf { (selected, _) -> !selected.contains('\n') }
-        }
-    }
-    val roamNodeSuggestionActive = suggestionSlotEnabled && roamNodeSelection != null && roamNodeTemplates.isNotEmpty()
     // `<q` / `<e` / `<s` block-template chip: on wherever the slot is, no setting gate.
     val blockTrigger by rememberBlockTrigger(textState)
     val propertyKeyTrigger by rememberPropertyKeyTrigger(textState)
@@ -570,7 +492,7 @@ internal fun WholeFileEditorBody(
     // also shown for a selection with the keyboard down: entering Edit doesn't raise
     // the keyboard, so a long-press selection is often made without it, and the
     // docked strip covers nothing there.
-    val suggestionSlotShown = (imeVisible && suggestionSlotEnabled) || roamNodeSuggestionActive
+    val suggestionSlotShown = imeVisible && suggestionSlotEnabled
     // Written from the field's onTextLayout; read only by KeepCursorClearOfBottom's flow.
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     if (bottomMarginLines > 0) {
@@ -662,54 +584,6 @@ internal fun WholeFileEditorBody(
                 BlockTemplateSuggestionStrip(
                     template = block.template,
                     onPick = { textState.applyBlockTemplate(block) },
-                    modifier = stripModifier,
-                )
-            } else if (imeVisible && autoLinkSuggestions.isNotEmpty()) {
-                AutoLinkSuggestionStrip(
-                    suggestions = autoLinkSuggestions,
-                    expandedKeys = expandedChipKeys,
-                    onToggleExpand = onToggleExpandChip,
-                    onPick = { suggestion ->
-                        val range = autoLinkTriggerRange ?: return@AutoLinkSuggestionStrip
-                        val linkText = formatAutoLinkInsertion(suggestion)
-                        textState.edit {
-                            replace(range.start, range.end, linkText)
-                            selection = TextRange(range.start + linkText.length)
-                        }
-                        onClearAutoLinkTrigger()
-                    },
-                    modifier = stripModifier,
-                )
-            } else if (roamNodeSuggestionActive) {
-                val (selectedText, selectedRange) = roamNodeSelection!!
-                RoamNodeSuggestionStrip(
-                    templates = roamNodeTemplates,
-                    selectedText = selectedText,
-                    matchesExistingNode = remember(selectedText, autoLinkIndex) {
-                        autoLinkIndex?.any { it.titleLower == selectedText.lowercase() } == true
-                    },
-                    expandedKeys = roamNodeExpandedKeys,
-                    onToggleExpand = { key -> roamNodeExpandedKeys = roamNodeExpandedKeys + key },
-                    onPick = { template ->
-                        roamNodeSelection = null
-                        coroutineScope.launch {
-                            val result = createOrLinkRoamNode(template, selectedText) ?: return@launch
-                            val lo = selectedRange.min.coerceIn(0, textState.text.length)
-                            val hi = selectedRange.max.coerceIn(lo, textState.text.length)
-                            val linkText = result.formatLink()
-                            textState.edit {
-                                replace(lo, hi, linkText)
-                                selection = TextRange(lo + linkText.length)
-                            }
-                            val message = when (result) {
-                                is RoamNodeResult.Linked ->
-                                    resources.getString(R.string.editor_roam_linked, result.title)
-                                is RoamNodeResult.Created ->
-                                    resources.getString(R.string.editor_roam_created, result.title)
-                            }
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                        }
-                    },
                     modifier = stripModifier,
                 )
             }

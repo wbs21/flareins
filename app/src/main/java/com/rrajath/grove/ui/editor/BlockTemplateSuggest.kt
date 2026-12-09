@@ -3,6 +3,8 @@ package com.rrajath.grove.ui.editor
 import androidx.annotation.StringRes
 import androidx.compose.ui.text.TextRange
 import com.rrajath.grove.R
+import com.rrajath.grove.org.OrgMutations
+import com.rrajath.grove.org.OrgParser
 
 /**
  * Org snippets offered as a suggestion chip when their shorthand is typed (all
@@ -54,8 +56,7 @@ private val BLOCK_SHORTHANDS = mapOf(
  *   `:LOGBOOK:`, so the chip survives typing a few more letters. Allowed anywhere,
  *   the preface included.
  */
-fun blockTemplateTriggerAt(text: CharSequence, selection: TextRange): BlockTrigger? {
-    if (!selection.collapsed) return null
+fun blockTemplateTriggerAt(text: CharSequence, selection: TextRange): BlockTrigger? {    if (!selection.collapsed) return null
     val cursor = selection.start
     if (cursor < 2 || cursor > text.length) return null
     if (cursor < text.length && !text[cursor].isWhitespace()) return null
@@ -107,3 +108,21 @@ fun expandBlockTemplate(text: String, trigger: BlockTrigger): BlockInsertion {
     val caretInBlock = if (template == BlockTemplate.SRC) begin.length else begin.length + 1 + indent.length
     return BlockInsertion(lineStart, lineEnd, prefix + block, lineStart + prefix.length + caretInBlock)
 }
+
+/**
+ * True when [offset] sits on a line of the buffer's preface ([OrgMutations.prefaceRange]):
+ * block shorthands stay off there, since `#+KEY:` values aren't body text. Only the
+ * lines before the first headline are parsed (the preface can't reach past them), so
+ * this stays cheap enough to run on every keystroke.
+ */
+internal fun isInPreface(text: CharSequence, offset: Int): Boolean {
+    val cursorLine = (0 until offset.coerceIn(0, text.length)).count { text[it] == '\n' }
+    val preamble = text.lineSequence().takeWhile { !isHeadlineLine(it) }.toList()
+    if (cursorLine >= preamble.size) return false
+    val range = OrgMutations.prefaceRange(OrgParser.parse(preamble.joinToString("\n"))) ?: return false
+    return cursorLine in range
+}
+
+/** Mirrors OrgParser's headline rule: one or more `*` followed by whitespace. */
+private fun isHeadlineLine(line: String): Boolean =
+    line.startsWith('*') && line.trimStart('*').firstOrNull()?.isWhitespace() == true

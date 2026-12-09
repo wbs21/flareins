@@ -18,8 +18,7 @@ data class CaptureContext(
     val promptValues: Map<String, String> = emptyMap(),
     /**
      * The first `%id` / `%(id)` occurrence's value: generated once per capture, not
-     * per [PlaceholderExpander.expand] call. A Roam node and a daily note also
-     * use it as the file-level `:ID:`.
+     * per [PlaceholderExpander.expand] call.
      */
     val id: String = "",
     /**

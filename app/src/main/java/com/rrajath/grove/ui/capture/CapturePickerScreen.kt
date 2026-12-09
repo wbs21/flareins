@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.R
 import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.TemplateKind
 import com.rrajath.grove.capture.TemplateValidator
 import com.rrajath.grove.ui.components.MonogramTile
 import com.rrajath.grove.ui.components.Pill
@@ -138,12 +137,7 @@ private fun TemplateRow(template: CaptureTemplate, onClick: () -> Unit) {
                 fontSize = 15.5.sp, color = c.ink,
             )
             Text(
-                if (template.kind == TemplateKind.ROAM_NODE) {
-                    val stem = "${template.filenamePattern}.org"
-                    if (template.roamDirectory.isBlank()) stem else "${template.roamDirectory}/$stem"
-                } else {
-                    "${template.targetFile} · ${template.location.describe().asString()}"
-                },
+                "${template.targetFile} · ${template.location.describe().asString()}",
                 fontFamily = PlexMono, fontSize = 12.5.sp, color = c.ink2,
             )
         }

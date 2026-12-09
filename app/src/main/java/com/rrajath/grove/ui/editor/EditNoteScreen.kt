@@ -74,8 +74,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.R
-import com.rrajath.grove.capture.RoamNodeResult
-import com.rrajath.grove.capture.formatLink
 import com.rrajath.grove.org.LineEditing
 import com.rrajath.grove.org.OrgDocument
 import com.rrajath.grove.org.OrgHeadline
@@ -140,11 +138,6 @@ fun EditNoteScreen(
     highlightCurrentLine: Boolean = true,
     /** Settings § Notes: gutter of real file line numbers. */
     showLineNumbers: Boolean = false,
-    /** Settings § Roam Features (experimental) suggestions
-     *  ([com.rrajath.grove.settings.GroveSettings.roamSuggestionsActive]): gates the Roam
-     *  providers (file/heading link chips, roam-node chips) only. The suggestion strip slot
-     *  itself is always present while the keyboard is up. */
-    roamSuggestionsEnabled: Boolean = false,
     viewModel: EditorViewModel = viewModel(factory = EditorViewModel.Factory),
     /**
      * Drives the refile / link-picker sheets (a disk-level move against a loaded
@@ -195,32 +188,6 @@ fun EditNoteScreen(
     // between the resilient id link and the plain one. Holds both, pre-formatted.
     var linkIdChoice by remember { mutableStateOf<LinkIdChoice?>(null) }
     val linkPicker by viewModel.linkPicker.collectAsStateWithLifecycle()
-    val autoLinkIndex by viewModel.autoLinkIndex.collectAsStateWithLifecycle()
-    // The word currently being typed at the cursor, once it reaches the
-    // 3-character trigger threshold; null hides the suggestion strip. Recomputed
-    // on every text/selection change, so moving the cursor away from the word
-    // (tapping elsewhere in the field) dismisses the strip on its own.
-    var autoLinkTrigger by remember { mutableStateOf<WordAtCursor?>(null) }
-    // Chips currently showing their full (un-ellipsised) title. Keyed by
-    // suggestion, so it naturally clears when the typed word changes.
-    var expandedChipKeys by remember(autoLinkTrigger?.range) { mutableStateOf(emptySet<String>()) }
-    val autoLinkSuggestions = remember(autoLinkTrigger?.text, autoLinkIndex) {
-        val idx = autoLinkIndex
-        val word = autoLinkTrigger?.text
-        if (idx == null || word == null) emptyList() else filterAutoLinkSuggestions(idx, word)
-    }
-
-    // Selection-triggered roam-node suggestions: parallel to the typing-triggered
-    // auto-link strip above, but for a non-collapsed selection instead of a word
-    // at a collapsed cursor -- the two never fire at once (see wordAtCursor's own
-    // collapsed-selection check), so they share the same docked strip location.
-    val coroutineScope = rememberCoroutineScope()
-    val roamNodeTemplates by viewModel.roamNodeSuggestionTemplates.collectAsStateWithLifecycle()
-    var roamNodeSelection by remember { mutableStateOf<Pair<String, TextRange>?>(null) }
-    var roamNodeExpandedKeys by remember(roamNodeSelection?.second) { mutableStateOf(emptySet<String>()) }
-    val roamNodeSuggestionActive =
-        roamNodeSelection != null && state.fileOrgId != null && roamNodeTemplates.isNotEmpty()
-
     fun captureLinkSelection() {
         val sel = textState.selection
         pendingLinkSel = sel
@@ -317,7 +284,6 @@ fun EditNoteScreen(
     }
 
     LaunchedEffect(noteRef) { if (!resumedDirty) viewModel.load(noteRef) }
-    LaunchedEffect(Unit) { viewModel.loadAutoLinkIndex() }
     LaunchedEffect(state.loading, state.loadRevision) {
         if (!state.loading && state.error == null) {
             if (isNewNote && titleAtEnd && !resumedDirty) {
@@ -382,21 +348,6 @@ fun EditNoteScreen(
                 return@collect
             }
             viewModel.onBufferChange(text)
-        }
-    }
-    // Drives the inline auto-link suggestion strip: recomputed on every text or
-    // cursor change so it tracks whatever word is being typed right now.
-    LaunchedEffect(roamSuggestionsEnabled) {
-        if (!roamSuggestionsEnabled) {
-            autoLinkTrigger = null
-            roamNodeSelection = null
-            return@LaunchedEffect
-        }
-        snapshotFlow { textState.text.toString() to textState.selection }.collect { (text, selection) ->
-            autoLinkTrigger = wordAtCursor(text, selection)?.takeIf { it.text.length >= 3 && !isInPreface(text, selection.start) }
-            roamNodeSelection = selection.takeIf { !it.collapsed && !isInPreface(text, it.min) }
-                ?.let { sel -> text.substring(sel.min, sel.max) to sel }
-                ?.takeIf { (selected, _) -> !selected.contains('\n') }
         }
     }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -585,55 +536,6 @@ fun EditNoteScreen(
                             BlockTemplateSuggestionStrip(
                                 template = block.template,
                                 onPick = { textState.applyBlockTemplate(block) },
-                                modifier = Modifier.align(Alignment.CenterStart),
-                            )
-                        } else if (autoLinkSuggestions.isNotEmpty()) {
-                            AutoLinkSuggestionStrip(
-                                suggestions = autoLinkSuggestions,
-                                expandedKeys = expandedChipKeys,
-                                onToggleExpand = { key -> expandedChipKeys = expandedChipKeys + key },
-                                onPick = { suggestion ->
-                                    val range = autoLinkTrigger?.range ?: return@AutoLinkSuggestionStrip
-                                    val linkText = formatAutoLinkInsertion(suggestion)
-                                    textState.edit {
-                                        replace(range.start, range.end, linkText)
-                                        selection = TextRange(range.start + linkText.length)
-                                    }
-                                    autoLinkTrigger = null
-                                },
-                                modifier = Modifier.align(Alignment.CenterStart),
-                            )
-                        } else if (roamNodeSuggestionActive) {
-                            val (selectedText, selectedRange) = roamNodeSelection!!
-                            RoamNodeSuggestionStrip(
-                                templates = roamNodeTemplates,
-                                selectedText = selectedText,
-                                matchesExistingNode = remember(selectedText, autoLinkIndex) {
-                                    autoLinkIndex?.any { it.titleLower == selectedText.lowercase() } == true
-                                },
-                                expandedKeys = roamNodeExpandedKeys,
-                                onToggleExpand = { key -> roamNodeExpandedKeys = roamNodeExpandedKeys + key },
-                                onPick = { template ->
-                                    roamNodeSelection = null
-                                    coroutineScope.launch {
-                                        val result = viewModel.createOrLinkRoamNode(template, selectedText)
-                                        if (result == null) return@launch
-                                        val lo = selectedRange.min.coerceIn(0, textState.text.length)
-                                        val hi = selectedRange.max.coerceIn(lo, textState.text.length)
-                                        val linkText = result.formatLink()
-                                        textState.edit {
-                                            replace(lo, hi, linkText)
-                                            selection = TextRange(lo + linkText.length)
-                                        }
-                                        val message = when (result) {
-                                            is RoamNodeResult.Linked ->
-                                                resources.getString(R.string.editor_roam_linked, result.title)
-                                            is RoamNodeResult.Created ->
-                                                resources.getString(R.string.editor_roam_created, result.title)
-                                        }
-                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                                    }
-                                },
                                 modifier = Modifier.align(Alignment.CenterStart),
                             )
                         }

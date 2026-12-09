@@ -101,9 +101,9 @@ enum class DatetreeType {
 fun templateSlug(name: String): String =
     name.trim().lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
 
-/** What a capture template produces: an insert into an existing file, or a Roam node. */
+/** What a capture template produces: an insert into an existing file. */
 @Serializable
-enum class TemplateKind { PLAIN, ROAM_NODE }
+enum class TemplateKind { PLAIN }
 
 @Serializable
 data class CaptureTemplate(
@@ -117,27 +117,16 @@ data class CaptureTemplate(
     val targetFile: String,
     val location: TargetLocation,
     val template: String,
+    /** Serialized for older builds; every template is a plain insert now. */
     val kind: TemplateKind = TemplateKind.PLAIN,
-    /** Vault-relative directory for a Roam node's computed filename; "" = vault root. */
-    val roamDirectory: String = "",
-    /** Stem-only pattern (no `.org`) for a Roam node's computed filename. */
-    val filenamePattern: String = "%<%Y%m%d%H%M%S>-%(slug)",
-    /**
-     * Expanded as a new file's contents on the first capture to a resolved filename.
-     * The file-level `:ID:` drawer is added automatically ([RoamFileId]), not written here.
-     */
-    val newFileTemplate: String = "#+title: %?",
 )
 
 /**
  * How many vault-unique org IDs one capture with this template needs: one per
- * `%id` / `%(id)` in the body it expands, and always at least one for a Roam node
- * (its file `:ID:`). Zero means the capture editor can open without querying the
- * index for IDs.
+ * `%id` / `%(id)` in the body it expands. Zero means the capture editor can
+ * open without querying the index for IDs.
  */
-fun CaptureTemplate.captureIdCount(): Int =
-    if (kind == TemplateKind.ROAM_NODE) maxOf(1, PlaceholderExpander.idCount(newFileTemplate))
-    else PlaceholderExpander.idCount(template)
+fun CaptureTemplate.captureIdCount(): Int = PlaceholderExpander.idCount(template)
 
 object TemplateSerializer {
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
@@ -172,28 +161,35 @@ object TemplateSerializer {
     private fun migrate(root: JsonElement): JsonElement {
         val obj = root as? JsonObject ?: return root
         val templates = obj["templates"] as? JsonArray ?: return root
-        val migrated = templates.map { t ->
-            val template = t as? JsonObject ?: return@map t
-            val location = template["location"] as? JsonObject ?: return@map t
-            if ((location["type"] as? JsonPrimitive)?.contentOrNull != LEGACY_DATETREE_DATE) return@map t
-            JsonObject(
-                template.mapValues { (key, value) ->
-                    when (key) {
-                        "location" -> JsonObject(location + ("type" to JsonPrimitive(DATETREE_SERIAL_NAME)))
-                        "template", "newFileTemplate" ->
-                            (value as? JsonPrimitive)?.contentOrNull
-                                ?.let { JsonPrimitive(PlaceholderExpander.dateOnlyStamps(it)) }
-                                ?: value
-                        else -> value
+        // Drop templates from the retired Roam-node kind: their kind no longer
+        // exists, and decoding an unknown enum would fail the whole list.
+        val migrated = templates
+            .filterNot { (it as? JsonObject)?.get("kind")?.let { k ->
+                (k as? JsonPrimitive)?.contentOrNull == LEGACY_ROAM_KIND
+            } == true }
+            .map { t ->
+                val template = t as? JsonObject ?: return@map t
+                val location = template["location"] as? JsonObject ?: return@map t
+                if ((location["type"] as? JsonPrimitive)?.contentOrNull != LEGACY_DATETREE_DATE) return@map t
+                JsonObject(
+                    template.mapValues { (key, value) ->
+                        when (key) {
+                            "location" -> JsonObject(location + ("type" to JsonPrimitive(DATETREE_SERIAL_NAME)))
+                            "template", "newFileTemplate" ->
+                                (value as? JsonPrimitive)?.contentOrNull
+                                    ?.let { JsonPrimitive(PlaceholderExpander.dateOnlyStamps(it)) }
+                                    ?: value
+                            else -> value
+                        }
                     }
-                }
-            )
-        }
+                )
+            }
         return JsonObject(obj + ("templates" to JsonArray(migrated)))
     }
 
     private const val LEGACY_DATETREE_DATE = "datetree_date"
     private const val DATETREE_SERIAL_NAME = "datetree_datetime"
+    private const val LEGACY_ROAM_KIND = "ROAM_NODE"
 
     @Serializable
     private data class TemplateListSurrogate(val templates: List<CaptureTemplate>)

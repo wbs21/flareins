@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -55,11 +53,9 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -71,23 +67,18 @@ import com.rrajath.grove.R
 import com.rrajath.grove.capture.CaptureInserter
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.DatetreeType
-import com.rrajath.grove.capture.FilenamePattern
 import com.rrajath.grove.capture.FilenameValidation
 import com.rrajath.grove.capture.PlaceholderExpander
-import com.rrajath.grove.capture.RoamFileId
 import com.rrajath.grove.capture.ShortcutSyncer
 import com.rrajath.grove.capture.TargetLocation
-import com.rrajath.grove.capture.TemplateKind
 import com.rrajath.grove.capture.orgCaptureTarget
 import com.rrajath.grove.capture.templateSlug
 import com.rrajath.grove.org.OrgDocument
 import com.rrajath.grove.ui.components.ChangeIconColorDialog
-import com.rrajath.grove.ui.components.DirectoryField
 import com.rrajath.grove.ui.components.GroveTopBar
 import com.rrajath.grove.ui.components.HeadingTag
 import com.rrajath.grove.ui.components.MonogramTile
 import com.rrajath.grove.ui.components.NotebookFileField
-import com.rrajath.grove.ui.components.SegmentedControl
 import com.rrajath.grove.ui.components.monogramLetter
 import com.rrajath.grove.ui.components.nameHashPaletteKey
 import com.rrajath.grove.ui.nav.DeepLinks
@@ -99,7 +90,6 @@ import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.resolveFor
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
-import com.rrajath.grove.ui.util.asString
 import com.rrajath.grove.ui.util.backArrowGlyph
 import com.rrajath.grove.ui.vault.RefileUiState
 import com.rrajath.grove.ui.vault.fileHeadingSearchIndex
@@ -129,28 +119,12 @@ private fun locationIndex(location: TargetLocation): Int = when (location) {
     is TargetLocation.Datetree -> 3
 }
 
-/** Chips appended to the "File name pattern" field on tap: (label shown, text inserted). */
-private val FILENAME_PATTERN_CHIPS = listOf(
-    "%<%Y%m%d%H%M%S>" to "%<%Y%m%d%H%M%S>",
-    "%<%Y-%m-%d>" to "%<%Y-%m-%d>",
-    "%(slug)" to "%(slug)",
-    "-" to "-",
-)
-
-/** Chips appended to the "New file template" field on tap: (label shown, text inserted). */
-private val NEW_FILE_TEMPLATE_CHIPS = listOf(
-    "#+title:" to "#+title: ",
-    "#+filetags:" to "#+filetags: ",
-    "%?" to "%?",
-)
-
 /** Template editor (design spec / PRD §7.6). templateId "new" creates one. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TemplateEditScreen(
     templateId: String,
     onBack: () -> Unit,
-    roamFeaturesEnabled: Boolean = false,
     viewModel: TemplatesViewModel = viewModel(factory = TemplatesViewModel.Factory),
 ) {
     val c = MaterialTheme.grove
@@ -161,7 +135,6 @@ fun TemplateEditScreen(
     val leave: () -> Unit = { focusManager.clearFocus(force = true); onBack() }
     val templates by viewModel.templates.collectAsStateWithLifecycle()
     val notebooks by viewModel.notebooks.collectAsStateWithLifecycle()
-    val directories by viewModel.directories.collectAsStateWithLifecycle()
     val existing = templates.firstOrNull { it.id == templateId }
     // Fixed for this editor session so the monogram colour stays stable while the
     // name is still being typed, and so a new template's id matches what is saved.
@@ -170,10 +143,6 @@ fun TemplateEditScreen(
     var name by remember(existing) { mutableStateOf(existing?.name ?: "") }
     var colorKey by remember(existing) { mutableStateOf(existing?.color) }
     var showColorDialog by remember { mutableStateOf(false) }
-    // A stale ROAM_NODE template still edits safely with the flag off; new
-    // templates always start PLAIN when the switch below is hidden.
-    var kind by remember(existing) { mutableStateOf(existing?.kind ?: TemplateKind.PLAIN) }
-    val showKindSwitch = roamFeaturesEnabled || kind == TemplateKind.ROAM_NODE
     var targetFile by remember(existing) { mutableStateOf(existing?.targetFile ?: "inbox.org") }
     val targetFileError = FilenameValidation.errorFor(targetFile)
     var locationIdx by remember(existing) {
@@ -207,20 +176,6 @@ fun TemplateEditScreen(
     val invalidPlaceholders = remember(templateText) {
         PlaceholderExpander.findInvalid(templateText).map { it.token }.distinct()
     }
-    var roamDirectory by remember(existing) { mutableStateOf(existing?.roamDirectory ?: "") }
-    val directoryError = FilenameValidation.errorForDirectory(roamDirectory)
-    var filenamePattern by remember(existing) {
-        mutableStateOf(existing?.filenamePattern ?: "%<%Y%m%d%H%M%S>-%(slug)")
-    }
-    val filenamePatternError = FilenamePattern.errorFor(filenamePattern)
-    var newFileTemplate by remember(existing) {
-        mutableStateOf(TextFieldValue(existing?.newFileTemplate ?: "#+title: %?"))
-    }
-    // The :ID: drawer is added automatically (RoamFileId); one written here is ignored.
-    val roamTemplateDefinesId = remember(newFileTemplate.text) { RoamFileId.templateDefinesId(newFileTemplate.text) }
-    val roamInvalidPlaceholders = remember(newFileTemplate.text) {
-        PlaceholderExpander.findInvalid(newFileTemplate.text).map { it.token }.distinct()
-    }
     var showPlaceholderHelp by remember { mutableStateOf(false) }
 
     fun buildLocation(): TargetLocation = when (locationIdx) {
@@ -237,15 +192,8 @@ fun TemplateEditScreen(
         targetFile = targetFile.trim(),
         location = buildLocation(),
         template = templateText,
-        kind = kind,
-        roamDirectory = roamDirectory.trim(),
-        filenamePattern = filenamePattern.trim(),
-        newFileTemplate = newFileTemplate.text,
     )
-    val canSave = name.isNotBlank() && when (kind) {
-        TemplateKind.PLAIN -> targetFileError == null && (locationIdx != 2 || underHeading != null)
-        TemplateKind.ROAM_NODE -> directoryError == null && filenamePatternError == null
-    }
+    val canSave = name.isNotBlank() && targetFileError == null && (locationIdx != 2 || underHeading != null)
 
     Scaffold(
         containerColor = c.bg,
@@ -318,18 +266,7 @@ fun TemplateEditScreen(
                 )
             }
 
-            if (showKindSwitch) {
-                FieldLabel(stringResource(R.string.template_field_type))
-                SegmentedControl(
-                    options = listOf(stringResource(R.string.template_kind_plain), stringResource(R.string.template_kind_roam)),
-                    selectedIndex = if (kind == TemplateKind.PLAIN) 0 else 1,
-                    onSelect = { kind = if (it == 0) TemplateKind.PLAIN else TemplateKind.ROAM_NODE },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            if (kind == TemplateKind.PLAIN) {
-                FieldLabel(stringResource(R.string.template_field_target_file))
+            FieldLabel(stringResource(R.string.template_field_target_file))
                 NotebookFileField(
                     value = targetFile,
                     onValueChange = {
@@ -472,75 +409,6 @@ fun TemplateEditScreen(
                         .clickable { showPlaceholderHelp = true }
                         .padding(vertical = 10.dp),
                 )
-            } else {
-                FieldLabel(stringResource(R.string.template_field_directory))
-                DirectoryField(
-                    value = roamDirectory,
-                    onValueChange = { roamDirectory = it },
-                    directories = directories,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                FieldLabel(stringResource(R.string.template_field_filename_pattern))
-                OutlinedTextField(
-                    value = filenamePattern, onValueChange = { filenamePattern = it },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    isError = filenamePatternError != null,
-                    supportingText = {
-                        if (filenamePatternError != null) {
-                            Text(filenamePatternError.asString(), color = c.red, fontFamily = PlexSans, fontSize = 12.sp)
-                        }
-                    },
-                    textStyle = TextStyle(fontFamily = PlexMono),
-                    suffix = { Text(".org", fontFamily = PlexMono, color = c.ink3) },
-                )
-                InsertChipsRow(FILENAME_PATTERN_CHIPS) { insertText -> filenamePattern += insertText }
-
-                FieldLabel(stringResource(R.string.template_field_new_file_template))
-                Text(
-                    stringResource(R.string.template_roam_id_auto),
-                    fontFamily = PlexSans, fontSize = 12.sp, color = c.ink3,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-                OutlinedTextField(
-                    value = newFileTemplate, onValueChange = { newFileTemplate = it },
-                    modifier = Modifier.fillMaxWidth().height(140.dp),
-                    isError = roamInvalidPlaceholders.isNotEmpty(),
-                    textStyle = TextStyle(fontFamily = PlexMono, fontSize = 13.5.sp),
-                )
-                if (roamInvalidPlaceholders.isNotEmpty()) {
-                    Text(
-                        pluralStringResource(
-                            R.plurals.template_unsupported_placeholders,
-                            roamInvalidPlaceholders.size,
-                            roamInvalidPlaceholders.joinToString(", "),
-                        ),
-                        fontFamily = PlexSans, fontSize = 12.sp, color = c.red,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                if (roamTemplateDefinesId) {
-                    Text(
-                        stringResource(R.string.template_roam_id_ignored),
-                        fontFamily = PlexSans, fontSize = 12.sp, color = c.amber,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                InsertChipsRow(NEW_FILE_TEMPLATE_CHIPS) { insertText ->
-                    val sel = newFileTemplate.selection
-                    val text = newFileTemplate.text.replaceRange(sel.min, sel.max, insertText)
-                    newFileTemplate = TextFieldValue(text, TextRange(sel.min + insertText.length))
-                }
-                Text(
-                    stringResource(R.string.template_placeholder_help_link),
-                    fontFamily = PlexSans, fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.5.sp, color = c.accent,
-                    textDecoration = TextDecoration.Underline,
-                    modifier = Modifier
-                        .clickable { showPlaceholderHelp = true }
-                        .padding(vertical = 10.dp),
-                )
-            }
 
             // Leaving this screen retires this feature's NEW dot from its whole
             // trail (menu glyph, drawer, Settings hub row, this label).
@@ -851,31 +719,6 @@ private fun OutlinePreviewLine(text: String, highlighted: Boolean) {
             )
             .padding(horizontal = 12.dp),
     )
-}
-
-/** A row of tappable chips that append their insert text to a field, mirroring the
- * shorthand-hint chips in PlanningDatesScreen. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun InsertChipsRow(chips: List<Pair<String, String>>, onInsert: (String) -> Unit) {
-    val c = MaterialTheme.grove
-    FlowRow(
-        Modifier.fillMaxWidth().padding(top = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        chips.forEach { (label, insertText) ->
-            Text(
-                label,
-                fontFamily = PlexMono, fontSize = 11.5.sp, color = c.ink3,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(c.surface2)
-                    .clickable { onInsert(insertText) }
-                    .padding(horizontal = 9.dp, vertical = 5.dp),
-            )
-        }
-    }
 }
 
 @Composable

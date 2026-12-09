@@ -115,7 +115,6 @@ internal fun NavGraphBuilder.groveLegacyGraph(
                     capitalizeHeadings = settings.capitalizeHeadings,
                     highlightCurrentLine = settings.highlightCurrentLine,
                     showLineNumbers = settings.showLineNumbers,
-                    roamSuggestionsEnabled = false,
                     onBack = leaveNote,
                     onSwitchToRead = { editTargetLine = null; mode = "read" },
                     viewModel = editorViewModel,

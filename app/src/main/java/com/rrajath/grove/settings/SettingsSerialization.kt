@@ -307,11 +307,7 @@ data class SettingsExport(
         // (mirroring today's widget behavior).
         // v5: added agendaShowTimestamps. Additive — older exports omit it and
         // import at its default (off), matching today's behavior.
-        // v6: added the Roam Features toggles (roamFeaturesEnabled/roamShowBacklinks/
-        // roamShowSuggestions). Additive — older exports omit them and import at
-        // their default (off, experimental features stay opt-in).
-        // v7: added roamOpenWholeFile (Roam Features › open small files as one
-        // note). Additive — older exports omit it and import at its default (off).
+        // v6/v7: added Roam Features toggles, retired when the Roam feature was removed.
         // v8: added ignoreList (Settings § Notebooks). Additive — older exports
         // omit it and import at its default (empty list).
         // v9: added Dailies fields, retired when the Dailies feature was removed.

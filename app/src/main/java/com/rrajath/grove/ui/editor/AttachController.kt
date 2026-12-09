@@ -170,7 +170,7 @@ class AttachController internal constructor(
     private val addDiskFileId: (suspend (orgFile: String, id: String) -> Boolean)? = null,
     /**
      * The file-level `:ID:` the buffer will get when it's saved, though it isn't
-     * in the text yet: a new Roam node capture adds its `%(id)` at write time.
+     * in the text yet: quick capture can add its `%(id)` at write time.
      * An in-buffer file owner with no `:ID:` or `:DIR:` uses it instead of a
      * fresh ID, so the files land in the folder the saved file points at.
      */

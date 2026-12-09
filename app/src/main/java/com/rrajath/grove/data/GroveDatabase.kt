@@ -300,8 +300,7 @@ data class FileRecency(val fileName: String, val lastModified: Long)
  * One heading's outline position + title, for the editor's link-picker search
  * index (see `buildLinkSearchIndex`). No body/tags/planning columns: the index
  * only ever matches and displays a title. [orgId] is the heading's `:ID:` (null
- * for headings without one), used by the inline auto-link suggester
- * (`buildAutoLinkIndex`) to filter down to headings an `[[id:…]]` link can target.
+ * for headings without one), used by the link picker to target `[[id:…]]` links.
  */
 data class NoteOutlineRow(
     val fileName: String,

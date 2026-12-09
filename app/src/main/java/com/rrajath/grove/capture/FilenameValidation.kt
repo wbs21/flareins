@@ -82,26 +82,4 @@ object FilenameValidation {
         if (name.contains('/')) return RENAME_NO_SLASH
         return errorForNewNotebook(name)
     }
-
-    /**
-     * Validates a Roam template's target directory. `null` when [path] is a valid
-     * vault-relative directory; a blank [path] means the vault root and is valid.
-     * Same segment rules as [errorForNewNotebook] minus `.org` handling — a
-     * directory has no file extension to worry about.
-     */
-    fun errorForDirectory(path: String): UiText? {
-        val trimmed = path.trim()
-        if (trimmed.isEmpty()) return null
-        if (trimmed.startsWith("/") || trimmed.endsWith("/")) return INVALID_PATH
-
-        trimmed.split("/").forEach { segment ->
-            when {
-                segment.isEmpty() -> return INVALID_PATH
-                segment == "." || segment == ".." -> return INVALID_PATH
-                ILLEGAL_SEGMENT_CHARS.containsMatchIn(segment) ->
-                    return ILLEGAL_CHARS
-            }
-        }
-        return null
-    }
 }

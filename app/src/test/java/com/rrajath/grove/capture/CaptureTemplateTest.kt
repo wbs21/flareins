@@ -8,10 +8,10 @@ import org.junit.Test
 
 class CaptureTemplateTest {
 
-    private fun template(body: String, kind: TemplateKind = TemplateKind.PLAIN, newFile: String = "#+title: %?") =
+    private fun template(body: String) =
         CaptureTemplate(
             id = "t", name = "T", targetFile = "inbox.org", location = TargetLocation.TopOfFile,
-            template = body, kind = kind, newFileTemplate = newFile,
+            template = body,
         )
 
     @Test
@@ -23,14 +23,6 @@ class CaptureTemplateTest {
     @Test
     fun `a plain template needs one org id per id placeholder`() {
         assertEquals(2, template("* %?\n:PROPERTIES:\n:ID: %id\n:REF: %(id)\n:END:").captureIdCount())
-    }
-
-    @Test
-    fun `a roam node always needs its file id, plus any placeholders in its new-file template`() {
-        assertEquals(1, template("", TemplateKind.ROAM_NODE).captureIdCount())
-        // Only the new-file template is expanded for a Roam node, not template.
-        assertEquals(1, template("%id %id", TemplateKind.ROAM_NODE).captureIdCount())
-        assertEquals(2, template("", TemplateKind.ROAM_NODE, "#+title: %?\n* %id\n%(id)").captureIdCount())
     }
 
     @Test
@@ -85,27 +77,19 @@ class CaptureTemplateTest {
     }
 
     @Test
-    fun `roam node templates round-trip through json`() {
-        val templates = listOf(
-            CaptureTemplate(
-                id = "roam1",
-                name = "Roam Node",
-                targetFile = "unused.org",
-                location = TargetLocation.BottomOfFile,
-                template = "unused",
-                kind = TemplateKind.ROAM_NODE,
-                roamDirectory = "notes/roam",
-                filenamePattern = "%<%Y%m%d%H%M%S>-%(slug)",
-                newFileTemplate = ":PROPERTIES:\n:ID:       %(id)\n:END:\n#+title: %?",
-            ),
-        )
-        val decoded = TemplateSerializer.decode(TemplateSerializer.encode(templates))
-        assertEquals(templates, decoded)
+    fun `default templates decode as PLAIN kind`() {
+        assertTrue(DefaultTemplates.all.all { it.kind == TemplateKind.PLAIN })
     }
 
     @Test
-    fun `default templates decode as PLAIN kind`() {
-        assertTrue(DefaultTemplates.all.all { it.kind == TemplateKind.PLAIN })
+    fun `legacy roam templates are dropped without losing plain ones`() {
+        val stored = """{"templates":[""" +
+            """{"id":"r","name":"Roam","targetFile":"","location":{"type":"bottom"},""" +
+            """"template":"","kind":"ROAM_NODE","newFileTemplate":"#+title: %?"},""" +
+            """{"id":"j","name":"Journal","targetFile":"journal.org","location":{"type":"bottom"},""" +
+            """"template":"%U %cursor"}]}"""
+        val decoded = TemplateSerializer.decode(stored)
+        assertEquals(listOf("j"), decoded.map { it.id })
     }
 
     @Test

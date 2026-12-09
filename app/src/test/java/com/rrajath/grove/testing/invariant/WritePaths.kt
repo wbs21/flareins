@@ -428,10 +428,6 @@ object WritePaths {
             val ins = CaptureInserter.insert(doc.text, TargetLocation.Datetree(), "* Draft", PathRun.TODAY, doc.keywords)
             saveExpecting(CaptureInserter.removeInsertion(ins.newText, ins), Expect.Unchanged)
         },
-        WritePath("roam: append to an existing node", perHeading = false) {
-            val ins = CaptureInserter.appendVerbatim(doc.text, "* Appended\nbody")
-            saveExpecting(ins.newText, Expect.Insertion(endOfFile))
-        },
 
         // ---- Editor saves
         // The editor's span is the parse's subtree, terminator included (EditorViewModel.writeBuffer).

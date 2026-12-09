@@ -27,13 +27,8 @@ import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.capture.CaptureContext
 import com.rrajath.grove.capture.CaptureInserter
 import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.RoamFileId
-import com.rrajath.grove.capture.RoamNodeCreator
-import com.rrajath.grove.capture.RoamNodeResult
-import com.rrajath.grove.capture.TemplateKind
 import com.rrajath.grove.capture.TargetLocation
 import com.rrajath.grove.capture.TemplatesRepository
-import com.rrajath.grove.capture.hasUserDefinedTitle
 import com.rrajath.grove.data.GroveDatabase
 import com.rrajath.grove.org.OrgDocument
 import com.rrajath.grove.org.OrgMutations
@@ -41,12 +36,8 @@ import com.rrajath.grove.org.OrgParser
 import com.rrajath.grove.settings.SettingsSource
 import com.rrajath.grove.sync.SyncTrigger
 import com.rrajath.grove.ui.editor.AddedHeadingMarks
-import com.rrajath.grove.ui.editor.AutoLinkSuggestion
 import com.rrajath.grove.ui.editor.DiskHeadingMarks
-import com.rrajath.grove.ui.editor.autoLinkIndex
 import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.ui.vault.NotebookItem
-import com.rrajath.grove.ui.vault.allFolderDirs
 import com.rrajath.grove.vault.Vault
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.Job
@@ -159,10 +150,8 @@ class CaptureViewModel(
     val templates: StateFlow<List<CaptureTemplate>> = templatesRepository.templates
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** [templates] minus Roam-node templates: the Roam feature has been removed. */
-    val pickerTemplates: StateFlow<List<CaptureTemplate>> = templatesRepository.templates
-        .map { all -> all.filterNot { it.kind == TemplateKind.ROAM_NODE } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** The templates the picker offers. */
+    val pickerTemplates: StateFlow<List<CaptureTemplate>> = templates
 
     private val _saveState = MutableStateFlow<SaveState>(SaveState.Idle)
     val saveState: StateFlow<SaveState> = _saveState
@@ -184,18 +173,6 @@ class CaptureViewModel(
         }
     }
 
-    // Inline auto-link suggester (Settings § Roam Features): same vault-wide
-    // id-linkable index as EditorViewModel.loadAutoLinkIndex, loaded once when
-    // the capture screen opens.
-    private val _autoLinkIndex = MutableStateFlow<ImmutableList<AutoLinkSuggestion>?>(null)
-    val autoLinkIndex: StateFlow<ImmutableList<AutoLinkSuggestion>?> = _autoLinkIndex
-
-    /** The Roam suggestion index is gone; kept as a no-op for the capture screen. */
-    fun loadAutoLinkIndex() = Unit
-
-    private suspend fun fetchAutoLinkIndex(): ImmutableList<AutoLinkSuggestion> =
-        database.headingOutlines.snapshot().autoLinkIndex()
-
     // Property-key suggestions: how often the vault uses each drawer key, loaded
     // when a property key is first typed (rememberPropertyKeySuggestions), not on
     // open. Cached vault-wide in HeadingOutlineCache, so a reload is a map lookup
@@ -209,28 +186,6 @@ class CaptureViewModel(
         propertyKeyCountsJob = viewModelScope.launch {
             _propertyKeyCounts.value = database.headingOutlines.propertyKeyCounts()
         }
-    }
-
-    // Selection-triggered roam-node suggestions inside a Roam-kind capture
-    // draft -- same mechanism as EditorViewModel's, see capture/RoamNodeSuggest.kt.
-
-    /** Roam suggestion templates have no entry point since the Roam feature was removed. */
-    val roamNodeSuggestionTemplates: StateFlow<List<CaptureTemplate>> =
-        MutableStateFlow<List<CaptureTemplate>>(emptyList())
-
-    /** Selection-triggered chip tap inside the capture draft; see EditorViewModel.createOrLinkRoamNode. */
-    suspend fun createOrLinkRoamNode(template: CaptureTemplate, selectedTitle: String): RoamNodeResult? {
-        val vault = vaultFlow.value ?: return null
-        // See EditorViewModel.createOrLinkRoamNode: built on demand if the eager load hasn't landed.
-        val index = autoLinkIndex.value ?: fetchAutoLinkIndex()
-        val result = RoamNodeCreator.createOrLink(
-            vault, sync, template, selectedTitle, index, LocalDateTime.now(), orgIds,
-        )
-        if (result is RoamNodeResult.Created) {
-            database.headingOutlines.invalidate()
-            _autoLinkIndex.value = fetchAutoLinkIndex()
-        }
-        return result
     }
 
     fun template(id: String): CaptureTemplate? = templates.value.firstOrNull { it.id == id }
@@ -355,9 +310,6 @@ class CaptureViewModel(
         if (old != new) {
             val shift = shiftForEdit(old, new)
             draftInsertion = draftInsertion?.let(shift)
-            roamDraft = roamDraft?.let { d ->
-                if (d.path == path && d.insertion != null) d.copy(insertion = shift(d.insertion)) else d
-            }
             sync.requestReindex(path, new, "attach file id")
         }
         true
@@ -489,151 +441,6 @@ class CaptureViewModel(
         return template.targetFile to result.newText
     }
 
-    // --- Roam node capture (kind == TemplateKind.ROAM_NODE) ---
-    //
-    // entryText is the full expanded newFileTemplate draft (head + body); the
-    // target path is computed by the screen from the draft's live #+title:
-    // line, not fixed like template.targetFile, so it's passed in resolved.
-    // The file-level :ID: drawer is never part of the draft: it's added here,
-    // with context.id, to a new file and to an existing file that lacks one.
-
-    private data class RoamDraft(
-        val path: String,
-        val insertion: CaptureInserter.Insertion?,
-        /** True once this session created [path] fresh and owns its whole content. */
-        val ownedNewFile: Boolean,
-    )
-
-    private var roamDraft: RoamDraft? = null
-
-    /**
-     * Writes [fullDraftText] (plus its `:ID:` drawer) to a brand-new [resolvedPath], or — an
-     * existing file, e.g. a second capture into today's daily note — strips
-     * its head (properties drawer + preamble) and appends just the body at
-     * the bottom, same as [upsertEntry]'s insert-and-track mechanism.
-     */
-    fun saveRoam(resolvedPath: String, fullDraftText: String, context: CaptureContext) {
-        if (fullDraftText.isBlank()) {
-            _saveState.value = SaveState.Failed(UiText.res(R.string.capture_nothing_to_save))
-            return
-        }
-        _saveState.value = SaveState.Saving
-        viewModelScope.launch {
-            try {
-                val (fileName, newText) = writeMutex.withLock {
-                    upsertRoamEntry(resolvedPath, fullDraftText, context).also {
-                        roamDraft = null
-                        committed = true
-                    }
-                }
-                sync.requestReindex(fileName, newText, "capture saved")
-                _saveState.value = SaveState.Saved(fileName)
-            } catch (e: Exception) {
-                _saveState.value = SaveState.Failed(failureText(e))
-            }
-        }
-    }
-
-    /** Silent equivalent of [saveRoam], mirroring [autosave]. */
-    fun autosaveRoam(resolvedPath: String, fullDraftText: String, context: CaptureContext) {
-        if (fullDraftText.isBlank()) return
-        viewModelScope.launch {
-            try {
-                writeMutex.withLock { if (!committed) upsertRoamEntry(resolvedPath, fullDraftText, context) }
-            } catch (_: Exception) {
-                // Best-effort, same rationale as autosave().
-            }
-        }
-    }
-
-    /**
-     * Remove a Roam draft this session autosaved: deletes a freshly-created
-     * file outright, or strips just the tracked insertion out of a
-     * pre-existing one. A no-op if [resolvedPath] no longer matches what was
-     * last autosaved (e.g. the title changed since) — same accepted gap as
-     * the stray-file risk already noted for a mid-edit title change.
-     */
-    fun discardRoamDraft(resolvedPath: String) {
-        val prev = roamDraft ?: return
-        if (prev.path != resolvedPath) return
-        roamDraft = null
-        viewModelScope.launch {
-            writeMutex.withLock {
-                val vault = vaultFlow.value ?: return@withLock
-                if (prev.ownedNewFile) {
-                    if (vault.withWriteLock { withContext(dispatchers.default) { vault.deleteNotebook(resolvedPath) } }) {
-                        database.indexDao().removeNotebook(resolvedPath)
-                    }
-                    sync.requestSync("capture discarded")
-                } else {
-                    val insertion = prev.insertion ?: return@withLock
-                    val newText = vault.withWriteLock {
-                        val text = withContext(dispatchers.default) { vault.open(resolvedPath)?.text }
-                            ?: return@withLock
-                        val newText = CaptureInserter.removeInsertion(text, insertion)
-                        withContext(dispatchers.io) { vault.save(resolvedPath, newText) }
-                        newText
-                    }
-                    sync.requestReindex(resolvedPath, newText, "capture discarded")
-                }
-            }
-        }
-    }
-
-    private suspend fun upsertRoamEntry(
-        resolvedPath: String,
-        fullDraftText: String,
-        context: CaptureContext,
-    ): Pair<String, String> {
-        val vault = withTimeoutOrNull(2_000) { vaultFlow.filterNotNull().first() }
-            ?: error("Vault is not ready")
-        val prev = roamDraft
-        val result = vault.withWriteLock { withContext(dispatchers.default) {
-            if (prev != null && prev.path == resolvedPath && prev.ownedNewFile) {
-                // Still the same file this session created; it's ours alone,
-                // so the freshest draft simply replaces its whole content.
-                vault.save(resolvedPath, RoamFileId.withFileId(fullDraftText, context.id))
-                RoamDraft(resolvedPath, null, ownedNewFile = true)
-            } else if (vault.open(resolvedPath) == null) {
-                vault.createNotebook(resolvedPath)
-                vault.save(resolvedPath, RoamFileId.withFileId(fullDraftText, context.id))
-                RoamDraft(resolvedPath, null, ownedNewFile = true)
-            } else {
-                val currentText = vault.open(resolvedPath)?.text ?: ""
-                val baseText = RoamFileId.ensureFileId(
-                    if (prev != null && prev.path == resolvedPath && !prev.ownedNewFile) {
-                        prev.insertion?.let { CaptureInserter.removeInsertion(currentText, it) } ?: currentText
-                    } else {
-                        currentText
-                    },
-                    context.id,
-                )
-                // appendVerbatim, not insert(): the body is plain continuation
-                // text/structure the template itself defines, not a new
-                // top-level heading entry, so it must not be re-leveled.
-                val insertion = CaptureInserter.appendVerbatim(baseText, roamBody(fullDraftText))
-                vault.save(resolvedPath, insertion.newText)
-                RoamDraft(resolvedPath, insertion, ownedNewFile = false)
-            }
-        } }
-        roamDraft = result
-        val savedText = result.insertion?.newText ?: RoamFileId.withFileId(fullDraftText, context.id)
-        return resolvedPath to savedText
-    }
-
-    /**
-     * Everything after a Roam draft's head (file-level properties drawer +
-     * `#+KEY:` preamble lines) — the part that gets appended, not the front
-     * matter, when capturing into an already-existing resolved file.
-     */
-    private fun roamBody(text: String): String {
-        val doc = OrgParser.parse(text)
-        val drawerEnd = OrgMutations.fileDrawerRange(doc)?.last ?: -1
-        val prefaceEnd = OrgMutations.prefaceRange(doc)?.last ?: -1
-        val headEnd = maxOf(drawerEnd, prefaceEnd)
-        return doc.lines.drop(headEnd + 1).joinToString("\n")
-    }
-
     fun resetSaveState() {
         _saveState.value = SaveState.Idle
     }
@@ -672,13 +479,7 @@ class CaptureViewModel(
         }
     }
 
-    /** Whether a Roam capture's resolved [path] already exists, so it appends rather than creates. */
-    suspend fun roamFileExists(path: String): Boolean {
-        val vault = vaultFlow.filterNotNull().first()
-        return withContext(dispatchers.default) { vault.open(path) != null }
-    }
-
-    companion object {
+        companion object {
         val Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
@@ -724,13 +525,6 @@ class TemplatesViewModel(
     /** Existing vault notebook file names, for the target-file picker dropdown. */
     val notebooks: StateFlow<List<String>> = database.indexDao().notebooksFlow()
         .map { list -> list.map { it.fileName }.sorted() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    /** Existing vault directories, for a Roam template's directory field. */
-    val directories: StateFlow<List<String>> = database.indexDao().notebooksFlow()
-        .map { list ->
-            allFolderDirs(list.map { NotebookItem(it.fileName, 0, 0, false) }).sorted()
-        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // The editor pops right after Save, clearing this ViewModel; NonCancellable lets the

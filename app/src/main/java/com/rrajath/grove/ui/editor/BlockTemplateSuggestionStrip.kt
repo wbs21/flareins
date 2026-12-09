@@ -14,7 +14,7 @@ import androidx.compose.ui.text.TextRange
 
 /**
  * The `<q` / `<e` / `<s` shorthand at [textState]'s cursor, tracked live. Not gated on
- * any setting: block templates are plain org, unlike the Roam suggestion providers.
+ * any setting: block templates are plain org.
  */
 @Composable
 internal fun rememberBlockTrigger(textState: TextFieldState): State<BlockTrigger?> =
@@ -31,7 +31,7 @@ internal fun TextFieldState.applyBlockTemplate(trigger: BlockTrigger) {
 
 /**
  * One chip ("Insert quote?") in the editor's suggestion slot while a block
- * shorthand sits at the cursor, styled and padded like [AutoLinkSuggestionStrip]'s.
+ * shorthand sits at the cursor, styled and padded like the other suggestion strips.
  */
 @Composable
 internal fun BlockTemplateSuggestionStrip(

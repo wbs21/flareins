@@ -2,7 +2,6 @@ package com.rrajath.grove.ui.capture
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -12,8 +11,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.TargetLocation
-import com.rrajath.grove.capture.TemplateKind
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.ui.support.RobolectricScreenTestEnv
 import com.rrajath.grove.ui.support.setGroveContent
@@ -70,7 +67,7 @@ class CaptureScreenRobolectricTest {
     private fun editor(
         templateId: String,
         onClose: () -> Unit = {},
-        onSaved: (String?) -> Unit = {},
+        onSaved: () -> Unit = {},
     ) {
         composeRule.setGroveContent {
             CaptureEditorScreen(
@@ -203,35 +200,5 @@ class CaptureScreenRobolectricTest {
                 composeRule.onAllNodesWithText("Add a heading").fetchSemanticsNodes().isNotEmpty()
         }
         assertFalse(saved)
-    }
-
-    @Test
-    fun roamCaptureReadModeRendersHeadlinelessDraftAndHidesHamburger() {
-        val roamTemplateId = "test-roam-node"
-        runBlocking {
-            env.templatesRepository.upsert(
-                CaptureTemplate(
-                    id = roamTemplateId,
-                    name = "Roam Node",
-                    targetFile = "",
-                    location = TargetLocation.BottomOfFile,
-                    template = "",
-                    kind = TemplateKind.ROAM_NODE,
-                ),
-            )
-        }
-        editor(roamTemplateId)
-
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("capture_body_field").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onAllNodesWithText("☰").assertCountEquals(0)
-
-        composeRule.onNodeWithTag("capture_body_field").performTextInput("My roam title")
-        composeRule.onNodeWithTag("read_edit_toggle").performClick()
-
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("My roam title", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
     }
 }
