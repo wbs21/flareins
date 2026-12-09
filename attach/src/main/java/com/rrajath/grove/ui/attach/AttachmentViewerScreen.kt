@@ -68,7 +68,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import coil3.request.ImageRequest
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.attach.AttachmentHost
 import com.rrajath.grove.attach.AttachmentIntents
 import com.rrajath.grove.ui.components.GroveToast
 import com.rrajath.grove.ui.theme.GroveColors
@@ -80,7 +79,6 @@ import com.rrajath.grove.ui.util.UiText
 import com.rrajath.grove.ui.vault.OutlineToast
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.saket.telephoto.zoomable.DoubleClickToZoomListener
@@ -132,14 +130,14 @@ fun AttachmentViewerScreen(
 ) {
     val context = LocalContext.current
     val res = LocalResources.current
-    val app = context.applicationContext as? AttachmentHost
-    val store by remember(app) { app?.fileStore ?: MutableStateFlow(null) }.collectAsState()
+    val app = LocalAttachmentHost.current
+    val store by remember(app) { app.fileStore }.collectAsState()
     var uri by remember(path) { mutableStateOf<Uri?>(null) }
     var placeholderKey by remember(path) { mutableStateOf<String?>(null) }
     var missing by remember(path) { mutableStateOf(false) }
     LaunchedEffect(store, path) {
         val s = store ?: return@LaunchedEffect
-        val io = app?.attachmentIo ?: return@LaunchedEffect
+        val io = app.attachmentIo
         // contentUri() goes through the raw-file lookup and is null when the file
         // is gone. Not exists(): on SAF that only sees the .org note index, so
         // every attachment would read as missing. The stat runs alongside it and

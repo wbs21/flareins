@@ -2,6 +2,8 @@ package com.rrajath.grove.ui.support
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.AppDispatchers
@@ -23,6 +25,8 @@ import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.ui.capture.CaptureViewModel
 import com.rrajath.grove.ui.editor.EditorViewModel
 import com.rrajath.grove.ui.search.SearchViewModel
+import com.rrajath.grove.ui.attach.LocalAttachmentHost
+import com.rrajath.grove.ui.components.LocalPlanningDatesHost
 import com.rrajath.grove.ui.theme.GroveTheme
 import com.rrajath.grove.ui.vault.DocumentViewModel
 import com.rrajath.grove.vault.Vault
@@ -133,5 +137,21 @@ class ScreenTestEnv(
 
 /** Set the screen under `GroveTheme`, matching production chrome. */
 fun AndroidComposeTestRule<*, ComponentActivity>.setGroveContent(content: @Composable () -> Unit) {
-    setContent { GroveTheme { content() } }
+    setContent {
+        val app = LocalContext.current.applicationContext as? GroveApplication
+        GroveTheme {
+            if (app == null) {
+                content()
+            } else {
+                // Match production: shared screens read app-owned services
+                // through these locals, not the application context.
+                CompositionLocalProvider(
+                    LocalAttachmentHost provides app,
+                    LocalPlanningDatesHost provides app,
+                ) {
+                    content()
+                }
+            }
+        }
+    }
 }

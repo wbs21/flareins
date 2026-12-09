@@ -2,6 +2,7 @@ package com.rrajath.grove.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
@@ -12,6 +13,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.capture.ShortcutSyncer
 import com.rrajath.grove.icon.AppIconManager
+import com.rrajath.grove.ui.attach.LocalAttachmentHost
+import com.rrajath.grove.ui.components.LocalPlanningDatesHost
 import com.rrajath.grove.ui.theme.ContentFontScale
 import com.rrajath.grove.ui.theme.GroveTheme
 import com.rrajath.grove.ui.theme.resolveForSystem
@@ -32,6 +35,7 @@ fun GroveApp(
     // Wait for the first DataStore emission so theme and start destination don't flash.
     val loaded = settings ?: return
     val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as GroveApplication
     // Switching the enabled launcher alias closes the app's task, so defer it
     // until the app goes to the background (ON_STOP) instead of applying it live.
     val syncIcon by rememberUpdatedState(loaded.syncAppIconWithTheme)
@@ -43,7 +47,6 @@ fun GroveApp(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                val app = context.applicationContext as GroveApplication
                 app.appScope.launch {
                     // Off the main thread: applyIcon does synchronous Binder IPC
                     // and ON_STOP runs on the main thread (PERFORMANCE_AUDIT #5).
@@ -65,7 +68,15 @@ fun GroveApp(
         // App-wide text-size baseline: scales every sp-sized text under one lever.
         // The per-mode read/edit levers nest inside this and compound on top.
         ContentFontScale(loaded.appFontSize) {
-            GroveNavigation(loaded, viewModel, deepLinkIntent, onDeepLinkConsumed)
+            // The shared libraries reach app-owned services (attachment store
+            // and caches, planning-date queries) through these locals instead
+            // of casting the application context.
+            CompositionLocalProvider(
+                LocalAttachmentHost provides app,
+                LocalPlanningDatesHost provides app,
+            ) {
+                GroveNavigation(loaded, viewModel, deepLinkIntent, onDeepLinkConsumed)
+            }
         }
     }
 }

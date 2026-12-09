@@ -69,7 +69,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
@@ -128,7 +127,6 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * SCHEDULED, DEADLINE and bare active timestamps on one canvas ("Dates B: tabs"
@@ -161,11 +159,12 @@ import kotlinx.coroutines.flow.emptyFlow
  */
 
 /**
- * The days other notes already mention, supplied by the app's [PlanningDatesHost].
- * Null (a preview, or a host-less composition) draws a clean calendar.
+ * The days other notes already mention, supplied by the composition's
+ * [LocalPlanningDatesHost]. Its no-op default (a preview, or a host-less
+ * composition) simply draws a clean calendar.
  */
-private fun plannedDatesFlow(host: PlanningDatesHost?): Flow<Set<LocalDate>> =
-    host?.plannedDates() ?: emptyFlow()
+private fun plannedDatesFlow(host: PlanningDatesHost): Flow<Set<LocalDate>> =
+    host.plannedDates()
 
 @Composable
 fun PlanningDatesScreen(
@@ -189,7 +188,7 @@ fun PlanningDatesScreen(
     // Every other note's SCHEDULED/DEADLINE/active day, so the calendar can mark
     // days that already have something on them (mirrors Emacs org-mode's
     // scheduling calendar) with a small dot, distinct from this note's own dates.
-    val host = LocalContext.current.applicationContext as? PlanningDatesHost
+    val host = LocalPlanningDatesHost.current
     val plannedDates by remember(host) { plannedDatesFlow(host) }.collectAsState(initial = emptySet())
     val firstDay = rememberFirstDayOfWeek()
 
@@ -719,7 +718,7 @@ fun InsertTimestampScreen(
         previewFlash.trigger()
     }
 
-    val host = LocalContext.current.applicationContext as? PlanningDatesHost
+    val host = LocalPlanningDatesHost.current
     val plannedDates by remember(host) { plannedDatesFlow(host) }.collectAsState(initial = emptySet())
     val firstDay = rememberFirstDayOfWeek()
 

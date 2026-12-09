@@ -11,7 +11,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -26,7 +25,6 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.onEach
 
 /**
@@ -63,10 +61,10 @@ private var lastKnownWeekStart: WeekStart = WeekStart.SYSTEM
  */
 @Composable
 fun rememberFirstDayOfWeek(): DayOfWeek {
-    val host = LocalContext.current.applicationContext as? PlanningDatesHost
+    val host = LocalPlanningDatesHost.current
     val system = remember { systemFirstDayOfWeek() }
     val pref by remember(host) {
-        (host?.weekStart() ?: emptyFlow())
+        host.weekStart()
             .distinctUntilChanged()
             .onEach { lastKnownWeekStart = it }
     }.collectAsState(initial = lastKnownWeekStart)

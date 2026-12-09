@@ -24,12 +24,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import com.rrajath.grove.ui.attach.LocalAttachmentHost
 import com.rrajath.grove.ui.components.GroveDropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +70,7 @@ import com.rrajath.grove.org.ShorthandParse
 import com.rrajath.grove.settings.GroveSettings
 import com.rrajath.grove.settings.SettingsSource
 import com.rrajath.grove.vault.Vault
+import com.rrajath.grove.ui.components.LocalPlanningDatesHost
 import com.rrajath.grove.ui.components.PlanningDatesScreen
 import com.rrajath.grove.ui.theme.GroveTheme
 import com.rrajath.grove.ui.theme.resolveForSystem
@@ -106,7 +109,12 @@ class WidgetQuickAddActivity : ComponentActivity() {
             LaunchedEffect(Unit) { theme = app.settingsRepository.settings.first() }
             theme?.let { s ->
                 GroveTheme(theme = s.themeSelection.resolveForSystem()) {
-                    QuickAddSheet(onDismiss = ::finish)
+                    CompositionLocalProvider(
+                        LocalAttachmentHost provides app,
+                        LocalPlanningDatesHost provides app,
+                    ) {
+                        QuickAddSheet(onDismiss = ::finish)
+                    }
                 }
             }
         }

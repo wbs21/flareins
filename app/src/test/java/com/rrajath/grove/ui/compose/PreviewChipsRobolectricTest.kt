@@ -13,7 +13,7 @@ import com.rrajath.grove.attach.AttachmentStatusCache
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.ui.attach.rawPreviewChips
 import com.rrajath.grove.ui.attach.rememberPreviewChipText
-import com.rrajath.grove.ui.theme.GroveTheme
+import com.rrajath.grove.ui.support.setGroveContent
 import com.rrajath.grove.vault.FileEntry
 import org.junit.Rule
 import org.junit.Test
@@ -34,12 +34,10 @@ class PreviewChipsRobolectricTest {
     private val text = "Kept the [[attachment:receipt.pdf]] and [[attachment:lantern.jpg]]."
 
     private fun content(ownerLine: Int = -1) {
-        composeRule.setContent {
-            GroveTheme {
-                val chips = rawPreviewChips(text)
-                val t = rememberPreviewChipText(AnnotatedString(text), chips, "travel.org", ownerLine, 12.5.sp, listOf("receipt"))
-                Text(t.text, inlineContent = t.inlineContent)
-            }
+        composeRule.setGroveContent {
+            val chips = rawPreviewChips(text)
+            val t = rememberPreviewChipText(AnnotatedString(text), chips, "travel.org", ownerLine, 12.5.sp, listOf("receipt"))
+            Text(t.text, inlineContent = t.inlineContent)
         }
     }
 

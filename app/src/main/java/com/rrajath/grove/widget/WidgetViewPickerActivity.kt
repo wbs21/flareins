@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,8 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
 import com.rrajath.grove.settings.GroveSettings
+import com.rrajath.grove.ui.attach.LocalAttachmentHost
+import com.rrajath.grove.ui.components.LocalPlanningDatesHost
 import com.rrajath.grove.ui.theme.GroveTheme
 import com.rrajath.grove.ui.theme.resolveForSystem
 import com.rrajath.grove.ui.components.SyncedCheckIcon
@@ -90,7 +93,12 @@ class WidgetViewPickerActivity : ComponentActivity() {
             LaunchedEffect(Unit) { theme = app.settingsRepository.settings.first() }
             theme?.let { s ->
                 GroveTheme(theme = s.themeSelection.resolveForSystem()) {
-                    ViewPickerSheet(appWidgetId, onDismiss = ::finish)
+                    CompositionLocalProvider(
+                        LocalAttachmentHost provides app,
+                        LocalPlanningDatesHost provides app,
+                    ) {
+                        ViewPickerSheet(appWidgetId, onDismiss = ::finish)
+                    }
                 }
             }
         }

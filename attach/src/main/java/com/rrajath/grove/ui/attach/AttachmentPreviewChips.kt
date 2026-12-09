@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -40,7 +39,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.rrajath.grove.attachlib.R
-import com.rrajath.grove.attach.AttachmentHost
 import com.rrajath.grove.attach.AttachmentLink
 import com.rrajath.grove.attach.AttachmentStatus
 import com.rrajath.grove.attach.LocalAttachment
@@ -54,7 +52,6 @@ import com.rrajath.grove.ui.editor.categoryColors
 import com.rrajath.grove.ui.theme.GroveColors
 import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.grove
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -168,16 +165,15 @@ fun rememberPreviewChipText(
     val c = MaterialTheme.grove
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val app = LocalContext.current.applicationContext as? AttachmentHost
-    val cache = app?.attachmentStatusCache
-    val checker = app?.previewChipChecker
-    val generation by remember(cache) { cache?.generation ?: MutableStateFlow(0) }.collectAsState()
+    val app = LocalAttachmentHost.current
+    val cache = app.attachmentStatusCache
+    val checker = app.previewChipChecker
+    val generation by remember(cache) { cache.generation }.collectAsState()
     // Checked answers by raw target. Not keyed on generation: a re-check after a
     // sync overwrites the old answer, so a broken chip doesn't blink back to
     // present while it runs.
     val checked = remember(chips, orgFile, ownerLine) { mutableStateMapOf<String, Boolean>() }
     LaunchedEffect(checker, chips, orgFile, ownerLine, doc, generation) {
-        if (checker == null) return@LaunchedEffect
         for (chip in chips.distinctBy { it.rawTarget }) {
             launch {
                 val status = checker.status(chip.link, chip.rawTarget, orgFile, doc, ownerLine) ?: return@launch
@@ -186,7 +182,7 @@ fun rememberPreviewChipText(
         }
     }
     val known = remember(chips, orgFile, generation) {
-        chips.associate { it.rawTarget to (cache?.knownMissing(orgFile, it.rawTarget) == true) }
+        chips.associate { it.rawTarget to cache.knownMissing(orgFile, it.rawTarget) }
     }
     val missingByTarget = known.mapValues { (target, wasMissing) -> checked[target] ?: wasMissing }
     return remember(text, chips, fontSize, terms, c, density, missingByTarget) {

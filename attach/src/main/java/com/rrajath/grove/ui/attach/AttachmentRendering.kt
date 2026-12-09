@@ -80,7 +80,6 @@ import coil3.decode.BitmapFactoryDecoder
 import coil3.request.ImageRequest
 import com.rrajath.grove.attachlib.R
 import com.rrajath.grove.attach.AttachConfig
-import com.rrajath.grove.attach.AttachmentHost
 import com.rrajath.grove.attach.AttachmentFiles
 import com.rrajath.grove.attach.AttachmentLink
 import com.rrajath.grove.attach.AttachmentLookup
@@ -249,8 +248,8 @@ fun ProvideAttachmentRendering(
     openImage: ((path: String, name: String) -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val app = LocalContext.current.applicationContext as? AttachmentHost
-    if (app == null) return content()
+    val app = LocalAttachmentHost.current
+    if (app === NoOpAttachmentHost) return content()
     val store by app.fileStore.collectAsState()
     val settings by app.attachmentDisplay.collectAsState()
     val loadedConfig by app.attachConfigSource.config.collectAsState()

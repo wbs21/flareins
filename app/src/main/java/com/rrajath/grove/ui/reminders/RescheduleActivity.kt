@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,8 @@ import com.rrajath.grove.org.PlanningKind
 import com.rrajath.grove.reminders.PlanningType
 import com.rrajath.grove.reminders.ReminderKeys
 import com.rrajath.grove.reminders.ReminderNotification
+import com.rrajath.grove.ui.attach.LocalAttachmentHost
+import com.rrajath.grove.ui.components.LocalPlanningDatesHost
 import com.rrajath.grove.ui.components.PlanningDatesScreen
 import com.rrajath.grove.ui.theme.ContentFontScale
 import com.rrajath.grove.ui.theme.GroveTheme
@@ -72,7 +75,12 @@ class RescheduleActivity : ComponentActivity() {
             settings?.let { s ->
                 GroveTheme(theme = s.themeSelection.resolveForSystem()) {
                     ContentFontScale(s.appFontSize) {
-                        RescheduleFlow(reminderKey = key, onDone = ::finish)
+                        CompositionLocalProvider(
+                            LocalAttachmentHost provides app,
+                            LocalPlanningDatesHost provides app,
+                        ) {
+                            RescheduleFlow(reminderKey = key, onDone = ::finish)
+                        }
                     }
                 }
             }
