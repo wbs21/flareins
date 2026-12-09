@@ -8,6 +8,5 @@
     <string name="swipe_done">Terminé</string>
     <string name="swipe_reveal">Révéler</string>
     <string name="undo_file_changed">Le fichier a changé, donc cela ne peut pas être annulé</string>
-    <string name="snack_marked_done">Marqué comme terminé</string>
     <string name="row_changed_not_applied">Cette note a changé dans son dossier, donc rien n\'a été appliqué. Essayer à nouveau</string>
 </resources>

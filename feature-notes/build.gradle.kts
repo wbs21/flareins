@@ -43,9 +43,7 @@ android {
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":notes-engine"))
-    implementation(project(":core-org"))
     implementation(project(":core-model"))
-    implementation(project(":core-data"))
     implementation(project(":core-ui"))
     // Markdown editor reuses the shared editor chrome (toolbar, suggestion slot).
     implementation(project(":org-editor-ui"))

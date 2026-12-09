@@ -5,6 +5,7 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.coreorg.org.OrgParser
@@ -278,7 +279,7 @@ class SearchViewModelIntegrationTest {
         advanceTimeBy(1000)
 
         assertTrue(store.read("projects.org").contains("DONE Tag the release"))
-        assertEquals(UiText.res(R.string.snack_marked_done), vm.snack.value?.message)
+        assertEquals(UiText.res(TaskEditorR.string.snack_marked_done), vm.snack.value?.message)
         vm.undo()
         advanceUntilIdle()
         assertFalse(store.read("projects.org").contains("DONE Tag the release"))

@@ -8,6 +8,5 @@
     <string name="swipe_done">hecho</string>
     <string name="swipe_reveal">revelar</string>
     <string name="undo_file_changed">El archivo cambió, por lo que no se puede deshacer.</string>
-    <string name="snack_marked_done">marcado hecho</string>
     <string name="row_changed_not_applied">Esa nota cambió en su expediente, por lo que no se aplicó nada. Intentar otra vez</string>
 </resources>

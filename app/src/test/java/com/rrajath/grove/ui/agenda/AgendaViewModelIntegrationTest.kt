@@ -4,7 +4,8 @@ import com.rrajath.grove.agendafeature.ui.agenda.*
 
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.clock.asAgendaClock
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
+import com.rrajath.grove.agendafeature.R as AgendaFeatureR
 import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.coreorg.org.runningClock
 import android.app.Application
@@ -554,7 +555,7 @@ class AgendaViewModelIntegrationTest {
         advanceTimeBy(1000)
         assertNotNull("clocked in on disk", renewClock())
         assertEquals(
-            com.rrajath.grove.coremodel.ui.util.UiText.res(com.rrajath.grove.R.string.clock_snack_clocked_in),
+            com.rrajath.grove.coremodel.ui.util.UiText.res(TaskEditorR.string.clock_snack_clocked_in),
             vm.snack.value?.message,
         )
 
@@ -597,7 +598,7 @@ class AgendaViewModelIntegrationTest {
 
         assertEquals(before, store.read("agenda.org"))
         assertEquals(
-            com.rrajath.grove.coremodel.ui.util.UiText.res(com.rrajath.grove.R.string.clock_toast_changed_on_disk),
+            com.rrajath.grove.coremodel.ui.util.UiText.res(TaskEditorR.string.clock_toast_changed_on_disk),
             vm.snack.value?.message,
         )
     }
@@ -633,7 +634,7 @@ class AgendaViewModelIntegrationTest {
         advanceTimeBy(1000)
 
         assertEquals(changed, store.read("agenda.org"))
-        assertEquals(UiText.res(R.string.undo_file_changed), vm.snack.value?.message)
+        assertEquals(UiText.res(TaskEditorR.string.undo_file_changed), vm.snack.value?.message)
     }
 
     // ---- rows drawn from an index that lags the file (M3) ----
@@ -672,7 +673,7 @@ class AgendaViewModelIntegrationTest {
         advanceTimeBy(1000)
 
         assertEquals(synced, store.read("agenda.org"))
-        assertEquals(UiText.res(R.string.row_changed_not_applied), vm.snack.value?.message)
+        assertEquals(UiText.res(AgendaFeatureR.string.row_changed_not_applied), vm.snack.value?.message)
         assertFalse("nothing to undo, so no UNDO", vm.snack.value!!.undoable)
         assertTrue(sync.reindexCalls.any { it.fileName == "agenda.org" && it.text == synced })
     }

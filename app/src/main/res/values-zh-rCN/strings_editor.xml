@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="clock_snack_clocked_in">已开始计时</string>
-    <string name="clock_snack_clocked_out_after">已结束计时，耗时 %1$s</string>
-    <string name="clock_snack_canceled">已取消计时</string>
     <string name="clock_snack_notifications_off">计时通知已关闭</string>
     <string name="clock_snack_notifications_settings">设置</string>
-    <string name="clock_toast_continues">继续计时</string>
-    <string name="clock_toast_changed_on_disk">该计时已在磁盘上更改，已重新加载</string>
     <string name="clock_toast_already_stopped">该计时已经停止</string>
     <string name="clock_clocked_in">计时中</string>
 </resources>

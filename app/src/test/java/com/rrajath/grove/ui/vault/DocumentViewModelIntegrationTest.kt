@@ -2,7 +2,7 @@ package com.rrajath.grove.ui.vault
 
 import kotlinx.coroutines.test.advanceTimeBy
 import com.rrajath.grove.coremodel.ui.util.UiText
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
 import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.testing.support.english
 import androidx.lifecycle.viewModelScope
@@ -1082,7 +1082,7 @@ class DocumentViewModelIntegrationTest {
         val tag = doc.headlines.first { it.title == "Tag the release" }
         assertNotNull(doc.runningClock(tag))
         assertNotNull("the screen shows the clock at once", loadedDoc(vm).runningClock(headline(vm, "Tag the release")))
-        assertEquals(UiText.res(R.string.clock_snack_clocked_in), vm.snack.value?.message)
+        assertEquals(UiText.res(TaskEditorR.string.clock_snack_clocked_in), vm.snack.value?.message)
 
         vm.undo()
         advanceUntilIdle()
@@ -1241,7 +1241,7 @@ class DocumentViewModelIntegrationTest {
         advanceTimeBy(1000)
 
         assertFalse(store.exists("projects.org"))
-        assertEquals(UiText.res(R.string.outline_edit_file_gone), vm.toast.value?.message)
+        assertEquals(UiText.res(TaskEditorR.string.outline_edit_file_gone), vm.toast.value?.message)
     }
 
     @Test

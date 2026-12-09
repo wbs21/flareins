@@ -7,7 +7,6 @@
     <string name="snack_marked_done_refiled">已标记为完成，并移至 %1$s</string>
     <string name="swipe_done">完成</string>
     <string name="swipe_reveal">定位</string>
-    <string name="snack_marked_done">已标记为完成</string>
     <string name="undo_file_changed">文件已更改，无法撤销</string>
     <string name="row_changed_not_applied">该笔记在文件中已更改，未应用修改。请重试</string>
 </resources>

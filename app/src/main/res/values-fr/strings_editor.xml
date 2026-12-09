@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="clock_snack_clocked_in">Pointé à l\'arrivée</string>
-    <string name="clock_snack_clocked_out_after">Pointé après %1$s</string>
-    <string name="clock_snack_canceled">Horloge annulée</string>
     <string name="clock_snack_notifications_off">Les notifications d\'horloge sont désactivées</string>
     <string name="clock_snack_notifications_settings">Paramètres</string>
-    <string name="clock_toast_continues">L\'horloge continue</string>
-    <string name="clock_toast_changed_on_disk">Cette horloge a changé sur le disque ; rechargé</string>
     <string name="clock_toast_already_stopped">Cette horloge était déjà arrêtée</string>
     <string name="clock_clocked_in">Pointé à l\'arrivée</string>
 </resources>

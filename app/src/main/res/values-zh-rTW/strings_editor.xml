@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="clock_snack_clocked_in">已打卡上班</string>
-    <string name="clock_snack_clocked_out_after">%1$s 後簽退</string>
-    <string name="clock_snack_canceled">時鐘取消</string>
     <string name="clock_snack_notifications_off">時鐘通知已關閉</string>
     <string name="clock_snack_notifications_settings">設定</string>
-    <string name="clock_toast_continues">時鐘繼續</string>
-    <string name="clock_toast_changed_on_disk">磁碟上的時鐘發生了變化；重新載入</string>
     <string name="clock_toast_already_stopped">那個鐘已經停了</string>
     <string name="clock_clocked_in">已打卡上班</string>
 </resources>

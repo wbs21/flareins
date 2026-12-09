@@ -39,7 +39,6 @@
     <!-- Undo was tapped, but the file changed since the action (a sync or another edit), so nothing was undone. -->
     <string name="undo_file_changed">The file changed, so that couldn\'t be undone</string>
     <!-- Snackbar after marking a heading done. -->
-    <string name="snack_marked_done">Marked done</string>
     <!-- Snackbar after marking a recurring heading done. %1$s = the next date, e.g. "Jun 5th". -->
     <!-- Directory field (capture template folder, Roam folder): the top folder of the notes folder. -->
     <!-- Screen reader labels for the jump buttons on long notes. -->

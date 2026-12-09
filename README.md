@@ -41,7 +41,7 @@ FlareIns 是一个以 **Bloom: Org-mode Notes & Tasks** 为底座二次开发的
 
 ```sh
 ./gradlew :app:assembleDebug          # 调试 APK
-./gradlew :app:testDebugUnitTest      # 单元测试
+./gradlew testDebugUnitTest           # 所有模块单元测试
 ./gradlew :notes-engine:test          # 笔记引擎测试
 ./gradlew :notes-sync:test            # 同步测试
 ```

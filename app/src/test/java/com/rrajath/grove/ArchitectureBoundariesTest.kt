@@ -40,11 +40,8 @@ class ArchitectureBoundariesTest {
     fun `library modules do not depend on app-only code`() {
         val modules = listOf(
             "notes-engine", "notes-sync", "core-org", "core-model", "core-data",
-            "core-ui", "attach", "org-editor-ui", "task-editor", "feature-capture",
+            "core-ui", "attach", "attach-ui", "org-editor-ui", "task-editor", "feature-capture",
             "feature-notes", "feature-agenda", "feature-widget", "feature-checkin", "feature-account",
-        )
-        val appOnlyUi = Regex(
-            """^import com\.rrajath\.grove\.ui\.(agenda|capture|home|checkin|account|settings|widget|search|reminders)\..*""",
         )
         val violations = imports(
             roots = modules.map { "$it/src/main/java" },
@@ -55,7 +52,9 @@ class ArchitectureBoundariesTest {
                     it.startsWith("import com.rrajath.grove.clock.ClockService") ||
                     it.startsWith("import com.rrajath.grove.capturefeature.capture.TemplatesRepository") ||
                     it.startsWith("import com.rrajath.grove.data.FavoritesRepository") ||
-                    appOnlyUi.matches(it)
+                    // No library module may reach into :app's `com.rrajath.grove.ui` tree.
+                    // Shared UI lives in module-prefixed packages (coreui/attachui/orgeditorui).
+                    it.startsWith("import com.rrajath.grove.ui.")
             },
         )
         assertTrue("library->app dependency violations:\n${violations.joinToString("\n")}", violations.isEmpty())
@@ -63,17 +62,22 @@ class ArchitectureBoundariesTest {
 
     @Test
     fun `note UI does not depend on Bloom task and org UI`() {
+        // Notes now live in :feature-notes. They share the text-editor chrome
+        // (toolbar/highlight helpers) with the org editor, but must not reach
+        // into Bloom's org document/task or agenda UI.
+        val sharedEditorChrome = setOf(
+            "import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar",
+            "import com.rrajath.grove.orgeditorui.ui.editor.SuggestionSlotHeight",
+            "import com.rrajath.grove.orgeditorui.ui.editor.currentLineHighlight",
+        )
         val violations = imports(
-            roots = listOf(
-                "app/src/main/java/com/rrajath/grove/ui/notes",
-                "app/src/main/java/com/rrajath/grove/notes",
-            ),
+            roots = listOf("feature-notes/src/main/java"),
             forbidden = {
                 it.startsWith("import com.rrajath.grove.org.") ||
                     it.startsWith("import com.rrajath.grove.coreorg.org.") ||
-                    it.startsWith("import com.rrajath.grove.orgeditorui.ui.") ||
                     it.startsWith("import com.rrajath.grove.ui.agenda.") ||
-                    it.startsWith("import com.rrajath.grove.agendafeature.ui.agenda.")
+                    it.startsWith("import com.rrajath.grove.agendafeature.ui.agenda.") ||
+                    (it.startsWith("import com.rrajath.grove.orgeditorui.ui.") && it !in sharedEditorChrome)
             },
         )
         assertTrue("notes UI boundary violations:\n${violations.joinToString("\n")}", violations.isEmpty())

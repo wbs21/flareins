@@ -47,7 +47,6 @@ dependencies {
     implementation(project(":core-data"))
     implementation(project(":core-ui"))
     implementation(project(":attach"))
-    implementation(project(":attach-ui"))
     implementation(project(":org-editor-ui"))
     // The row's clock actions/dialogs and note-ref links are shared with the editor.
     implementation(project(":task-editor"))

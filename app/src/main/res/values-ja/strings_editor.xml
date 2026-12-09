@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="clock_snack_clocked_in">出勤中</string>
-    <string name="clock_snack_clocked_out_after">%1$s後にクロックアウトされました</string>
-    <string name="clock_snack_canceled">時計がキャンセルされました</string>
     <string name="clock_snack_notifications_off">時計通知がオフになっています</string>
     <string name="clock_snack_notifications_settings">設定</string>
-    <string name="clock_toast_continues">時計は続く</string>
-    <string name="clock_toast_changed_on_disk">その時計はディスク上で変更されました。リロードした</string>
     <string name="clock_toast_already_stopped">その時計はすでに止まっていた</string>
     <string name="clock_clocked_in">出勤中</string>
 </resources>

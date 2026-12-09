@@ -1,7 +1,7 @@
 package com.rrajath.grove.ui.editor
 
 import com.rrajath.grove.coremodel.ui.util.UiText
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
 import kotlinx.coroutines.test.advanceTimeBy
 import com.rrajath.grove.testing.support.assertWaitsForVaultLock
 import android.app.Application
@@ -721,6 +721,6 @@ class EditorViewModelIntegrationTest {
         advanceTimeBy(1000)
 
         assertEquals(changed, store.read("projects.org"))
-        assertEquals(UiText.res(R.string.undo_file_changed), vm.snack.value?.message)
+        assertEquals(UiText.res(TaskEditorR.string.undo_file_changed), vm.snack.value?.message)
     }
 }

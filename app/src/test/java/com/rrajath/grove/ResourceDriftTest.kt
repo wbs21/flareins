@@ -10,8 +10,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Guards the resources that intentionally exist in more than one module while the
- * extraction settles. A duplicated string/plural must keep identical English
- * values; otherwise one module drifts from the other and the same UI reads
+ * extraction settles. A duplicated string/plural must keep identical values in
+ * every locale; otherwise one module drifts from the other and the same UI reads
  * differently depending on which module rendered it.
  *
  * Additive-only: it does not require keys to be duplicated, it only checks that
@@ -28,9 +28,12 @@ class ResourceDriftTest {
 
     private data class Entry(val kind: String, val name: String, val value: String)
 
-    private fun entries(module: String): List<Entry> {
-        val res = if (module == "app") File(appModuleDir, "src/main/res/values")
-        else File(repoRoot, "$module/src/main/res/values")
+    private fun resourceRoot(module: String): File =
+        if (module == "app") File(appModuleDir, "src/main/res")
+        else File(repoRoot, "$module/src/main/res")
+
+    private fun entries(module: String, dirName: String = "values"): List<Entry> {
+        val res = File(resourceRoot(module), dirName)
         if (!res.isDirectory) return emptyList()
         return res.listFiles { f -> f.extension == "xml" }.orEmpty().flatMap { file ->
             val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
@@ -54,22 +57,41 @@ class ResourceDriftTest {
         }
     }
 
-    @Test
-    fun `duplicated resources keep identical values`() {
-        val all = modules.associateWith { entries(it) }
-        // Key = (kind, name): find names that appear with more than one value.
+    private fun drifting(all: Map<String, List<Entry>>): List<String> {
         val byName = mutableMapOf<Pair<String, String>, MutableSet<String>>()
         for (entry in all.values.flatten()) {
             byName.getOrPut(entry.kind to entry.name) { mutableSetOf() }.add(entry.value)
         }
-        val drifting = byName.filterValues { it.size > 1 }.keys.sortedBy { it.second }
+        return byName.filterValues { it.size > 1 }.keys.sortedBy { it.second }.map { (kind, name) ->
+            val mods = all.filterValues { list -> list.any { it.kind == kind && it.name == name } }.keys
+            "$kind/$name in $mods: ${byName[kind to name]}"
+        }
+    }
+
+    @Test
+    fun `duplicated resources keep identical values`() {
+        val problems = drifting(modules.associateWith { entries(it) })
         assertTrue(
-            "Duplicated resources have different English values:\n" +
-                drifting.joinToString("\n") { (kind, name) ->
-                    val mods = all.filterValues { list -> list.any { it.kind == kind && it.name == name } }.keys
-                    "$kind/$name in $mods: ${byName[kind to name]}"
-                },
-            drifting.isEmpty(),
+            "Duplicated resources have different English values:\n" + problems.joinToString("\n"),
+            problems.isEmpty(),
+        )
+    }
+
+    @Test
+    fun `duplicated localized resources keep identical values`() {
+        val localeDirs = modules.flatMap { module ->
+            resourceRoot(module).listFiles { f -> f.isDirectory && f.name.startsWith("values-") }
+                .orEmpty()
+                .map { it.name }
+        }.toSortedSet()
+
+        val problems = localeDirs.flatMap { locale ->
+            drifting(modules.associateWith { entries(it, locale) })
+                .map { "$locale: $it" }
+        }
+        assertTrue(
+            "Duplicated resources have different localized values:\n" + problems.joinToString("\n"),
+            problems.isEmpty(),
         )
     }
 

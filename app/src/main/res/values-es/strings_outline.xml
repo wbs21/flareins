@@ -1,5 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="outline_edit_stale">El archivo cambió, por lo que no se aplicó la edición. Inténtalo de nuevo</string>
-    <string name="outline_edit_file_gone">Esta libreta se eliminó o se movió a otro lugar, por lo que no se aplicó la edición</string>
 </resources>

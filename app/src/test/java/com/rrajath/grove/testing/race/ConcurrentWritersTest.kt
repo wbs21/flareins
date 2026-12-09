@@ -3,7 +3,7 @@ package com.rrajath.grove.testing.race
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
 import com.rrajath.grove.capturefeature.capture.CaptureContext
 import com.rrajath.grove.capturefeature.capture.CaptureTemplate
 import com.rrajath.grove.capturefeature.capture.TargetLocation
@@ -298,7 +298,7 @@ class ConcurrentWritersTest {
         val text = disk()
         assertTrue("widget mark-done lost:\n$text", text.contains("* DONE Alpha"))
         assertFalse("the edit was applied to a document it never saw:\n$text", text.contains("[#A]"))
-        assertEquals(listOf(UiText.res(R.string.outline_edit_stale)), toasts)
+        assertEquals(listOf(UiText.res(TaskEditorR.string.outline_edit_stale)), toasts)
         assertEquals("the screen shows the disk version", text, loaded(vm).document.text)
     }
 }

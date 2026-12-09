@@ -95,6 +95,12 @@ jobs:
       - name: Lint
         run: ./gradlew lintDebug
 
+      # Release lint excludes test sources, so it is the only check that sees
+      # production resources left behind by a module move (UnusedResources is
+      # an error in app/build.gradle.kts).
+      - name: Lint release
+        run: ./gradlew lintRelease
+
       # Computed once here and reused for the GitHub Release tag/title below.
       #
       # Two ways to reach this workflow with release intent, and each picks its

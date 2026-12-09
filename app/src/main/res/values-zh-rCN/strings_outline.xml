@@ -1,5 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="outline_edit_stale">文件已更改，未能应用此编辑，请重试</string>
-    <string name="outline_edit_file_gone">此笔记本已被删除或移动到别处，未应用修改</string>
 </resources>

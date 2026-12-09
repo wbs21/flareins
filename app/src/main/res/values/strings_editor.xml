@@ -66,18 +66,13 @@
     <!-- After SCHEDULED / DEADLINE when several headings are selected and their dates differ. -->
 
     <!-- Org clocking: messages after Clock in / Clock out / Cancel clock (Outline, Read mode, Agenda, editor, Capture). -->
-    <string name="clock_snack_clocked_in">Clocked in</string>
     <!-- %1$s is the time logged on that clock as hours:minutes, e.g. "1:05". -->
-    <string name="clock_snack_clocked_out_after">Clocked out after %1$s</string>
     <!-- The running clock was stopped without logging any time. -->
-    <string name="clock_snack_canceled">Clock canceled</string>
     <!-- One-time snackbar when a clock runs but the app's notifications are blocked, so its notification can't show. -->
     <string name="clock_snack_notifications_off">Clock notifications are off</string>
     <!-- The action on clock_snack_notifications_off: opens the app's notification settings. -->
     <string name="clock_snack_notifications_settings">Settings</string>
     <!-- Clock in on a heading whose clock already runs: nothing changes. -->
-    <string name="clock_toast_continues">Clock continues</string>
-    <string name="clock_toast_changed_on_disk">That clock changed on disk; reloaded</string>
     <!-- A notification or widget button stopped a clock that a sync had already closed. -->
     <string name="clock_toast_already_stopped">That clock was already stopped</string>
     <!-- A running clock's live figure: %1$s is this session as h:mm:ss ("0:25:13"), %2$s the

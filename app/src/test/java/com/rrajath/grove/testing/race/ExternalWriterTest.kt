@@ -3,7 +3,7 @@ package com.rrajath.grove.testing.race
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
 import com.rrajath.grove.capturefeature.capture.CaptureContext
 import com.rrajath.grove.capturefeature.capture.CaptureTemplate
 import com.rrajath.grove.capturefeature.capture.TargetLocation
@@ -270,7 +270,7 @@ class ExternalWriterTest(private val backend: Backend) {
         vm.setPriority(beta, 'A')
         settle("stale toast") { toasts.isNotEmpty() }
 
-        assertEquals(listOf(UiText.res(R.string.outline_edit_stale)), toasts)
+        assertEquals(listOf(UiText.res(TaskEditorR.string.outline_edit_stale)), toasts)
         assertEquals(synced + WORK, disk())
         assertEquals(synced + WORK, (vm.state.value as DocumentUiState.Loaded).document.text)
     }

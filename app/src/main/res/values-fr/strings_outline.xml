@@ -1,5 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="outline_edit_stale">Le fichier a changé, de sorte que la modification n\'a pas été appliquée. Réessayez</string>
-    <string name="outline_edit_file_gone">Ce bloc-notes a été supprimé ou déplacé ailleurs, de sorte que la modification n\'a pas été appliquée</string>
 </resources>

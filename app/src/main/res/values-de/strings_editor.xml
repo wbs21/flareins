@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="clock_snack_clocked_in">Eingestempelt</string>
-    <string name="clock_snack_clocked_out_after">Ausgestempelt nach %1$s</string>
-    <string name="clock_snack_canceled">Uhr abgebrochen</string>
     <string name="clock_snack_notifications_off">Uhrbenachrichtigungen sind deaktiviert</string>
     <string name="clock_snack_notifications_settings">Einstellungen</string>
-    <string name="clock_toast_continues">Die Uhr läuft weiter</string>
-    <string name="clock_toast_changed_on_disk">Diese Uhr hat sich auf der Festplatte geändert; neu geladen</string>
     <string name="clock_toast_already_stopped">Diese Uhr war bereits angehalten</string>
     <string name="clock_clocked_in">Eingestempelt</string>
 </resources>

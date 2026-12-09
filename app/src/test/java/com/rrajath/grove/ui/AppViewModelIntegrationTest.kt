@@ -3,7 +3,7 @@ package com.rrajath.grove.ui
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
 import com.rrajath.grove.capturefeature.capture.ShareIntake
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.RunningClock
@@ -335,7 +335,7 @@ class AppViewModelIntegrationTest {
         val vm = appVm()
         vm.cancelClock(clock)
         settleNow { vm.clockSnack.value != null }
-        assertEquals(UiText.res(R.string.clock_snack_canceled), vm.clockSnack.value!!.message)
+        assertEquals(UiText.res(TaskEditorR.string.clock_snack_canceled), vm.clockSnack.value!!.message)
         assertFalse(clockFile()!!.contains("CLOCK:"))
     }
 
@@ -350,7 +350,7 @@ class AppViewModelIntegrationTest {
 
         vm.undoClock()
         settleNow { vm.clockSnack.value != null }
-        assertEquals(UiText.res(R.string.clock_toast_changed_on_disk), vm.clockSnack.value!!.message)
+        assertEquals(UiText.res(TaskEditorR.string.clock_toast_changed_on_disk), vm.clockSnack.value!!.message)
         assertEquals(edited, clockFile())
     }
 

@@ -1,6 +1,6 @@
 package com.rrajath.grove.ui.clock
 
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
 import com.rrajath.grove.coremodel.clock.ClockFix
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.ClockResult
@@ -62,13 +62,13 @@ class ClockActionsTest {
 
     @Test
     fun `messages map each result`() {
-        assertEquals(UiText.res(R.string.clock_snack_clocked_in), ClockActions.message(ClockAction.IN, ClockResult.Done(emptyList())))
+        assertEquals(UiText.res(TaskEditorR.string.clock_snack_clocked_in), ClockActions.message(ClockAction.IN, ClockResult.Done(emptyList())))
         assertEquals(
-            UiText.res(R.string.clock_snack_clocked_out_after, "1:05"),
+            UiText.res(TaskEditorR.string.clock_snack_clocked_out_after, "1:05"),
             ClockActions.message(ClockAction.OUT, ClockResult.Done(emptyList()), minutes = 65),
         )
-        assertEquals(UiText.res(R.string.clock_toast_continues), ClockActions.message(ClockAction.IN, ClockResult.Continues))
-        assertEquals(UiText.res(R.string.clock_toast_changed_on_disk), ClockActions.message(ClockAction.OUT, ClockResult.NotFound))
+        assertEquals(UiText.res(TaskEditorR.string.clock_toast_continues), ClockActions.message(ClockAction.IN, ClockResult.Continues))
+        assertEquals(UiText.res(TaskEditorR.string.clock_toast_changed_on_disk), ClockActions.message(ClockAction.OUT, ClockResult.NotFound))
         assertNull(ClockActions.message(ClockAction.IN, ClockResult.NeedsSwitch(running)))
     }
 

@@ -1,5 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="outline_edit_stale">Die Datei wurde geändert, sodass die Änderung nicht angewendet wurde. Versuchen Sie es erneut</string>
-    <string name="outline_edit_file_gone">Dieses Notizbuch wurde gelöscht oder an einen anderen Ort verschoben, sodass die Bearbeitung nicht übernommen wurde</string>
 </resources>

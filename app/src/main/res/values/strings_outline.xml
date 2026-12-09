@@ -48,9 +48,7 @@
     <!-- Tapping a link failed. %1$s = the link target as written in the note. -->
     <!-- %1$s = the link target or attachment file name that matched nothing. -->
     <!-- The selected headings were cleared because their file changed on disk. -->
-    <string name="outline_edit_stale">The file changed, so that edit wasn\'t applied. Try again</string>
     <!-- Toast: an Outline/Read edit was dropped because the open notebook's file was deleted or renamed outside the app (e.g. by a sync) since it was opened. -->
-    <string name="outline_edit_file_gone">This notebook was deleted or moved elsewhere, so that edit wasn\'t applied</string>
     <!-- After the UNDO action. -->
     <!-- Editing metadata on text before the first heading first inserts an empty heading above it. -->
     <!-- Snackbars after reordering or deleting headings ("notes" = headings with their content).

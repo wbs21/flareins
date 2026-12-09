@@ -286,6 +286,9 @@ android {
             "StringFormatCount",
             "MissingQuantity",
             "ImpliedQuantity",
+            // Released resources that no production code reads: release-only
+            // duplicates otherwise accumulate after a feature module move.
+            "UnusedResources",
         )
     }
 }
