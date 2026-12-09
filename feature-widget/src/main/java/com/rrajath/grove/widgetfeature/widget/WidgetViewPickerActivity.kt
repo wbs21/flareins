@@ -75,7 +75,7 @@ private const val TAG = "GroveWidget" // i18n: log tag
  * Picking an item stores it in that widget instance's own Glance state (see
  * [WIDGET_VIEW_KEY]) and redraws just that widget.
  */
-class WidgetViewPickerActivity : ComponentActivity() {
+open class WidgetViewPickerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

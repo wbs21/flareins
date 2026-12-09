@@ -2,41 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <receiver
-            android:name="com.rrajath.grove.widgetfeature.widget.CaptureWidgetReceiver"
-            android:exported="true"
-            android:label="Capture">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/capture_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name="com.rrajath.grove.widgetfeature.widget.ClockWidgetReceiver"
-            android:exported="true"
-            android:label="@string/clock_widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/clock_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name="com.rrajath.grove.widgetfeature.widget.LedgerWidgetReceiver"
-            android:exported="true"
-            android:label="Agenda">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/ledger_widget_info" />
-        </receiver>
+        <!--
+          Widget receivers are intentionally declared in :app under their
+          pre-extraction component names, so existing AppWidget instances keep
+          their ComponentName across upgrades. See
+          app/src/main/java/com/rrajath/grove/widget/LegacyWidgetComponents.kt.
+        -->
 
         <!--
           The Ledger widget's "+" button: one-shot errand with an empty

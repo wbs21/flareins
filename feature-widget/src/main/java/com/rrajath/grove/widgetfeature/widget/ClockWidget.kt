@@ -287,6 +287,6 @@ private fun chronometerViews(context: Context, clock: RunningClock, colors: Grov
         setTextColor(R.id.clock_chronometer, colors.ink2.toArgb())
     }
 
-class ClockWidgetReceiver : GlanceAppWidgetReceiver() {
+open class ClockWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ClockWidget()
 }

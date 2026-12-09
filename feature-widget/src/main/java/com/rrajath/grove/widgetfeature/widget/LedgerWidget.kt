@@ -255,7 +255,7 @@ class LedgerWidget : GlanceAppWidget() {
     }
 }
 
-class LedgerWidgetReceiver : GlanceAppWidgetReceiver() {
+open class LedgerWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LedgerWidget()
 }
 
@@ -574,7 +574,7 @@ private val LIST_KEY_PARAM = ActionParameters.Key<String>("listKey")
  * than a rebuilt one. Kept by proguard-rules.pro's ActionCallback rule (R8
  * would otherwise strip the no-arg constructor Glance calls reflectively).
  */
-class LoadMoreAction : ActionCallback {
+open class LoadMoreAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val viewKey = parameters[VIEW_KEY_PARAM] ?: return run { Log.w(TAG, "no viewKey parameter") }
         val listKey = parameters[LIST_KEY_PARAM] ?: return run { Log.w(TAG, "no listKey parameter") }
@@ -760,7 +760,7 @@ private val ACTIVE_DATE_KEY = ActionParameters.Key<String>("activeDate")
  * so it's never auto-archived; a non-recurring done item is auto-archived when Settings
  * has it enabled) but with no undo — the row simply drops out of the widget's next render.
  */
-class MarkDoneAction : ActionCallback {
+open class MarkDoneAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val fileName = parameters[FILE_NAME_KEY] ?: return run { Log.w(TAG, "no fileName parameter") }
         val lineIndex = parameters[LINE_INDEX_KEY] ?: return run { Log.w(TAG, "no lineIndex parameter") }

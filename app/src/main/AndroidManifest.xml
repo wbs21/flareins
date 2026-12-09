@@ -462,6 +462,66 @@
             </intent-filter>
         </activity-alias>
 
+        <!--
+          Widget components keep their pre-:feature-widget class names here.
+          Android ties an AppWidget instance to its receiver ComponentName, so
+          moving these declarations for architecture reasons would orphan every
+          widget already on a user's home screen. The classes delegate to
+          :feature-widget; see app/.../widget/LegacyWidgetComponents.kt.
+        -->
+        <receiver
+            android:name="com.rrajath.grove.widget.CaptureWidgetReceiver"
+            android:exported="true"
+            android:label="Capture">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/capture_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.rrajath.grove.widget.ClockWidgetReceiver"
+            android:exported="true"
+            android:label="@string/clock_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/clock_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.rrajath.grove.widget.LedgerWidgetReceiver"
+            android:exported="true"
+            android:label="Agenda">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ledger_widget_info" />
+        </receiver>
+
+        <!-- Old overlay Activity targets retained for RemoteViews created before the move. -->
+        <activity
+            android:name="com.rrajath.grove.widget.WidgetQuickAddActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Transparent"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.rrajath.grove.widget.WidgetViewPickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Transparent" />
+
         <!-- SCHEDULED/DEADLINE reminder notifications. -->
         <receiver android:name=".reminders.ReminderAlarmReceiver" android:exported="false" />
         <receiver android:name=".reminders.ReminderDigestReceiver" android:exported="false" />

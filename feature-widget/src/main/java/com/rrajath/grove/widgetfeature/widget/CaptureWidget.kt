@@ -76,6 +76,6 @@ class CaptureWidget : GlanceAppWidget() {
     }
 }
 
-class CaptureWidgetReceiver : GlanceAppWidgetReceiver() {
+open class CaptureWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = CaptureWidget()
 }

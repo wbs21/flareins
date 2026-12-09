@@ -94,7 +94,7 @@ import java.time.LocalDateTime
  * empty `taskAffinity`, finishes back to whatever was underneath, and the write
  * runs on the host's app scope so finishing early can't cancel it.
  */
-class WidgetQuickAddActivity : ComponentActivity() {
+open class WidgetQuickAddActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
