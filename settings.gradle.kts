@@ -29,5 +29,6 @@ include(":notes-engine")
 include(":notes-sync")
 include(":core-org")
 include(":core-model")
+include(":core-data")
 include(":core-ui")
  

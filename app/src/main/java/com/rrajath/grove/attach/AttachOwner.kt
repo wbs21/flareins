@@ -47,12 +47,6 @@ private fun OrgDocument.fileProp(key: String): String? =
     filePropertyDrawer.firstOrNull { it.first.equals(":$key:", ignoreCase = true) }
         ?.second?.takeIf { it.isNotBlank() }
 
-/** The heading's own `:DIR:` (or legacy `:ATTACH_DIR:`); the index stores it for the Vault scope. */
-fun OrgHeadline.attachDirProperty(): String? = properties.prop("DIR") ?: properties.prop("ATTACH_DIR")
-
-/** The file-level `:DIR:` (or legacy `:ATTACH_DIR:`); the index stores it for the Vault scope. */
-fun OrgDocument.fileAttachDirProperty(): String? = fileProp("DIR") ?: fileProp("ATTACH_DIR")
-
 /** Titles from the root ancestor down to [h] itself. */
 fun OrgDocument.titlePath(h: OrgHeadline): List<String> {
     val path = ArrayDeque<String>()

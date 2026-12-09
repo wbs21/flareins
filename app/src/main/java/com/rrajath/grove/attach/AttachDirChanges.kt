@@ -272,8 +272,14 @@ class AttachDirChangeDetector(
         else -> false
     }
 
-    private fun IndexedAttachOwner.asOwner(): AttachOwner =
-        if (title == null) AttachOwner.File(orgId, dirProperty) else AttachOwner.Heading(-1, listOf(title), orgId, dirProperty)
+    private fun IndexedAttachOwner.asOwner(): AttachOwner {
+        val headingTitle = title
+        return if (headingTitle == null) {
+            AttachOwner.File(orgId, dirProperty)
+        } else {
+            AttachOwner.Heading(-1, listOf(headingTitle), orgId, dirProperty)
+        }
+    }
 
     companion object {
         /**

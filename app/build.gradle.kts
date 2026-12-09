@@ -355,6 +355,7 @@ dependencies {
     implementation(project(":notes-sync"))
     implementation(project(":core-org"))
     implementation(project(":core-model"))
+    implementation(project(":core-data"))
     implementation(project(":core-ui"))
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -400,6 +401,7 @@ dependencies {
     testFixturesApi(libs.androidx.test.core)
     testFixturesImplementation(project(":core-org"))
     testFixturesImplementation(project(":core-model"))
+    testFixturesImplementation(project(":core-data"))
     testFixturesImplementation(project(":core-ui"))
     testFixturesImplementation(libs.kotlinx.coroutines.test)
     // The Compose compiler plugin is applied to every Kotlin compilation in this

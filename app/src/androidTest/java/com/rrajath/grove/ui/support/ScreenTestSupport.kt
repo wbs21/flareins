@@ -25,7 +25,6 @@ import com.rrajath.grove.ui.editor.EditorViewModel
 import com.rrajath.grove.ui.search.SearchViewModel
 import com.rrajath.grove.ui.theme.GroveTheme
 import com.rrajath.grove.ui.vault.DocumentViewModel
-import com.rrajath.grove.ui.vault.NotebooksViewModel
 import com.rrajath.grove.vault.Vault
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -86,14 +85,6 @@ class ScreenTestEnv(
         database = database,
         keywordsFlow = keywords,
         settings = fakeSettings,
-        dispatchers = dispatchers,
-    )
-
-    fun notebooksViewModel() = NotebooksViewModel(
-        vaultFlow = vaultFlow,
-        database = database,
-        settingsRepository = settingsRepository,
-        sync = sync,
         dispatchers = dispatchers,
     )
 
