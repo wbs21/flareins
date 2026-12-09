@@ -4,10 +4,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.capture.CaptureContext
-import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.TargetLocation
-import com.rrajath.grove.capture.TemplatesRepository
+import com.rrajath.grove.capturefeature.capture.CaptureContext
+import com.rrajath.grove.capturefeature.capture.CaptureTemplate
+import com.rrajath.grove.capturefeature.capture.TargetLocation
+import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.data.FavoritesRepository
@@ -29,8 +29,8 @@ import com.rrajath.grove.testing.support.GatedFileStore
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import com.rrajath.grove.testing.support.MainDispatcherRule
 import com.rrajath.grove.testing.support.raceWrites
-import com.rrajath.grove.ui.capture.CaptureViewModel
-import com.rrajath.grove.ui.capture.SaveState
+import com.rrajath.grove.capturefeature.ui.capture.CaptureViewModel
+import com.rrajath.grove.capturefeature.ui.capture.SaveState
 import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.ui.vault.DocumentUiState

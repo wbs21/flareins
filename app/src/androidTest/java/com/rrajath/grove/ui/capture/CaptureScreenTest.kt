@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.rrajath.grove.capturefeature.ui.capture.CaptureEditorScreen
 import com.rrajath.grove.ui.support.ScreenTestEnv
 import com.rrajath.grove.ui.support.setGroveContent
 import org.junit.After

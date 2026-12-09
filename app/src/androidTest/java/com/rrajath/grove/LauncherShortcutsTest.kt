@@ -3,7 +3,7 @@ package com.rrajath.grove
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.rrajath.grove.capture.DefaultTemplates
+import com.rrajath.grove.capturefeature.capture.DefaultTemplates
 import com.rrajath.grove.capture.ShortcutSyncer
 import com.rrajath.grove.coremodel.settings.ThemePreference
 import org.junit.Assert.assertEquals

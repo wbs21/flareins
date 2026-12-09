@@ -3,6 +3,8 @@ package com.rrajath.grove.ui.capture
 import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.rrajath.grove.capturefeature.ui.capture.captureAttachmentsDetail
+import com.rrajath.grove.capturefeature.ui.capture.withoutFileId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

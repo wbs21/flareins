@@ -4,7 +4,9 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.launch
 import com.rrajath.grove.testing.support.assertWaitsForVaultLock
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.R
+import com.rrajath.grove.capturefeature.R
+import com.rrajath.grove.capturefeature.capture.ShareIntake
+import com.rrajath.grove.capturefeature.capture.SharedPayload
 import com.rrajath.grove.coreorg.org.NotePlacement
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeFileStore

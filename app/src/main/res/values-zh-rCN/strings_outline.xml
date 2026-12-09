@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="refile_crumb_top_level_or_pick">顶层 · 或选择一个标题</string>
-    <string name="read_unsaved_save">有未保存的更改，点按保存</string>
     <string name="outline_edit_stale">文件已更改，未能应用此编辑，请重试</string>
     <string name="outline_edit_file_gone">此笔记本已被删除或移动到别处，未应用修改</string>
 </resources>

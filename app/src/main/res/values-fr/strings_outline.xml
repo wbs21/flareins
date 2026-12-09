@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="refile_crumb_top_level_or_pick">niveau supérieur · ou choisissez une rubrique</string>
-    <string name="read_unsaved_save">Modifications non enregistrées, appuyez pour enregistrer</string>
     <string name="outline_edit_stale">Le fichier a changé, de sorte que la modification n\'a pas été appliquée. Réessayez</string>
     <string name="outline_edit_file_gone">Ce bloc-notes a été supprimé ou déplacé ailleurs, de sorte que la modification n\'a pas été appliquée</string>
 </resources>

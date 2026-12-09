@@ -7,9 +7,7 @@
     <string name="action_move_down">Descendre</string>
     <string name="action_save">Enregistrer</string>
     <string name="action_create">Créer</string>
-    <string name="action_discard">Jeter</string>
     <string name="action_ok">D\'accord</string>
-    <string name="location_open_failed">Impossible d\'ouvrir %1$s</string>
     <string name="snack_marked_done_refiled">Marqué comme terminé. Reclassé à %1$s</string>
     <string name="swipe_done">Terminé</string>
     <string name="swipe_reveal">Révéler</string>

@@ -10,7 +10,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import com.rrajath.grove.capture.CaptureTemplate
+import com.rrajath.grove.capturefeature.ui.capture.CaptureEditorScreen
+import com.rrajath.grove.capturefeature.ui.capture.CapturePickerSheet
+import com.rrajath.grove.capturefeature.capture.CaptureTemplate
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.ui.support.RobolectricScreenTestEnv
 import com.rrajath.grove.ui.support.setGroveContent

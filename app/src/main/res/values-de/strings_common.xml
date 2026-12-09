@@ -7,9 +7,7 @@
     <string name="action_move_down">Bewegen Sie sich nach unten</string>
     <string name="action_save">Speichern</string>
     <string name="action_create">Erstellen</string>
-    <string name="action_discard">Verwerfen</string>
     <string name="action_ok">Okay</string>
-    <string name="location_open_failed">%1$s konnte nicht geöffnet werden</string>
     <string name="snack_marked_done_refiled">Als erledigt markiert. Neu abgelegt auf %1$s</string>
     <string name="swipe_done">Fertig</string>
     <string name="swipe_reveal">Enthüllen</string>

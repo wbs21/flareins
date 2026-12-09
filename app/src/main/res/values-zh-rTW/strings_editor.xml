@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_discard_blank_title">丟棄註釋？</string>
-    <string name="metadata_toast_org_id_copied">組織 ID 已複製</string>
-
     <string name="clock_snack_clocked_in">已打卡上班</string>
     <string name="clock_snack_clocked_out_after">%1$s 後簽退</string>
     <string name="clock_snack_canceled">時鐘取消</string>

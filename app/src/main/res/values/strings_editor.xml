@@ -12,7 +12,6 @@
     <!-- Banner button: save the editor\'s text over the changed file. -->
     <!-- Banner button: drop the editor\'s text and load the changed file. -->
     <!-- Leaving a new note whose heading is still empty. -->
-    <string name="editor_discard_blank_title">Discard note?</string>
     <!-- Saving a note whose heading is empty. -->
     <!-- Leaving the editor with unsaved changes. -->
 
@@ -62,7 +61,6 @@
 
     <!-- org-id is the org-mode ID property; keep the term. -->
 
-    <string name="metadata_toast_org_id_copied">Org-ID copied</string>
     <!-- Placeholder when a heading has no dates. -->
 
     <!-- After SCHEDULED / DEADLINE when several headings are selected and their dates differ. -->

@@ -1,7 +1,7 @@
 package com.rrajath.grove.settings.backup
 
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.capture.CaptureTemplate
+import com.rrajath.grove.capturefeature.capture.CaptureTemplate
 import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.search.SavedSearch
 import com.rrajath.grove.coremodel.settings.GroveSettings

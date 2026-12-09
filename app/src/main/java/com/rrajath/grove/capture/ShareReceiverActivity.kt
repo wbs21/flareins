@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import com.rrajath.grove.GroveApplication
+import com.rrajath.grove.capturefeature.capture.SharedPayload
 import kotlinx.coroutines.launch
 
 /**
@@ -31,7 +32,10 @@ class ShareReceiverActivity : ComponentActivity() {
                 )
             }
         if (payload != null && !payload.isEmpty) {
-            app.appScope.launch { ShareIntake.consumeShare(app, payload) }
+            val deps = shareIntakeDeps(app)
+            app.appScope.launch {
+                com.rrajath.grove.capturefeature.capture.ShareIntake.consumeShare(deps, payload)
+            }
         }
         finish()
     }

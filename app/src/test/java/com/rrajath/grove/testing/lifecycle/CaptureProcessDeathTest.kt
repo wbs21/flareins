@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.capture.TemplatesRepository
+import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSettingsRepository
@@ -19,8 +19,8 @@ import com.rrajath.grove.testing.FakeSyncTrigger
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestGroveApplication
-import com.rrajath.grove.ui.capture.CaptureEditorScreen
-import com.rrajath.grove.ui.capture.CaptureViewModel
+import com.rrajath.grove.capturefeature.ui.capture.CaptureEditorScreen
+import com.rrajath.grove.capturefeature.ui.capture.CaptureViewModel
 import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import com.rrajath.grove.coreorg.vault.Vault
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,12 +88,14 @@ class CaptureProcessDeathTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             GroveTheme {
-                CaptureEditorScreen(
-                    templateId = "builtin-quick-note",
-                    onClose = { closed = true },
-                    onSaved = {},
-                    viewModel = viewModel,
-                )
+                com.rrajath.grove.ui.CaptureHostProvider {
+                    CaptureEditorScreen(
+                        templateId = "builtin-quick-note",
+                        onClose = { closed = true },
+                        onSaved = {},
+                        viewModel = viewModel,
+                    )
+                }
             }
         }
         waitFor { composeRule.onAllNodesWithTag("capture_body_field").fetchSemanticsNodes().isNotEmpty() }

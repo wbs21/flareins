@@ -1,7 +1,7 @@
 package com.rrajath.grove.settings
 
-import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.TemplateSerializer
+import com.rrajath.grove.capturefeature.capture.CaptureTemplate
+import com.rrajath.grove.capturefeature.capture.TemplateSerializer
 import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.coreorg.org.NotePlacement
 import com.rrajath.grove.search.SavedSearch

@@ -3,9 +3,9 @@ package com.rrajath.grove.testing.invariant
 import com.rrajath.grove.attachlib.attach.appendAttachmentLinksToFile
 import com.rrajath.grove.attachlib.attach.fileOwner
 import com.rrajath.grove.attachlib.attach.ownerOf
-import com.rrajath.grove.capture.CaptureInserter
-import com.rrajath.grove.capture.ShareIntake
-import com.rrajath.grove.capture.TargetLocation
+import com.rrajath.grove.capturefeature.capture.CaptureInserter
+import com.rrajath.grove.capturefeature.capture.ShareIntake
+import com.rrajath.grove.capturefeature.capture.TargetLocation
 import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.coreorg.org.ArchiveTarget
 import com.rrajath.grove.coreorg.org.NotePlacement

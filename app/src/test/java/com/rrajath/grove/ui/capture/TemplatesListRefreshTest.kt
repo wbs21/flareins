@@ -2,9 +2,10 @@ package com.rrajath.grove.ui.capture
 
 import android.app.Application
 import androidx.lifecycle.ViewModelStore
-import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.TargetLocation
-import com.rrajath.grove.capture.TemplatesRepository
+import com.rrajath.grove.capturefeature.ui.capture.TemplatesViewModel
+import com.rrajath.grove.capturefeature.capture.CaptureTemplate
+import com.rrajath.grove.capturefeature.capture.TargetLocation
+import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore

@@ -4,12 +4,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.capture.ShareIntake
+import com.rrajath.grove.capturefeature.capture.ShareIntake
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.RunningClock
 import com.rrajath.grove.coremodel.ui.util.UiText
 import java.time.LocalDateTime
-import com.rrajath.grove.capture.SharedPayload
+import com.rrajath.grove.capturefeature.capture.SharedPayload
 import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.coredata.data.NoteEntity
@@ -288,7 +288,7 @@ class AppViewModelIntegrationTest {
         assertEquals(null, pendingShare.value)
         assertTrue(shareStore.read("inbox.org").contains("* Shared while open"))
         assertEquals(listOf("inbox.org"), sync.reindexCalls.map { it.fileName })
-        assertEquals(listOf(app.getString(com.rrajath.grove.R.string.share_saved_to, "inbox")), shareMessages)
+        assertEquals(listOf(app.getString(com.rrajath.grove.capturefeature.R.string.share_saved_to, "inbox")), shareMessages)
 
         // A second call has nothing left to consume.
         vm.consumeSharedContent()

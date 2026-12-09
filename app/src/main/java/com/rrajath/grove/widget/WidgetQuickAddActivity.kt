@@ -57,7 +57,7 @@ import androidx.core.view.WindowCompat
 import androidx.glance.appwidget.updateAll
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.capture.CaptureInserter
+import com.rrajath.grove.capturefeature.capture.CaptureInserter
 import com.rrajath.grove.coreorg.org.DateShorthandParser
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.OrgHeadline

@@ -75,7 +75,9 @@ fun GroveApp(
                 LocalAttachmentHost provides app,
                 LocalPlanningDatesHost provides app,
             ) {
-                GroveNavigation(loaded, viewModel, deepLinkIntent, onDeepLinkConsumed)
+                CaptureHostProvider {
+                    GroveNavigation(loaded, viewModel, deepLinkIntent, onDeepLinkConsumed)
+                }
             }
         }
     }

@@ -40,7 +40,7 @@ class ArchitectureBoundariesTest {
     fun `library modules do not depend on app-only code`() {
         val modules = listOf(
             "notes-engine", "notes-sync", "core-org", "core-model", "core-data",
-            "core-ui", "attach", "org-editor-ui", "task-editor",
+            "core-ui", "attach", "org-editor-ui", "task-editor", "feature-capture",
         )
         val appOnlyUi = Regex(
             """^import com\.rrajath\.grove\.ui\.(agenda|capture|home|checkin|account|settings|widget|search|reminders)\..*""",
@@ -52,7 +52,7 @@ class ArchitectureBoundariesTest {
                     it.startsWith("import com.rrajath.grove.MainActivity") ||
                     it.startsWith("import com.rrajath.grove.settings.SettingsRepository") ||
                     it.startsWith("import com.rrajath.grove.clock.ClockService") ||
-                    it.startsWith("import com.rrajath.grove.capture.TemplatesRepository") ||
+                    it.startsWith("import com.rrajath.grove.capturefeature.capture.TemplatesRepository") ||
                     it.startsWith("import com.rrajath.grove.data.FavoritesRepository") ||
                     appOnlyUi.matches(it)
             },

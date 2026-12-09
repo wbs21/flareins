@@ -7,9 +7,7 @@
     <string name="action_move_down">下移</string>
     <string name="action_save">保存</string>
     <string name="action_create">创建</string>
-    <string name="action_discard">丢弃</string>
     <string name="action_ok">确定</string>
-    <string name="location_open_failed">无法打开 %1$s</string>
     <string name="snack_marked_done_refiled">已标记为完成，并移至 %1$s</string>
     <string name="swipe_done">完成</string>
     <string name="swipe_reveal">定位</string>

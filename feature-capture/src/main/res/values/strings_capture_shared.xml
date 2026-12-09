@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="app_name" translatable="false">FlareIns</string>
+    <string name="editor_discard_blank_title">Discard note?</string>
+    <string name="heading_id_tag">ID</string>
+    <string name="location_open_failed">Couldn\'t open %1$s</string>
+    <string name="metadata_toast_org_id_copied">Org-ID copied</string>
+    <string name="picker_search_headings_header">HEADINGS</string>
+    <string name="picker_search_headings_placeholder">Search headings</string>
+    <string name="read_unsaved_save">Unsaved changes, tap to save</string>
+    <string name="refile_crumb_top_level_or_pick">top level · or pick a heading</string>
+</resources>

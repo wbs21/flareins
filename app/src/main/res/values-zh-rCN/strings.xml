@@ -46,9 +46,6 @@
     <string name="search_filter_notebook_hint">添加文件名</string>
     <string name="search_filter_tag_hint">添加标签</string>
 
-    <string name="picker_search_headings_placeholder">搜索标题</string>
-    <string name="picker_search_headings_header">标题</string>
-    <string name="heading_id_tag">ID</string>
     <string name="quick_start_overdue">已逾期</string>
     <string name="quick_start_today">今天</string>
     <string name="quick_start_open_tasks">未完成任务</string>

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="refile_crumb_top_level_or_pick">トップレベル · または見出しを選択します</string>
-    <string name="read_unsaved_save">未保存の変更。タップして保存します</string>
     <string name="outline_edit_stale">ファイルが変更されたため、その編集は適用されませんでした。もう一度試してください</string>
     <string name="outline_edit_file_gone">このノートブックは削除または別の場所に移動されたため、編集は適用されませんでした</string>
 </resources>

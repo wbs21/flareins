@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.ui.capture.TemplatesViewModel
+import com.rrajath.grove.capturefeature.ui.capture.TemplatesViewModel
 
 /** Settings § Capture Templates. */
 @Composable
@@ -16,7 +16,7 @@ fun SettingsCaptureTemplatesScreen(
     onBack: () -> Unit,
     onEditTemplate: (String?) -> Unit,
     onSetCaptureNotification: (Boolean) -> Unit,
-    templatesViewModel: TemplatesViewModel = viewModel(factory = TemplatesViewModel.Factory),
+    templatesViewModel: TemplatesViewModel = viewModel(factory = com.rrajath.grove.ui.TemplatesViewModelFactory),
 ) {
     val allTemplates by templatesViewModel.templates.collectAsStateWithLifecycle()
     val templates = allTemplates

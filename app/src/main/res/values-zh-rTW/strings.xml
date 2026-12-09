@@ -46,9 +46,6 @@
     <string name="search_filter_notebook_hint">新增檔案名稱</string>
     <string name="search_filter_tag_hint">添加標籤</string>
 
-    <string name="picker_search_headings_placeholder">搜尋標題</string>
-    <string name="picker_search_headings_header">標題</string>
-    <string name="heading_id_tag">身分證號</string>
     <string name="quick_start_overdue">逾期</string>
     <string name="quick_start_today">今天</string>
     <string name="quick_start_open_tasks">開放任務</string>

@@ -11,7 +11,8 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.net.toUri
-import com.rrajath.grove.R
+import com.rrajath.grove.capturefeature.R
+import com.rrajath.grove.capturefeature.capture.CaptureTemplate
 import com.rrajath.grove.icon.AppIconManager
 import com.rrajath.grove.coremodel.settings.ThemePreference
 import com.rrajath.grove.coreui.ui.components.monogramLetter

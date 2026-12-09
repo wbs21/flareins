@@ -7,9 +7,7 @@
     <string name="action_move_down">下に移動</string>
     <string name="action_save">保存</string>
     <string name="action_create">作成</string>
-    <string name="action_discard">廃棄する</string>
     <string name="action_ok">OK</string>
-    <string name="location_open_failed">%1$sを開けませんでした</string>
     <string name="snack_marked_done_refiled">完了とマークされました。 %1$s に再ファイルされました</string>
     <string name="swipe_done">完了</string>
     <string name="swipe_reveal">明らかにする</string>

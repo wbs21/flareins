@@ -4,11 +4,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.ui.AppViewModel
-import com.rrajath.grove.ui.capture.CaptureEditorScreen
-import com.rrajath.grove.ui.capture.CapturePickerSheet
-import com.rrajath.grove.ui.capture.TemplateEditScreen
+import com.rrajath.grove.capturefeature.ui.capture.CaptureEditorScreen
+import com.rrajath.grove.capturefeature.ui.capture.CapturePickerSheet
+import com.rrajath.grove.capturefeature.ui.capture.TemplateEditScreen
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
@@ -51,6 +52,7 @@ internal fun NavGraphBuilder.groveCaptureGraph(
                             popUpTo(Routes.CAPTURE) { inclusive = true }
                         }
                     },
+                    viewModel = viewModel(factory = CaptureViewModelFactory),
                 )
             }
             screen(
@@ -75,12 +77,14 @@ internal fun NavGraphBuilder.groveCaptureGraph(
                     capitalizeHeadings = settings.capitalizeHeadings,
                     highlightCurrentLine = settings.highlightCurrentLine,
                     onOpenImage = { path, name -> navController.navigate(Routes.attachmentViewer(path, name)) },
+                    viewModel = viewModel(factory = CaptureViewModelFactory),
                 )
             }
             screen(Routes.TEMPLATE_EDIT) { entry ->
                 TemplateEditScreen(
                     templateId = entry.arguments?.getString("templateId").orEmpty(),
                     onBack = { navController.popBackStack() },
+                    viewModel = viewModel(factory = TemplatesViewModelFactory),
                 )
             }
 

@@ -45,8 +45,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.R
-import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.TemplateValidator
+import com.rrajath.grove.capturefeature.capture.CaptureTemplate
+import com.rrajath.grove.capturefeature.capture.TemplateValidator
 import com.rrajath.grove.coreui.ui.components.GroveTopBar
 import com.rrajath.grove.coreui.ui.components.LocalFlareInsTopBarVisible
 import com.rrajath.grove.coreui.ui.components.MonogramTile

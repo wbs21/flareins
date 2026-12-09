@@ -25,7 +25,7 @@ fun TaskEditorAttachEnvironmentProvider(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalTaskEditorAttachEnvironment provides env, content = content)
 }
 
-private class AppTaskEditorAttachEnvironment(private val app: GroveApplication) : TaskEditorAttachEnvironment {
+internal class AppTaskEditorAttachEnvironment(private val app: GroveApplication) : TaskEditorAttachEnvironment {
     override val manager: AttachmentCopyManager get() = app.attachmentCopyManager
 
     override suspend fun indexedOwners(): List<IndexedAttachOwner> =

@@ -20,9 +20,9 @@ import com.flareins.app.data.RecoveryManager
 import com.flareins.app.lan.LanService
 import com.rrajath.grove.attachlib.attach.AttachmentImageLoader
 import com.rrajath.grove.attachlib.attach.onConfigChange
-import com.rrajath.grove.capture.SharedPayload
 import com.rrajath.grove.capture.ShortcutSyncer
-import com.rrajath.grove.capture.TemplatesRepository
+import com.rrajath.grove.capturefeature.capture.SharedPayload
+import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.clock.ClockSurfaces
 import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.coremodel.clock.ClockStartSeconds
@@ -273,6 +273,11 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(this, appScope) }
 
     val templatesRepository: TemplatesRepository by lazy { TemplatesRepository(this) }
+
+    /** App-owned services the `:feature-capture` module reads through its host port. */
+    val captureHost: com.rrajath.grove.capturefeature.host.CaptureHost by lazy {
+        com.rrajath.grove.ui.AppCaptureHost(this)
+    }
 
     val searchRepository: SearchRepository by lazy { SearchRepository(this) }
 

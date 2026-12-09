@@ -26,7 +26,6 @@
     <!-- Refile picker title. %d = number of headings being moved. -->
     <!-- Refile / location picker (ui/screens/RefileSheet.kt). -->
     <!-- Breadcrumb hint after the notebook name before a heading is picked. -->
-    <string name="refile_crumb_top_level_or_pick">top level · or pick a heading</string>
     <!-- Breadcrumb for a location at a notebook's top level (not under any heading). -->
     <!-- Quick action: move to the archive location set in Settings. -->
     <!-- Quick action: the destination of the most recent refile. -->
@@ -41,7 +40,6 @@
     <!-- An org-mode ID property was created for the heading. Keep "org-id" as is. -->
     <!-- Read mode (ui/screens/ReadNoteScreen.kt, ReadFileScreen.kt). -->
     <!-- Screen reader label of the green save icon shown while the editor has unsaved changes. -->
-    <string name="read_unsaved_save">Unsaved changes, tap to save</string>
     <!-- Metadata sheet subtitle on text before the first heading: editing it first adds a heading above that text. -->
     <!-- Long-press menu on a link. -->
     <!-- Outline and read-mode messages from the document ViewModel (ui/vault/DocumentViewModel.kt). -->

@@ -46,9 +46,6 @@
     <string name="search_filter_notebook_hint">ファイル名を追加</string>
     <string name="search_filter_tag_hint">タグを追加する</string>
 
-    <string name="picker_search_headings_placeholder">検索見出し</string>
-    <string name="picker_search_headings_header">見出し</string>
-    <string name="heading_id_tag">ID</string>
     <string name="quick_start_overdue">期限を過ぎました</string>
     <string name="quick_start_today">今日</string>
     <string name="quick_start_open_tasks">開いているタスク</string>

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_discard_blank_title">Notiz verwerfen?</string>
-    <string name="metadata_toast_org_id_copied">Org-ID kopiert</string>
-
     <string name="clock_snack_clocked_in">Eingestempelt</string>
     <string name="clock_snack_clocked_out_after">Ausgestempelt nach %1$s</string>
     <string name="clock_snack_canceled">Uhr abgebrochen</string>

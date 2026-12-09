@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_discard_blank_title">Supprimer la note ?</string>
-    <string name="metadata_toast_org_id_copied">ID d\'organisation copié</string>
-
     <string name="clock_snack_clocked_in">Pointé à l\'arrivée</string>
     <string name="clock_snack_clocked_out_after">Pointé après %1$s</string>
     <string name="clock_snack_canceled">Horloge annulée</string>

@@ -9,7 +9,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.capture.ShareIntake
+import com.rrajath.grove.capturefeature.capture.ShareIntake
 import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.coremodel.clock.FileWrite
@@ -19,7 +19,7 @@ import com.rrajath.grove.taskeditor.ui.clock.ClockActions
 import com.rrajath.grove.coreui.ui.components.clock.LiveClock
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.coreui.ui.vault.OutlineSnack
-import com.rrajath.grove.capture.SharedPayload
+import com.rrajath.grove.capturefeature.capture.SharedPayload
 import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
@@ -97,7 +97,7 @@ class AppViewModel(
     // asset streams, contentResolver, and getString.
     private val app: GroveApplication,
     private val clockService: ClockService,
-    private val templatesRepository: com.rrajath.grove.capture.TemplatesRepository = app.templatesRepository,
+    private val templatesRepository: com.rrajath.grove.capturefeature.capture.TemplatesRepository = app.templatesRepository,
     // The vault's store, for the attachment folder move offer; injectable for tests.
     private val attachStore: () -> com.rrajath.grove.coreorg.vault.FileStore? = { app.fileStore.value },
     // What consumeSharedContent routes a share through; tests swap the ID, title and toast hooks.
@@ -107,7 +107,7 @@ class AppViewModel(
         sync = sync,
         context = app,
         newOrgId = { app.orgIdAllocator.next() },
-        fetchTitle = { url -> com.rrajath.grove.capture.PageTitleFetcher.fetch(url, app) },
+        fetchTitle = { url -> com.rrajath.grove.capturefeature.capture.PageTitleFetcher.fetch(url, app) },
         notify = ShareIntake.toaster(app),
     ),
 ) : ViewModel() {

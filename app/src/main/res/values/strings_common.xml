@@ -20,7 +20,6 @@
     <!-- Create a new file or folder (name dialog button). -->
     <string name="action_create">Create</string>
     <!-- Throw away unsaved changes or an unsaved note. -->
-    <string name="action_discard">Discard</string>
     <string name="action_ok">OK</string>
 
     <!-- The Read / Edit switch at the top of a note (ui/components/Common.kt ReadEditToggle). -->
@@ -28,7 +27,6 @@
     <!-- Screen reader action for the round button that opens a note's metadata (dates, tags, properties). -->
 
     <!-- Location picker (refile, archive, capture targets). %1$s = notebook name without .org. -->
-    <string name="location_open_failed">Couldn\'t open %1$s</string>
     <!-- Snackbar after marking a heading done moved it to its archive location. %1$s = where it went (notebook and heading). -->
     <string name="snack_marked_done_refiled">Marked done. Refiled to %1$s</string>
     <!-- Swipe cells on Agenda and Search result rows. The cells are narrow: keep these short. -->

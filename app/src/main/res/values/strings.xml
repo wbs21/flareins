@@ -58,9 +58,6 @@
     <string name="search_filter_notebook_hint">Add filename(s)</string>
     <string name="search_filter_tag_hint">Add tag(s)</string>
 
-    <string name="picker_search_headings_placeholder">Search headings</string>
-    <string name="picker_search_headings_header">HEADINGS</string>
-    <string name="heading_id_tag">ID</string>
     <!-- Search's Quick Start cards (ui/search/QuickStarts.kt), also offered as Agenda widget views.
          Keep in step with QuickStartOverrides.idForName, which matches these exact names. -->
     <string name="quick_start_overdue">Overdue</string>

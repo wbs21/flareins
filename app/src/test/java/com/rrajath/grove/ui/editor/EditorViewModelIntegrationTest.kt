@@ -12,10 +12,10 @@ import com.rrajath.grove.attachlib.attach.AttachMoveOutcome
 import com.rrajath.grove.attachlib.attach.AttachOwner
 import com.rrajath.grove.attachlib.attach.fileOwner
 import com.rrajath.grove.attachlib.attach.ownerOf
-import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.DefaultTemplates
-import com.rrajath.grove.capture.TargetLocation
-import com.rrajath.grove.capture.TemplatesRepository
+import com.rrajath.grove.capturefeature.capture.CaptureTemplate
+import com.rrajath.grove.capturefeature.capture.DefaultTemplates
+import com.rrajath.grove.capturefeature.capture.TargetLocation
+import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.OrgKeywords

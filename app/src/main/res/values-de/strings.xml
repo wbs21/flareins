@@ -49,9 +49,6 @@
     <string name="search_filter_notebook_hint">Dateinamen hinzufügen</string>
     <string name="search_filter_tag_hint">Tag(s) hinzufügen</string>
 
-    <string name="picker_search_headings_placeholder">Überschriften suchen</string>
-    <string name="picker_search_headings_header">ÜBERSCHRIFTEN</string>
-    <string name="heading_id_tag">Ausweis</string>
     <string name="quick_start_overdue">Überfällig</string>
     <string name="quick_start_today">Heute</string>
     <string name="quick_start_open_tasks">Offene Aufgaben</string>

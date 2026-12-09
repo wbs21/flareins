@@ -8,7 +8,8 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.capture.TemplatesRepository
+import com.rrajath.grove.ui.CaptureHostProvider
+import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgKeywords
@@ -22,7 +23,7 @@ import com.rrajath.grove.testing.InMemoryGroveDatabase
 import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.TestVaultSeeder
-import com.rrajath.grove.ui.capture.CaptureViewModel
+import com.rrajath.grove.capturefeature.ui.capture.CaptureViewModel
 import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.ui.search.SearchViewModel
 import com.rrajath.grove.attachui.ui.attach.LocalAttachmentHost
@@ -149,7 +150,7 @@ fun AndroidComposeTestRule<*, ComponentActivity>.setGroveContent(content: @Compo
                     LocalAttachmentHost provides app,
                     LocalPlanningDatesHost provides app,
                 ) {
-                    content()
+                    CaptureHostProvider { content() }
                 }
             }
         }

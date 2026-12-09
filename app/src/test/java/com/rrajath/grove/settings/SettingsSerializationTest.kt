@@ -575,9 +575,9 @@ class SettingsSerializationTest {
     @Test
     fun `backup lists round-trip and absent sections parse as null`() {
         val templates = listOf(
-            com.rrajath.grove.capture.CaptureTemplate(
+            com.rrajath.grove.capturefeature.capture.CaptureTemplate(
                 id = "t1", name = "Inbox", targetFile = "inbox.org",
-                location = com.rrajath.grove.capture.TargetLocation.BottomOfFile, template = "* TODO %?",
+                location = com.rrajath.grove.capturefeature.capture.TargetLocation.BottomOfFile, template = "* TODO %?",
             ),
         )
         val favorites = listOf(com.rrajath.grove.coredata.data.FavoriteNote("work.org", 4, "Plan", "abc"))
@@ -604,7 +604,7 @@ class SettingsSerializationTest {
         val legacy = """{"captureTemplates": [{"id": "d", "name": "Log", "targetFile": "log.org",
             "location": {"type": "datetree_date"}, "template": "* %T"}]}"""
         val migrated = SettingsSerialization.parse(legacy).captureTemplates!!.single()
-        assertTrue(migrated.location is com.rrajath.grove.capture.TargetLocation.Datetree)
+        assertTrue(migrated.location is com.rrajath.grove.capturefeature.capture.TargetLocation.Datetree)
         assertEquals("* %t", migrated.template)
 
         assertThrows(Exception::class.java) {

@@ -7,9 +7,7 @@
     <string name="action_move_down">Bajar</string>
     <string name="action_save">Guardar</string>
     <string name="action_create">crear</string>
-    <string name="action_discard">Descartar</string>
     <string name="action_ok">OK</string>
-    <string name="location_open_failed">No se pudo abrir %1$s</string>
     <string name="snack_marked_done_refiled">Marcado hecho. Representado a %1$s</string>
     <string name="swipe_done">hecho</string>
     <string name="swipe_reveal">revelar</string>
