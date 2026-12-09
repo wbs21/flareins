@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Editor toolbar, link picker, and block-template suggestions. -->
-<string name="editor_toolbar_attach">Attacher</string>
 <string name="editor_block_insert_example">Insérer un exemple ?</string>
 <string name="editor_block_insert_logbook">Insérer le tiroir du journal de bord ?</string>
 <string name="editor_block_insert_properties">Insérer le tiroir de propriétés ?</string>

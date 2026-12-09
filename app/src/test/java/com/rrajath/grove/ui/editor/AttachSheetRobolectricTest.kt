@@ -35,7 +35,7 @@ import com.rrajath.grove.orgeditorui.ui.editor.AttachController
 import com.rrajath.grove.orgeditorui.ui.editor.AttachSheetContent
 import com.rrajath.grove.orgeditorui.ui.editor.AttachSheetModel
 import com.rrajath.grove.orgeditorui.ui.editor.DeleteAttachmentDialog
-import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar
+import com.rrajath.grove.coreui.ui.editor.EditorToolbar
 import com.rrajath.grove.orgeditorui.ui.editor.starsFor
 
 @RunWith(RobolectricTestRunner::class)

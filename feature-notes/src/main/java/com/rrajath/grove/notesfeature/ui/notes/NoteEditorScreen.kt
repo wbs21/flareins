@@ -70,9 +70,9 @@ import com.rrajath.grove.coreui.ui.components.GroveDropdownMenu
 import com.rrajath.grove.coreui.ui.components.LocalFlareInsBackController
 import com.rrajath.grove.coreui.ui.components.ReadEditToggle
 import com.rrajath.grove.coreui.ui.components.rememberImeVisible
-import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar
-import com.rrajath.grove.orgeditorui.ui.editor.SuggestionSlotHeight
-import com.rrajath.grove.orgeditorui.ui.editor.currentLineHighlight
+import com.rrajath.grove.coreui.ui.editor.EditorToolbar
+import com.rrajath.grove.coreui.ui.editor.SuggestionSlotHeight
+import com.rrajath.grove.coreui.ui.editor.currentLineHighlight
 import com.rrajath.grove.coreui.ui.screens.IconGlyph
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      The widget quick-add/view-picker windows need their theme reference to
-      resolve while this library is built on its own. :app defines the same
-      style (parent Theme.Grove) and wins resource merging, so the runtime
-      theme is unchanged.
+      The widget quick-add/view-picker windows need a theme that resolves while
+      this library is built on its own. Keep a module-private name: :app's own
+      Theme.Grove.Transparent remains for its compatibility Activity shims and
+      the two styles no longer collide during resource merging.
     -->
-    <style name="Theme.Grove.Transparent" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Grove.Widget.Transparent" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowNoTitle">true</item>

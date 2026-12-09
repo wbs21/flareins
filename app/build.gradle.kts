@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     // Derives `benchmarkRelease` / `nonMinifiedRelease` build types off `release`
-    // and wires the profile produced by :macrobenchmark's BaselineProfileGenerator
+    // and wires the profile produced by :baselineprofile's BaselineProfileGenerator
     // into the release APK. Harmless while no profile exists yet.
     alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.roborazzi)
@@ -199,7 +199,7 @@ android {
         // measures) and `nonMinifiedRelease` (what generateBaselineProfile
         // collects from) are created by the androidx.baselineprofile plugin off
         // `release`. Both need the launch hooks on so the benchmark journeys can
-        // reach a seeded Notebooks screen with no SAF picker — set below in
+        // reach a seeded home screen with no SAF picker — set below in
         // androidComponents (the plugin registers them after this block).
     }
     compileOptions {
@@ -307,7 +307,7 @@ roborazzi {
 androidComponents {
     // Variants that carry the test-only launch hooks (direct-directory vault +
     // fixture seeding): `debug` for Maestro, and the two release-shaped variants
-    // the androidx.baselineprofile plugin derives for the :macrobenchmark module.
+    // the androidx.baselineprofile plugin derives for the :baselineprofile module.
     val testHookVariants = setOf("debug", "benchmarkRelease", "nonMinifiedRelease")
 
     // The "Performance" build. Both plugin-derived variants install under their
@@ -404,9 +404,10 @@ dependencies {
     implementation(libs.zxing.android.embedded)
 
     // Producer of the baseline profile packaged above (see the androidx.baselineprofile
-    // plugin). `./gradlew :app:generateBaselineProfile` runs the generator on a
-    // connected device and writes app/src/release/generated/baselineProfiles/.
-    baselineProfile(project(":macrobenchmark"))
+    // plugin). `./gradlew :app:generateBaselineProfile` runs the generator in
+    // :baselineprofile on a connected device and writes
+    // app/src/release/generated/baselineProfiles/.
+    baselineProfile(project(":baselineprofile"))
 
     // testFixtures compiles against main only; fakes implement production
     // interfaces. androidx.test.core is `api` so the in-memory Room helper's

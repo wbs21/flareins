@@ -78,4 +78,5 @@
     <string name="settings_theme_in_use">Im Einsatz</string>
     <string name="settings_theme_tile_dark">Dunkel</string>
     <string name="settings_theme_tile_light">Licht</string>
+    <string name="editor_toolbar_attach">Anhängen</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.rrajath.grove.vault
+package com.rrajath.grove.coreorg.vault
 
 import com.rrajath.grove.coreorg.attach.AttachSkipRoots
 import java.io.File

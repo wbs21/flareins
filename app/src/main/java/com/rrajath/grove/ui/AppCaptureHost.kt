@@ -31,10 +31,14 @@ internal class AppCaptureHost(private val app: GroveApplication) : CaptureHost {
     override val dispatchers: AppDispatchers get() = app.dispatchers
     override val keywords: StateFlow<OrgKeywords> get() = app.keywords
     override val pendingShare: MutableStateFlow<SharedPayload?> get() = app.pendingShare
-    override val clock: TaskEditorClock? get() = app.clockService.asTaskEditorClock()
+    private val taskEditorClock: TaskEditorClock by lazy { app.clockService.asTaskEditorClock() }
+    private val taskEditorAttachEnvironment: TaskEditorAttachEnvironment by lazy {
+        AppTaskEditorAttachEnvironment(app)
+    }
+
+    override val clock: TaskEditorClock get() = taskEditorClock
     override val attachDirMoves: AttachDirMoves get() = app.attachDirMoves
-    override val attachEnvironment: TaskEditorAttachEnvironment
-        get() = AppTaskEditorAttachEnvironment(app)
+    override val attachEnvironment: TaskEditorAttachEnvironment get() = taskEditorAttachEnvironment
 
     override suspend fun claimOrgIds(provisional: List<String>): List<String> =
         app.orgIdAllocator.claim(provisional)

@@ -25,6 +25,7 @@ dependencyResolutionManagement {
 rootProject.name = "FlareIns"
 include(":app")
 include(":macrobenchmark")
+include(":baselineprofile")
 include(":notes-engine")
 include(":notes-sync")
 include(":core-org")

@@ -1,4 +1,4 @@
-package com.rrajath.grove.orgeditorui.ui.editor
+package com.rrajath.grove.coreui.ui.editor
 
 import com.rrajath.grove.attachlib.R as AttachR
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -38,7 +38,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.orgeditorui.R
+import com.rrajath.grove.coreui.R
 import com.rrajath.grove.coreorg.org.OrgTimestamp
 import com.rrajath.grove.coreui.ui.newbadge.NewAnchors
 import com.rrajath.grove.coreui.ui.newbadge.NewDotBadge

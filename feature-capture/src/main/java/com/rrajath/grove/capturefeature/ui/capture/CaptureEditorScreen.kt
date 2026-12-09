@@ -124,7 +124,7 @@ import com.rrajath.grove.coreui.ui.components.Pill
 import com.rrajath.grove.coreui.ui.components.annotateOrgInline
 import com.rrajath.grove.coreui.ui.components.rememberImeVisible
 import com.rrajath.grove.orgeditorui.ui.screens.BodyBlocks
-import com.rrajath.grove.orgeditorui.ui.editor.currentLineHighlight
+import com.rrajath.grove.coreui.ui.editor.currentLineHighlight
 import com.rrajath.grove.orgeditorui.ui.editor.AutoSaveTimestamp
 import com.rrajath.grove.orgeditorui.ui.editor.BlockTemplateSuggestionStrip
 import com.rrajath.grove.orgeditorui.ui.editor.applyBlockTemplate
@@ -134,7 +134,7 @@ import com.rrajath.grove.orgeditorui.ui.editor.applyPropertyKey
 import com.rrajath.grove.orgeditorui.ui.editor.rememberPropertyKeySuggestions
 import com.rrajath.grove.orgeditorui.ui.editor.rememberPropertyKeyTrigger
 import com.rrajath.grove.orgeditorui.ui.editor.EditorBottomMarginLines
-import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar
+import com.rrajath.grove.coreui.ui.editor.EditorToolbar
 import com.rrajath.grove.orgeditorui.ui.editor.KeepCursorClearOfBottom
 import com.rrajath.grove.orgeditorui.ui.editor.MetadataSheet
 import com.rrajath.grove.orgeditorui.ui.editor.SuggestionSlot
@@ -156,8 +156,8 @@ import com.rrajath.grove.orgeditorui.ui.editor.EditorTextDirection
 import com.rrajath.grove.orgeditorui.ui.editor.OrgSyntaxHighlight
 import com.rrajath.grove.orgeditorui.ui.editor.applyEdit
 import com.rrajath.grove.orgeditorui.ui.editor.applyToolbarLink
-import com.rrajath.grove.orgeditorui.ui.editor.insertAtCursor
-import com.rrajath.grove.orgeditorui.ui.editor.wrapSelection
+import com.rrajath.grove.coreui.ui.editor.insertAtCursor
+import com.rrajath.grove.coreui.ui.editor.wrapSelection
 import com.rrajath.grove.coreui.ui.screens.IconGlyph
 import com.rrajath.grove.coremodel.settings.FontSizePreference
 import com.rrajath.grove.coreui.ui.theme.ContentFontScale

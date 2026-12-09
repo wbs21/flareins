@@ -79,4 +79,5 @@
     <string name="settings_theme_in_use">En cours d\'utilisation</string>
     <string name="settings_theme_tile_dark">Sombre</string>
     <string name="settings_theme_tile_light">Lumière</string>
+    <string name="editor_toolbar_attach">Attacher</string>
 </resources>

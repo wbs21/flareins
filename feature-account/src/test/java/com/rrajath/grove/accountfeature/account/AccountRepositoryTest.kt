@@ -1,17 +1,22 @@
 package com.rrajath.grove.accountfeature.account
 
-import com.rrajath.grove.accountfeature.testing.TestFileStore
+import com.rrajath.grove.coreorg.vault.JvmFileStore
+import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class AccountRepositoryTest {
 
+    @get:Rule val tmp = TemporaryFolder()
+
     @Test
     fun `add update delete and normalize purposes`() = runBlocking {
-        val store = TestFileStore()
+        val store = JvmFileStore(tmp.root)
         val repo = AccountRepository(store)
         val day = LocalDate.of(2026, 12, 8)
 
@@ -20,7 +25,7 @@ class AccountRepositoryTest {
 
         assertEquals("早餐-咖啡", breakfast.purpose)
         assertEquals(2, repo.load().size)
-        assertTrue(store.contains(AccountOrg.FILE_NAME))
+        assertTrue(File(tmp.root, AccountOrg.FILE_NAME).isFile)
 
         repo.update(breakfast, day.plusDays(2), 500, "午餐：同事")
         val updated = repo.load().first { it.id == breakfast.id }

@@ -77,4 +77,5 @@
     <string name="settings_theme_in_use">使用中</string>
     <string name="settings_theme_tile_dark">暗い</string>
     <string name="settings_theme_tile_light">ライト</string>
+    <string name="editor_toolbar_attach">添付する</string>
 </resources>

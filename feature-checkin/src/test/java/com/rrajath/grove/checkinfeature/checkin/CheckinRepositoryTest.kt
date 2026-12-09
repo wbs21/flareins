@@ -1,16 +1,20 @@
 package com.rrajath.grove.checkinfeature.checkin
 
-import com.rrajath.grove.checkinfeature.testing.TestFileStore
+import com.rrajath.grove.coreorg.vault.JvmFileStore
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.time.LocalDate
 
 class CheckinRepositoryTest {
 
-    private fun repository() = CheckinRepository(TestFileStore())
+    @get:Rule val tmp = TemporaryFolder()
+
+    private fun repository() = CheckinRepository(JvmFileStore(tmp.root))
 
     @Test
     fun `a leading-dot title still creates a visible project`() = runBlocking {

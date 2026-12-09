@@ -3,27 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+apply(from = rootProject.file("gradle/feature-module.gradle"))
+
 android {
     namespace = "com.rrajath.grove.checkinfeature"
-    compileSdk {
-        version = release(36)
-    }
-
-    defaultConfig {
-        minSdk = 23
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-        // Check-in dates are java.time values, below its native API 26 floor.
-        isCoreLibraryDesugaringEnabled = true
-    }
-
-    buildFeatures {
-        compose = true
-    }
 
     testOptions {
         unitTests {

@@ -61,4 +61,6 @@
     <string name="quick_start_unscheduled">Non programmé</string>
     <string name="agenda_section_overdue">En retard</string>
     <string name="agenda_empty_title">Rien de prévu</string>
+    <string name="capture_widget_label">Capture</string>
+    <string name="agenda_widget_label">Agenda</string>
 </resources>

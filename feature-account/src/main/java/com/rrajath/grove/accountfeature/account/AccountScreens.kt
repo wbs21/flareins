@@ -56,7 +56,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.accountfeature.R
-import com.rrajath.grove.orgeditorui.R as EditorUiR
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
 import com.rrajath.grove.coreui.ui.theme.grove
@@ -314,7 +313,7 @@ private fun AccountDayDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(EditorUiR.string.action_close))
+                Text(stringResource(R.string.action_close))
             }
         },
     )

@@ -20,7 +20,7 @@
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
             android:taskAffinity=""
-            android:theme="@style/Theme.Grove.Transparent"
+            android:theme="@style/Theme.Grove.Widget.Transparent"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- The Agenda widget's view picker (tap the widget title): same overlay pattern. -->
@@ -30,7 +30,7 @@
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
             android:taskAffinity=""
-            android:theme="@style/Theme.Grove.Transparent" />
+            android:theme="@style/Theme.Grove.Widget.Transparent" />
     </application>
 
 </manifest>

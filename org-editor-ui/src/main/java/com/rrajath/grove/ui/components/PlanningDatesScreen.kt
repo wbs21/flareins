@@ -689,7 +689,7 @@ fun PlanningDatesScreen(
 /**
  * Single-day, no-tabs picker for inserting one bare timestamp at the editor
  * cursor (`ic_...` clock button's long-press in
- * [com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar]) -- inactive by default (a plain
+ * [com.rrajath.grove.coreui.ui.editor.EditorToolbar]) -- inactive by default (a plain
  * logged moment), with a link under the calendar to flip it active. Not a
  * SCHEDULED/DEADLINE/ACTIVE planning line, so it doesn't reuse
  * [PlanningDatesScreen]'s tri-kind state or `onConfirm` shape. It still shares

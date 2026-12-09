@@ -3,27 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+apply(from = rootProject.file("gradle/feature-module.gradle"))
+
 android {
     namespace = "com.rrajath.grove.notesfeature"
-    compileSdk {
-        version = release(36)
-    }
-
-    defaultConfig {
-        minSdk = 23
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-        // Note titles/dates stamp java.time values, below its native API 26 floor.
-        isCoreLibraryDesugaringEnabled = true
-    }
-
-    buildFeatures {
-        compose = true
-    }
 
     testOptions {
         unitTests {
@@ -45,8 +28,6 @@ dependencies {
     implementation(project(":notes-engine"))
     implementation(project(":core-model"))
     implementation(project(":core-ui"))
-    // Markdown editor reuses the shared editor chrome (toolbar, suggestion slot).
-    implementation(project(":org-editor-ui"))
 
     implementation(libs.androidx.core.ktx)
     implementation(platform(libs.androidx.compose.bom))

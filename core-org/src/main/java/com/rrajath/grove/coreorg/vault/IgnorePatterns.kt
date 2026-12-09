@@ -1,4 +1,4 @@
-package com.rrajath.grove.vault
+package com.rrajath.grove.coreorg.vault
 
 /**
  * Directory-walk ignore patterns: one glob per line, `#` comments.

@@ -472,7 +472,7 @@
         <receiver
             android:name="com.rrajath.grove.widget.CaptureWidgetReceiver"
             android:exported="true"
-            android:label="Capture">
+            android:label="@string/capture_widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -496,7 +496,7 @@
         <receiver
             android:name="com.rrajath.grove.widget.LedgerWidgetReceiver"
             android:exported="true"
-            android:label="Agenda">
+            android:label="@string/agenda_widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

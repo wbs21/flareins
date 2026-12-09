@@ -1,4 +1,4 @@
-package com.rrajath.grove.orgeditorui.ui.editor
+package com.rrajath.grove.coreui.ui.editor
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.text.input.TextFieldState

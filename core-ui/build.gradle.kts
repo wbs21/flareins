@@ -35,6 +35,8 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core-org"))
     implementation(project(":core-model"))
+    // The shared editor toolbar uses the attachment button/check-box glyphs.
+    implementation(project(":attach"))
 
     implementation(libs.androidx.core.ktx)
     implementation(platform(libs.androidx.compose.bom))

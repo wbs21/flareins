@@ -410,11 +410,18 @@ private fun EmptyBody(colors: GroveColors, text: String, fontScale: Float) {
 
 /** Deep link to the in-app Agenda screen. */
 private fun agendaIntent(context: Context): Intent =
-    context.widgetHostOrNull()!!.mainIntent(WidgetLinks.agenda())
+    context.widgetHostOrNull()?.mainIntent(WidgetLinks.agenda())
+        ?: context.launcherIntent()
 
 /** Deep link to the in-app Search screen with [query] already run. */
 private fun searchIntent(context: Context, query: String): Intent =
-    context.widgetHostOrNull()!!.mainIntent(WidgetLinks.search(query))
+    context.widgetHostOrNull()?.mainIntent(WidgetLinks.search(query))
+        ?: context.launcherIntent()
+
+/** Last-resort destination if the application does not provide a WidgetHost. */
+private fun Context.launcherIntent(): Intent =
+    packageManager.getLaunchIntentForPackage(packageName)
+        ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName)
 
 /** Scales a base widget text size (sp) by the user's Font size lever (Settings § Agenda › Widget). */
 private fun sp(base: Float, scale: Float) = (base * scale).sp

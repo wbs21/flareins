@@ -14,10 +14,7 @@ import com.rrajath.grove.capturefeature.host.LocalCaptureHost
 @Composable
 fun CaptureHostProvider(content: @Composable () -> Unit) {
     val app = LocalContext.current.applicationContext as? GroveApplication
-    val host = remember(app) { app?.captureHost }
-    if (host == null) {
-        content()
-    } else {
-        CompositionLocalProvider(LocalCaptureHost provides host, content = content)
-    }
+        ?: error("CaptureHostProvider requires GroveApplication as the application context")
+    val host = remember(app) { app.captureHost }
+    CompositionLocalProvider(LocalCaptureHost provides host, content = content)
 }

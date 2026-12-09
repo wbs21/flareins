@@ -106,7 +106,7 @@ import java.time.LocalTime
 import com.rrajath.grove.orgeditorui.ui.editor.BlockTemplateSuggestionStrip
 import com.rrajath.grove.orgeditorui.ui.editor.EditorBottomMarginLines
 import com.rrajath.grove.orgeditorui.ui.editor.EditorTextDirection
-import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar
+import com.rrajath.grove.coreui.ui.editor.EditorToolbar
 import com.rrajath.grove.orgeditorui.ui.editor.KeepCursorClearOfBottom
 import com.rrajath.grove.orgeditorui.ui.editor.LinkIdChoice
 import com.rrajath.grove.orgeditorui.ui.editor.LinkIdChoiceDialog
@@ -121,15 +121,15 @@ import com.rrajath.grove.orgeditorui.ui.editor.applyBlockTemplate
 import com.rrajath.grove.orgeditorui.ui.editor.applyEdit
 import com.rrajath.grove.orgeditorui.ui.editor.applyPropertyKey
 import com.rrajath.grove.orgeditorui.ui.editor.applyToolbarLink
-import com.rrajath.grove.orgeditorui.ui.editor.currentLineHighlight
-import com.rrajath.grove.orgeditorui.ui.editor.insertAtCursor
+import com.rrajath.grove.coreui.ui.editor.currentLineHighlight
+import com.rrajath.grove.coreui.ui.editor.insertAtCursor
 import com.rrajath.grove.orgeditorui.ui.editor.orgInputTransformation
 import com.rrajath.grove.orgeditorui.ui.editor.rememberBlockTrigger
 import com.rrajath.grove.orgeditorui.ui.editor.rememberPropertyKeySuggestions
 import com.rrajath.grove.orgeditorui.ui.editor.rememberPropertyKeyTrigger
 import com.rrajath.grove.orgeditorui.ui.editor.resolveLinkPick
 import com.rrajath.grove.orgeditorui.ui.editor.scrollAwareTopInset
-import com.rrajath.grove.orgeditorui.ui.editor.wrapSelection
+import com.rrajath.grove.coreui.ui.editor.wrapSelection
 
 /**
  * Raw org editor (design spec §6): syntax-highlighted subtree editing with

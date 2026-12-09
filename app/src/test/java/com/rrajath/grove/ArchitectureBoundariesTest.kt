@@ -62,14 +62,8 @@ class ArchitectureBoundariesTest {
 
     @Test
     fun `note UI does not depend on Bloom task and org UI`() {
-        // Notes now live in :feature-notes. They share the text-editor chrome
-        // (toolbar/highlight helpers) with the org editor, but must not reach
-        // into Bloom's org document/task or agenda UI.
-        val sharedEditorChrome = setOf(
-            "import com.rrajath.grove.orgeditorui.ui.editor.EditorToolbar",
-            "import com.rrajath.grove.orgeditorui.ui.editor.SuggestionSlotHeight",
-            "import com.rrajath.grove.orgeditorui.ui.editor.currentLineHighlight",
-        )
+        // Notes now live in :feature-notes. Shared editor chrome is in :core-ui;
+        // notes must not reach into Bloom's org/task or agenda UI.
         val violations = imports(
             roots = listOf("feature-notes/src/main/java"),
             forbidden = {
@@ -77,7 +71,7 @@ class ArchitectureBoundariesTest {
                     it.startsWith("import com.rrajath.grove.coreorg.org.") ||
                     it.startsWith("import com.rrajath.grove.ui.agenda.") ||
                     it.startsWith("import com.rrajath.grove.agendafeature.ui.agenda.") ||
-                    (it.startsWith("import com.rrajath.grove.orgeditorui.ui.") && it !in sharedEditorChrome)
+                    it.startsWith("import com.rrajath.grove.orgeditorui.ui.")
             },
         )
         assertTrue("notes UI boundary violations:\n${violations.joinToString("\n")}", violations.isEmpty())
