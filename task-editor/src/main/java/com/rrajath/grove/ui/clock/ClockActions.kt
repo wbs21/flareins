@@ -1,6 +1,6 @@
 package com.rrajath.grove.ui.clock
 
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.clock.ClockFix
 import com.rrajath.grove.clock.ClockId
 import com.rrajath.grove.clock.ClockResult

@@ -1,26 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="reminders_lead_at_time">Zum Zeitpunkt des Ereignisses</string>
-    <string name="reminders_lead_min_5">5 Minuten vor der Veranstaltung</string>
-    <string name="reminders_lead_min_10">10 Minuten vor der Veranstaltung</string>
-    <string name="reminders_lead_min_15">15 Minuten vor der Veranstaltung</string>
-    <string name="reminders_lead_min_30">30 Minuten vor der Veranstaltung</string>
-    <string name="reminders_lead_hour_1">1 Stunde vor der Veranstaltung</string>
-    <string name="reminders_lead_day_1">1 Tag vor der Veranstaltung</string>
-    <string name="reminders_task_due_now">Ihre Aufgabe ist jetzt fällig</string>
-    <string name="reminders_task_due_min_5">Ihre Aufgabe ist in 5 Minuten fällig</string>
-    <string name="reminders_task_due_min_10">Ihre Aufgabe ist in 10 Minuten fällig</string>
-    <string name="reminders_task_due_min_15">Ihre Aufgabe ist in 15 Minuten fällig</string>
-    <string name="reminders_task_due_min_30">Ihre Aufgabe ist in 30 Minuten fällig</string>
-    <string name="reminders_task_due_hour_1">Ihre Aufgabe ist in 1 Stunde fällig</string>
-    <string name="reminders_task_due_day_1">Ihre Aufgabe ist in einem Tag fällig</string>
-    <string name="reminders_event_starting_now">Ihre Veranstaltung beginnt jetzt</string>
-    <string name="reminders_event_starts_min_5">Diese Veranstaltung beginnt in 5 Minuten</string>
-    <string name="reminders_event_starts_min_10">Diese Veranstaltung beginnt in 10 Minuten</string>
-    <string name="reminders_event_starts_min_15">Diese Veranstaltung beginnt in 15 Minuten</string>
-    <string name="reminders_event_starts_min_30">Diese Veranstaltung beginnt in 30 Minuten</string>
-    <string name="reminders_event_starts_hour_1">Diese Veranstaltung beginnt in 1 Stunde</string>
-    <string name="reminders_event_starts_day_1">Diese Veranstaltung beginnt an einem Tag</string>
     <plurals name="reminders_deadline_in_days">
         <item quantity="one">Frist in %1$d Tag</item>
         <item quantity="other">Frist in %1$d Tagen</item>

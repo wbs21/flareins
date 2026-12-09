@@ -51,18 +51,13 @@
     <string name="action_cancel">Cancelar</string>
     <string name="search_filter_notebook_hint">Agregar nombre(s) de archivo</string>
     <string name="search_filter_tag_hint">Agregar etiquetas</string>
-    
-    
-    
-    
-    
+
     <string name="picker_search_headings_placeholder">Títulos de búsqueda</string>
     <string name="picker_search_headings_header">ENCABEZADOS</string>
     <string name="heading_id_tag">identificación</string>
-    <string name="refile_search_stale_heading">Ese título ya no existe.</string>
     <string name="quick_start_overdue">Vencido</string>
     <string name="quick_start_today">hoy</string>
     <string name="quick_start_open_tasks">Tareas abiertas</string>
     <string name="quick_start_unscheduled">no programado</string>
-    
+
 </resources>

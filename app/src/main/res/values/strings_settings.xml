@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Settings > Sync, sync mode options (settings/Preferences.kt SyncMode). -->
-    <string name="settings_sync_mode_manual">Manual only</string>
     <!-- Sync when the app is opened and when it's closed. -->
-    <string name="settings_sync_mode_on_open_close">On open / close</string>
     <!-- Sync every few minutes in the background. -->
-    <string name="settings_sync_mode_periodic">Periodic</string>
     <!-- Sync as soon as a file changes, with a foreground service. -->
-    <string name="settings_sync_mode_continuous">Continuous</string>
-
     <!-- Settings > Notebooks, sort order options (NotebookSortKey). Short: two share one segmented control. -->
-    <string name="settings_notebooks_sort_alphabetical">Alphabetical</string>
-    <string name="settings_notebooks_sort_last_modified">Last modified</string>
-
     <!-- Settings > Attachments, photo size options (AttachPhotoSize). Short: four share one segmented control. -->
     <!-- Helper under the photo size control when Original is picked. HEIC and JPEG are image formats. -->
     <!-- Helper under the photo size control. %1$d = pixels on the image's longer side, e.g. 1920. -->
@@ -69,8 +61,6 @@
     <string name="settings_appearance_text_size">Text size</string>
     <string name="settings_appearance_text_size_hint">Applies across the whole app. Read and edit mode scale on top of this.</string>
     <!-- Date language options (DateLocalePreference), shared by Settings > Look and Feel and Settings > Notes. -->
-    <string name="settings_date_locale_system">Phone\'s locale</string>
-    <string name="settings_date_locale_english">English</string>
     <string name="settings_appearance_date_language">Date language</string>
     <string name="settings_appearance_date_language_hint">Language for dates shown in the app, such as Agenda headers, calendars, and read mode.</string>
 
@@ -202,13 +192,9 @@
     <!-- Settings › Clocking row, Android 16+ only. "Live Updates" is Android's name for promoted notifications (status-bar chip). -->
     <!-- Trailing status on the Live Updates row while they're on; tapping still opens the system page. -->
     <!-- Choice of settings_clock_card_placement: the card shows nowhere. -->
-    <string name="settings_clock_card_placement_none">None</string>
     <!-- Choice of settings_clock_card_placement: a banner at the top of Notebooks only. -->
-    <string name="settings_clock_card_placement_notebooks">Notebooks</string>
     <!-- Choice of settings_clock_card_placement: the navigation drawer's card only. -->
-    <string name="settings_clock_card_placement_sidebar">Sidebar</string>
     <!-- Choice of settings_clock_card_placement: Notebooks banner and sidebar card. -->
-    <string name="settings_clock_card_placement_both">Both</string>
     <string name="settings_about_bloom">Open-source Bloom</string>
     <string name="settings_about_bloom_desc">FlareIns is built on the open-source Bloom project.</string>
 </resources>

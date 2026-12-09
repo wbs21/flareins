@@ -111,12 +111,13 @@ private const val LEGACY_IGNORE_FILE_NAME = ".orgzlyignore"
 
 open class GroveApplication : Application(), SingletonImageLoader.Factory,
     com.rrajath.grove.attach.AttachmentHost,
-    com.rrajath.grove.ui.components.PlanningDatesHost {
+    com.rrajath.grove.ui.components.PlanningDatesHost,
+    com.rrajath.grove.taskeditor.port.TaskEditorAppPort {
 
     /** Coil's singleton loader, built lazily on the first image request (attachments). */
     override fun newImageLoader(context: PlatformContext): ImageLoader = AttachmentImageLoader.build(context)
 
-    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    override val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /**
      * FlareIns keeps the two libraries physically separate under one vault root:
@@ -695,7 +696,17 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      * value; see [com.rrajath.grove.attach.AttachmentLifecycleSource] for why it
      * is not a StateFlow.
      */
-    fun attachmentLifecycle(): com.rrajath.grove.attach.AttachmentLifecycle? = attachmentLifecycles.current()
+    override fun attachmentLifecycle(): com.rrajath.grove.attach.AttachmentLifecycle? = attachmentLifecycles.current()
+
+    override fun attachConfig(): com.rrajath.grove.attach.AttachConfig = attachConfigSource.current()
+
+    override fun string(id: Int, vararg args: Any): String = getString(id, *args)
+
+    override suspend fun openAttachment(
+        store: com.rrajath.grove.vault.FileStore,
+        path: String,
+    ): com.rrajath.grove.attach.AttachmentIntents.Result =
+        com.rrajath.grove.attach.AttachmentIntents.open(this, store, path)
 
     private val attachmentLifecycles = com.rrajath.grove.attach.AttachmentLifecycleSource(
         enabled = true,
@@ -717,7 +728,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     }
 
     /** Moves attach dirs after refiles and archives across directories; see [attachmentLifecycle]. */
-    val attachmentFollow: com.rrajath.grove.attach.AttachmentFollow =
+    override val attachmentFollow: com.rrajath.grove.attach.AttachmentFollow =
         com.rrajath.grove.attach.AttachmentFollow { writes, action ->
             appScope.launch {
                 val lifecycle = attachmentLifecycle() ?: return@launch

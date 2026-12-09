@@ -53,6 +53,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
+import com.rrajath.grove.clock.asTaskEditorClock
 import java.time.LocalDate
 
 /**
@@ -115,11 +116,11 @@ class DocumentViewModelIntegrationTest {
             keywordsFlow = keywords,
             sync = sync,
             database = db,
-            settingsRepository = settingsRepository,
-            favoritesRepository = favoritesRepository,
+            settings = settingsRepository,
+            favorites = favoritesRepository,
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,
-            clockService = clocks,
+            clock = clocks.asTaskEditorClock(),
             fileIndexed = fileIndexed,
         ).also { liveVms += it }
     }

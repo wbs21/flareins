@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    
+
     <string name="action_rename">重命名</string>
     <string name="action_delete">删除</string>
     <string name="action_move_up">上移</string>
@@ -16,5 +16,4 @@
     <string name="snack_marked_done">已标记为完成</string>
     <string name="undo_file_changed">文件已更改，无法撤销</string>
     <string name="row_changed_not_applied">该笔记在文件中已更改，未应用修改。请重试</string>
-    <string name="snack_marked_done_next">已标记为完成，下次：%1$s</string>
 </resources>

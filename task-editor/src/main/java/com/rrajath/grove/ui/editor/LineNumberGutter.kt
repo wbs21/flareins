@@ -264,11 +264,11 @@ private fun lineAtY(y: Float, scrollState: ScrollState, layout: TextLayoutResult
 }
 
 /** Digit columns the gutter reserves for a buffer of [lineCount] lines numbered from [firstLineNumber]. */
-internal fun gutterColumns(firstLineNumber: Int, lineCount: Int): Int =
+fun gutterColumns(firstLineNumber: Int, lineCount: Int): Int =
     maxOf(MinGutterDigits, (firstLineNumber + lineCount - 1).toString().length)
 
 /** Char offset where each logical line of [text] starts; always holds at least 0. */
-internal fun lineStartOffsets(text: CharSequence): IntArray {
+fun lineStartOffsets(text: CharSequence): IntArray {
     var count = 1
     for (ch in text) if (ch == '\n') count++
     val starts = IntArray(count)
@@ -278,7 +278,7 @@ internal fun lineStartOffsets(text: CharSequence): IntArray {
 }
 
 /** Index of the logical line holding [offset]: the last start at or before it. */
-internal fun lineIndexForOffset(lineStarts: IntArray, offset: Int): Int {
+fun lineIndexForOffset(lineStarts: IntArray, offset: Int): Int {
     val found = lineStarts.binarySearch(offset)
     return if (found >= 0) found else (-found - 2).coerceAtLeast(0)
 }
@@ -288,7 +288,7 @@ internal fun lineIndexForOffset(lineStarts: IntArray, offset: Int): Int {
  * the start of the line after [last] (its newline included), or the text end for the
  * buffer's last line.
  */
-internal fun lineRangeSelection(first: Int, last: Int, lineStarts: IntArray, length: Int): TextRange {
+fun lineRangeSelection(first: Int, last: Int, lineStarts: IntArray, length: Int): TextRange {
     val start = lineStarts[first.coerceIn(lineStarts.indices)]
     val end = lineStarts.getOrNull(last + 1) ?: length
     return TextRange(start, end)

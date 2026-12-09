@@ -72,8 +72,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.org.LineEditing
 import com.rrajath.grove.org.OrgDocument
 import com.rrajath.grove.org.OrgHeadline
@@ -138,13 +137,13 @@ fun EditNoteScreen(
     highlightCurrentLine: Boolean = true,
     /** Settings § Notes: gutter of real file line numbers. */
     showLineNumbers: Boolean = false,
-    viewModel: EditorViewModel = viewModel(factory = EditorViewModel.Factory),
+    viewModel: EditorViewModel,
     /**
      * Drives the refile / link-picker sheets (a disk-level move against a loaded
      * on-disk document, separate from this screen's in-memory buffer). Hoisted to
      * a parameter so a test can supply one wired to fakes.
      */
-    refileViewModel: DocumentViewModel = viewModel(factory = DocumentViewModel.Factory),
+    refileViewModel: DocumentViewModel,
 ) {
     val c = MaterialTheme.grove
     val context = LocalContext.current

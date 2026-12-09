@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    
+
     <string name="action_rename">Renommer</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_move_up">Monter</string>
@@ -16,5 +16,4 @@
     <string name="undo_file_changed">Le fichier a changé, donc cela ne peut pas être annulé</string>
     <string name="snack_marked_done">Marqué comme terminé</string>
     <string name="row_changed_not_applied">Cette note a changé dans son dossier, donc rien n\'a été appliqué. Essayer à nouveau</string>
-    <string name="snack_marked_done_next">Marqué comme terminé. Occurrence suivante %1$s</string>
 </resources>

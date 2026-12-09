@@ -34,18 +34,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.TimeUnit
 
-/** Conflict resolution choices (PRD §6.4). */
-enum class ConflictResolution { KEEP_CURRENT, KEEP_CONFLICT_COPY, KEEP_BOTH }
-
-/**
- * Choices for a conflict copy whose notebook was deleted here while another
- * device changed it: bring the notebook back with the copy's text, or drop the copy.
- */
-enum class OrphanResolution { RESTORE, DISCARD }
-
-/** An orphaned conflict copy: its vault-relative [copyName] and its [text]. */
-data class OrphanedConflictCopy(val copyName: String, val text: String)
-
 /**
  * Android-side orchestration around [SyncEngine]: triggers (manual, lifecycle,
  * periodic work, continuous polling), sync log, conflict notification and

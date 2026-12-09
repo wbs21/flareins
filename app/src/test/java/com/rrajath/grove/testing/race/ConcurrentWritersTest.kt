@@ -58,6 +58,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.clock.asTaskEditorClock
 import java.time.LocalDateTime
 
 /**
@@ -120,7 +121,7 @@ class ConcurrentWritersTest {
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,
-        templatesRepository = TemplatesRepository(app),
+        templates = null,
     ).also { liveVms += it }
 
     private fun capture() = CaptureViewModel(
@@ -139,11 +140,11 @@ class ConcurrentWritersTest {
             keywordsFlow = MutableStateFlow(keywords),
             sync = sync,
             database = db,
-            settingsRepository = settingsRepository,
-            favoritesRepository = FavoritesRepository(app),
+            settings = settingsRepository,
+            favorites = FavoritesRepository(app),
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,
-            clockService = clockService,
+            clock = clockService.asTaskEditorClock(),
             fileIndexed = MutableSharedFlow(extraBufferCapacity = 8),
         ).also { liveVms += it }
     }

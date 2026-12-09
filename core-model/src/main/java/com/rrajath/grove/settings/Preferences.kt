@@ -1,7 +1,7 @@
 package com.rrajath.grove.settings
 
 import androidx.annotation.StringRes
-import com.rrajath.grove.R
+import com.rrajath.grove.coremodel.R
 
 // Pure-Kotlin preference enums (no android framework imports) so mapping logic is JVM-testable.
 // User-visible labels are string resource ids (`R` and `@StringRes` are plain JVM types).

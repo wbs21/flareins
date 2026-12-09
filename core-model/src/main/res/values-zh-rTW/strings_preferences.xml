@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="agenda_group_by_date">日期</string>
+    <string name="agenda_group_by_file">文件</string>
+    <string name="agenda_group_by_priority">優先權</string>
+    <string name="agenda_group_by_tag">標籤</string>
+    <string name="agenda_swipe_action_clock">上班/下班打卡</string>
+    <string name="agenda_swipe_action_deadline">設定截止日期</string>
+    <string name="agenda_swipe_action_done">標記為完成</string>
+    <string name="agenda_swipe_action_schedule">安排任務</string>
+    <string name="reminders_event_starting_now">您的活動現在開始</string>
+    <string name="reminders_event_starts_day_1">此活動 1 天後開始</string>
+    <string name="reminders_event_starts_hour_1">本次活動還有1小時後開始</string>
+    <string name="reminders_event_starts_min_10">本次活動還有 10 分鐘後開始</string>
+    <string name="reminders_event_starts_min_15">本次活動還有 15 分鐘後開始</string>
+    <string name="reminders_event_starts_min_30">本次活動還有 30 分鐘開始</string>
+    <string name="reminders_event_starts_min_5">本活動還有 5 分鐘開始</string>
+    <string name="reminders_lead_at_time">活動舉行時</string>
+    <string name="reminders_lead_day_1">活動前1天</string>
+    <string name="reminders_lead_hour_1">活動前1小時</string>
+    <string name="reminders_lead_min_10">活動前10分鐘</string>
+    <string name="reminders_lead_min_15">活動前15分鐘</string>
+    <string name="reminders_lead_min_30">活動開始前30分鐘</string>
+    <string name="reminders_lead_min_5">活動開始前5分鐘</string>
+    <string name="reminders_task_due_day_1">您的任務將在一天內到期</string>
+    <string name="reminders_task_due_hour_1">您的任務將於 1 小時後到期</string>
+    <string name="reminders_task_due_min_10">您的任務將在 10 分鐘後到期</string>
+    <string name="reminders_task_due_min_15">您的任務將在 15 分鐘後到期</string>
+    <string name="reminders_task_due_min_30">您的任務將在 30 分鐘後到期</string>
+    <string name="reminders_task_due_min_5">您的任務將在 5 分鐘後到期</string>
+    <string name="reminders_task_due_now">你的任務現在到期了</string>
+    <string name="settings_clock_card_placement_both">兩者都</string>
+    <string name="settings_clock_card_placement_none">無</string>
+    <string name="settings_clock_card_placement_notebooks">筆記型電腦</string>
+    <string name="settings_clock_card_placement_sidebar">側邊欄</string>
+    <string name="settings_date_locale_english">英語</string>
+    <string name="settings_date_locale_system">電話的區域設置</string>
+    <string name="settings_notebooks_sort_alphabetical">按字母順序</string>
+    <string name="settings_notebooks_sort_last_modified">最後修改時間</string>
+    <string name="settings_sync_mode_continuous">連續</string>
+    <string name="settings_sync_mode_manual">僅手動</string>
+    <string name="settings_sync_mode_on_open_close">開啟/關閉時</string>
+    <string name="settings_sync_mode_periodic">定期</string>
+</resources>

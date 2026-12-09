@@ -1,85 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_refile_title">¿Volver a presentar esta nota?</string>
-    <string name="editor_refile_body">La nota se guardará en su estado actual y se volverá a archivar en la ubicación que elija.</string>
-    <string name="editor_refile_continue">Continuar</string>
-    <string name="editor_stale_file">Archivo cambiado en el disco durante la edición</string>
-    <string name="editor_stale_overwrite">Sobrescribir</string>
-    <string name="editor_stale_reload">recargar</string>
     <string name="editor_discard_blank_title">¿Descartar nota?</string>
-    <string name="editor_region_intro">Introducción</string>
-    <string name="editor_region_preface">Prefacio</string>
-    <string name="editor_region_properties">Propiedades</string>
-    <string name="editor_region_logbook">Libro de registro</string>
-    <string name="editor_region_block">Bloquear</string>
-    <string name="editor_region_keywords">Palabras clave</string>
-    <string name="editor_region_file">Archivo</string>
-    <string name="editor_intro_last_saved">La introducción se guardó por última vez en: %1$s</string>
-    <string name="editor_preface_last_saved">Prefacio guardado por última vez en: %1$s</string>
-    <string name="editor_properties_last_saved">Propiedades guardadas por última vez en: %1$s</string>
-    <string name="editor_logbook_last_saved">El libro de registro se guardó por última vez a las: %1$s</string>
-    <string name="editor_block_last_saved">Bloque guardado por última vez en: %1$s</string>
-    <string name="editor_file_last_saved">Archivo guardado por última vez en: %1$s</string>
-    <string name="editor_intro_never_saved">Esta introducción aún no se ha guardado</string>
-    <string name="editor_preface_never_saved">Este prefacio aún no se ha guardado</string>
-    <string name="editor_properties_never_saved">Estas propiedades aún no se han guardado</string>
-    <string name="editor_logbook_never_saved">Este libro de registro aún no se ha guardado</string>
-    <string name="editor_block_never_saved">Este bloque aún no se ha guardado</string>
-    <string name="editor_file_never_saved">Este archivo aún no se ha guardado</string>
-    <string name="editor_intro_unsaved">Esta introducción tiene cambios no guardados.</string>
-    <string name="editor_preface_unsaved">Este prefacio tiene cambios no guardados.</string>
-    <string name="editor_properties_unsaved">Estas propiedades tienen cambios no guardados.</string>
-    <string name="editor_logbook_unsaved">Este libro de registro tiene cambios no guardados.</string>
-    <string name="editor_block_unsaved">Este bloque tiene cambios no guardados.</string>
-    <string name="editor_file_unsaved">Este archivo tiene cambios no guardados.</string>
-    <string name="editor_error_no_vault">No hay ninguna carpeta de sincronización configurada</string>
-    <string name="editor_error_file_not_found">%1$s no encontrado</string>
-    <string name="editor_error_note_not_found">Nota no encontrada</string>
-    <string name="editor_error_note_gone">Esta nota ya no está aquí.</string>
-    <string name="editor_error_no_preface">No hay prefacio aquí</string>
-    <string name="editor_error_no_file_drawer">No hay ningún cajón de propiedades de archivos aquí</string>
-    <string name="editor_error_drawer_gone">Este cajón ya no está aquí.</string>
-    <string name="editor_error_block_gone">Este bloque ya no está aquí.</string>
-    <string name="editor_link_heading_gone">Ese título ya no existe.</string>
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     <string name="metadata_toast_org_id_copied">ID de organización copiado</string>
-    
-    
+
     <string name="clock_snack_clocked_in">Marcado en</string>
-    <string name="clock_snack_clocked_out">marcado fuera</string>
     <string name="clock_snack_clocked_out_after">Salida después de %1$s</string>
     <string name="clock_snack_canceled">Reloj cancelado</string>
     <string name="clock_snack_notifications_off">Las notificaciones del reloj están desactivadas</string>
@@ -88,5 +12,4 @@
     <string name="clock_toast_changed_on_disk">Ese reloj cambió en el disco; recargado</string>
     <string name="clock_toast_already_stopped">Ese reloj ya estaba parado.</string>
     <string name="clock_clocked_in">Marcado en</string>
-    <string name="editor_delete_note_changed">Esta nota cambió en el archivo, por lo que no se eliminó. Vuelve a abrirlo y vuelve a intentarlo.</string>
 </resources>

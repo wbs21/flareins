@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_notebooks">Carnets</string>
     <string name="notes_empty_title">Aucune note pour l\'instant</string>
     <string name="notes_empty_body">Les fichiers Markdown dans notes/ apparaîtront ici.</string>
     <string name="note_properties">Propriétés</string>

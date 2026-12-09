@@ -41,7 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.orgeditorui.R as EditorUiR
 import com.rrajath.grove.capture.FilenameValidation
 import com.rrajath.grove.org.ArchiveTarget

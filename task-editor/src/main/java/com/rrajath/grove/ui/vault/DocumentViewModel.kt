@@ -7,8 +7,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rrajath.grove.AppDispatchers
-import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.attach.AttachmentBase
 import com.rrajath.grove.attach.AttachmentFiles
 import com.rrajath.grove.attach.AttachmentIntents
@@ -24,11 +23,9 @@ import com.rrajath.grove.clock.ClockFix
 import com.rrajath.grove.ui.clock.ClockAction
 import com.rrajath.grove.ui.clock.ClockActions
 import com.rrajath.grove.clock.ClockResult
-import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.clock.ClockId
 import com.rrajath.grove.clock.RunningClock
 import com.rrajath.grove.data.FavoriteNote
-import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.data.GroveDatabase
 import com.rrajath.grove.data.NoteKey
 import com.rrajath.grove.data.matches
@@ -51,12 +48,14 @@ import com.rrajath.grove.org.runningClock
 import com.rrajath.grove.org.warmClockCaches
 import com.rrajath.grove.org.advancedRepeatingPlanning
 import com.rrajath.grove.org.nextRepeatOccurrence
-import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.sync.SyncTrigger
 import com.rrajath.grove.ui.editor.LinkSearchItem
-import com.rrajath.grove.ui.factory
 import com.rrajath.grove.ui.util.UiText
 import com.rrajath.grove.ui.util.markedDoneMessage
+import com.rrajath.grove.taskeditor.port.FavoritesSource
+import com.rrajath.grove.taskeditor.port.TaskEditorAppPort
+import com.rrajath.grove.taskeditor.port.TaskEditorClock
+import com.rrajath.grove.taskeditor.port.TaskEditorSettings
 import com.rrajath.grove.vault.undoFilesNow
 import com.rrajath.grove.vault.UndoFile
 import com.rrajath.grove.vault.AutoArchive
@@ -83,7 +82,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * @param fileIndexed every file the index just took in (see [GroveApplication.fileIndexed]):
+ * @param fileIndexed every file the index just took in (see [TaskEditorAppPort]):
  *   the loaded file is re-read when it shows up, so a write from elsewhere (the clock
  *   notification, the widget, a sync) isn't overwritten by this view model's next edit.
  */
@@ -92,13 +91,13 @@ class DocumentViewModel(
     private val keywordsFlow: StateFlow<OrgKeywords>,
     private val sync: SyncTrigger,
     private val database: GroveDatabase,
-    private val settingsRepository: SettingsRepository,
-    private val favoritesRepository: FavoritesRepository,
+    private val settings: TaskEditorSettings,
+    private val favorites: FavoritesSource,
     private val dispatchers: AppDispatchers,
-    private val app: GroveApplication,
+    private val app: TaskEditorAppPort,
     /** [count] fresh vault-unique IDs ([com.rrajath.grove.org.OrgIdAllocator] in the app). */
     private val orgIds: suspend (count: Int) -> List<String> = { n -> List(n) { com.rrajath.grove.org.newOrgId() } },
-    private val clockService: ClockService,
+    private val clock: TaskEditorClock,
     fileIndexed: Flow<String> = emptyFlow(),
 ) : ViewModel() {
 
@@ -398,9 +397,9 @@ class DocumentViewModel(
         val store = vaultFlow.value?.fileStore() ?: return false
         val preferLines = scopeNote?.let { ref -> doc?.headlineFor(ref)?.let { it.lineIndex until doc.subtreeEndLine(it) } }
         val path = withContext(dispatchers.io) {
-            AttachmentLookup(AttachmentFiles(store), app.attachConfigSource.current()).find(attachment, rawTarget, currentFile, doc, preferLines)
+            AttachmentLookup(AttachmentFiles(store), app.attachConfig()).find(attachment, rawTarget, currentFile, doc, preferLines)
         } ?: return false
-        when (AttachmentIntents.open(app, store, path)) {
+        when (app.openAttachment(store, path)) {
             AttachmentIntents.Result.Launched -> Unit
             AttachmentIntents.Result.NoHandler -> showToast(UiText.res(AttachmentIntents.NO_HANDLER_MESSAGE))
             AttachmentIntents.Result.Missing -> showToast(missingAttachmentMessage(attachment.fileName))
@@ -807,14 +806,14 @@ class DocumentViewModel(
         val loaded = _state.value as? DocumentUiState.Loaded ?: return
         val fileName = loaded.fileName
         viewModelScope.launch {
-            val existing = favoritesRepository.favorites.first().firstOrNull { it.matches(headline) }
+            val existing = favorites.favorites.first().firstOrNull { it.matches(headline) }
             if (existing != null) {
-                favoritesRepository.removeFavorite(existing.fileName, existing.lineIndex, existing.customId)
+                favorites.removeFavorite(existing.fileName, existing.lineIndex, existing.customId)
                 showToast(UiText.res(R.string.outline_favorite_removed))
             } else {
                 ensureStableId(headline) { customId ->
                     viewModelScope.launch {
-                        favoritesRepository.addFavorite(
+                        favorites.addFavorite(
                             FavoriteNote(fileName, headline.lineIndex, headline.title, customId),
                         )
                     }
@@ -835,14 +834,14 @@ class DocumentViewModel(
         val fileName = loaded.fileName
         if (!doc.hasIntro) return
         viewModelScope.launch {
-            val existing = favoritesRepository.favorites.first()
+            val existing = favorites.favorites.first()
                 .firstOrNull { it.fileName == fileName && it.lineIndex == INTRO_LINE_INDEX }
             if (existing != null) {
-                favoritesRepository.removeFavorite(fileName, INTRO_LINE_INDEX, null)
+                favorites.removeFavorite(fileName, INTRO_LINE_INDEX, null)
                 showToast(UiText.res(R.string.outline_favorite_removed))
             } else {
                 val title = doc.introTitle.ifBlank { fileName.removeSuffix(".org") }
-                favoritesRepository.addFavorite(FavoriteNote(fileName, INTRO_LINE_INDEX, title, null))
+                favorites.addFavorite(FavoriteNote(fileName, INTRO_LINE_INDEX, title, null))
                 showToast(UiText.res(R.string.outline_favorite_added))
             }
         }
@@ -1039,7 +1038,7 @@ class DocumentViewModel(
      */
     private fun dropFavoritesInRange(document: OrgDocument, fileName: String, range: IntRange) {
         viewModelScope.launch {
-            favoritesRepository.favorites.first()
+            favorites.favorites.first()
                 .filter { it.fileName == fileName }
                 .filter { fav ->
                     val currentLine = fav.customId
@@ -1048,7 +1047,7 @@ class DocumentViewModel(
                         ?: fav.lineIndex
                     currentLine in range
                 }
-                .forEach { favoritesRepository.removeFavorite(it.fileName, it.lineIndex, it.customId) }
+                .forEach { favorites.removeFavorite(it.fileName, it.lineIndex, it.customId) }
         }
     }
 
@@ -1079,7 +1078,7 @@ class DocumentViewModel(
     ) {
         vaultFlow.value ?: return
         mutate {
-            val settings = settingsRepository.settings.first()
+            val settings = settings.settings.first()
             val (newText, lineIndex) = insert(
                 loaded.document,
                 OrgMutations.NewNoteOptions(
@@ -1112,7 +1111,7 @@ class DocumentViewModel(
         mutate {
             val headline = this.headline(headline) ?: return@mutate
             if (headline.keyword == keyword) return@mutate
-            val settings = settingsRepository.settings.first()
+            val settings = settings.settings.first()
             when (
                 val result = AutoArchive.apply(
                     vault, settings, loaded.document, loaded.fileName, headline, keyword, LocalDateTime.now(),
@@ -1249,11 +1248,11 @@ class DocumentViewModel(
             saveDoc(loaded.fileName, newText, "planning edit", newDoc)
             val fmt = LocalDates.formatter("EEEMMMd", "EEE, MMM d")
             val parts = listOfNotNull(
-                scheduled?.let { app.getString(R.string.planning_toast_scheduled, it.date.format(fmt)) },
-                deadline?.let { app.getString(R.string.planning_toast_deadline, it.date.format(fmt)) },
+                scheduled?.let { app.string(R.string.planning_toast_scheduled, it.date.format(fmt)) },
+                deadline?.let { app.string(R.string.planning_toast_deadline, it.date.format(fmt)) },
                 active.firstOrNull()?.let {
-                    if (active.size > 1) app.getString(R.string.planning_toast_event_more, it.date.format(fmt), active.size - 1)
-                    else app.getString(R.string.planning_toast_event, it.date.format(fmt))
+                    if (active.size > 1) app.string(R.string.planning_toast_event_more, it.date.format(fmt), active.size - 1)
+                    else app.string(R.string.planning_toast_event, it.date.format(fmt))
                 },
             )
             showToast(
@@ -1323,9 +1322,9 @@ class DocumentViewModel(
             val h = this.headline(headline) ?: return@mutate
             val region = pendingRegion(loaded, h)
             val result = if (region != null) {
-                clockService.clockInBuffer(loaded.fileName, region.doc, h.lineIndex - region.offset, fixes, switchConfirmed)
+                clock.clockInBuffer(loaded.fileName, region.doc, h.lineIndex - region.offset, fixes, switchConfirmed)
             } else {
-                clockService.clockIn(loaded.fileName, h.lineIndex, pendingBase(loaded), fixes, switchConfirmed)
+                clock.clockIn(loaded.fileName, h.lineIndex, pendingBase(loaded), fixes, switchConfirmed)
             }
             if (clockActions.offer(result, h.title) { f, confirmed -> clockIn(headline, f, confirmed) }) return@mutate
             applyClockResult(loaded, result, ClockAction.IN, region)
@@ -1336,16 +1335,16 @@ class DocumentViewModel(
     fun clockOut(headline: OrgHeadline) {
         mutate(lockVault = false) {
             val h = this.headline(headline) ?: return@mutate
-            val clock = runningClockOf(loaded, h) ?: return@mutate
+            val running = runningClockOf(loaded, h) ?: return@mutate
             val region = pendingRegion(loaded, h)
             val result = if (region != null) {
-                ClockActions.bufferResult(clockService.clockOutBuffer(region.doc, h.lineIndex - region.offset))
+                ClockActions.bufferResult(clock.clockOutBuffer(region.doc, h.lineIndex - region.offset))
             } else {
-                clockService.clockOut(clock, base = pendingBase(loaded))
+                clock.clockOut(running, base = pendingBase(loaded))
             }
             val minutes = when (result) {
-                is ClockResult.Done -> result.buffer?.let { ClockActions.loggedMinutes(it, loaded.document.keywords, clock.start) }
-                    ?: ClockActions.loggedMinutes(result.writes.firstOrNull { it.fileName == loaded.fileName }?.doc, clock.start)
+                is ClockResult.Done -> result.buffer?.let { ClockActions.loggedMinutes(it, loaded.document.keywords, running.start) }
+                    ?: ClockActions.loggedMinutes(result.writes.firstOrNull { it.fileName == loaded.fileName }?.doc, running.start)
                 else -> null
             }
             applyClockResult(loaded, result, ClockAction.OUT, region, minutes)
@@ -1356,12 +1355,12 @@ class DocumentViewModel(
     fun cancelClock(headline: OrgHeadline) {
         mutate(lockVault = false) {
             val h = this.headline(headline) ?: return@mutate
-            val clock = runningClockOf(loaded, h) ?: return@mutate
+            val running = runningClockOf(loaded, h) ?: return@mutate
             val region = pendingRegion(loaded, h)
             val result = if (region != null) {
-                ClockActions.bufferResult(clockService.cancelBuffer(region.doc, h.lineIndex - region.offset))
+                ClockActions.bufferResult(clock.cancelBuffer(region.doc, h.lineIndex - region.offset))
             } else {
-                clockService.cancel(clock, base = pendingBase(loaded))
+                clock.cancel(running, base = pendingBase(loaded))
             }
             applyClockResult(loaded, result, ClockAction.CANCEL, region)
         }
@@ -1477,7 +1476,7 @@ class DocumentViewModel(
         val vault = vaultFlow.value ?: return
         mutate {
             val lines = this.lines(lines)
-            val settings = settingsRepository.settings.first()
+            val settings = settings.settings.first()
             // Re-parses the file once per selected heading and again per archived
             // subtree: keep it off the main thread like applyStructure/editEach.
             val result = withContext(dispatchers.default) {
@@ -1628,7 +1627,7 @@ class DocumentViewModel(
                 .sortedBy { it.fileName }
                 .map { RefileNotebook(it.fileName, it.noteCount) }
                 .toImmutableList()
-            val settings = settingsRepository.settings.first()
+            val settings = settings.settings.first()
             // Offered for several headlines only when they all archive to the same place.
             val archiveTarget = (_state.value as? DocumentUiState.Loaded)?.let { loaded ->
                 val targets = sources.map {
@@ -1675,7 +1674,7 @@ class DocumentViewModel(
         val excluded = if (sameFile) refileExcludedRanges(doc, picker.sourceLines) else emptyList()
         val next = picker.withSearchHit(item, doc, excluded)
         if (next == null) {
-            showToast(app.getString(R.string.refile_search_stale_heading))
+            showToast(app.string(R.string.refile_search_stale_heading))
             return false
         }
         _refile.value = next
@@ -1959,7 +1958,7 @@ class DocumentViewModel(
 
     private fun rememberRefileTarget(fileName: String, headingPath: List<String>) {
         viewModelScope.launch {
-            settingsRepository.setLastRefileTarget(fileName, headingPath)
+            settings.setLastRefileTarget(fileName, headingPath)
         }
     }
 
@@ -2029,14 +2028,5 @@ class DocumentViewModel(
     companion object {
         /** How long the UNDO snackbar stays up (design spec ~4.2 s); deferred work waits this long. */
         const val UNDO_WINDOW_MS = 4200L
-
-        val Factory = factory {
-            DocumentViewModel(
-                it.vault, it.keywords, it.syncManager, it.database,
-                it.settingsRepository, it.favoritesRepository, it.dispatchers, it,
-                it.orgIdAllocator::allocate,
-                it.clockService, it.fileIndexed,
-            )
-        }
     }
 }

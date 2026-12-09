@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="agenda_swipe_action_schedule">Aufgabe planen</string>
-    <string name="agenda_swipe_action_deadline">Frist festlegen</string>
-    <string name="agenda_swipe_action_done">Als erledigt markieren</string>
-    <string name="agenda_swipe_action_clock">Ein-/Ausstempeln</string>
-    <string name="agenda_group_by_date">Datum</string>
-    <string name="agenda_group_by_priority">Priorität</string>
-    <string name="agenda_group_by_tag">Etikett</string>
-    <string name="agenda_group_by_file">Datei</string>
     <string name="tasks_tab_todo">Zu erledigen</string>
     <string name="tasks_tab_doing">In Arbeit</string>
     <string name="tasks_tab_done">Erledigt</string>

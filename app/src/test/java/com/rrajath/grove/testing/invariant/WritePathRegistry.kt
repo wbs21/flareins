@@ -83,15 +83,6 @@ object WritePathRegistry {
             tests = listOf("CaptureViewModelIntegrationTest", "ConcurrentWritersTest", "ExternalWriterTest", "CaptureProcessDeathTest"),
         ),
         WriteSite(
-            "ui/editor/EditorViewModel.kt", calls = 7,
-            harness = listOf(
-                "editor: save an unchanged subtree", "editor: save an edited subtree",
-                "editor: save unchanged heading drawers", "editor: save unchanged file regions",
-                "editor: save the whole file unchanged",
-            ),
-            tests = listOf("EditorViewModelIntegrationTest", "ConcurrentWritersTest", "ExternalWriterTest", "EditorProcessDeathTest"),
-        ),
-        WriteSite(
             "ui/reminders/RescheduleActivity.kt", calls = 1,
             harness = listOf("planning: set scheduled, deadline and an event"),
             tests = listOf("ActivityWritersTest"),
@@ -100,22 +91,6 @@ object WritePathRegistry {
             "ui/search/SearchViewModel.kt", calls = 4,
             harness = listOf("state: next keyword", "state: mark done"),
             tests = listOf("SearchViewModelIntegrationTest"),
-        ),
-        WriteSite(
-            "ui/vault/DocumentViewModel.kt", calls = 7,
-            harness = listOf(
-                "subtree: delete", "subtree: move up", "subtree: move down", "subtree: promote", "subtree: demote",
-                "refile: within the file", "refile: to another file", "note: new child", "note: sibling above",
-                "note: sibling below", "note: new top-level",
-            ),
-            tests = listOf(
-                "DocumentViewModelIntegrationTest", "ConcurrentWritersTest", "ExternalWriterTest",
-            ),
-        ),
-        WriteSite(
-            "vault/AutoArchive.kt", calls = 2,
-            harness = listOf("state: done with auto-archive to another file"),
-            tests = listOf("AutoArchiveTest"),
         ),
         WriteSite(
             "vault/VaultBackup.kt", calls = 2,

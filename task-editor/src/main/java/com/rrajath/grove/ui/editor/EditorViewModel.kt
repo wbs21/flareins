@@ -3,7 +3,6 @@ package com.rrajath.grove.ui.editor
 import com.rrajath.grove.clock.ClockFix
 import com.rrajath.grove.clock.ClockId
 import com.rrajath.grove.clock.ClockResult
-import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.clock.FileWrite
 import com.rrajath.grove.org.runningClock
 import com.rrajath.grove.ui.clock.ClockAction
@@ -13,11 +12,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import android.annotation.SuppressLint
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rrajath.grove.AppDispatchers
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.attach.AttachDirChange
 import com.rrajath.grove.attach.AttachDirMoves
 import com.rrajath.grove.attach.AttachFileContext
@@ -34,8 +32,6 @@ import com.rrajath.grove.attach.attachOwners
 import com.rrajath.grove.attach.fileOwner
 import com.rrajath.grove.attach.rewritesFor
 import com.rrajath.grove.attach.withAttachedOwner
-import com.rrajath.grove.capture.CaptureTemplate
-import com.rrajath.grove.capture.TemplatesRepository
 import com.rrajath.grove.data.GroveDatabase
 import com.rrajath.grove.org.OrgDocument
 import com.rrajath.grove.org.OrgHeadline
@@ -48,9 +44,10 @@ import com.rrajath.grove.org.newOrgId
 import com.rrajath.grove.org.nextRepeatOccurrence
 import com.rrajath.grove.settings.SettingsSource
 import com.rrajath.grove.sync.SyncTrigger
-import com.rrajath.grove.ui.factory
 import com.rrajath.grove.ui.util.UiText
 import com.rrajath.grove.ui.util.markedDoneMessage
+import com.rrajath.grove.taskeditor.port.TaskEditorClock
+import com.rrajath.grove.taskeditor.port.TemplateProvider
 import com.rrajath.grove.ui.vault.NoteRef
 import com.rrajath.grove.ui.vault.OutlineSnack
 import com.rrajath.grove.ui.vault.RefileNotebook
@@ -174,7 +171,7 @@ class EditorViewModel(
     private val settings: SettingsSource,
     private val keywords: StateFlow<OrgKeywords>,
     private val dispatchers: AppDispatchers,
-    private val templatesRepository: TemplatesRepository,
+    private val templates: TemplateProvider? = null,
     private val attachFollow: AttachmentFollow = AttachmentFollow.None,
     private val attachDirMoves: AttachDirMoves = AttachDirMoves.None,
     private val attachmentLifecycle: () -> AttachmentLifecycle? = { null },
@@ -182,7 +179,7 @@ class EditorViewModel(
     private val orgIds: suspend () -> String = { newOrgId() },
     /** Clocking in the buffer; null leaves the editor without clock actions. */
     // App-scoped ClockService (GroveApplication owns it), not an Activity context.
-    private val clockService: ClockService? = null,
+    private val clock: TaskEditorClock? = null,
     /**
      * The app's process lifecycle ([androidx.lifecycle.ProcessLifecycleOwner] in
      * the app): its ON_STOP writes a dirty buffer, see [saveOnBackground]. Null
@@ -278,7 +275,7 @@ class EditorViewModel(
     // here, the notification, the sidebar) would otherwise make the next save
     // ask to reload; when it missed the lines this buffer owns, move onto it.
     init {
-        clockService?.let { service ->
+        clock?.let { service ->
             viewModelScope.launch { service.writes.collect { onClockWrites(it) } }
         }
     }
@@ -722,7 +719,7 @@ class EditorViewModel(
 
     /** The buffer's parsed document and heading the clock strip shows, or null when clocking is off. */
     val clockTarget: Pair<OrgDocument, OrgHeadline>?
-        get() = if (clockService == null) null else bufferHeadline()
+        get() = if (clock == null) null else bufferHeadline()
 
     /**
      * Clock in on the buffer's heading (`org-clock-in`) in the buffer only: the
@@ -732,7 +729,7 @@ class EditorViewModel(
      * answers. The buffer changes as any metadata-sheet edit does.
      */
     fun clockIn(fixes: Map<ClockId, ClockFix> = emptyMap(), switchConfirmed: Boolean = false) {
-        val service = clockService ?: return
+        val service = clock ?: return
         viewModelScope.launch {
             val (doc, h) = bufferHeadline() ?: return@launch
             val fileName = _state.value.fileName.ifEmpty { null }
@@ -745,7 +742,7 @@ class EditorViewModel(
 
     /** Clock out the buffer's heading (`org-clock-out`), in the buffer only. */
     fun clockOut() {
-        val service = clockService ?: return
+        val service = clock ?: return
         viewModelScope.launch {
             val (doc, h) = bufferHeadline() ?: return@launch
             val start = doc.runningClock(h)?.start ?: return@launch
@@ -758,7 +755,7 @@ class EditorViewModel(
 
     /** Cancel the buffer's running clock (`org-clock-cancel`), in the buffer only. */
     fun cancelClock() {
-        val service = clockService ?: return
+        val service = clock ?: return
         val (doc, h) = bufferHeadline() ?: return
         val result = ClockActions.bufferResult(service.cancelBuffer(doc, h.lineIndex))
         applyClockBuffer(doc.text, result, ClockAction.CANCEL)
@@ -1361,22 +1358,8 @@ class EditorViewModel(
             }
         }
     }
-
-    companion object {
-        val Factory = factory {
-            EditorViewModel(
-                it.vault, it.syncManager, it.database, it.settingsRepository, it.keywords, it.dispatchers,
-                it.templatesRepository,
-                attachFollow = it.attachmentFollow,
-                attachDirMoves = it.attachDirMoves,
-                attachmentLifecycle = it::attachmentLifecycle,
-                orgIds = it.orgIdAllocator::next,
-                clockService = it.clockService,
-                appLifecycle = ProcessLifecycleOwner.get().lifecycle,
-            )
-        }
-    }
 }
+
 
 /** Attach dir changes found by an explicit save, and what to do once the user taps OK. */
 data class AttachDirNotice(
@@ -1393,7 +1376,7 @@ data class AttachDirNotice(
  * when after. Null when the change touched [span], so its lines aren't the ones
  * it had.
  */
-internal fun rebaseSpanAfterWrite(before: List<String>, after: List<String>, span: IntRange): IntRange? {
+fun rebaseSpanAfterWrite(before: List<String>, after: List<String>, span: IntRange): IntRange? {
     if (span.isEmpty() || span.last >= before.size) return null
     val max = minOf(before.size, after.size)
     var prefix = 0
@@ -1413,7 +1396,7 @@ internal fun rebaseSpanAfterWrite(before: List<String>, after: List<String>, spa
 }
 
 /** [patchBufferForEdit]'s result: the new buffer and the file lines it now occupies. */
-internal data class BufferPatch(val buffer: String, val start: Int, val count: Int)
+data class BufferPatch(val buffer: String, val start: Int, val count: Int)
 
 /**
  * [buffer] (a run of [oldFile]'s lines) as it reads in [newFile], where
@@ -1423,7 +1406,7 @@ internal data class BufferPatch(val buffer: String, val start: Int, val count: I
  * picks the buffer's place when its lines appear more than once. Null when the
  * buffer can't be placed.
  */
-internal fun patchBufferForEdit(
+fun patchBufferForEdit(
     buffer: String,
     oldFile: List<String>,
     newFile: List<String>,

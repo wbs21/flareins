@@ -76,7 +76,7 @@ class EditorViewModelIntegrationTest {
         settings = settings,
         keywords = keywords,
         dispatchers = mainDispatcherRule.appDispatchers,
-        templatesRepository = templatesRepository,
+        templates = null,
         attachDirMoves = attachDirMoves,
     )
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    
+
     <string name="action_rename">重新命名</string>
     <string name="action_delete">刪除</string>
     <string name="action_move_up">向上移動</string>
@@ -16,5 +16,4 @@
     <string name="undo_file_changed">文件已更改，因此無法撤銷</string>
     <string name="snack_marked_done">標記為完成</string>
     <string name="row_changed_not_applied">該註釋在其文件中發生了更改，因此沒有應用任何內容。再試一次</string>
-    <string name="snack_marked_done_next">標記為完成。下次出現%1$s</string>
 </resources>

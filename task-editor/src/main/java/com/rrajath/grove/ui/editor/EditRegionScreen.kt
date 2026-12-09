@@ -65,9 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.rrajath.grove.R
-import com.rrajath.grove.capture.CaptureTemplate
+import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.org.LineEditing
 import com.rrajath.grove.org.OrgParser
 import com.rrajath.grove.settings.FontSizePreference
@@ -109,7 +107,7 @@ fun EditIntroScreen(
     highlightCurrentLine: Boolean = true,
     /** Settings § Notes: gutter of real file line numbers. */
     showLineNumbers: Boolean = false,
-    viewModel: EditorViewModel = viewModel(factory = EditorViewModel.Factory),
+    viewModel: EditorViewModel,
 ) = EditRegionScreen(
     fileName, EditRegion.INTRO, noteId = null, onBack = onBack,
     editModeFontSize = editModeFontSize, capitalizeHeadings = capitalizeHeadings,
@@ -207,7 +205,7 @@ fun EditRegionScreen(
      * leaving that Read view is what asks to save.
      */
     onSwitchToRead: (() -> Unit)? = null,
-    viewModel: EditorViewModel = viewModel(factory = EditorViewModel.Factory),
+    viewModel: EditorViewModel,
 ) {
     val c = MaterialTheme.grove
     val context = LocalContext.current
@@ -238,10 +236,10 @@ fun EditRegionScreen(
     // file's own :DIR: / :ID:, read from disk since the Intro buffer leaves out
     // the file's property drawer).
     val attach = when (region) {
-        EditRegion.WHOLE_FILE -> rememberAttachController(
+        EditRegion.WHOLE_FILE -> rememberTaskEditorAttachController(
             textState, fileName, fieldLoaded, onOwnerAttached = viewModel::noteAttachedOwner,
         )
-        EditRegion.INTRO -> rememberAttachController(
+        EditRegion.INTRO -> rememberTaskEditorAttachController(
             textState, fileName, fieldLoaded,
             addDiskFileId = viewModel::addFileId,
             introOfFile = true,

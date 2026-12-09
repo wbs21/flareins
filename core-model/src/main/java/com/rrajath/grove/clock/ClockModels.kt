@@ -1,5 +1,6 @@
 package com.rrajath.grove.clock
 
+import com.rrajath.grove.org.OrgDocument
 import java.time.LocalDateTime
 
 /**
@@ -37,5 +38,42 @@ sealed interface ClockFix {
 
     /** Leave it open, dangling, next to the new clock. */
     data object Keep : ClockFix
+}
+
+
+/**
+ * One file a clock action rewrote: [before] is what an undo writes back, [doc]
+ * the parse of [after]. [revisionBefore] / [revisionAfter] are the file's
+ * [Vault.revision] around the save, so an editor holding a buffer of this file
+ * can tell the write landed on the version it loaded (see [ClockService.writes]).
+ */
+data class FileWrite(
+    val fileName: String,
+    val before: String,
+    val after: String,
+    val doc: OrgDocument,
+    val revisionBefore: String? = null,
+    val revisionAfter: String? = null,
+)
+
+sealed interface ClockResult {
+    /**
+     * The files were written; [writes] carries their before/after text for undo.
+     * [buffer] is the new text of the unsaved buffer a buffer action was given
+     * ([ClockService.clockInBuffer]), which nothing wrote to disk.
+     */
+    data class Done(val writes: List<FileWrite>, val buffer: String? = null) : ClockResult
+
+    /** Another clock runs (and looks fine); clocking in would switch off it, so ask first. */
+    data class NeedsSwitch(val current: RunningClock) : ClockResult
+
+    /** The heading's own clock was already running and nothing else needed closing. */
+    data object Continues : ClockResult
+
+    /** Clocking in would close [clocks] that look dangling; ask how to fix each first, keyed by [RunningClock.id]. */
+    data class NeedsResolution(val clocks: List<RunningClock>) : ClockResult
+
+    /** The heading or its open clock is gone from the file (edited elsewhere). */
+    data object NotFound : ClockResult
 }
 

@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_sync_mode_manual">Sólo manual</string>
-    <string name="settings_sync_mode_on_open_close">Al abrir/cerrar</string>
-    <string name="settings_sync_mode_periodic">periódico</string>
-    <string name="settings_sync_mode_continuous">Continuo</string>
-    <string name="settings_notebooks_sort_alphabetical">Alfabéticamente</string>
-    <string name="settings_notebooks_sort_last_modified">Última modificación</string>
     <string name="settings_app_icon_restart">Reinicia la aplicación para que el cambio de ícono surta efecto</string>
     <string name="settings_exact_alarm_later_hint">Puedes activar esto más tarde en Configuración › Recordatorios › Momento exacto.</string>
     <string name="settings_page_appearance_title">Mira y siente</string>
@@ -21,8 +15,6 @@
     <string name="settings_appearance_sync_icon_hint">Coincide con el tema en uso. El ícono cambia la próxima vez que salgas de %1$s.</string>
     <string name="settings_appearance_text_size">Tamaño del texto</string>
     <string name="settings_appearance_text_size_hint">Se aplica en toda la aplicación. Escala del modo de lectura y edición además de esto.</string>
-    <string name="settings_date_locale_system">Ubicación del teléfono</string>
-    <string name="settings_date_locale_english">ingles</string>
     <string name="settings_appearance_date_language">Idioma de la fecha</string>
     <string name="settings_appearance_date_language_hint">Idioma de las fechas que se muestran en la aplicación, como encabezados de agenda, calendarios y modo de lectura.</string>
     <string name="settings_template_delete_title">¿Eliminar “%1$s”?</string>
@@ -51,10 +43,6 @@
     <string name="settings_reminders_access_allow">Permitir</string>
     <string name="settings_templates_new">＋ Nueva plantilla</string>
     <string name="settings_templates_notification">Captura de notificación</string>
-    <string name="settings_clock_card_placement_none">Ninguno</string>
-    <string name="settings_clock_card_placement_notebooks">Cuadernos</string>
-    <string name="settings_clock_card_placement_sidebar">Barra lateral</string>
-    <string name="settings_clock_card_placement_both">ambos</string>
     <string name="settings_about_bloom">Bloom de código abierto</string>
     <string name="settings_about_bloom_desc">FlareIns se basa en el proyecto de código abierto Bloom.</string>
 </resources>

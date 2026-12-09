@@ -13,11 +13,12 @@ import kotlinx.coroutines.flow.map
 private val Context.favoritesDataStore: DataStore<Preferences> by preferencesDataStore(name = "favorites")
 private val FAVORITES_KEY = stringPreferencesKey("favorites_json")
 
-class FavoritesRepository(private val store: DataStore<Preferences>) {
+class FavoritesRepository(private val store: DataStore<Preferences>) :
+    com.rrajath.grove.taskeditor.port.FavoritesSource {
 
     constructor(context: Context) : this(context.favoritesDataStore)
 
-    val favorites: Flow<List<FavoriteNote>> = store.data.map { prefs ->
+    override val favorites: Flow<List<FavoriteNote>> = store.data.map { prefs ->
         prefs[FAVORITES_KEY]?.let { FavoriteNoteSerializer.decode(it) } ?: emptyList()
     }
 
@@ -30,13 +31,13 @@ class FavoritesRepository(private val store: DataStore<Preferences>) {
         if (customId != null && fav.customId != null) fav.fileName == fileName && fav.customId == customId
         else fav.fileName == fileName && fav.lineIndex == lineIndex
 
-    suspend fun addFavorite(note: FavoriteNote) {
+    override suspend fun addFavorite(note: FavoriteNote) {
         val current = favorites.first()
         if (current.any { matches(it, note.fileName, note.lineIndex, note.customId) }) return
         store.edit { it[FAVORITES_KEY] = FavoriteNoteSerializer.encode(current + note) }
     }
 
-    suspend fun removeFavorite(fileName: String, lineIndex: Int, customId: String? = null) {
+    override suspend fun removeFavorite(fileName: String, lineIndex: Int, customId: String?) {
         val updated = favorites.first().filterNot { matches(it, fileName, lineIndex, customId) }
         store.edit { it[FAVORITES_KEY] = FavoriteNoteSerializer.encode(updated) }
     }

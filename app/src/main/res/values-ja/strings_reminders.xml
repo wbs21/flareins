@@ -1,26 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="reminders_lead_at_time">イベント時</string>
-    <string name="reminders_lead_min_5">イベント開始5分前</string>
-    <string name="reminders_lead_min_10">イベント開始10分前</string>
-    <string name="reminders_lead_min_15">イベント開始の15分前</string>
-    <string name="reminders_lead_min_30">イベント開始の30分前</string>
-    <string name="reminders_lead_hour_1">イベントの1時間前</string>
-    <string name="reminders_lead_day_1">イベントの1日前</string>
-    <string name="reminders_task_due_now">あなたのタスクの期限は今です</string>
-    <string name="reminders_task_due_min_5">タスクの期限は 5 分です</string>
-    <string name="reminders_task_due_min_10">あなたのタスクの期限は 10 分です</string>
-    <string name="reminders_task_due_min_15">あなたのタスクの期限は 15 分です</string>
-    <string name="reminders_task_due_min_30">あなたのタスクの期限は 30 分です</string>
-    <string name="reminders_task_due_hour_1">あなたのタスクの期限は 1 時間です</string>
-    <string name="reminders_task_due_day_1">あなたのタスクの期限は 1 日以内です</string>
-    <string name="reminders_event_starting_now">イベントが始まります</string>
-    <string name="reminders_event_starts_min_5">このイベントはあと 5 分で始まります</string>
-    <string name="reminders_event_starts_min_10">このイベントはあと 10 分で始まります</string>
-    <string name="reminders_event_starts_min_15">このイベントはあと 15 分で始まります</string>
-    <string name="reminders_event_starts_min_30">このイベントはあと 30 分で始まります</string>
-    <string name="reminders_event_starts_hour_1">このイベントはあと 1 時間で始まります</string>
-    <string name="reminders_event_starts_day_1">このイベントはあと 1 日で始まります</string>
     <plurals name="reminders_deadline_in_days">
         <item quantity="other">期限: %1$d 日後</item>
     </plurals>

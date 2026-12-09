@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="agenda_swipe_action_schedule">Programar tarea</string>
-    <string name="agenda_swipe_action_deadline">Establecer fecha límite</string>
-    <string name="agenda_swipe_action_done">Marcar como hecho</string>
-    <string name="agenda_swipe_action_clock">Marcar entrada/salida</string>
-    <string name="agenda_group_by_date">Fecha</string>
-    <string name="agenda_group_by_priority">Prioridad</string>
-    <string name="agenda_group_by_tag">Etiqueta</string>
-    <string name="agenda_group_by_file">Archivo</string>
     <string name="tasks_tab_todo">Por hacer</string>
     <string name="tasks_tab_doing">En curso</string>
     <string name="tasks_tab_done">Hecho</string>

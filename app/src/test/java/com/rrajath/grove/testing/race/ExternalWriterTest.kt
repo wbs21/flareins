@@ -63,6 +63,7 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
+import com.rrajath.grove.clock.asTaskEditorClock
 import java.time.LocalDateTime
 
 /**
@@ -184,7 +185,7 @@ class ExternalWriterTest(private val backend: Backend) {
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,
-        templatesRepository = TemplatesRepository(app),
+        templates = null,
     ).also { liveVms += it }
 
     private fun capture() = CaptureViewModel(
@@ -203,11 +204,11 @@ class ExternalWriterTest(private val backend: Backend) {
             keywordsFlow = MutableStateFlow(keywords),
             sync = sync,
             database = db,
-            settingsRepository = settingsRepository,
-            favoritesRepository = FavoritesRepository(app),
+            settings = settingsRepository,
+            favorites = FavoritesRepository(app),
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,
-            clockService = TestClockService.create(vaultFlow, db, store, settings, scope, keywords),
+            clock = TestClockService.create(vaultFlow, db, store, settings, scope, keywords).asTaskEditorClock(),
             fileIndexed = MutableSharedFlow(extraBufferCapacity = 8),
         ).also { liveVms += it }
     }

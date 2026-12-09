@@ -57,15 +57,10 @@
     <!-- Search Filters sheet: hint inside the notebook/tag typeahead fields (40+ items) -->
     <string name="search_filter_notebook_hint">Add filename(s)</string>
     <string name="search_filter_tag_hint">Add tag(s)</string>
-    
-    
-    
-    
-    
+
     <string name="picker_search_headings_placeholder">Search headings</string>
     <string name="picker_search_headings_header">HEADINGS</string>
     <string name="heading_id_tag">ID</string>
-    <string name="refile_search_stale_heading">That heading no longer exists</string>
     <!-- Search's Quick Start cards (ui/search/QuickStarts.kt), also offered as Agenda widget views.
          Keep in step with QuickStartOverrides.idForName, which matches these exact names. -->
     <string name="quick_start_overdue">Overdue</string>
@@ -73,7 +68,7 @@
     <string name="quick_start_open_tasks">Open tasks</string>
     <string name="quick_start_unscheduled">Unscheduled</string>
     <!-- Attachments: chooser titles (attach/AttachmentIntents.kt). -->
-    
+
     <!-- Outline: why a file can't open as one note (the disabled ⋮ › View file hint, and the toast
          for a double-tap below the last heading). %1$d is the file's line count. -->
     <!-- Settings › Backup -->

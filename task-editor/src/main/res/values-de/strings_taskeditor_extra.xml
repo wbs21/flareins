@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="snack_marked_done">Als erledigt markiert</string>
+    <string name="snack_marked_done_next">Als erledigt markiert. Nächstes Vorkommen %1$s</string>
+</resources>

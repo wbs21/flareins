@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    
+
     <string name="action_rename">名前の変更</string>
     <string name="action_delete">削除</string>
     <string name="action_move_up">上に移動</string>
@@ -16,5 +16,4 @@
     <string name="undo_file_changed">ファイルが変更されたため、元に戻すことはできません</string>
     <string name="snack_marked_done">完了マークを付けました</string>
     <string name="row_changed_not_applied">そのメモはファイル内で変更されたため、何も適用されませんでした。もう一度やり直してください</string>
-    <string name="snack_marked_done_next">完了とマークされました。次の出現 %1$s</string>
 </resources>

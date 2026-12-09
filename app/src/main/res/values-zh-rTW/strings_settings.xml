@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_sync_mode_manual">僅手動</string>
-    <string name="settings_sync_mode_on_open_close">開啟/關閉時</string>
-    <string name="settings_sync_mode_periodic">定期</string>
-    <string name="settings_sync_mode_continuous">連續</string>
-    <string name="settings_notebooks_sort_alphabetical">按字母順序</string>
-    <string name="settings_notebooks_sort_last_modified">最後修改時間</string>
     <string name="settings_app_icon_restart">重新啟動應用程式以使圖示變更生效</string>
     <string name="settings_exact_alarm_later_hint">您可以稍後在“設定”&gt;“提醒”&gt;“準確時間”中開啟此功能。</string>
     <string name="settings_page_appearance_title">外觀和感覺</string>
@@ -21,8 +15,6 @@
     <string name="settings_appearance_sync_icon_hint">與使用的主題相符。下次您離開 %1$s 時，圖示會變更。</string>
     <string name="settings_appearance_text_size">文字大小</string>
     <string name="settings_appearance_text_size_hint">適用於整個應用程式。在此基礎上進行閱讀和編輯模式縮放。</string>
-    <string name="settings_date_locale_system">電話的區域設置</string>
-    <string name="settings_date_locale_english">英語</string>
     <string name="settings_appearance_date_language">日期語言</string>
     <string name="settings_appearance_date_language_hint">應用程式中顯示的日期語言，例如議程標題、日曆和閱讀模式。</string>
     <string name="settings_template_delete_title">刪除“%1$s”？</string>
@@ -49,10 +41,6 @@
     <string name="settings_reminders_access_allow">允許</string>
     <string name="settings_templates_new">＋ 新模板</string>
     <string name="settings_templates_notification">從通知中捕獲</string>
-    <string name="settings_clock_card_placement_none">無</string>
-    <string name="settings_clock_card_placement_notebooks">筆記型電腦</string>
-    <string name="settings_clock_card_placement_sidebar">側邊欄</string>
-    <string name="settings_clock_card_placement_both">兩者都</string>
     <string name="settings_about_bloom">開源專案 Bloom</string>
     <string name="settings_about_bloom_desc">FlareIns 基於開源專案 Bloom 建構。</string>
 </resources>

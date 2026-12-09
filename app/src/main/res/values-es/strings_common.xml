@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    
+
     <string name="action_rename">Cambiar nombre</string>
     <string name="action_delete">Eliminar</string>
     <string name="action_move_up">Subir</string>
@@ -16,5 +16,4 @@
     <string name="undo_file_changed">El archivo cambió, por lo que no se puede deshacer.</string>
     <string name="snack_marked_done">marcado hecho</string>
     <string name="row_changed_not_applied">Esa nota cambió en su expediente, por lo que no se aplicó nada. Intentar otra vez</string>
-    <string name="snack_marked_done_next">Marcado hecho. Próxima aparición %1$s</string>
 </resources>

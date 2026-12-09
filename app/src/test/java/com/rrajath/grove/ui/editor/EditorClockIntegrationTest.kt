@@ -35,6 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.rrajath.grove.clock.asTaskEditorClock
 import java.time.LocalDateTime
 
 /**
@@ -75,8 +76,8 @@ class EditorClockIntegrationTest {
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,
-        templatesRepository = TemplatesRepository(ApplicationProvider.getApplicationContext<Application>()),
-        clockService = service,
+        templates = null,
+        clock = service.asTaskEditorClock(),
     )
 
     @After

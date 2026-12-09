@@ -45,6 +45,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import com.rrajath.grove.clock.asTaskEditorClock
 import org.robolectric.annotation.Config
 
 /**
@@ -130,11 +131,11 @@ class DocumentViewModelAttachmentLinkTest {
             keywordsFlow = MutableStateFlow(OrgKeywords.DEFAULT),
             sync = FakeSyncTrigger(),
             database = db,
-            settingsRepository = settingsRepository,
-            favoritesRepository = FavoritesRepository(app),
+            settings = settingsRepository,
+            favorites = FavoritesRepository(app),
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,
-            clockService = TestClockService.create(vaultFlow, db, store, settingsRepository, repoScope),
+            clock = TestClockService.create(vaultFlow, db, store, settingsRepository, repoScope).asTaskEditorClock(),
         ).also { liveVms += it }
         vm.load("notes.org")
         advanceUntilIdle()

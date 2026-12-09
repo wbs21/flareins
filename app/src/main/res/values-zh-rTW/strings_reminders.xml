@@ -1,26 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="reminders_lead_at_time">活動舉行時</string>
-    <string name="reminders_lead_min_5">活動開始前5分鐘</string>
-    <string name="reminders_lead_min_10">活動前10分鐘</string>
-    <string name="reminders_lead_min_15">活動前15分鐘</string>
-    <string name="reminders_lead_min_30">活動開始前30分鐘</string>
-    <string name="reminders_lead_hour_1">活動前1小時</string>
-    <string name="reminders_lead_day_1">活動前1天</string>
-    <string name="reminders_task_due_now">你的任務現在到期了</string>
-    <string name="reminders_task_due_min_5">您的任務將在 5 分鐘後到期</string>
-    <string name="reminders_task_due_min_10">您的任務將在 10 分鐘後到期</string>
-    <string name="reminders_task_due_min_15">您的任務將在 15 分鐘後到期</string>
-    <string name="reminders_task_due_min_30">您的任務將在 30 分鐘後到期</string>
-    <string name="reminders_task_due_hour_1">您的任務將於 1 小時後到期</string>
-    <string name="reminders_task_due_day_1">您的任務將在一天內到期</string>
-    <string name="reminders_event_starting_now">您的活動現在開始</string>
-    <string name="reminders_event_starts_min_5">本活動還有 5 分鐘開始</string>
-    <string name="reminders_event_starts_min_10">本次活動還有 10 分鐘後開始</string>
-    <string name="reminders_event_starts_min_15">本次活動還有 15 分鐘後開始</string>
-    <string name="reminders_event_starts_min_30">本次活動還有 30 分鐘開始</string>
-    <string name="reminders_event_starts_hour_1">本次活動還有1小時後開始</string>
-    <string name="reminders_event_starts_day_1">此活動 1 天後開始</string>
     <plurals name="reminders_deadline_in_days">
         <item quantity="other">%1$d 天後截止</item>
     </plurals>

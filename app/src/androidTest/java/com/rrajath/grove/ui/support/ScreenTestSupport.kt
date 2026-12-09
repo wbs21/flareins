@@ -30,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.rrajath.grove.clock.asTaskEditorClock
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -93,11 +94,11 @@ class ScreenTestEnv(
         keywordsFlow = keywords,
         sync = sync,
         database = database,
-        settingsRepository = settingsRepository,
-        favoritesRepository = favoritesRepository,
+        settings = settingsRepository,
+        favorites = favoritesRepository,
         dispatchers = dispatchers,
         app = app,
-        clockService = clockService,
+        clock = clockService.asTaskEditorClock(),
     )
 
     fun editorViewModel() = EditorViewModel(
@@ -107,7 +108,7 @@ class ScreenTestEnv(
         settings = fakeSettings,
         keywords = keywords,
         dispatchers = dispatchers,
-        templatesRepository = templatesRepository,
+        templates = null,
     )
 
     fun agendaViewModel() = com.rrajath.grove.ui.agenda.AgendaViewModel(

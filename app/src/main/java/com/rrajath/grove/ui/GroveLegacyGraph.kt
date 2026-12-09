@@ -18,6 +18,7 @@ import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
 import com.rrajath.grove.ui.screens.ReadNoteScreen
+import com.rrajath.grove.ui.vault.DocumentViewModel
 import com.rrajath.grove.ui.vault.NoteRef
 import com.rrajath.grove.ui.vault.PendingEdit
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -56,6 +57,7 @@ internal fun NavGraphBuilder.groveLegacyGraph(
         if (ref == null) {
             navController.popBackStack()
         } else {
+            TaskEditorAttachEnvironmentProvider {
             DisposableEffect(Unit) {
                 onDispose { deps.setCloseActivityOnExit(false) }
             }
@@ -66,7 +68,8 @@ internal fun NavGraphBuilder.groveLegacyGraph(
                 mutableStateOf(entry.arguments?.getString("mode") ?: "read")
             }
             var editTargetLine by rememberSaveable(noteId) { mutableStateOf<Int?>(null) }
-            val editorViewModel: EditorViewModel = viewModel(factory = EditorViewModel.Factory)
+            val editorViewModel: EditorViewModel = viewModel(factory = editorViewModelFactory())
+            val documentViewModel: DocumentViewModel = viewModel(factory = documentViewModelFactory())
             val pendingEditKeyFlow = remember(editorViewModel) {
                 editorViewModel.state
                     .map { PendingEditKey(it.dirty, it.region, it.fileName, it.lineIndex) }
@@ -102,6 +105,7 @@ internal fun NavGraphBuilder.groveLegacyGraph(
                     capitalizeHeadings = settings.capitalizeHeadings,
                     highlightCurrentLine = settings.highlightCurrentLine,
                     showLineNumbers = settings.showLineNumbers,
+                    viewModel = editorViewModel,
                 )
             } else if (mode == "edit") {
                 EditNoteScreen(
@@ -118,6 +122,7 @@ internal fun NavGraphBuilder.groveLegacyGraph(
                     onBack = leaveNote,
                     onSwitchToRead = { editTargetLine = null; mode = "read" },
                     viewModel = editorViewModel,
+                    refileViewModel = documentViewModel,
                 )
             } else {
                 val editorState by editorViewModel.state.collectAsStateWithLifecycle()
@@ -139,6 +144,7 @@ internal fun NavGraphBuilder.groveLegacyGraph(
                             editorViewModel.save()
                         }
                     },
+                    viewModel = documentViewModel,
                     onOpenNote = { target -> navController.navigate(Routes.note(target.encode())) },
                     onEdit = { targetLine -> editTargetLine = targetLine; mode = "edit" },
                     showPropertyDrawers = settings.showPropertyDrawers,
@@ -154,6 +160,7 @@ internal fun NavGraphBuilder.groveLegacyGraph(
                         }
                     },
                 )
+            }
             }
         }
     }

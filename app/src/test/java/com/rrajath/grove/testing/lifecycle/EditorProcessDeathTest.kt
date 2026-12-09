@@ -82,7 +82,7 @@ class EditorProcessDeathTest {
                     settings = settings,
                     keywords = MutableStateFlow(OrgKeywords.DEFAULT),
                     dispatchers = mainDispatcherRule.appDispatchers,
-                    templatesRepository = templatesRepository,
+                    templates = null,
                     appLifecycle = lifecycle,
                 )
             }

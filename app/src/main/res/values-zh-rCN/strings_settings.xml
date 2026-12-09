@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_sync_mode_manual">仅手动</string>
-    <string name="settings_sync_mode_on_open_close">打开/关闭时</string>
-    <string name="settings_sync_mode_periodic">定期</string>
-    <string name="settings_sync_mode_continuous">持续</string>
-    <string name="settings_notebooks_sort_alphabetical">按字母</string>
-    <string name="settings_notebooks_sort_last_modified">按修改时间</string>
     <string name="settings_app_icon_restart">重启应用后图标更改才会生效</string>
     <string name="settings_exact_alarm_later_hint">之后可在“设置 › 提醒 › 精确时间”中开启。</string>
     <string name="settings_page_appearance_title">外观</string>
@@ -45,12 +39,6 @@
     <string name="settings_reminders_access_allow">允许</string>
     <string name="settings_templates_new">＋ 新建模板</string>
     <string name="settings_templates_notification">从通知栏速记</string>
-    <string name="settings_clock_card_placement_none">无</string>
-    <string name="settings_clock_card_placement_notebooks">笔记本</string>
-    <string name="settings_clock_card_placement_sidebar">侧边栏</string>
-    <string name="settings_clock_card_placement_both">两处</string>
-    <string name="settings_date_locale_system">手机语言</string>
-    <string name="settings_date_locale_english">英语</string>
     <string name="settings_appearance_date_language">日期语言</string>
     <string name="settings_appearance_date_language_hint">应用中日期显示的语言，例如日程标题、日历和阅读模式。</string>
     <string name="settings_about_bloom">开源项目 Bloom</string>

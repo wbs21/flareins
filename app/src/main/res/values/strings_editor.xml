@@ -8,17 +8,9 @@
 
     <!-- Toasts after the editor turns selected text into an org-roam link. %1$s = the roam node\'s title. -->
     <!-- Dialog before refiling (moving) the note being edited to another heading or file. -->
-    <string name="editor_refile_title">Refile this note?</string>
-    <string name="editor_refile_body">The note will be saved in its current state and refiled to the location you choose.</string>
-    <string name="editor_refile_continue">Continue</string>
-
     <!-- Banner when the .org file was changed by another app (e.g. sync) while it was open in the editor. -->
-    <string name="editor_stale_file">File changed on disk while editing</string>
     <!-- Banner button: save the editor\'s text over the changed file. -->
-    <string name="editor_stale_overwrite">Overwrite</string>
     <!-- Banner button: drop the editor\'s text and load the changed file. -->
-    <string name="editor_stale_reload">Reload</string>
-
     <!-- Leaving a new note whose heading is still empty. -->
     <string name="editor_discard_blank_title">Discard note?</string>
     <!-- Saving a note whose heading is empty. -->
@@ -26,118 +18,57 @@
 
     <!-- Region editor (edits one part of a note on its own). Title bar labels, one per part. -->
     <!-- The text of a file before its first heading. -->
-    <string name="editor_region_intro">Intro</string>
     <!-- The #+TITLE:, #+FILETAGS: ... lines at the top of a file. -->
-    <string name="editor_region_preface">Preface</string>
     <!-- A :PROPERTIES: drawer. -->
-    <string name="editor_region_properties">Properties</string>
     <!-- A :LOGBOOK: drawer (state changes and notes). -->
-    <string name="editor_region_logbook">Logbook</string>
     <!-- A #+BEGIN_x ... #+END_x block whose kind can\'t be read. -->
-    <string name="editor_region_block">Block</string>
     <!-- Several #+KEYWORD: lines edited together. -->
-    <string name="editor_region_keywords">Keywords</string>
     <!-- The whole .org file. -->
-    <string name="editor_region_file">File</string>
-
     <!-- Region editor toasts on tapping the save icon when nothing changed, one per part. %1$s = time of the last save, e.g. 10:42. -->
-    <string name="editor_intro_last_saved">Intro last saved at: %1$s</string>
-    <string name="editor_preface_last_saved">Preface last saved at: %1$s</string>
-    <string name="editor_properties_last_saved">Properties last saved at: %1$s</string>
-    <string name="editor_logbook_last_saved">Logbook last saved at: %1$s</string>
-    <string name="editor_block_last_saved">Block last saved at: %1$s</string>
-    <string name="editor_file_last_saved">File last saved at: %1$s</string>
-    <string name="editor_intro_never_saved">This intro hasn\'t been saved yet</string>
-    <string name="editor_preface_never_saved">This preface hasn\'t been saved yet</string>
-    <string name="editor_properties_never_saved">These properties haven\'t been saved yet</string>
-    <string name="editor_logbook_never_saved">This logbook hasn\'t been saved yet</string>
-    <string name="editor_block_never_saved">This block hasn\'t been saved yet</string>
-    <string name="editor_file_never_saved">This file hasn\'t been saved yet</string>
     <!-- Region editor: body of the "Save changes?" dialog, one per part. -->
-    <string name="editor_intro_unsaved">This intro has unsaved changes.</string>
-    <string name="editor_preface_unsaved">This preface has unsaved changes.</string>
-    <string name="editor_properties_unsaved">These properties have unsaved changes.</string>
-    <string name="editor_logbook_unsaved">This logbook has unsaved changes.</string>
-    <string name="editor_block_unsaved">This block has unsaved changes.</string>
-    <string name="editor_file_unsaved">This file has unsaved changes.</string>
-
     <!-- Editor load errors, shown in place of the text. -->
-    <string name="editor_error_no_vault">No sync folder configured</string>
     <!-- %1$s = file name, e.g. inbox.org. -->
-    <string name="editor_error_file_not_found">%1$s not found</string>
-    <string name="editor_error_note_not_found">Note not found</string>
-    <string name="editor_error_note_gone">This note is no longer here</string>
-    <string name="editor_error_no_preface">No preface here</string>
-    <string name="editor_error_no_file_drawer">No file property drawer here</string>
-    <string name="editor_error_drawer_gone">This drawer is no longer here</string>
-    <string name="editor_error_block_gone">This block is no longer here</string>
-
     <!-- Link picker: snackbar when a search result\'s heading was deleted meanwhile. -->
-    <string name="editor_link_heading_gone">That heading no longer exists</string>
     <!-- Link picker sheet title. -->
-    
+
     <!-- Link picker subtitle before a notebook is chosen. -->
-    
+
     <!-- Link picker subtitle at a notebook\'s top level. %1$s = notebook name without .org. -->
-    
-    
-    
-    
+
     <!-- Dialog when the link target has an org ID: link by ID, or by file path / heading name. -->
-    
-    
-    
-    
-    
-    
-    
 
     <!-- Suggestion chips shown while typing. Org-tempo shorthand (<q, <e, <s) or a drawer name. -->
-    
-    
+
     <!-- "src" is the org source-code block, #+BEGIN_SRC. -->
-    
-    
-    
+
     <!-- Roam suggestion strip, before the list of capture templates. -->
     <!-- Editor toolbar button, for screen readers: attach a file or photo. -->
-    
 
     <!-- Metadata sheet (a heading\'s state, priority, tags and dates). -->
-    
+
     <!-- Section labels. -->
-    
-    
-    
-    
+
     <!-- Chip for no TODO state / no priority. -->
-    
-    
+
     <!-- %1$s = the typed tag name. -->
-    
-    
+
     <!-- Action tiles under the dates (short labels for a 3-column icon-above-label grid). -->
-    
-    
+
     <!-- Org clocking strip above the action tiles (Emacs' org-clock-in / org-clock-out /
          org-clock-cancel): start or stop timing the heading. -->
     <!-- Short button label: clock out of the running clock. -->
     <!-- %1$s is the time of day the clock started, e.g. "12:08" or "12:08 PM". -->
     <!-- Screen reader label for the ✕ button: stops the clock without logging any time. -->
-    
-    
+
     <!-- org-id is the org-mode ID property; keep the term. -->
-    
-    
+
     <string name="metadata_toast_org_id_copied">Org-ID copied</string>
     <!-- Placeholder when a heading has no dates. -->
-    
+
     <!-- After SCHEDULED / DEADLINE when several headings are selected and their dates differ. -->
-    
 
     <!-- Org clocking: messages after Clock in / Clock out / Cancel clock (Outline, Read mode, Agenda, editor, Capture). -->
     <string name="clock_snack_clocked_in">Clocked in</string>
-    <string name="clock_snack_clocked_out">Clocked out</string>
     <!-- %1$s is the time logged on that clock as hours:minutes, e.g. "1:05". -->
     <string name="clock_snack_clocked_out_after">Clocked out after %1$s</string>
     <!-- The running clock was stopped without logging any time. -->
@@ -185,5 +116,4 @@
     <!-- Tag on the row of the task whose clock starts. -->
     <!-- Dismiss: the running clock keeps running, nothing changes. -->
     <!-- Snackbar: Delete (or discarding a new note) was refused because the note's lines changed in the file since the editor opened it (a sync or another edit). -->
-    <string name="editor_delete_note_changed">This note changed in the file, so it wasn\'t deleted. Reopen it and try again.</string>
 </resources>

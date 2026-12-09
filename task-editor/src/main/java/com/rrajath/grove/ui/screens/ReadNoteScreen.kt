@@ -57,7 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.ui.components.GroveDropdownMenu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.semantics.contentDescription
@@ -101,7 +101,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.data.FavoriteNote
 import com.rrajath.grove.data.containsIdOf
 import com.rrajath.grove.data.matches
@@ -244,7 +243,7 @@ fun ReadNoteScreen(
      * highlight with the Reveal wash (tapped Search text match). Runs once per entry.
      */
     revealBodyLine: Int? = null,
-    viewModel: DocumentViewModel = viewModel(factory = DocumentViewModel.Factory),
+    viewModel: DocumentViewModel,
 ) {
     val c = MaterialTheme.grove
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -709,7 +708,7 @@ fun ReadNoteScreen(
  * never crowds the top bar.
  */
 @Composable
-internal fun ReadModeBreadcrumb(
+fun ReadModeBreadcrumb(
     fileName: String,
     path: List<OrgHeadline>,
     onOpenBreadcrumb: (Int?) -> Unit,
@@ -1163,7 +1162,7 @@ private fun NoteContent(
  * Each row is its own [SelectionContainer], so a drag-select stays within a heading.
  */
 @Composable
-internal fun ReadHeadingRow(
+fun ReadHeadingRow(
     doc: OrgDocument,
     child: OrgHeadline,
     fileName: String,
@@ -1326,7 +1325,7 @@ internal fun ReadHeadingRow(
  * headings folded, so only the note body + a one-level section list mount.
  * Below it, the read view opens fully expanded (no behavior change).
  */
-internal const val LARGE_SUBTREE_THRESHOLD = 60
+const val LARGE_SUBTREE_THRESHOLD = 60
 
 /**
  * Line indices to fold when the note first opens: for a large subtree, every
@@ -1334,7 +1333,7 @@ internal const val LARGE_SUBTREE_THRESHOLD = 60
  * note body + a one-level section list. Empty for a small subtree (opens fully
  * expanded, unchanged behavior).
  */
-internal fun defaultReadCollapse(doc: OrgDocument, subtree: List<OrgHeadline>): Set<Int> =
+fun defaultReadCollapse(doc: OrgDocument, subtree: List<OrgHeadline>): Set<Int> =
     if (subtree.size > LARGE_SUBTREE_THRESHOLD) {
         subtree.asSequence().filter { doc.hasDescendants(it) }.map { it.lineIndex }.toSet()
     } else {
@@ -1346,7 +1345,7 @@ internal fun defaultReadCollapse(doc: OrgDocument, subtree: List<OrgHeadline>): 
  * under a folded ancestor. Same document-order walk as the outline's
  * `visibleHeadlines`.
  */
-internal fun visibleReadRows(subtree: List<OrgHeadline>, collapsed: Set<Int>): List<OrgHeadline> {
+fun visibleReadRows(subtree: List<OrgHeadline>, collapsed: Set<Int>): List<OrgHeadline> {
     val result = ArrayList<OrgHeadline>(subtree.size)
     var hideDeeperThan: Int? = null
     for (h in subtree) {
@@ -1363,7 +1362,7 @@ internal fun visibleReadRows(subtree: List<OrgHeadline>, collapsed: Set<Int>): L
 
 /** Copy link / Share link: the actions offered when long-pressing a link in read mode. */
 @Composable
-internal fun LinkActionMenuItems(target: String, onDismiss: () -> Unit) {
+fun LinkActionMenuItems(target: String, onDismiss: () -> Unit) {
     val c = MaterialTheme.grove
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()

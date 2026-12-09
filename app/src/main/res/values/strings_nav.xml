@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Navigation drawer (ui/screens/DrawerContent.kt). -->
     <!-- The list of .org files in the notes folder. -->
-    <string name="nav_notebooks">Notebooks</string>
     <!-- FlareIns top-level modules: task agenda and the Markdown notes library. -->
     <string name="notes_empty_title">No notes yet</string>
     <string name="notes_empty_body">Markdown files in notes/ will appear here.</string>

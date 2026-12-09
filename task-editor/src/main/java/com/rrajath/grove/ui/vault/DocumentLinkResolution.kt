@@ -1,6 +1,6 @@
 package com.rrajath.grove.ui.vault
 
-import com.rrajath.grove.R
+import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.data.IndexDao
 import com.rrajath.grove.org.OrgDocument
 import com.rrajath.grove.org.OrgHeadline

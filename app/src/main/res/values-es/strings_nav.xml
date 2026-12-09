@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_notebooks">Cuadernos</string>
     <string name="notes_empty_title">Aún no hay notas</string>
     <string name="notes_empty_body">Los archivos Markdown en notas/aparecerán aquí.</string>
     <string name="note_properties">Propiedades</string>

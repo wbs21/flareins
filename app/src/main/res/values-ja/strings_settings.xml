@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_sync_mode_manual">マニュアルのみ</string>
-    <string name="settings_sync_mode_on_open_close">開閉時</string>
-    <string name="settings_sync_mode_periodic">定期的</string>
-    <string name="settings_sync_mode_continuous">継続的</string>
-    <string name="settings_notebooks_sort_alphabetical">アルファベット順</string>
-    <string name="settings_notebooks_sort_last_modified">最終更新日</string>
     <string name="settings_app_icon_restart">アイコンの変更を有効にするには、アプリを再起動します</string>
     <string name="settings_exact_alarm_later_hint">これは、後で [設定] › リマインダー › [正確なタイミング] でオンにできます。</string>
     <string name="settings_page_appearance_title">見た目と感触</string>
@@ -21,8 +15,6 @@
     <string name="settings_appearance_sync_icon_hint">使用中のテーマと一致します。次回 %1$s を離れると、アイコンが変わります。</string>
     <string name="settings_appearance_text_size">文字サイズ</string>
     <string name="settings_appearance_text_size_hint">アプリ全体に適用されます。これに加えて読み取りおよび編集モードをスケールします。</string>
-    <string name="settings_date_locale_system">電話機のロケール</string>
-    <string name="settings_date_locale_english">英語</string>
     <string name="settings_appearance_date_language">日付言語</string>
     <string name="settings_appearance_date_language_hint">アジェンダヘッダー、カレンダー、読み取りモードなど、アプリに表示される日付の言語。</string>
     <string name="settings_template_delete_title">「%1$s」を削除しますか?</string>
@@ -49,10 +41,6 @@
     <string name="settings_reminders_access_allow">許可する</string>
     <string name="settings_templates_new">＋ 新しいテンプレート</string>
     <string name="settings_templates_notification">通知からのキャプチャ</string>
-    <string name="settings_clock_card_placement_none">なし</string>
-    <string name="settings_clock_card_placement_notebooks">ノート</string>
-    <string name="settings_clock_card_placement_sidebar">サイドバー</string>
-    <string name="settings_clock_card_placement_both">両方</string>
     <string name="settings_about_bloom">オープンソース Bloom</string>
     <string name="settings_about_bloom_desc">FlareIns はオープンソースプロジェクト Bloom を基にしています。</string>
 </resources>

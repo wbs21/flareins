@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_refile_title">移动此笔记？</string>
+    <string name="editor_refile_body">将保存笔记的当前状态，并移至你选择的位置。</string>
+    <string name="editor_refile_continue">继续</string>
+    <string name="editor_stale_file">编辑期间文件已在外部更改</string>
+    <string name="editor_stale_overwrite">覆盖</string>
+    <string name="editor_stale_reload">重新加载</string>
+    <string name="editor_discard_blank_title">丢弃笔记？</string>
+    <string name="editor_region_intro">开头内容</string>
+    <string name="editor_region_preface">文件头</string>
+    <string name="editor_region_properties">属性</string>
+    <string name="editor_region_logbook">日志</string>
+    <string name="editor_region_block">区块</string>
+    <string name="editor_region_keywords">关键词</string>
+    <string name="editor_region_file">文件</string>
+    <string name="editor_intro_last_saved">开头内容上次保存时间：%1$s</string>
+    <string name="editor_preface_last_saved">文件头上次保存时间：%1$s</string>
+    <string name="editor_properties_last_saved">属性上次保存时间：%1$s</string>
+    <string name="editor_logbook_last_saved">日志上次保存时间：%1$s</string>
+    <string name="editor_block_last_saved">区块上次保存时间：%1$s</string>
+    <string name="editor_file_last_saved">文件上次保存时间：%1$s</string>
+    <string name="editor_intro_never_saved">此开头内容尚未保存</string>
+    <string name="editor_preface_never_saved">此文件头尚未保存</string>
+    <string name="editor_properties_never_saved">这些属性尚未保存</string>
+    <string name="editor_logbook_never_saved">此日志尚未保存</string>
+    <string name="editor_block_never_saved">此区块尚未保存</string>
+    <string name="editor_file_never_saved">此文件尚未保存</string>
+    <string name="editor_intro_unsaved">此开头内容有未保存的更改。</string>
+    <string name="editor_preface_unsaved">此文件头有未保存的更改。</string>
+    <string name="editor_properties_unsaved">这些属性有未保存的更改。</string>
+    <string name="editor_logbook_unsaved">此日志有未保存的更改。</string>
+    <string name="editor_block_unsaved">此区块有未保存的更改。</string>
+    <string name="editor_file_unsaved">此文件有未保存的更改。</string>
+    <string name="editor_error_no_vault">未配置同步文件夹</string>
+    <string name="editor_error_file_not_found">未找到 %1$s</string>
+    <string name="editor_error_note_not_found">未找到笔记</string>
+    <string name="editor_error_note_gone">此笔记已不存在</string>
+    <string name="editor_error_no_preface">此处没有文件头</string>
+    <string name="editor_error_no_file_drawer">此处没有文件属性抽屉</string>
+    <string name="editor_error_drawer_gone">此抽屉已不存在</string>
+    <string name="editor_error_block_gone">此区块已不存在</string>
+    <string name="editor_link_heading_gone">该标题已不存在</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <string name="metadata_toast_org_id_copied">已复制 org-id</string>
+    
+    
+    <string name="clock_snack_clocked_in">已开始计时</string>
+    <string name="clock_snack_clocked_out">已结束计时</string>
+    <string name="clock_snack_clocked_out_after">已结束计时，耗时 %1$s</string>
+    <string name="clock_snack_canceled">已取消计时</string>
+    <string name="clock_snack_notifications_off">计时通知已关闭</string>
+    <string name="clock_snack_notifications_settings">设置</string>
+    <string name="clock_toast_continues">继续计时</string>
+    <string name="clock_toast_changed_on_disk">该计时已在磁盘上更改，已重新加载</string>
+    <string name="clock_toast_already_stopped">该计时已经停止</string>
+    <string name="clock_clocked_in">计时中</string>
+    <string name="editor_delete_note_changed">此笔记在文件中已更改，未删除。请重新打开后再试。</string>
+</resources>

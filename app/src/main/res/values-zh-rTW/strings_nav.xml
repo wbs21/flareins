@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_notebooks">筆記型電腦</string>
     <string name="notes_empty_title">還沒筆記</string>
     <string name="notes_empty_body">Notes/ 中的 Markdown 檔案將會出現在這裡。</string>
     <string name="note_properties">屬性</string>

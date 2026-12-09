@@ -24,29 +24,6 @@ import java.util.concurrent.atomic.AtomicInteger
  * for the v2 remote backends (WebDAV/Dropbox) which implement [FileStore]
  * against a remote and add an upload leg.
  */
-sealed class SyncState {
-    data object Idle : SyncState()
-    data object Checking : SyncState()
-    data class Pulling(val fileName: String, val index: Int, val total: Int) : SyncState()
-    data class Done(val result: SyncResult) : SyncState()
-    /** [message] is the failure's own text, or null when it had none (the UI then says "Sync failed"). */
-    data class Error(val message: String?) : SyncState()
-}
-
-data class SyncResult(
-    val pulled: ImmutableList<String>,
-    val removed: ImmutableList<String>,
-    /** Notebook file name → Syncthing conflict copy file name. */
-    val conflicts: ImmutableMap<String, String>,
-    val completedAt: Long,
-    /**
-     * Notebook file name → conflict copy, for copies whose notebook no longer
-     * exists (deleted here while another device changed it). Not in [conflicts]:
-     * there is no notebook row to mark, so the UI lists these on their own.
-     */
-    val orphanedConflicts: ImmutableMap<String, String> = persistentMapOf(),
-)
-
 class SyncEngine(
     private val store: FileStore,
     private val index: NoteIndex,
