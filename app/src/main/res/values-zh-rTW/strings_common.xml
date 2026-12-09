@@ -1,28 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="count_notes">
-        <item quantity="one">%d 條註釋</item>
-        <item quantity="other">%d 條筆記</item>
-    </plurals>
     <plurals name="count_headings">
-        <item quantity="one">%d 個標題</item>
         <item quantity="other">%d 個標題</item>
     </plurals>
     <plurals name="count_files">
-        <item quantity="one">%d 個文件</item>
         <item quantity="other">%d 個文件</item>
     </plurals>
     <plurals name="count_folders">
-        <item quantity="one">%d 個資料夾</item>
         <item quantity="other">%d 個資料夾</item>
-    </plurals>
-    <plurals name="count_backlinks">
-        <item quantity="one">%d 個反向鏈接</item>
-        <item quantity="other">%d 個反向鏈接</item>
-    </plurals>
-    <plurals name="count_references">
-        <item quantity="one">%d 參考</item>
-        <item quantity="other">%d 則參考文獻</item>
     </plurals>
     <string name="action_rename">重新命名</string>
     <string name="action_delete">刪除</string>
@@ -38,7 +23,6 @@
     <string name="mode_edit_state">編輯模式</string>
     <string name="metadata_fab_open">開放元數據</string>
     <string name="location_open_failed">無法打開%1$s</string>
-    <string name="location_notebook_exists">同名的筆記本已存在</string>
     <string name="snack_marked_done_refiled">標記為完成。已重新提交至%1$s</string>
     <string name="swipe_done">完成</string>
     <string name="swipe_reveal">揭示</string>
@@ -49,7 +33,6 @@
     <string name="undo_file_changed">文件已更改，因此無法撤銷</string>
     <string name="snack_marked_done">標記為完成</string>
     <string name="snack_marked_done_next">標記為完成。下次出現%1$s</string>
-    <string name="directory_vault_root">（庫根）</string>
     <string name="scroll_to_top">捲動到頂部</string>
     <string name="scroll_to_bottom">滾動到底部</string>
     <string name="monogram_change_color">更改圖示顏色</string>

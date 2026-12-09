@@ -26,11 +26,9 @@
     <string name="attach_dir_broken">画像のリンクが切れています。 :ID: または :DIR: プロパティが見つかりませんでした</string>
     <string name="attach_dir_notice_title">添付ファイル</string>
     <plurals name="attach_copying_files">
-        <item quantity="one">%1$d ファイルをコピーしています</item>
         <item quantity="other">%1$d ファイルをコピーしています</item>
     </plurals>
     <plurals name="attach_copying_photos">
-        <item quantity="one">%1$d 枚の写真をコピーしています</item>
         <item quantity="other">%1$d 枚の写真をコピーしています</item>
     </plurals>
     <string name="attach_copy_index">%1$d/%2$d</string>
@@ -55,39 +53,31 @@
     <string name="attach_attached_to">%1$s に添付されています</string>
     <string name="attach_heading_changed">見出しが変更されました。 %1$s に添付されています</string>
     <plurals name="attach_files_attached">
-        <item quantity="one">%1$d ファイルが %2$s に添付されました</item>
         <item quantity="other">%1$d 個のファイルが %2$s に添付されました</item>
     </plurals>
     <plurals name="attach_photos_attached">
-        <item quantity="one">%1$d 個の写真が %2$s に添付されました</item>
         <item quantity="other">%1$d 枚の写真が %2$s に添付されました</item>
     </plurals>
     <string name="attach_saved_as">%1$s として保存されました (名前はすでに使用されています)</string>
     <string name="attach_owner_this_file">このファイル</string>
     <string name="attach_no_handler">このファイルを開くアプリはありません</string>
     <plurals name="attach_follow_failed_undone">
-        <item quantity="one">元に戻す; %1$d 個の添付ファイル フォルダを移動できませんでした</item>
         <item quantity="other">元に戻す; %1$d 個の添付ファイル フォルダを移動できませんでした</item>
     </plurals>
     <plurals name="attach_follow_failed_archived">
-        <item quantity="one">アーカイブ済み。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
         <item quantity="other">アーカイブ済み。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
     </plurals>
     <plurals name="attach_follow_failed_refiled">
-        <item quantity="one">リファイリング済み。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
         <item quantity="other">リファイリング済み。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
     </plurals>
     <plurals name="attach_move_failed">
-        <item quantity="one">%1$d 個の添付ファイル フォルダを移動できませんでした</item>
         <item quantity="other">%1$d 個の添付ファイル フォルダを移動できませんでした</item>
     </plurals>
     <string name="attach_notebook_moved">%1$s を %2$s に移動しました</string>
     <plurals name="attach_notebook_moved_with">
-        <item quantity="one">%2$s と %1$d の添付ファイル フォルダーを %3$s に移動しました</item>
         <item quantity="other">%2$s と %1$d の添付ファイル フォルダーを %3$s に移動しました</item>
     </plurals>
     <plurals name="attach_notebook_moved_failed">
-        <item quantity="one">%2$s を移動しました。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
         <item quantity="other">%2$s を移動しました。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
     </plurals>
     <string name="attach_size_bytes">%1$dB</string>
@@ -102,7 +92,6 @@
     <string name="attach_move_choice_move">添付ファイルの移動</string>
     <string name="attach_move_choice_move_body">フォルダーは %1$s に移動し、そこにあるものと結合されます。</string>
     <plurals name="attach_move_choice_move_shared">
-        <item quantity="one">代わりに、%2$s のメモと共有されている %1$d フォルダがコピーされます。</item>
         <item quantity="other">代わりに、%2$s のメモと共有されている %1$d フォルダがコピーされます。</item>
     </plurals>
     <string name="attach_move_choice_only">ノートブックのみを移動する</string>
@@ -113,7 +102,6 @@
     <string name="attach_delete_notebook_and_attachments">ノートブックと添付ファイルを削除する</string>
     <string name="attach_delete_notebook">ノートブックの削除</string>
     <plurals name="attach_delete_notes_title">
-        <item quantity="one">%1$d 個のメモを削除しますか?</item>
         <item quantity="other">%1$d 個のメモを削除しますか?</item>
     </plurals>
     <string name="attach_delete_note_title">「%1$s」を削除しますか?</string>
@@ -121,7 +109,6 @@
     <string name="attach_delete_notes_and_attachments">メモと添付ファイルを削除する</string>
     <string name="attach_delete_also">添付ファイルも削除</string>
     <plurals name="attach_delete_detail_shared">
-        <item quantity="one">%1$s。他のメモと共有されている %2$d フォルダーが保持されます。</item>
         <item quantity="other">%1$s。他のメモと共有されている %2$d フォルダーが保持されます。</item>
     </plurals>
     <string name="attach_dir_notice_moving">移動中…</string>

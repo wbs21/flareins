@@ -2,47 +2,12 @@
 <resources>
     <string name="outline_favorite_removed">お気に入りを削除しました</string>
     <string name="outline_favorite_added">★お気に入りに追加しました</string>
-    <string name="outline_widen">広げる</string>
-    <string name="outline_narrowed_to">「%1$s」に絞り込まれました</string>
-    <string name="outline_expand_all">すべての見出しを展開します</string>
-    <string name="outline_collapse_all">すべての見出しを折りたたむ</string>
-    <string name="outline_search_in_notebook">このノートブック内を検索</string>
-    <string name="outline_view_file">ファイルを表示する</string>
-    <string name="outline_show_tags">タグを表示</string>
-    <string name="outline_show_timestamps">タイムスタンプを表示する</string>
-    <string name="outline_show_keywords">キーワードを表示</string>
-    <string name="outline_preface">序文</string>
-    <string name="outline_empty_title">このノートは空です</string>
-    <string name="outline_empty_hint">+ をタップして最初のメモを書きます</string>
-    <string name="outline_swipe_state">州</string>
-    <string name="outline_swipe_schedule">スケジュール</string>
-    <string name="outline_swipe_note">注記</string>
-    <string name="outline_swipe_fav">お気に入り</string>
-    <string name="outline_swipe_unfav">気に入らない</string>
-    <string name="outline_swipe_narrow">狭い</string>
-    <string name="outline_swipe_above">上</string>
-    <string name="outline_swipe_below">以下</string>
-    <string name="outline_swipe_sub">サブ</string>
-    <string name="outline_swipe_refile">リファイル</string>
     <string name="outline_add_note_title">メモを追加</string>
     <string name="outline_add_note_placeholder">メモ内容</string>
     <string name="outline_add_note_confirm">追加</string>
-    <plurals name="outline_selected_count">
-        <item quantity="one">%d 個が選択されました</item>
-        <item quantity="other">%d 個が選択されました</item>
-    </plurals>
-    <string name="outline_promote">宣伝する</string>
-    <string name="outline_demote">降格</string>
-    <string name="outline_metadata">メタデータ</string>
     <string name="outline_delete_one_title">このメモを削除しますか?</string>
     <string name="outline_delete_one_body">これにより、見出しとその下のすべてが削除されます。</string>
-    <plurals name="outline_delete_many_title">
-        <item quantity="one">%d 個のメモを削除しますか?</item>
-        <item quantity="other">%d 個のメモを削除しますか?</item>
-    </plurals>
-    <string name="outline_delete_many_body">これにより、見出しとその下のすべてが削除されます。</string>
     <plurals name="outline_refile_title">
-        <item quantity="one">%d メモを再ファイルする</item>
         <item quantity="other">%d 個のメモを再ファイルする</item>
     </plurals>
     <string name="refile_confirm">ここに再ファイルします</string>
@@ -67,7 +32,6 @@
     <string name="read_intro_metadata_target">イントロの上の新しい見出し</string>
     <string name="read_copy_link">リンクをコピー</string>
     <string name="read_share_link">リンクを共有する</string>
-    <string name="read_file_empty">このファイルは空です。ダブルタップして書き込みを開始します。</string>
     <string name="document_no_vault">同期フォルダーが構成されていません</string>
     <string name="document_not_found">%1$s が見つかりません</string>
     <string name="document_open_failed">%1$sを開けませんでした</string>
@@ -80,47 +44,37 @@
     <string name="outline_intro_heading_added">このコンテンツに空白の見出しを追加しました</string>
     <string name="outline_moved_up">上に移動しました</string>
     <plurals name="outline_moved_up_n">
-        <item quantity="one">%d 個のメモを上に移動しました</item>
         <item quantity="other">%d 個のノートを上に移動しました</item>
     </plurals>
     <plurals name="outline_moved_up_partial">
-        <item quantity="one">%2$d メモの %1$d 上に移動しました</item>
         <item quantity="other">%2$d ノート中 %1$d 上に移動しました</item>
     </plurals>
     <string name="outline_moved_down">下に移動しました</string>
     <plurals name="outline_moved_down_n">
-        <item quantity="one">%d 個のメモを下に移動しました</item>
         <item quantity="other">%d 個のノートを下に移動しました</item>
     </plurals>
     <plurals name="outline_moved_down_partial">
-        <item quantity="one">%2$d メモの %1$d つ下に移動しました</item>
         <item quantity="other">%2$d 個中 %1$d 個のメモを下に移動しました</item>
     </plurals>
     <string name="outline_promoted">昇格</string>
     <plurals name="outline_promoted_n">
-        <item quantity="one">%d 個のメモをプロモートしました</item>
         <item quantity="other">%d 個のノートをプロモートしました</item>
     </plurals>
     <plurals name="outline_promoted_partial">
-        <item quantity="one">%2$d 件中 %1$d 件のノートを昇格しました</item>
         <item quantity="other">%2$d 枚中 %1$d 枚のノートを昇格しました</item>
     </plurals>
     <string name="outline_demoted">降格</string>
     <plurals name="outline_demoted_n">
-        <item quantity="one">%d 個のメモを降格しました</item>
         <item quantity="other">%d 個のノートを降格しました</item>
     </plurals>
     <plurals name="outline_demoted_partial">
-        <item quantity="one">%2$d メモの %1$d を降格しました</item>
         <item quantity="other">%2$d 件中 %1$d 件のノートを降格しました</item>
     </plurals>
     <string name="outline_note_deleted">メモが削除されました</string>
     <plurals name="outline_deleted_n">
-        <item quantity="one">%d 個のメモを削除しました</item>
         <item quantity="other">%d 個のメモを削除しました</item>
     </plurals>
     <plurals name="outline_deleted_partial">
-        <item quantity="one">%2$d 件中 %1$d 件のメモを削除しました</item>
         <item quantity="other">%2$d 件中 %1$d 件のメモを削除しました</item>
     </plurals>
     <string name="outline_move_blocked">これ以上先に進むことはできません</string>
@@ -135,35 +89,27 @@
     <string name="planning_toast_deadline_cleared">締め切りをクリアしました</string>
     <string name="planning_toast_cleared">計画はクリアされました</string>
     <plurals name="outline_bulk_state">
-        <item quantity="one">状態 → %2$d 紙幣の %1$s</item>
         <item quantity="other">状態 → %2$d 紙幣の %1$s</item>
     </plurals>
     <plurals name="outline_bulk_state_refiled_to">
-        <item quantity="one">%1$s。 %2$d を %3$s に再ファイルしました</item>
         <item quantity="other">%1$s。 %2$d を %3$s に再ファイルしました</item>
     </plurals>
     <plurals name="outline_bulk_state_refiled">
-        <item quantity="one">%1$s。 %2$dを再編集しました</item>
         <item quantity="other">%1$s。 %2$dを再編集しました</item>
     </plurals>
     <plurals name="outline_bulk_priority">
-        <item quantity="one">優先度 → %2$d メモの %1$s</item>
         <item quantity="other">優先度 → %2$d 紙幣の %1$s</item>
     </plurals>
     <plurals name="outline_bulk_tags">
-        <item quantity="one">%d 個のメモにタグが更新されました</item>
         <item quantity="other">%d 個のノートでタグが更新されました</item>
     </plurals>
     <plurals name="outline_bulk_dates">
-        <item quantity="one">%d メモに日付が設定されました</item>
         <item quantity="other">%d 個のメモに日付が設定されました</item>
     </plurals>
     <plurals name="outline_bulk_note_added">
-        <item quantity="one">メモが %d メモに追加されました</item>
         <item quantity="other">メモが %d メモに追加されました</item>
     </plurals>
     <plurals name="outline_bulk_org_id">
-        <item quantity="one">%d メモ用に生成された org-id</item>
         <item quantity="other">%d 個のノートに対して組織 ID が生成されました</item>
     </plurals>
     <string name="refile_dest_heading_missing">目的地の見出しが見つかりませんでした</string>
@@ -171,26 +117,13 @@
     <string name="refile_snack_refiled_to">%1$s に再ファイルされました</string>
     <string name="refile_snack_archived_to">%1$s にアーカイブされました</string>
     <plurals name="refile_snack_refiled_n_to">
-        <item quantity="one">%1$d のメモを %2$s に再提出しました</item>
         <item quantity="other">%1$d 個のメモを %2$s に再ファイリングしました</item>
     </plurals>
     <plurals name="refile_snack_archived_n_to">
-        <item quantity="one">%1$d のメモを %2$s にアーカイブしました</item>
         <item quantity="other">%1$d 件のメモを %2$s にアーカイブしました</item>
     </plurals>
     <string name="refile_snack_refiled_under">%1$s › %2$s に再ファイルされました</string>
     <plurals name="refile_snack_refiled_n_under">
-        <item quantity="one">%1$d メモを %2$s にリファイリングしました › %3$s</item>
         <item quantity="other">%1$d 個のメモを %2$s にリファイリングしました › %3$s</item>
     </plurals>
-    <plurals name="links_unlinked_count">
-        <item quantity="one">%d 個のリンクが解除されました</item>
-        <item quantity="other">%d 個のリンクが解除されました</item>
-    </plurals>
-    <string name="links_references_to">への参照</string>
-    <string name="links_tab_backlinks">バックリンク %1$d</string>
-    <string name="links_tab_unlinked">%1$d のリンクが解除されました</string>
-    <string name="links_no_backlinks">まだバックリンクがありません</string>
-    <string name="links_no_unlinked">リンクされていないメンションはありません</string>
-    <string name="links_tap_to_jump">参照をタップしてその参照にジャンプします</string>
 </resources>

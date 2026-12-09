@@ -26,11 +26,9 @@
     <string name="attach_dir_broken">圖片連結已損壞。找不到 :ID: 或 :DIR: 屬性</string>
     <string name="attach_dir_notice_title">附件</string>
     <plurals name="attach_copying_files">
-        <item quantity="one">正在複製 %1$d 個文件</item>
         <item quantity="other">正在複製 %1$d 個文件</item>
     </plurals>
     <plurals name="attach_copying_photos">
-        <item quantity="one">正在複製 %1$d 張照片</item>
         <item quantity="other">正在複製 %1$d 張照片</item>
     </plurals>
     <string name="attach_copy_index">%1$d，共 %2$d</string>
@@ -55,39 +53,31 @@
     <string name="attach_attached_to">已附加到%1$s</string>
     <string name="attach_heading_changed">標題已更改。已附加到%1$s</string>
     <plurals name="attach_files_attached">
-        <item quantity="one">%1$d 個文件附加到 %2$s</item>
         <item quantity="other">%1$d 個文件附加到 %2$s</item>
     </plurals>
     <plurals name="attach_photos_attached">
-        <item quantity="one">%1$d 照片附加到 %2$s</item>
         <item quantity="other">%1$d 張照片附加到 %2$s</item>
     </plurals>
     <string name="attach_saved_as">另存為 %1$s（名稱已被使用）</string>
     <string name="attach_owner_this_file">這個文件</string>
     <string name="attach_no_handler">沒有應用程式可以開啟此文件</string>
     <plurals name="attach_follow_failed_undone">
-        <item quantity="one">撤銷；無法移動 %1$d 個附件資料夾</item>
         <item quantity="other">撤銷；無法移動 %1$d 個附件資料夾</item>
     </plurals>
     <plurals name="attach_follow_failed_archived">
-        <item quantity="one">已存檔；無法移動 %1$d 個附件資料夾</item>
         <item quantity="other">已存檔；無法移動 %1$d 個附件資料夾</item>
     </plurals>
     <plurals name="attach_follow_failed_refiled">
-        <item quantity="one">重新提交；無法移動 %1$d 個附件資料夾</item>
         <item quantity="other">重新提交；無法移動 %1$d 個附件資料夾</item>
     </plurals>
     <plurals name="attach_move_failed">
-        <item quantity="one">無法移動 %1$d 個附件資料夾</item>
         <item quantity="other">無法移動 %1$d 個附件資料夾</item>
     </plurals>
     <string name="attach_notebook_moved">已將 %1$s 移至 %2$s</string>
     <plurals name="attach_notebook_moved_with">
-        <item quantity="one">已將 %2$s 和 %1$d 個附件資料夾移至 %3$s</item>
         <item quantity="other">已將 %2$s 和 %1$d 個附件資料夾移至 %3$s</item>
     </plurals>
     <plurals name="attach_notebook_moved_failed">
-        <item quantity="one">已移動 %2$s；無法移動 %1$d 個附件資料夾</item>
         <item quantity="other">已移動 %2$s；無法移動 %1$d 個附件資料夾</item>
     </plurals>
     <string name="attach_size_bytes">%1$d B</string>
@@ -102,7 +92,6 @@
     <string name="attach_move_choice_move">移動附件</string>
     <string name="attach_move_choice_move_body">資料夾移至 %1$s 並與其中的內容合併。</string>
     <plurals name="attach_move_choice_move_shared">
-        <item quantity="one">與 %2$s 中的筆記共享的 %1$d 資料夾將被複製。</item>
         <item quantity="other">與 %2$s 中的筆記共享的 %1$d 個資料夾將被複製。</item>
     </plurals>
     <string name="attach_move_choice_only">僅移動筆記本</string>
@@ -113,7 +102,6 @@
     <string name="attach_delete_notebook_and_attachments">刪除筆記本和附件</string>
     <string name="attach_delete_notebook">刪除筆記本</string>
     <plurals name="attach_delete_notes_title">
-        <item quantity="one">刪除 %1$d 筆記嗎？</item>
         <item quantity="other">刪除 %1$d 筆記嗎？</item>
     </plurals>
     <string name="attach_delete_note_title">刪除“%1$s”？</string>
@@ -121,7 +109,6 @@
     <string name="attach_delete_notes_and_attachments">刪除註釋和附件</string>
     <string name="attach_delete_also">附件也刪除</string>
     <plurals name="attach_delete_detail_shared">
-        <item quantity="one">%1$s。保留與其他筆記共享的 %2$d 資料夾。</item>
         <item quantity="other">%1$s。保留與其他筆記共享的 %2$d 個資料夾。</item>
     </plurals>
     <string name="attach_dir_notice_moving">搬家…</string>

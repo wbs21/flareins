@@ -68,11 +68,4 @@
     <string name="attach_open_with">abrir con</string>
     <string name="attach_share">Compartir</string>
     <string name="attach_empty_file_no_id">Aún no hay archivos adjuntos. %1$s agrega un :ID: a este archivo la primera vez que lo adjunta.</string>
-    <plurals name="outline_whole_file_too_large">
-        <item quantity="one">Demasiado grande para abrirla entera (línea %1$d). En su lugar, abra un título.</item>
-        <item quantity="other">Demasiado grande para abrirlo completo (%1$d líneas). En su lugar, abra un título.</item>
-        <item quantity="many">Demasiado grande para abrirlo completo (%1$d líneas). En su lugar, abra un título.</item>
-</plurals>
-    <string name="backup_export">Exportar</string>
-    <string name="backup_import">Importar</string>
 </resources>

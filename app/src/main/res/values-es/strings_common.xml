@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="count_notes">
-        <item quantity="one">%d nota</item>
-        <item quantity="other">%d notas</item>
-        <item quantity="many">%d notas</item>
-</plurals>
     <plurals name="count_headings">
         <item quantity="one">%d encabezado</item>
         <item quantity="other">%d encabezados</item>
@@ -20,16 +15,6 @@
         <item quantity="other">%d carpetas</item>
         <item quantity="many">%d carpetas</item>
 </plurals>
-    <plurals name="count_backlinks">
-        <item quantity="one">%d vínculo de retroceso</item>
-        <item quantity="other">%d vínculos de retroceso</item>
-        <item quantity="many">%d vínculos de retroceso</item>
-</plurals>
-    <plurals name="count_references">
-        <item quantity="one">%d referencia</item>
-        <item quantity="other">%d referencias</item>
-        <item quantity="many">%d referencias</item>
-</plurals>
     <string name="action_rename">Cambiar nombre</string>
     <string name="action_delete">Eliminar</string>
     <string name="action_move_up">Subir</string>
@@ -44,7 +29,6 @@
     <string name="mode_edit_state">Modo de edición</string>
     <string name="metadata_fab_open">Abrir metadatos</string>
     <string name="location_open_failed">No se pudo abrir %1$s</string>
-    <string name="location_notebook_exists">Ya existe una libreta con ese nombre</string>
     <string name="snack_marked_done_refiled">Marcado hecho. Representado a %1$s</string>
     <string name="swipe_done">hecho</string>
     <string name="swipe_reveal">revelar</string>
@@ -55,7 +39,6 @@
     <string name="undo_file_changed">El archivo cambió, por lo que no se puede deshacer.</string>
     <string name="snack_marked_done">marcado hecho</string>
     <string name="snack_marked_done_next">Marcado hecho. Próxima aparición %1$s</string>
-    <string name="directory_vault_root">(raíz de la bóveda)</string>
     <string name="scroll_to_top">Desplazarse hacia arriba</string>
     <string name="scroll_to_bottom">Desplazarse hacia abajo</string>
     <string name="monogram_change_color">Cambiar color del icono</string>

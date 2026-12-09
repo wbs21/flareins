@@ -79,14 +79,6 @@
     <string name="attach_empty_file_no_id">No attachments yet. %1$s adds an :ID: to this file the first time you attach.</string>
     <!-- Outline: why a file can't open as one note (the disabled ⋮ › View file hint, and the toast
          for a double-tap below the last heading). %1$d is the file's line count. -->
-    <plurals name="outline_whole_file_too_large">
-        <item quantity="one">Too large to open whole (%1$d line). Open a heading instead.</item>
-        <item quantity="other">Too large to open whole (%1$d lines). Open a heading instead.</item>
-    </plurals>
-
     <!-- Settings › Backup -->
-    <string name="backup_export">Export</string>
-    <string name="backup_import">Import</string>
     <!-- Default file name for a settings backup; %1$s is the app name, lowercased with spaces as dashes. -->
-    <string name="backup_file_name" translatable="false">%1$s-backup.json</string>
 </resources>

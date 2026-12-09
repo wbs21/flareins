@@ -48,7 +48,6 @@
     <string name="agenda_empty_today">今天的盤子裡什麼都沒有。</string>
     <string name="agenda_empty_upcoming">什麼都沒有發生。</string>
     <plurals name="agenda_overdue_count">
-        <item quantity="one">逾期%d</item>
         <item quantity="other">逾期%d</item>
     </plurals>
     <string name="agenda_swipe_note">注意事項</string>
@@ -61,16 +60,13 @@
     <string name="agenda_meta_due">由於</string>
     <string name="agenda_meta_late">%1$s·%2$s</string>
     <plurals name="agenda_meta_days_late">
-        <item quantity="one">%dd 遲到</item>
         <item quantity="other">%dd 遲到</item>
     </plurals>
     <plurals name="agenda_meta_days_ago">
-        <item quantity="one">%dd 前</item>
         <item quantity="other">%dd 前</item>
     </plurals>
     <string name="agenda_meta_due_soon">%1$s·%2$s</string>
     <plurals name="agenda_meta_in_days">
-        <item quantity="one">在 %dd 中</item>
         <item quantity="other">在 %dd 中</item>
     </plurals>
     <string name="agenda_clock_logged">%1$s 已記錄</string>

@@ -7,70 +7,30 @@
     <string name="outline_favorite_added">★ Added to favorites</string>
 
     <!-- Top bar while the outline is narrowed to one heading's subtree: tap to show the whole notebook again. -->
-    <string name="outline_widen">widen</string>
     <!-- Subtitle under the notebook name while narrowed. %1$s = heading title. -->
-    <string name="outline_narrowed_to">narrowed to “%1$s”</string>
     <!-- Screen reader labels for the top-bar buttons. -->
-    <string name="outline_expand_all">Expand all headings</string>
-    <string name="outline_collapse_all">Collapse all headings</string>
-    <string name="outline_search_in_notebook">Search in this notebook</string>
-
     <!-- Overflow menu. "View file" opens the whole .org file as one note. -->
-    <string name="outline_view_file">View file</string>
-    <string name="outline_show_tags">Show tags</string>
-    <string name="outline_show_timestamps">Show timestamps</string>
     <!-- Keywords are TODO states such as TODO and DONE. -->
-    <string name="outline_show_keywords">Show keywords</string>
-
     <!-- Header of the collapsible box listing a file's #+KEY: lines (title, author...). Shown in capitals. -->
-    <string name="outline_preface">Preface</string>
-
     <!-- Empty notebook. "+" is the round add button at the bottom. -->
-    <string name="outline_empty_title">This notebook is empty</string>
-    <string name="outline_empty_hint">Tap + to write your first note</string>
-
     <!-- Swipe a heading to reveal these actions. Keep them very short (about 6 characters); they sit under an icon in a narrow button. -->
     <!-- Change the heading's TODO state. -->
-    <string name="outline_swipe_state">State</string>
-    <string name="outline_swipe_schedule">Schedule</string>
     <!-- Add a short logbook note to the heading. -->
-    <string name="outline_swipe_note">Note</string>
     <!-- Add to / remove from favorites. -->
-    <string name="outline_swipe_fav">Fav</string>
-    <string name="outline_swipe_unfav">Unfav</string>
     <!-- Show only this heading and its subtree. -->
-    <string name="outline_swipe_narrow">Narrow</string>
     <!-- Insert a new heading above / below this one, or as its child (sub-heading). -->
-    <string name="outline_swipe_above">Above</string>
-    <string name="outline_swipe_below">Below</string>
-    <string name="outline_swipe_sub">Sub</string>
     <!-- Move the heading to another notebook or under another heading. -->
-    <string name="outline_swipe_refile">Refile</string>
-
     <!-- Dialog from the Note swipe action: free text logged into the heading's LOGBOOK. -->
     <string name="outline_add_note_title">Add note</string>
     <string name="outline_add_note_placeholder">Note contents</string>
     <string name="outline_add_note_confirm">Add</string>
 
     <!-- Selection bar (long-press headings). %d = number of selected headings. -->
-    <plurals name="outline_selected_count">
-        <item quantity="one">%d selected</item>
-        <item quantity="other">%d selected</item>
-    </plurals>
     <!-- Screen reader labels: promote = one level up (fewer stars), demote = one level down. -->
-    <string name="outline_promote">Promote</string>
-    <string name="outline_demote">Demote</string>
-    <string name="outline_metadata">Metadata</string>
     <!-- Delete confirmation for one heading. -->
     <string name="outline_delete_one_title">Delete this note?</string>
     <string name="outline_delete_one_body">This will delete the heading and everything under it.</string>
     <!-- Delete confirmation for several headings (always 2 or more). %d = count. -->
-    <plurals name="outline_delete_many_title">
-        <item quantity="one">Delete %d notes?</item>
-        <item quantity="other">Delete %d notes?</item>
-    </plurals>
-    <string name="outline_delete_many_body">This will delete the headings and everything under them.</string>
-
     <!-- Refile picker title. %d = number of headings being moved. -->
     <plurals name="outline_refile_title">
         <item quantity="one">Refile %d note</item>
@@ -119,8 +79,6 @@
     <!-- Long-press menu on a link. -->
     <string name="read_copy_link">Copy link</string>
     <string name="read_share_link">Share link</string>
-    <string name="read_file_empty">This file is empty. Double-tap to start writing.</string>
-
     <!-- Outline and read-mode messages from the document ViewModel (ui/vault/DocumentViewModel.kt). -->
     <!-- Shown when a note's file can't be shown. -->
     <string name="document_no_vault">No sync folder configured</string>
@@ -270,16 +228,6 @@
 
     <!-- Backlinks bar and "References to" sheet (ui/components/LinkedReferencesBar.kt, LinkedReferencesSheet.kt). -->
     <!-- Pill on the backlinks bar: mentions of this note's title that aren't links. -->
-    <plurals name="links_unlinked_count">
-        <item quantity="one">%d unlinked</item>
-        <item quantity="other">%d unlinked</item>
-    </plurals>
     <!-- Sheet header above the note title. Shown in capitals. -->
-    <string name="links_references_to">References to</string>
     <!-- Sheet tabs. %1$d = how many. -->
-    <string name="links_tab_backlinks">Backlinks %1$d</string>
-    <string name="links_tab_unlinked">Unlinked %1$d</string>
-    <string name="links_no_backlinks">No backlinks yet</string>
-    <string name="links_no_unlinked">No unlinked mentions</string>
-    <string name="links_tap_to_jump">Tap any reference to jump to it</string>
 </resources>

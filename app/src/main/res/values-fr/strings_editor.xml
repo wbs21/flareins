@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_roam_linked">Lié au nœud d\'itinérance existant : %1$s</string>
-    <string name="editor_roam_created">Un nœud itinérant portant le titre « %1$s » a été créé.</string>
     <string name="editor_refile_title">Reclasser cette note ?</string>
     <string name="editor_refile_body">La note sera enregistrée dans son état actuel et reclassée à l\'emplacement que vous choisissez.</string>
     <string name="editor_refile_continue">Continuer</string>
@@ -61,8 +59,6 @@
     <string name="editor_block_insert_src">Insérer src ?</string>
     <string name="editor_block_insert_properties">Insérer le tiroir de propriétés ?</string>
     <string name="editor_block_insert_logbook">Insérer le tiroir du journal de bord ?</string>
-    <string name="editor_roam_link_prompt">Lien vers le nœud itinérant ?</string>
-    <string name="editor_roam_create_prompt">Créer un nœud itinérant ?</string>
     <string name="editor_toolbar_attach">Attacher</string>
     <string name="metadata_untitled_heading">Rubrique sans titre</string>
     <string name="metadata_section_state">État</string>

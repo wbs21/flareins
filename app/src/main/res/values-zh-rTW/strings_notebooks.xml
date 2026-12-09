@@ -1,104 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notebooks_expand_all">展開所有資料夾</string>
-    <string name="notebooks_collapse_all">折疊所有資料夾</string>
-    <string name="notebooks_empty_title">這裡還沒有 .org 文件</string>
-    <string name="notebooks_empty_body">從下面的欄位記錄筆記或製作筆記本</string>
-    <string name="notebooks_folder_empty">該資料夾中還沒有任何內容</string>
-    <string name="notebooks_no_vault_title">選擇您的組織資料夾</string>
-    <string name="notebooks_no_vault_body">選擇 Syncthing 與您的筆記型電腦共享的資料夾</string>
-    <string name="notebooks_no_vault_button">選擇資料夾</string>
-    <string name="notebooks_new_notebook">新筆記本</string>
-    <string name="notebooks_new_in_folder">在 %1$s 內</string>
-    <string name="notebooks_rename_title">重新命名%1$s</string>
-    <string name="notebooks_folder_name_placeholder">資料夾名稱</string>
-    <string name="notebooks_dock_capture">捕獲</string>
-    <string name="notebooks_color_hint_file_name">文件名後面跟著字母</string>
-    <string name="notebooks_color_hint_title">標題後面是字母</string>
-    <string name="notebooks_color_hint_folder">顏色跟隨資料夾名稱</string>
-    <string name="notebooks_menu_pin">固定在頂部</string>
-    <string name="notebooks_menu_unpin">取消固定</string>
-    <string name="notebooks_menu_move">移至資料夾</string>
-    <string name="notebooks_menu_icon_color">更改圖示顏色</string>
-    <string name="notebooks_menu_force_reload">強制重新載入</string>
-    <string name="notebooks_menu_resolve_conflict">解決衝突</string>
-    <string name="notebooks_conflict_pill">衝突</string>
-    <string name="notebooks_folder_has_conflict">包含同步衝突</string>
-    <string name="notebooks_delete_title">刪除%1$s？</string>
-    <string name="notebooks_delete_emphasis">永久刪除</string>
-    <plurals name="notebooks_delete_folder_body">
-        <item quantity="one">這將永久刪除 %d 個筆記本並且無法撤銷。你確定嗎？</item>
-        <item quantity="other">這將永久刪除 %d 個筆記本並且無法撤銷。你確定嗎？</item>
-    </plurals>
-    <string name="notebooks_delete_folder_attachments">該資料夾中的附件也會被刪除。</string>
-    <plurals name="notebooks_delete_body">
-        <item quantity="one">這將永久刪除 %d 條筆記並且無法撤銷。你確定嗎？</item>
-        <item quantity="other">這將永久刪除 %d 條筆記並且無法撤銷。你確定嗎？</item>
-    </plurals>
-    <string name="notebooks_delete_body_unindexed">這將永久刪除該筆記本並且無法撤銷。你確定嗎？</string>
-    <string name="notebooks_sync_issue">同步問題</string>
-    <string name="notebooks_sync_issue_detail">同步問題：%1$s</string>
-    <string name="notebooks_sync_checking">檢查同步</string>
-    <string name="notebooks_sync_checking_detail">檢查更改…</string>
-    <string name="notebooks_sync_pulling">正在同步</string>
-    <string name="notebooks_indexing">索引筆記本</string>
-    <string name="notebooks_sync_pulling_detail">正在同步 %1$s…</string>
-    <string name="notebooks_sync_conflicts">同步衝突</string>
-    <string name="notebooks_synced">已同步</string>
-    <plurals name="notebooks_synced_minutes_ago">
-        <item quantity="one">%d 分鐘前同步</item>
-        <item quantity="other">%d 分鐘前同步</item>
-    </plurals>
-    <string name="notebooks_not_synced_yet">尚未同步</string>
-    <plurals name="notebooks_conflict_files">
-        <item quantity="one">%d 個文件有衝突</item>
-        <item quantity="other">%d 個文件有衝突</item>
-    </plurals>
-    <string name="notebooks_move_title">移動%1$s</string>
-    <string name="notebooks_move_currently_in">目前在 %1$s</string>
-    <string name="notebooks_move_no_subfolders">這裡沒有子資料夾</string>
-    <string name="notebooks_move_new_folder">此處新建資料夾</string>
-    <string name="notebooks_move_create_here">創建並移動到這裡</string>
-    <string name="notebooks_move_confirm">移至%1$s</string>
-    <string name="notebooks_folder_exists">同名的資料夾已存在</string>
-    <string name="notebooks_moved_attachments_stayed">已移動 %1$s。附件保留在 %2$s 中</string>
-    <string name="notebooks_deleted_with_attachments">已刪除 %1$s 及其附件</string>
-    <string name="notebooks_deleted_attachments_kept">已刪除 %1$s。附件保存在%2$s中</string>
-    <plurals name="notebooks_deleted_attachments_failed">
-        <item quantity="one">已刪除%1$s；無法刪除 %2$d 個附件資料夾</item>
-        <item quantity="other">已刪除%1$s；無法刪除 %2$d 個附件資料夾</item>
-    </plurals>
-    <plurals name="notebooks_folder_renamed_attachments_failed">
-        <item quantity="one">重新命名的資料夾；無法移動 %d 個附件資料夾</item>
-        <item quantity="other">重新命名的資料夾；無法移動 %d 個附件資料夾</item>
-    </plurals>
     <string name="sync_conflict_channel">同步衝突</string>
     <string name="sync_conflict_notification_title">同步衝突</string>
     <plurals name="sync_conflict_notification_text">
-        <item quantity="one">發現%1$d同步衝突</item>
         <item quantity="other">發現 %1$d 個同步衝突</item>
     </plurals>
-    <string name="sync_failed">同步失敗</string>
     <string name="conflict_resolved">衝突已解決</string>
-    <string name="conflict_none">此筆記本上沒有衝突</string>
-    <string name="conflict_explanation">該文件在兩台裝置上發生了變更。 Syncthing 保留較新的版本，並將另一個版本儲存為衝突副本。選擇要保留的內容。</string>
-    <string name="conflict_keep_both">保留兩者（在衝突下合併）</string>
-    <string name="conflict_keep_current">保持最新狀態</string>
-    <string name="conflict_keep_copy">保留副本</string>
-    <string name="conflict_copy_removed">無論哪種方式，.sync-conflict 副本都會在之後刪除。</string>
-    <string name="conflict_current_version">目前版本</string>
-    <string name="conflict_conflict_copy">衝突副本</string>
-    <string name="conflict_hunk_line">第 %1$d 行</string>
-    <string name="conflict_no_differences">兩份副本之間沒有文字差異。</string>
-    <string name="notebooks_orphaned_conflict_banner">%1$s 已在此處刪除，但在另一台裝置上進行了更改。</string>
-    <string name="notebooks_orphaned_conflict_review">評論</string>
-    <string name="conflict_orphaned_explanation">此筆記本已在此裝置上刪除，但另一台裝置更改了它。 Syncthing 將該版本儲存為衝突副本。恢復它，或丟棄它以保持筆記本被刪除。</string>
-    <string name="conflict_other_device_version">其他裝置的版本</string>
-    <string name="conflict_restore">恢復筆記本</string>
-    <string name="conflict_discard">丟棄</string>
-    <string name="conflict_discard_confirm_title">放棄其他裝置的版本？</string>
-    <string name="conflict_discard_confirm_text">%1$s 保持刪除狀態，並且在其他裝置上所做的變更將會遺失。</string>
-    <string name="conflict_discard_confirm_warning">這無法撤消。</string>
     <string name="notebooks_clock_file_started">%1$s · %2$s 開始</string>
     <string name="notebooks_clock_out">打卡下班</string>
     <string name="notebooks_clock_cancel">取消</string>

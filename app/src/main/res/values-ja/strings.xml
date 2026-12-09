@@ -12,7 +12,6 @@
     <string name="provider_warning_fallback_name">このストレージプロバイダー</string>
     <string name="search_filters_title">フィルター</string>
     <plurals name="search_filters_active_count">
-        <item quantity="one">%d フィルターがアクティブです</item>
         <item quantity="other">%d 個のフィルターがアクティブです</item>
     </plurals>
     <string name="search_filters_none_active">まだ何もフィルタされていません。すべてが示しています。</string>
@@ -30,11 +29,9 @@
     <string name="search_filters_all_notebooks">すべてのノートブック</string>
     <string name="search_filters_no_state">状態がありません</string>
     <plurals name="search_filters_load_more">
-        <item quantity="one">さらに %d 個ロードします</item>
         <item quantity="other">さらに %d 個ロードします</item>
     </plurals>
     <plurals name="search_filters_show_results">
-        <item quantity="one">%d 個の結果を表示</item>
         <item quantity="other">%d 件の結果を表示</item>
     </plurals>
     <string name="search_filters_no_matches">一致しません</string>
@@ -65,10 +62,4 @@
     <string name="attach_open_with">で開く</string>
     <string name="attach_share">シェアする</string>
     <string name="attach_empty_file_no_id">まだ添付ファイルはありません。初めて添付するときに、%1$s によってこのファイルに :ID: が追加されます。</string>
-    <plurals name="outline_whole_file_too_large">
-        <item quantity="one">大きすぎて全体を開くことができません (%1$d 行)。代わりに見出しを開きます。</item>
-        <item quantity="other">大きすぎて全体を開くことができません (%1$d 行)。代わりに見出しを開きます。</item>
-    </plurals>
-    <string name="backup_export">エクスポート</string>
-    <string name="backup_import">インポート</string>
 </resources>

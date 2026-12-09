@@ -32,7 +32,6 @@
     <string name="agenda_empty_today">今天没有待办事项。</string>
     <string name="agenda_empty_upcoming">近期没有安排。</string>
     <plurals name="agenda_overdue_count">
-        <item quantity="one">%d overdue</item>
         <item quantity="other">%d 项已逾期</item>
     </plurals>
     <string name="agenda_swipe_note">日志</string>
@@ -45,16 +44,13 @@
     <string name="agenda_meta_due">截止</string>
     <string name="agenda_meta_late">%1$s · %2$s</string>
     <plurals name="agenda_meta_days_late">
-        <item quantity="one">%dd late</item>
         <item quantity="other">逾期 %d 天</item>
     </plurals>
     <plurals name="agenda_meta_days_ago">
-        <item quantity="one">%dd ago</item>
         <item quantity="other">%d 天前</item>
     </plurals>
     <string name="agenda_meta_due_soon">%1$s · %2$s</string>
     <plurals name="agenda_meta_in_days">
-        <item quantity="one">in %dd</item>
         <item quantity="other">%d 天后</item>
     </plurals>
     <string name="agenda_clock_logged">已记录 %1$s</string>

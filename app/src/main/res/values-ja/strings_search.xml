@@ -10,11 +10,9 @@
     <string name="search_scope_both">見出し、ファイル名</string>
     <string name="search_result_summary_with_scope">%1$s · %2$s</string>
     <plurals name="search_result_count">
-        <item quantity="one">%d 件の結果</item>
         <item quantity="other">%d 件の結果</item>
     </plurals>
     <plurals name="search_notebook_count">
-        <item quantity="one">%d 冊のノートブック</item>
         <item quantity="other">%d 冊のノートブック</item>
     </plurals>
     <string name="search_save_name_hint">この検索に名前を付けます</string>
@@ -48,19 +46,15 @@
     <string name="search_section_quick_start">クイックスタート</string>
     <string name="search_section_saved">保存された検索条件</string>
     <plurals name="search_quick_overdue_meta">
-        <item quantity="one">日付を %d 過ぎました</item>
         <item quantity="other">日付を %d 過ぎました</item>
     </plurals>
     <plurals name="search_quick_today_meta">
-        <item quantity="one">%d 予定または期限</item>
         <item quantity="other">%d 予定または期限</item>
     </plurals>
     <plurals name="search_quick_open_meta">
-        <item quantity="one">%d TODO 項目</item>
         <item quantity="other">%d TODO アイテム</item>
     </plurals>
     <plurals name="search_quick_unscheduled_meta">
-        <item quantity="one">日付なしの %d</item>
         <item quantity="other">日付なしの %d</item>
     </plurals>
     <string name="search_rename_title">検索名の変更</string>
@@ -69,7 +63,6 @@
     <string name="search_swipe_schedule">スケジュール</string>
     <string name="search_file_match">ファイル一致</string>
     <plurals name="search_match_count">
-        <item quantity="one">%d 件の一致</item>
         <item quantity="other">%d 件が一致</item>
     </plurals>
     <string name="search_notebook_name_match">ノートブック名の一致</string>

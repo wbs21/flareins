@@ -7,9 +7,6 @@
     <!-- Toast on tapping the save icon when nothing changed. %1$s = time of the last save, e.g. 10:42. -->
 
     <!-- Toasts after the editor turns selected text into an org-roam link. %1$s = the roam node\'s title. -->
-    <string name="editor_roam_linked">Linked to existing roam node: %1$s</string>
-    <string name="editor_roam_created">A roam node with title \"%1$s\" has been created.</string>
-
     <!-- Dialog before refiling (moving) the note being edited to another heading or file. -->
     <string name="editor_refile_title">Refile this note?</string>
     <string name="editor_refile_body">The note will be saved in its current state and refiled to the location you choose.</string>
@@ -103,8 +100,6 @@
     <string name="editor_block_insert_properties">Insert properties drawer?</string>
     <string name="editor_block_insert_logbook">Insert logbook drawer?</string>
     <!-- Roam suggestion strip, before the list of capture templates. -->
-    <string name="editor_roam_link_prompt">Link to the roam node?</string>
-    <string name="editor_roam_create_prompt">Create a roam node?</string>
     <!-- Editor toolbar button, for screen readers: attach a file or photo. -->
     <string name="editor_toolbar_attach">Attach</string>
 

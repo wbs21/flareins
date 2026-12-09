@@ -5,11 +5,9 @@
     <string name="search_default_this_week">本周</string>
     <string name="search_result_summary">%1$s · %2$s</string>
     <plurals name="search_result_count">
-        <item quantity="one">%d result</item>
         <item quantity="other">%d 条结果</item>
     </plurals>
     <plurals name="search_notebook_count">
-        <item quantity="one">%d notebook</item>
         <item quantity="other">%d 个笔记本</item>
     </plurals>
     <string name="search_save_name_hint">为此搜索命名</string>
@@ -43,19 +41,15 @@
     <string name="search_section_quick_start">快速开始</string>
     <string name="search_section_saved">已保存的搜索</string>
     <plurals name="search_quick_overdue_meta">
-        <item quantity="one">%d past its date</item>
         <item quantity="other">%d 项已过日期</item>
     </plurals>
     <plurals name="search_quick_today_meta">
-        <item quantity="one">%d scheduled or due</item>
         <item quantity="other">%d 项已排期或到期</item>
     </plurals>
     <plurals name="search_quick_open_meta">
-        <item quantity="one">%d TODO item</item>
         <item quantity="other">%d 个 TODO 项</item>
     </plurals>
     <plurals name="search_quick_unscheduled_meta">
-        <item quantity="one">%d without a date</item>
         <item quantity="other">%d 项未设日期</item>
     </plurals>
     <string name="search_rename_title">重命名搜索</string>
@@ -64,7 +58,6 @@
     <string name="search_swipe_schedule">排期</string>
     <string name="search_file_match">文件名匹配</string>
     <plurals name="search_match_count">
-        <item quantity="one">%d match</item>
         <item quantity="other">%d 处匹配</item>
     </plurals>
     <string name="search_notebook_name_match">笔记本名称匹配</string>

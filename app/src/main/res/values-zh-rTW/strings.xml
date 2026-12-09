@@ -12,7 +12,6 @@
     <string name="provider_warning_fallback_name">此儲存提供者</string>
     <string name="search_filters_title">過濾器</string>
     <plurals name="search_filters_active_count">
-        <item quantity="one">%d 個過濾器處於作用中狀態</item>
         <item quantity="other">%d 個過濾器處於作用中狀態</item>
     </plurals>
     <string name="search_filters_none_active">還沒有過濾任何東西。一切都顯示出來了。</string>
@@ -30,11 +29,9 @@
     <string name="search_filters_all_notebooks">所有筆記本</string>
     <string name="search_filters_no_state">無狀態</string>
     <plurals name="search_filters_load_more">
-        <item quantity="one">再加載 %d 個</item>
         <item quantity="other">再加載 %d 個</item>
     </plurals>
     <plurals name="search_filters_show_results">
-        <item quantity="one">顯示 %d 個結果</item>
         <item quantity="other">顯示 %d 個結果</item>
     </plurals>
     <string name="search_filters_no_matches">沒有匹配項</string>
@@ -65,10 +62,4 @@
     <string name="attach_open_with">打開方式</string>
     <string name="attach_share">分享</string>
     <string name="attach_empty_file_no_id">還沒有附件。第一次附加時，%1$s 會新增 :ID:到該檔案中。</string>
-    <plurals name="outline_whole_file_too_large">
-        <item quantity="one">太大，无法打开整个（%1$d 行）。相反，打开一个标题。</item>
-        <item quantity="other">太大，无法打开整个（%1$d 行）。相反，打开一个标题。</item>
-    </plurals>
-    <string name="backup_export">出口</string>
-    <string name="backup_import">進口</string>
 </resources>

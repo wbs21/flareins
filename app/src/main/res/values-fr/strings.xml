@@ -68,11 +68,4 @@
     <string name="attach_open_with">Ouvrir avec</string>
     <string name="attach_share">Partager</string>
     <string name="attach_empty_file_no_id">Aucune pièce jointe pour l\'instant. %1$s ajoute un :ID: à ce fichier la première fois que vous le joignez.</string>
-    <plurals name="outline_whole_file_too_large">
-        <item quantity="one">Trop grand pour être ouvert en entier (%1$d ligne). Ouvrez plutôt un titre.</item>
-        <item quantity="other">Trop grand pour être ouvert en entier (%1$d lignes). Ouvrez plutôt un titre.</item>
-        <item quantity="many">Trop grand pour être ouvert en entier (%1$d lignes). Ouvrez plutôt un titre.</item>
-</plurals>
-    <string name="backup_export">Exporter</string>
-    <string name="backup_import">Importer</string>
 </resources>

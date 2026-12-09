@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_roam_linked">已链接到现有 roam 节点：%1$s</string>
-    <string name="editor_roam_created">已创建标题为“%1$s”的 roam 节点。</string>
     <string name="editor_refile_title">移动此笔记？</string>
     <string name="editor_refile_body">将保存笔记的当前状态，并移至你选择的位置。</string>
     <string name="editor_refile_continue">继续</string>
@@ -61,8 +59,6 @@
     <string name="editor_block_insert_src">插入源码区块？</string>
     <string name="editor_block_insert_properties">插入属性抽屉？</string>
     <string name="editor_block_insert_logbook">插入日志抽屉？</string>
-    <string name="editor_roam_link_prompt">链接到 roam 节点？</string>
-    <string name="editor_roam_create_prompt">创建 roam 节点？</string>
     <string name="editor_toolbar_attach">添加附件</string>
     <string name="metadata_untitled_heading">无标题</string>
     <string name="metadata_section_state">状态</string>
@@ -111,7 +107,6 @@
     <string name="clock_cancel_confirm">取消计时</string>
     <string name="clock_clocked_in">计时中</string>
     <plurals name="clock_resolve_title">
-        <item quantity="one">A clock is still running</item>
         <item quantity="other">仍有 %1$d 个计时正在运行</item>
     </plurals>
     <string name="clock_resolve_since">始于 %1$s · %2$s</string>

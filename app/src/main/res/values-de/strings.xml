@@ -65,10 +65,4 @@
     <string name="attach_open_with">Öffnen mit</string>
     <string name="attach_share">Teilen</string>
     <string name="attach_empty_file_no_id">Noch keine Anhänge. %1$s fügt dieser Datei beim ersten Anhängen eine :ID: hinzu.</string>
-    <plurals name="outline_whole_file_too_large">
-        <item quantity="one">Zu groß, um die gesamte Zeile zu öffnen (%1$d Zeile). Öffnen Sie stattdessen eine Überschrift.</item>
-        <item quantity="other">Zu groß, um das Ganze zu öffnen (%1$d Zeilen). Öffnen Sie stattdessen eine Überschrift.</item>
-    </plurals>
-    <string name="backup_export">Exportieren</string>
-    <string name="backup_import">Importieren</string>
 </resources>

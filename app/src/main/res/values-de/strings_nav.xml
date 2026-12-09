@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_search">Suchen</string>
     <string name="nav_notebooks">Notizbücher</string>
-    <string name="nav_agenda">Tagesordnung</string>
     <string name="nav_tasks">Aufgaben</string>
     <string name="nav_notes">Notizen</string>
     <string name="notes_empty_title">Noch keine Notizen</string>
@@ -162,18 +160,6 @@
     <string name="note_callout_note">Hinweis</string>
     <string name="note_callout_warning">Warnung</string>
     <string name="nav_settings">Einstellungen</string>
-    <string name="nav_dailies">Tageszeitungen</string>
-    <string name="nav_section_searches">Suchen</string>
-    <string name="nav_section_favorites">Favoriten</string>
-    <string name="nav_rename_search_title">Suche umbenennen</string>
-    <string name="nav_rename_favorite_title">Favorit umbenennen</string>
-    <string name="nav_rename_name_hint">Name</string>
-    <string name="nav_vault_no_folder">Kein Ordner ausgewählt</string>
-    <string name="nav_vault_storage_root">(Speicherstamm)</string>
-    <string name="nav_open_file_not_in_vault">„%1$s“ befindet sich nicht in Ihrem Tresorordner %2$s.</string>
-    <string name="nav_open_file_failed">Diese Datei konnte in %1$s nicht geöffnet werden.</string>
-    <string name="nav_capture_saved_file">„%1$s“ gespeichert</string>
-    <string name="nav_capture_visit_file">Datei besuchen</string>
     <string name="flareins_onboarding_tagline">Aufgaben und Notizen zusammen auf Ihrem Telefon.</string>
     <string name="flareins_onboarding_recommended">Empfohlen</string>
     <string name="flareins_onboarding_vault_title">Wählen Sie Ihren Tresor</string>

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_search">検索</string>
     <string name="nav_notebooks">ノート</string>
-    <string name="nav_agenda">議題</string>
     <string name="nav_tasks">タスク</string>
     <string name="nav_notes">ノート</string>
     <string name="notes_empty_title">まだメモはありません</string>
@@ -80,7 +78,6 @@
     <string name="note_delete_body">%1$s は完全に削除されます。元に戻せません。</string>
     <string name="note_delete_attachments">他のノートで未使用の添付ファイルを削除</string>
     <plurals name="note_delete_backlinks">
-        <item quantity="one">他に1件のノートからリンクされています。このリンクは未解決になります。</item>
         <item quantity="other">他に%1$d件のノートからリンクされています。これらのリンクは未解決になります。</item>
     </plurals>
     <string name="note_delete_confirm">削除</string>
@@ -161,18 +158,6 @@
     <string name="note_callout_note">注記</string>
     <string name="note_callout_warning">警告</string>
     <string name="nav_settings">設定</string>
-    <string name="nav_dailies">デイリーズ</string>
-    <string name="nav_section_searches">検索</string>
-    <string name="nav_section_favorites">お気に入り</string>
-    <string name="nav_rename_search_title">検索名の変更</string>
-    <string name="nav_rename_favorite_title">お気に入りの名前を変更する</string>
-    <string name="nav_rename_name_hint">名前</string>
-    <string name="nav_vault_no_folder">フォルダが選択されていません</string>
-    <string name="nav_vault_storage_root">(ストレージルート)</string>
-    <string name="nav_open_file_not_in_vault">「%1$s」は %2$s ボールト フォルダにありません。</string>
-    <string name="nav_open_file_failed">%1$s でそのファイルを開けませんでした。</string>
-    <string name="nav_capture_saved_file">「%1$s」を保存しました</string>
-    <string name="nav_capture_visit_file">訪問ファイル</string>
     <string name="flareins_onboarding_tagline">タスクとメモを携帯電話にまとめて保存できます。</string>
     <string name="flareins_onboarding_recommended">推奨</string>
     <string name="flareins_onboarding_vault_title">保管庫を選択してください</string>

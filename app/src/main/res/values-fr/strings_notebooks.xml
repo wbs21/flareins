@@ -1,83 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notebooks_expand_all">Développer tous les dossiers</string>
-    <string name="notebooks_collapse_all">Réduire tous les dossiers</string>
-    <string name="notebooks_empty_title">Pas encore de fichiers .org ici</string>
-    <string name="notebooks_empty_body">Capturez une note ou créez un cahier à partir de la barre ci-dessous</string>
-    <string name="notebooks_folder_empty">Rien dans ce dossier pour l\'instant</string>
-    <string name="notebooks_no_vault_title">Choisissez votre dossier organisationnel</string>
-    <string name="notebooks_no_vault_body">Choisissez le dossier que Syncthing partage avec votre ordinateur portable</string>
-    <string name="notebooks_no_vault_button">Choisir un dossier</string>
-    <string name="notebooks_new_notebook">Nouveau carnet</string>
-    <string name="notebooks_new_in_folder">en %1$s</string>
-    <string name="notebooks_rename_title">Renommer %1$s</string>
-    <string name="notebooks_folder_name_placeholder">nom du dossier</string>
-    <string name="notebooks_dock_capture">Capturer</string>
-    <string name="notebooks_color_hint_file_name">Une lettre suit le nom du fichier</string>
-    <string name="notebooks_color_hint_title">La lettre suit le titre</string>
-    <string name="notebooks_color_hint_folder">La couleur suit le nom du dossier</string>
-    <string name="notebooks_menu_pin">Épingler en haut</string>
-    <string name="notebooks_menu_unpin">Désépingler</string>
-    <string name="notebooks_menu_move">Déplacer vers le dossier</string>
-    <string name="notebooks_menu_icon_color">Changer la couleur de l\'icône</string>
-    <string name="notebooks_menu_force_reload">Forcer le rechargement</string>
-    <string name="notebooks_menu_resolve_conflict">Résoudre le conflit</string>
-    <string name="notebooks_conflict_pill">Conflit</string>
-    <string name="notebooks_folder_has_conflict">Contient un conflit de synchronisation</string>
-    <string name="notebooks_delete_title">Supprimer %1$s ?</string>
-    <string name="notebooks_delete_emphasis">supprimer définitivement</string>
-    <plurals name="notebooks_delete_folder_body">
-        <item quantity="one">Cela supprimera définitivement %d bloc-notes et ne pourra pas être annulé. Es-tu sûr?</item>
-        <item quantity="other">Cela supprimera définitivement %d blocs-notes et ne pourra pas être annulé. Es-tu sûr?</item>
-        <item quantity="many">Cela supprimera définitivement %d blocs-notes et ne pourra pas être annulé. Es-tu sûr?</item>
-</plurals>
-    <string name="notebooks_delete_folder_attachments">Les pièces jointes de ce dossier sont également supprimées.</string>
-    <plurals name="notebooks_delete_body">
-        <item quantity="one">Cela supprimera définitivement %d note et ne pourra pas être annulé. Es-tu sûr?</item>
-        <item quantity="other">Cela supprimera définitivement %d notes et ne pourra pas être annulé. Es-tu sûr?</item>
-        <item quantity="many">Cela supprimera définitivement %d notes et ne pourra pas être annulé. Es-tu sûr?</item>
-</plurals>
-    <string name="notebooks_delete_body_unindexed">Cela supprimera définitivement ce bloc-notes et ne pourra pas être annulé. Es-tu sûr?</string>
-    <string name="notebooks_sync_issue">Problème de synchronisation</string>
-    <string name="notebooks_sync_issue_detail">Problème de synchronisation : %1$s</string>
-    <string name="notebooks_sync_checking">Vérification de la synchronisation</string>
-    <string name="notebooks_sync_checking_detail">Vérification des modifications…</string>
-    <string name="notebooks_sync_pulling">Synchronisation</string>
-    <string name="notebooks_indexing">Indexation des cahiers</string>
-    <string name="notebooks_sync_pulling_detail">Synchronisation de %1$s…</string>
-    <string name="notebooks_sync_conflicts">Conflits de synchronisation</string>
-    <string name="notebooks_synced">Synchronisé</string>
-    <plurals name="notebooks_synced_minutes_ago">
-        <item quantity="one">Synchronisé il y a %d minute</item>
-        <item quantity="other">Synchronisé il y a %d minutes</item>
-        <item quantity="many">Synchronisé il y a %d minutes</item>
-</plurals>
-    <string name="notebooks_not_synced_yet">Pas encore synchronisé</string>
-    <plurals name="notebooks_conflict_files">
-        <item quantity="one">%d fichier a un conflit</item>
-        <item quantity="other">%d fichiers ont des conflits</item>
-        <item quantity="many">%d fichiers ont des conflits</item>
-</plurals>
-    <string name="notebooks_move_title">Déplacer %1$s</string>
-    <string name="notebooks_move_currently_in">Actuellement en %1$s</string>
-    <string name="notebooks_move_no_subfolders">Aucun sous-dossier ici</string>
-    <string name="notebooks_move_new_folder">Nouveau dossier ici</string>
-    <string name="notebooks_move_create_here">Créez et déplacez ici</string>
-    <string name="notebooks_move_confirm">Déplacer vers %1$s</string>
-    <string name="notebooks_folder_exists">Un dossier portant ce nom existe déjà</string>
-    <string name="notebooks_moved_attachments_stayed">Déplacé %1$s. Les pièces jointes sont restées dans %2$s</string>
-    <string name="notebooks_deleted_with_attachments">%1$s supprimé et ses pièces jointes</string>
-    <string name="notebooks_deleted_attachments_kept">%1$s supprimé. Pièces jointes conservées dans %2$s</string>
-    <plurals name="notebooks_deleted_attachments_failed">
-        <item quantity="one">%1$s supprimé ; %2$d dossier de pièces jointes n\'a pas pu être supprimé</item>
-        <item quantity="other">%1$s supprimé ; %2$d dossiers de pièces jointes n\'ont pas pu être supprimés</item>
-        <item quantity="many">%1$s supprimé ; %2$d dossiers de pièces jointes n\'ont pas pu être supprimés</item>
-</plurals>
-    <plurals name="notebooks_folder_renamed_attachments_failed">
-        <item quantity="one">Dossier renommé ; %d dossier de pièces jointes n\'a pas pu être déplacé</item>
-        <item quantity="other">Dossier renommé ; %d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
-        <item quantity="many">Dossier renommé ; %d dossiers de pièces jointes n\'ont pas pu être déplacés</item>
-</plurals>
     <string name="sync_conflict_channel">Conflits de synchronisation</string>
     <string name="sync_conflict_notification_title">Conflit de synchronisation</string>
     <plurals name="sync_conflict_notification_text">
@@ -85,27 +7,7 @@
         <item quantity="other">%1$d conflits de synchronisation trouvés</item>
         <item quantity="many">%1$d conflits de synchronisation trouvés</item>
 </plurals>
-    <string name="sync_failed">La synchronisation a échoué</string>
     <string name="conflict_resolved">Conflit résolu</string>
-    <string name="conflict_none">Aucun conflit sur ce portable</string>
-    <string name="conflict_explanation">Ce fichier a changé sur deux appareils. Syncthing a conservé la version la plus récente et a enregistré l\'autre en tant que copie de conflit. Choisissez ce que vous souhaitez conserver.</string>
-    <string name="conflict_keep_both">Conserver les deux (fusionner sous CONFLIT)</string>
-    <string name="conflict_keep_current">Restez à jour</string>
-    <string name="conflict_keep_copy">Conserver une copie</string>
-    <string name="conflict_copy_removed">Dans tous les cas, la copie .sync-conflict est supprimée par la suite.</string>
-    <string name="conflict_current_version">Version actuelle</string>
-    <string name="conflict_conflict_copy">Copie de conflit</string>
-    <string name="conflict_hunk_line">Ligne %1$d</string>
-    <string name="conflict_no_differences">Aucune différence textuelle entre les deux exemplaires.</string>
-    <string name="notebooks_orphaned_conflict_banner">%1$s a été supprimé ici mais modifié sur un autre appareil.</string>
-    <string name="notebooks_orphaned_conflict_review">Examen</string>
-    <string name="conflict_orphaned_explanation">Ce bloc-notes a été supprimé sur cet appareil, mais un autre appareil l\'a modifié. Syncthing a enregistré cette version en tant que copie de conflit. Restaurez-le ou supprimez-le pour conserver le bloc-notes supprimé.</string>
-    <string name="conflict_other_device_version">Version d\'un autre appareil</string>
-    <string name="conflict_restore">Restaurer le bloc-notes</string>
-    <string name="conflict_discard">Jeter</string>
-    <string name="conflict_discard_confirm_title">Supprimer la version de l\'autre appareil ?</string>
-    <string name="conflict_discard_confirm_text">%1$s reste supprimé et les modifications apportées sur l\'autre appareil sont perdues.</string>
-    <string name="conflict_discard_confirm_warning">Cela ne peut pas être annulé.</string>
     <string name="notebooks_clock_file_started">%1$s · démarré %2$s</string>
     <string name="notebooks_clock_out">Pointage</string>
     <string name="notebooks_clock_cancel">Annuler</string>

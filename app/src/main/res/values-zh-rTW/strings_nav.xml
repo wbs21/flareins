@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_search">搜尋</string>
     <string name="nav_notebooks">筆記型電腦</string>
-    <string name="nav_agenda">議程</string>
     <string name="nav_tasks">任務</string>
     <string name="nav_notes">筆記</string>
     <string name="notes_empty_title">還沒筆記</string>
@@ -160,18 +158,6 @@
     <string name="note_callout_note">注意事項</string>
     <string name="note_callout_warning">警告</string>
     <string name="nav_settings">設定</string>
-    <string name="nav_dailies">日報</string>
-    <string name="nav_section_searches">搜尋次數</string>
-    <string name="nav_section_favorites">收藏夾</string>
-    <string name="nav_rename_search_title">重新命名搜尋</string>
-    <string name="nav_rename_favorite_title">重新命名收藏夾</string>
-    <string name="nav_rename_name_hint">名稱</string>
-    <string name="nav_vault_no_folder">未選擇資料夾</string>
-    <string name="nav_vault_storage_root">（儲存根）</string>
-    <string name="nav_open_file_not_in_vault">「%1$s」不在您的 %2$s 保管庫資料夾中。</string>
-    <string name="nav_open_file_failed">無法開啟 %1$s 中的該檔案。</string>
-    <string name="nav_capture_saved_file">已儲存“%1$s”</string>
-    <string name="nav_capture_visit_file">存取檔案</string>
     <string name="flareins_onboarding_tagline">任務和筆記集中在您的手機上。</string>
     <string name="flareins_onboarding_recommended">受到推崇的</string>
     <string name="flareins_onboarding_vault_title">選擇您的保險庫</string>

@@ -28,7 +28,6 @@
     <string name="reminders_toast_clock_in_not_found">在所属文件中找不到该任务</string>
     <string name="reminders_toast_clock_in_switch">另一个计时正在进行中。再点按一次“开始计时”即可切换。</string>
     <plurals name="reminders_digest_title">
-        <item quantity="one">You have %1$d task due today</item>
         <item quantity="other">今天有 %1$d 项任务到期</item>
     </plurals>
     <string name="reminders_digest_text">点按查看你手头的任务。</string>
@@ -40,7 +39,6 @@
     <string name="reminders_exact_prompt_allow">允许</string>
     <string name="reminders_exact_prompt_not_now">暂不</string>
     <plurals name="reminders_permission_banner">
-        <item quantity="one">%d reminder needs permission to notify you</item>
         <item quantity="other">%d 个提醒需要通知权限</item>
     </plurals>
     <string name="reminders_permission_grant">授予</string>

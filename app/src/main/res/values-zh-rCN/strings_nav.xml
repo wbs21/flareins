@@ -1,21 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_search">搜索</string>
     <string name="nav_notebooks">笔记本</string>
-    <string name="nav_agenda">日程</string>
     <string name="nav_settings">设置</string>
-    <string name="nav_dailies">日记</string>
-    <string name="nav_section_searches">已保存的搜索</string>
-    <string name="nav_section_favorites">收藏</string>
-    <string name="nav_rename_search_title">重命名搜索</string>
-    <string name="nav_rename_favorite_title">重命名收藏</string>
-    <string name="nav_rename_name_hint">名称</string>
-    <string name="nav_vault_no_folder">未选择文件夹</string>
-    <string name="nav_vault_storage_root">(存储根目录)</string>
-    <string name="nav_open_file_not_in_vault">“%1$s”不在你的 %2$s 笔记库文件夹中。</string>
-    <string name="nav_open_file_failed">无法在 %1$s 中打开该文件。</string>
-    <string name="nav_capture_saved_file">已保存“%1$s”</string>
-    <string name="nav_capture_visit_file">查看文件</string>
     <string name="nav_clocked_in">计时中</string>
     <string name="nav_clock_out">结束计时</string>
     <string name="nav_clock_cancel">取消</string>

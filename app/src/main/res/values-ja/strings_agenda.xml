@@ -48,7 +48,6 @@
     <string name="agenda_empty_today">今日のお皿には何もありません。</string>
     <string name="agenda_empty_upcoming">何も出てきません。</string>
     <plurals name="agenda_overdue_count">
-        <item quantity="one">%d が期限切れです</item>
         <item quantity="other">%d が期限切れです</item>
     </plurals>
     <string name="agenda_swipe_note">注記</string>
@@ -61,16 +60,13 @@
     <string name="agenda_meta_due">期限の</string>
     <string name="agenda_meta_late">%1$s · %2$s</string>
     <plurals name="agenda_meta_days_late">
-        <item quantity="one">%dd遅れました</item>
         <item quantity="other">%dd遅れました</item>
     </plurals>
     <plurals name="agenda_meta_days_ago">
-        <item quantity="one">%dd前</item>
         <item quantity="other">%dd前</item>
     </plurals>
     <string name="agenda_meta_due_soon">%1$s · %2$s</string>
     <plurals name="agenda_meta_in_days">
-        <item quantity="one">%dd で</item>
         <item quantity="other">%dd で</item>
     </plurals>
     <string name="agenda_clock_logged">%1$s が記録されました</string>

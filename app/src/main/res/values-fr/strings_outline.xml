@@ -2,47 +2,11 @@
 <resources>
     <string name="outline_favorite_removed">Favoris supprimé</string>
     <string name="outline_favorite_added">★ Ajouté aux favoris</string>
-    <string name="outline_widen">élargir</string>
-    <string name="outline_narrowed_to">réduit à « %1$s »</string>
-    <string name="outline_expand_all">Développer tous les titres</string>
-    <string name="outline_collapse_all">Réduire tous les titres</string>
-    <string name="outline_search_in_notebook">Rechercher dans ce carnet</string>
-    <string name="outline_view_file">Afficher le fichier</string>
-    <string name="outline_show_tags">Afficher les balises</string>
-    <string name="outline_show_timestamps">Afficher les horodatages</string>
-    <string name="outline_show_keywords">Afficher les mots-clés</string>
-    <string name="outline_preface">Préface</string>
-    <string name="outline_empty_title">Ce carnet est vide</string>
-    <string name="outline_empty_hint">Appuyez sur + pour rédiger votre première note</string>
-    <string name="outline_swipe_state">État</string>
-    <string name="outline_swipe_schedule">Calendrier</string>
-    <string name="outline_swipe_note">Remarque</string>
-    <string name="outline_swipe_fav">Favoris</string>
-    <string name="outline_swipe_unfav">Non favori</string>
-    <string name="outline_swipe_narrow">Étroit</string>
-    <string name="outline_swipe_above">Ci-dessus</string>
-    <string name="outline_swipe_below">Ci-dessous</string>
-    <string name="outline_swipe_sub">Sous</string>
-    <string name="outline_swipe_refile">Reclasser</string>
     <string name="outline_add_note_title">Ajouter une note</string>
     <string name="outline_add_note_placeholder">Contenu de la note</string>
     <string name="outline_add_note_confirm">Ajouter</string>
-    <plurals name="outline_selected_count">
-        <item quantity="one">%d sélectionné</item>
-        <item quantity="other">%d sélectionné</item>
-        <item quantity="many">%d sélectionné</item>
-</plurals>
-    <string name="outline_promote">Promouvoir</string>
-    <string name="outline_demote">Rétrograder</string>
-    <string name="outline_metadata">Métadonnées</string>
     <string name="outline_delete_one_title">Supprimer cette note ?</string>
     <string name="outline_delete_one_body">Cela supprimera le titre et tout ce qui se trouve en dessous.</string>
-    <plurals name="outline_delete_many_title">
-        <item quantity="one">Supprimer %d notes ?</item>
-        <item quantity="other">Supprimer %d notes ?</item>
-        <item quantity="many">Supprimer %d notes ?</item>
-</plurals>
-    <string name="outline_delete_many_body">Cela supprimera les titres et tout ce qui se trouve en dessous.</string>
     <plurals name="outline_refile_title">
         <item quantity="one">Reclasser %d note</item>
         <item quantity="other">Reclasser %d notes</item>
@@ -70,7 +34,6 @@
     <string name="read_intro_metadata_target">Nouveau titre au-dessus de l\'intro</string>
     <string name="read_copy_link">Copier le lien</string>
     <string name="read_share_link">Partager le lien</string>
-    <string name="read_file_empty">Ce fichier est vide. Appuyez deux fois pour commencer à écrire.</string>
     <string name="document_no_vault">Aucun dossier de synchronisation configuré</string>
     <string name="document_not_found">%1$s introuvable</string>
     <string name="document_open_failed">Impossible d\'ouvrir %1$s</string>
@@ -207,15 +170,4 @@
         <item quantity="other">%1$d notes reclassées dans %2$s › %3$s</item>
         <item quantity="many">%1$d notes reclassées dans %2$s › %3$s</item>
 </plurals>
-    <plurals name="links_unlinked_count">
-        <item quantity="one">%d non lié</item>
-        <item quantity="other">%d non lié</item>
-        <item quantity="many">%d non lié</item>
-</plurals>
-    <string name="links_references_to">Références à</string>
-    <string name="links_tab_backlinks">Liens retour %1$d</string>
-    <string name="links_tab_unlinked">%1$d non lié</string>
-    <string name="links_no_backlinks">Pas encore de backlinks</string>
-    <string name="links_no_unlinked">Aucune mention sans lien</string>
-    <string name="links_tap_to_jump">Appuyez sur n\'importe quelle référence pour y accéder</string>
 </resources>

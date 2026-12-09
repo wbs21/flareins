@@ -18,20 +18,16 @@
     <string name="widget_more_separator">·</string>
     <string name="widget_view_all">查看全部</string>
     <plurals name="widget_view_agenda_window">
-        <item quantity="one">Overdue + next %1$d day</item>
         <item quantity="other">已逾期 + 未来 %1$d 天</item>
     </plurals>
     <plurals name="widget_result_count">
-        <item quantity="one">%1$d result</item>
         <item quantity="other">%1$d 条结果</item>
     </plurals>
     <string name="widget_agenda_subtitle">%1$s · %2$s</string>
     <plurals name="widget_agenda_today_count">
-        <item quantity="one">%1$d today</item>
         <item quantity="other">今日 %1$d 项</item>
     </plurals>
     <plurals name="widget_agenda_window_count">
-        <item quantity="one">%1$d in %2$d day</item>
         <item quantity="other">%2$d 天内 %1$d 项</item>
     </plurals>
     <string name="widget_day_today">今天 · %1$s</string>
@@ -55,7 +51,6 @@
     <string name="clock_notification_since">计时中 · 始于 %1$s</string>
     <string name="clock_notification_logged_since">已记录 %1$s · 始于 %2$s</string>
     <plurals name="clock_notification_others">
-        <item quantity="one">%1$s · %2$d other open clock</item>
         <item quantity="other">%1$s · 另有 %2$d 个计时器运行中</item>
     </plurals>
     <string name="clock_notification_clock_out">结束计时</string>

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_roam_linked">既存のローミング ノードにリンクされました: %1$s</string>
-    <string name="editor_roam_created">タイトル「%1$s」のローミング ノードが作成されました。</string>
     <string name="editor_refile_title">このメモを再提出しますか?</string>
     <string name="editor_refile_body">メモは現在の状態で保存され、選択した場所に再ファイルされます。</string>
     <string name="editor_refile_continue">続ける</string>
@@ -61,8 +59,6 @@
     <string name="editor_block_insert_src">ソースを挿入しますか?</string>
     <string name="editor_block_insert_properties">プロパティドロワーを挿入しますか?</string>
     <string name="editor_block_insert_logbook">ログブックドロワーを挿入しますか?</string>
-    <string name="editor_roam_link_prompt">ローミングノードにリンクしますか?</string>
-    <string name="editor_roam_create_prompt">ローミングノードを作成しますか?</string>
     <string name="editor_toolbar_attach">添付する</string>
     <string name="metadata_untitled_heading">無題の見出し</string>
     <string name="metadata_section_state">州</string>
@@ -111,7 +107,6 @@
     <string name="clock_cancel_confirm">キャンセルしてください</string>
     <string name="clock_clocked_in">出勤中</string>
     <plurals name="clock_resolve_title">
-        <item quantity="one">時計はまだ動いている</item>
         <item quantity="other">%1$d 個のクロックがまだ動作中です</item>
     </plurals>
     <string name="clock_resolve_since">%1$s · %2$s 以降</string>

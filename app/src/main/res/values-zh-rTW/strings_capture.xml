@@ -5,18 +5,12 @@
     <string name="capture_template_not_found">找不到名为“%1$s”的捕获模板。</string>
     <string name="capture_saved">已儲存</string>
     <string name="capture_autosaved_at">筆記自動儲存在：%1$s</string>
-    <string name="capture_roam_linked">連結到現有漫遊節點：%1$s</string>
-    <string name="capture_roam_created">已创建标题为“%1$s”的漫游节点。</string>
     <string name="capture_discard_body">您的變更將會遺失。</string>
     <string name="capture_add_heading_title">新增標題</string>
     <string name="capture_add_heading_body">儲存前請為此註釋指定標題。</string>
-    <string name="capture_add_title_title">新增標題</string>
-    <string name="capture_add_title_body">保存前请为该注释指定标题。</string>
     <string name="capture_no_heading_yet">（還沒有標題）</string>
     <string name="capture_no_title_yet">（還沒有標題）</string>
     <string name="capture_heading_missing">在 %1$s 中未找到标题。保存将会失败，直到它存在为止。</string>
-    <string name="capture_pill_existing">現有的</string>
-    <string name="capture_pill_new_file">新文件</string>
     <string name="capture_pill_not_found">未找到</string>
     <string name="capture_pill_under_heading">在標題下</string>
     <string name="capture_pill_last_child">最後一個孩子</string>
@@ -31,7 +25,6 @@
     <string name="capture_failed">捕獲失敗</string>
     <string name="capture_attach_still_copying">文件仍在複製中</string>
     <plurals name="capture_attach_files_added">
-        <item quantity="one">%d 個檔案已新增至此擷取中</item>
         <item quantity="other">此捕獲中添加了 %d 個文件</item>
     </plurals>
     <string name="capture_attach_marks_added">%1$s，並將 %2$s 加到 %3$s</string>
@@ -57,9 +50,6 @@
     <string name="template_edit_title">編輯模板</string>
     <string name="template_field_name">名稱</string>
     <string name="template_name_placeholder">會議記錄</string>
-    <string name="template_field_type">類型</string>
-    <string name="template_kind_plain">新增到文件</string>
-    <string name="template_kind_roam">新節點檔案</string>
     <string name="template_field_target_file">目標文件</string>
     <string name="template_field_insert_at">插入於</string>
     <string name="template_insert_top">文件頂部</string>
@@ -81,15 +71,9 @@
     <string name="template_datetree_preview_entry">你的條目</string>
     <string name="template_field_template">範本</string>
     <plurals name="template_unsupported_placeholders">
-        <item quantity="one">不支援的佔位符：%1$s</item>
         <item quantity="other">不支援的佔位符：%1$s</item>
     </plurals>
     <string name="template_placeholder_help_link">佔位符幫助</string>
-    <string name="template_field_directory">目錄</string>
-    <string name="template_field_filename_pattern">檔案名稱模式</string>
-    <string name="template_field_new_file_template">新文件模板</string>
-    <string name="template_roam_id_auto">:ID: 屬性會自動加入到文件頂部。此處無需添加。</string>
-    <string name="template_roam_id_ignored">ID 是自動建立的，因此此範本中的 :ID: 將被忽略。</string>
     <string name="template_field_capture_link">捕獲連結</string>
     <string name="template_capture_link_help">直接跳到該範本的擷取編輯器。從瀏覽器書籤、啟動器快捷方式應用程式或可以打開連結的任何其他地方打開它。點選進行複製。</string>
     <string name="template_capture_link_needs_name">在上面添加名稱以產生此模板的捕獲連結。</string>
@@ -121,6 +105,4 @@
     <string name="filename_error_illegal_chars">不能包含 \\ : * ？ ” &lt; &gt; |</string>
     <string name="filename_error_must_end_org">檔案名稱必須以 .org 結尾</string>
     <string name="filename_error_rename_no_slash">名稱不能包含/。使用移動來更改資料夾。</string>
-    <string name="filename_error_enter_pattern">輸入檔名模式</string>
-    <string name="filename_error_pattern_illegal_chars">不能包含 \\ / : * ？ ” &lt; &gt; |</string>
 </resources>

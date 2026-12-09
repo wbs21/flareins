@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="editor_roam_linked">連結到現有漫遊節點：%1$s</string>
-    <string name="editor_roam_created">已建立標題為「%1$s」的漫遊節點。</string>
     <string name="editor_refile_title">重新歸檔此註解？</string>
     <string name="editor_refile_body">註釋將以目前狀態儲存並重新歸檔到您選擇的位置。</string>
     <string name="editor_refile_continue">繼續</string>
@@ -61,8 +59,6 @@
     <string name="editor_block_insert_src">插入原始檔？</string>
     <string name="editor_block_insert_properties">插入屬性抽屜？</string>
     <string name="editor_block_insert_logbook">插入日誌抽屜？</string>
-    <string name="editor_roam_link_prompt">連結到漫遊節點？</string>
-    <string name="editor_roam_create_prompt">建立漫遊節點？</string>
     <string name="editor_toolbar_attach">附加</string>
     <string name="metadata_untitled_heading">無標題標題</string>
     <string name="metadata_section_state">狀態</string>
@@ -111,7 +107,6 @@
     <string name="clock_cancel_confirm">取消</string>
     <string name="clock_clocked_in">已打卡上班</string>
     <plurals name="clock_resolve_title">
-        <item quantity="one">時鐘仍在運行</item>
         <item quantity="other">%1$d 時鐘仍在運行</item>
     </plurals>
     <string name="clock_resolve_since">自 %1$s · %2$s 起</string>

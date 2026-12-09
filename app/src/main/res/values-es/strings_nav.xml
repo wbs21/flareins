@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_search">Buscar</string>
     <string name="nav_notebooks">Cuadernos</string>
-    <string name="nav_agenda">Agenda</string>
     <string name="nav_tasks">Tareas</string>
     <string name="nav_notes">Notas</string>
     <string name="notes_empty_title">Aún no hay notas</string>
@@ -164,18 +162,6 @@
     <string name="note_callout_note">Nota</string>
     <string name="note_callout_warning">Advertencia</string>
     <string name="nav_settings">Configuración</string>
-    <string name="nav_dailies">diarios</string>
-    <string name="nav_section_searches">Búsquedas</string>
-    <string name="nav_section_favorites">Favoritos</string>
-    <string name="nav_rename_search_title">Cambiar nombre de búsqueda</string>
-    <string name="nav_rename_favorite_title">Cambiar nombre de favorito</string>
-    <string name="nav_rename_name_hint">Nombre</string>
-    <string name="nav_vault_no_folder">ninguna carpeta seleccionada</string>
-    <string name="nav_vault_storage_root">(raíz de almacenamiento)</string>
-    <string name="nav_open_file_not_in_vault">\"%1$s\" no está en la carpeta de tu bóveda de %2$s.</string>
-    <string name="nav_open_file_failed">No se pudo abrir ese archivo en %1$s.</string>
-    <string name="nav_capture_saved_file">Guardado \"%1$s\"</string>
-    <string name="nav_capture_visit_file">Visitar expediente</string>
     <string name="flareins_onboarding_tagline">Tareas y notas, juntas, en tu teléfono.</string>
     <string name="flareins_onboarding_recommended">Recomendado</string>
     <string name="flareins_onboarding_vault_title">Elige tu bóveda</string>

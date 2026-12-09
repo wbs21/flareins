@@ -10,11 +10,9 @@
     <string name="search_scope_both">Headings, Filenames</string>
     <string name="search_result_summary_with_scope">%1$s·%2$s</string>
     <plurals name="search_result_count">
-        <item quantity="one">%d 個結果</item>
         <item quantity="other">%d 個結果</item>
     </plurals>
     <plurals name="search_notebook_count">
-        <item quantity="one">%d notebook</item>
         <item quantity="other">%d notebooks</item>
     </plurals>
     <string name="search_save_name_hint">Name this search</string>
@@ -48,19 +46,15 @@
     <string name="search_section_quick_start">快速啟動</string>
     <string name="search_section_saved">已儲存的搜尋</string>
     <plurals name="search_quick_overdue_meta">
-        <item quantity="one">%d 已過日期</item>
         <item quantity="other">%d 已過日期</item>
     </plurals>
     <plurals name="search_quick_today_meta">
-        <item quantity="one">%d 已安排或到期</item>
         <item quantity="other">%d 已安排或到期</item>
     </plurals>
     <plurals name="search_quick_open_meta">
-        <item quantity="one">%d 待辦事項</item>
         <item quantity="other">%d 個 TODO 項目</item>
     </plurals>
     <plurals name="search_quick_unscheduled_meta">
-        <item quantity="one">%d 沒有日期</item>
         <item quantity="other">%d 沒有日期</item>
     </plurals>
     <string name="search_rename_title">重新命名搜尋</string>
@@ -69,7 +63,6 @@
     <string name="search_swipe_schedule">時間表</string>
     <string name="search_file_match">文件匹配</string>
     <plurals name="search_match_count">
-        <item quantity="one">%d 場比賽</item>
         <item quantity="other">%d 個匹配項</item>
     </plurals>
     <string name="search_notebook_name_match">筆記本名稱匹配</string>

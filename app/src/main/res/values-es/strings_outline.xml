@@ -2,47 +2,11 @@
 <resources>
     <string name="outline_favorite_removed">Favorito eliminado</string>
     <string name="outline_favorite_added">★ Agregado a favoritos</string>
-    <string name="outline_widen">ampliar</string>
-    <string name="outline_narrowed_to">reducido a “%1$s”</string>
-    <string name="outline_expand_all">Expandir todos los encabezados</string>
-    <string name="outline_collapse_all">Contraer todos los títulos</string>
-    <string name="outline_search_in_notebook">Buscar en este cuaderno</string>
-    <string name="outline_view_file">Ver archivo</string>
-    <string name="outline_show_tags">Mostrar etiquetas</string>
-    <string name="outline_show_timestamps">Mostrar marcas de tiempo</string>
-    <string name="outline_show_keywords">Mostrar palabras clave</string>
-    <string name="outline_preface">Prefacio</string>
-    <string name="outline_empty_title">Este cuaderno está vacío.</string>
-    <string name="outline_empty_hint">Toca + para escribir tu primera nota</string>
-    <string name="outline_swipe_state">Estado</string>
-    <string name="outline_swipe_schedule">Horario</string>
-    <string name="outline_swipe_note">Nota</string>
-    <string name="outline_swipe_fav">favorito</string>
-    <string name="outline_swipe_unfav">no favorito</string>
-    <string name="outline_swipe_narrow">Estrecho</string>
-    <string name="outline_swipe_above">arriba</string>
-    <string name="outline_swipe_below">Abajo</string>
-    <string name="outline_swipe_sub">Subtítulo</string>
-    <string name="outline_swipe_refile">Rearchivar</string>
     <string name="outline_add_note_title">Agregar nota</string>
     <string name="outline_add_note_placeholder">Contenido de la nota</string>
     <string name="outline_add_note_confirm">Añadir</string>
-    <plurals name="outline_selected_count">
-        <item quantity="one">%d seleccionado</item>
-        <item quantity="other">%d seleccionado</item>
-        <item quantity="many">%d seleccionado</item>
-</plurals>
-    <string name="outline_promote">Promocionar</string>
-    <string name="outline_demote">Degradar</string>
-    <string name="outline_metadata">Metadatos</string>
     <string name="outline_delete_one_title">¿Eliminar esta nota?</string>
     <string name="outline_delete_one_body">Esto eliminará el título y todo lo que hay debajo.</string>
-    <plurals name="outline_delete_many_title">
-        <item quantity="one">¿Eliminar %d notas?</item>
-        <item quantity="other">¿Eliminar %d notas?</item>
-        <item quantity="many">¿Eliminar %d notas?</item>
-</plurals>
-    <string name="outline_delete_many_body">Esto eliminará los títulos y todo lo que hay debajo de ellos.</string>
     <plurals name="outline_refile_title">
         <item quantity="one">Volver a presentar %d nota</item>
         <item quantity="other">Volver a presentar %d notas</item>
@@ -70,7 +34,6 @@
     <string name="read_intro_metadata_target">Nuevo título encima de la introducción</string>
     <string name="read_copy_link">Copiar enlace</string>
     <string name="read_share_link">Compartir enlace</string>
-    <string name="read_file_empty">Este archivo está vacío. Toca dos veces para empezar a escribir.</string>
     <string name="document_no_vault">No hay ninguna carpeta de sincronización configurada</string>
     <string name="document_not_found">%1$s no encontrado</string>
     <string name="document_open_failed">No se pudo abrir %1$s</string>
@@ -207,15 +170,4 @@
         <item quantity="other">%1$d notas rearchivadas a %2$s › %3$s</item>
         <item quantity="many">%1$d notas rearchivadas a %2$s › %3$s</item>
 </plurals>
-    <plurals name="links_unlinked_count">
-        <item quantity="one">%d desvinculado</item>
-        <item quantity="other">%d desvinculado</item>
-        <item quantity="many">%d desvinculado</item>
-</plurals>
-    <string name="links_references_to">Referencias a</string>
-    <string name="links_tab_backlinks">Vínculos de retroceso %1$d</string>
-    <string name="links_tab_unlinked">%1$d desvinculado</string>
-    <string name="links_no_backlinks">Aún no hay vínculos de retroceso</string>
-    <string name="links_no_unlinked">No hay menciones desvinculadas</string>
-    <string name="links_tap_to_jump">Toca cualquier referencia para saltar a ella.</string>
 </resources>

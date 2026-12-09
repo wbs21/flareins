@@ -5,18 +5,12 @@
     <string name="capture_template_not_found">「%1$s」という名前のキャプチャ テンプレートが見つかりませんでした。</string>
     <string name="capture_saved">保存されました</string>
     <string name="capture_autosaved_at">メモは次の場所に自動保存されました: %1$s</string>
-    <string name="capture_roam_linked">既存のローミング ノードにリンクされました: %1$s</string>
-    <string name="capture_roam_created">タイトル「%1$s」のローミング ノードが作成されました。</string>
     <string name="capture_discard_body">変更内容は失われます。</string>
     <string name="capture_add_heading_title">見出しを追加する</string>
     <string name="capture_add_heading_body">保存する前に、このメモに見出しを付けてください。</string>
-    <string name="capture_add_title_title">タイトルを追加する</string>
-    <string name="capture_add_title_body">保存する前に、このメモにタイトルを付けてください。</string>
     <string name="capture_no_heading_yet">(見出しはまだありません)</string>
     <string name="capture_no_title_yet">(まだタイトルはありません)</string>
     <string name="capture_heading_missing">%1$s に見出しが見つかりません。存在するまで保存は失敗します。</string>
-    <string name="capture_pill_existing">既存の</string>
-    <string name="capture_pill_new_file">新しいファイル</string>
     <string name="capture_pill_not_found">見つからない</string>
     <string name="capture_pill_under_heading">見出しの下に</string>
     <string name="capture_pill_last_child">最後の子</string>
@@ -31,7 +25,6 @@
     <string name="capture_failed">キャプチャに失敗しました</string>
     <string name="capture_attach_still_copying">ファイルはまだコピー中です</string>
     <plurals name="capture_attach_files_added">
-        <item quantity="one">%d ファイルがこのキャプチャに追加されました</item>
         <item quantity="other">このキャプチャに %d ファイルが追加されました</item>
     </plurals>
     <string name="capture_attach_marks_added">%1$s、および %2$s が %3$s に追加されました</string>
@@ -57,9 +50,6 @@
     <string name="template_edit_title">テンプレートの編集</string>
     <string name="template_field_name">名前</string>
     <string name="template_name_placeholder">会議メモ</string>
-    <string name="template_field_type">種類</string>
-    <string name="template_kind_plain">ファイルに追加する</string>
-    <string name="template_kind_roam">新しいノードファイル</string>
     <string name="template_field_target_file">対象ファイル</string>
     <string name="template_field_insert_at">挿入位置</string>
     <string name="template_insert_top">ファイルの先頭</string>
@@ -81,15 +71,9 @@
     <string name="template_datetree_preview_entry">あなたのエントリー</string>
     <string name="template_field_template">テンプレート</string>
     <plurals name="template_unsupported_placeholders">
-        <item quantity="one">サポートされていないプレースホルダー: %1$s</item>
         <item quantity="other">サポートされていないプレースホルダー: %1$s</item>
     </plurals>
     <string name="template_placeholder_help_link">プレースホルダヘルプ</string>
-    <string name="template_field_directory">ディレクトリ</string>
-    <string name="template_field_filename_pattern">ファイル名のパターン</string>
-    <string name="template_field_new_file_template">新しいファイルテンプレート</string>
-    <string name="template_roam_id_auto">:ID: プロパティがファイルの先頭に自動的に追加されます。ここに追加する必要はありません。</string>
-    <string name="template_roam_id_ignored">ID は自動的に作成されるため、このテンプレートの :ID: は無視されます。</string>
     <string name="template_field_capture_link">キャプチャリンク</string>
     <string name="template_capture_link_help">このテンプレートのキャプチャ エディターに直接ジャンプします。ブラウザーのブックマーク、ランチャー ショートカット アプリ、またはリンクを開くことができるその他の場所から開きます。タップしてコピーします。</string>
     <string name="template_capture_link_needs_name">このテンプレートのキャプチャ リンクを生成するには、上に名前を追加します。</string>
@@ -121,6 +105,4 @@
     <string name="filename_error_illegal_chars">\\ : * ? を含めることはできません。 \" &lt; &gt; |</string>
     <string name="filename_error_must_end_org">ファイル名は .org で終わる必要があります</string>
     <string name="filename_error_rename_no_slash">名前に / を含めることはできません。フォルダーを変更するには、「移動」を使用します。</string>
-    <string name="filename_error_enter_pattern">ファイル名パターンを入力してください</string>
-    <string name="filename_error_pattern_illegal_chars">\\ / : * ? を含めることはできません\" &lt; &gt; |</string>
 </resources>

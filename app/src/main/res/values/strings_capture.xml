@@ -16,24 +16,18 @@
     <!-- Toast on tapping the save icon after an autosave. %1$s = time of the autosave. -->
     <string name="capture_autosaved_at">The note auto saved at: %1$s</string>
     <!-- Toasts after turning selected text into an org-roam link. %1$s = the note's title. -->
-    <string name="capture_roam_linked">Linked to existing roam node: %1$s</string>
-    <string name="capture_roam_created">A roam node with title \"%1$s\" has been created.</string>
     <!-- Body of the "Discard note?" dialog (title shared with the editor). -->
     <string name="capture_discard_body">Your changes will be lost.</string>
     <!-- Shown when saving a capture whose heading line is still empty. -->
     <string name="capture_add_heading_title">Add a heading</string>
     <string name="capture_add_heading_body">Please give this note a heading before saving.</string>
     <!-- Shown when saving a new org-roam note with an empty #+title. -->
-    <string name="capture_add_title_title">Add a title</string>
-    <string name="capture_add_title_body">Please give this note a title before saving.</string>
     <!-- Grey stand-ins in the preview while the heading / title is still empty. -->
     <string name="capture_no_heading_yet">(no heading yet)</string>
     <string name="capture_no_title_yet">(no title yet)</string>
     <!-- Warning under the target bar. %1$s = target file name. -->
     <string name="capture_heading_missing">Heading not found in %1$s. Saving will fail until it exists.</string>
     <!-- Small tag at the end of the target bar: where the note will be inserted. Keep short. -->
-    <string name="capture_pill_existing">existing</string>
-    <string name="capture_pill_new_file">new file</string>
     <string name="capture_pill_not_found">not found</string>
     <string name="capture_pill_under_heading">under heading</string>
     <string name="capture_pill_last_child">last child</string>
@@ -92,10 +86,7 @@
     <string name="template_field_name">Name</string>
     <!-- Example template name. -->
     <string name="template_name_placeholder">Meeting Note</string>
-    <string name="template_field_type">Type</string>
     <!-- Template kinds: add an entry to an existing file, or create a new org-roam note file. -->
-    <string name="template_kind_plain">Add to a file</string>
-    <string name="template_kind_roam">New node file</string>
     <string name="template_field_target_file">Target file</string>
     <!-- Where in the target file the note goes. -->
     <string name="template_field_insert_at">Insert at</string>
@@ -128,12 +119,7 @@
     </plurals>
     <!-- Link that opens the placeholder help dialog. -->
     <string name="template_placeholder_help_link">placeholder help</string>
-    <string name="template_field_directory">Directory</string>
-    <string name="template_field_filename_pattern">File name pattern</string>
-    <string name="template_field_new_file_template">New file template</string>
     <!-- Keep ":ID:" as is (org property). -->
-    <string name="template_roam_id_auto">An :ID: property is added automatically at the top of the file. No need to add it here.</string>
-    <string name="template_roam_id_ignored">An ID is created automatically, so the :ID: in this template will be ignored.</string>
     <string name="template_field_capture_link">Capture link</string>
     <string name="template_capture_link_help">Jumps straight into this template\'s capture editor. Open it from a browser bookmark, a launcher shortcut app, or anywhere else that can open a link. Tap to copy it.</string>
     <string name="template_capture_link_needs_name">Add a name above to generate this template\'s capture link.</string>
@@ -187,6 +173,4 @@
     <!-- "Move" is the notebook menu action that changes a notebook's folder. -->
     <string name="filename_error_rename_no_slash">Names can\'t contain /. Use Move to change folders.</string>
     <!-- File name pattern of a Roam template (%&lt;%Y-%m-%d&gt; style tokens). -->
-    <string name="filename_error_enter_pattern">Enter a file name pattern</string>
-    <string name="filename_error_pattern_illegal_chars">Can\'t contain \\ / : * ? \" &lt; &gt; |</string>
 </resources>

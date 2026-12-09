@@ -5,18 +5,12 @@
     <string name="capture_template_not_found">No se pudo encontrar una plantilla de captura llamada \"%1$s\".</string>
     <string name="capture_saved">Guardado</string>
     <string name="capture_autosaved_at">La nota se guardó automáticamente en: %1$s</string>
-    <string name="capture_roam_linked">Vinculado al nodo móvil existente: %1$s</string>
-    <string name="capture_roam_created">Se ha creado un nodo móvil con el título \"%1$s\".</string>
     <string name="capture_discard_body">Tus cambios se perderán.</string>
     <string name="capture_add_heading_title">Agregar un encabezado</string>
     <string name="capture_add_heading_body">Por favor, asigne un título a esta nota antes de guardarla.</string>
-    <string name="capture_add_title_title">Añadir un título</string>
-    <string name="capture_add_title_body">Por favor, asigne un título a esta nota antes de guardarla.</string>
     <string name="capture_no_heading_yet">(aún no hay rumbo)</string>
     <string name="capture_no_title_yet">(aún no hay título)</string>
     <string name="capture_heading_missing">Título no encontrado en %1$s. El guardado fallará hasta que exista.</string>
-    <string name="capture_pill_existing">existente</string>
-    <string name="capture_pill_new_file">nuevo archivo</string>
     <string name="capture_pill_not_found">no encontrado</string>
     <string name="capture_pill_under_heading">bajo el título</string>
     <string name="capture_pill_last_child">último hijo</string>
@@ -58,9 +52,6 @@
     <string name="template_edit_title">Editar plantilla</string>
     <string name="template_field_name">Nombre</string>
     <string name="template_name_placeholder">Nota de reunión</string>
-    <string name="template_field_type">Tipo</string>
-    <string name="template_kind_plain">Agregar a un archivo</string>
-    <string name="template_kind_roam">Nuevo archivo de nodo</string>
     <string name="template_field_target_file">archivo de destino</string>
     <string name="template_field_insert_at">Insertar en</string>
     <string name="template_insert_top">Principio de archivo</string>
@@ -87,11 +78,6 @@
         <item quantity="many">Marcadores de posición no admitidos: %1$s</item>
 </plurals>
     <string name="template_placeholder_help_link">ayuda de marcador de posición</string>
-    <string name="template_field_directory">Directorio</string>
-    <string name="template_field_filename_pattern">Patrón de nombre de archivo</string>
-    <string name="template_field_new_file_template">Nueva plantilla de archivo</string>
-    <string name="template_roam_id_auto">Una propiedad :ID: se agrega automáticamente en la parte superior del archivo. No es necesario agregarlo aquí.</string>
-    <string name="template_roam_id_ignored">Se crea un ID automáticamente, por lo que se ignorará el :ID: de esta plantilla.</string>
     <string name="template_field_capture_link">enlace de captura</string>
     <string name="template_capture_link_help">Salta directamente al editor de captura de esta plantilla. Ábralo desde un marcador del navegador, una aplicación de acceso directo al iniciador o cualquier otro lugar que pueda abrir un enlace. Toca para copiarlo.</string>
     <string name="template_capture_link_needs_name">Agregue un nombre arriba para generar el enlace de captura de esta plantilla.</string>
@@ -123,6 +109,4 @@
     <string name="filename_error_illegal_chars">¿No puede contener \\ : * ? \" &lt; &gt; |</string>
     <string name="filename_error_must_end_org">El nombre del archivo debe terminar en .org</string>
     <string name="filename_error_rename_no_slash">Los nombres no pueden contener /. Utilice Mover para cambiar de carpeta.</string>
-    <string name="filename_error_enter_pattern">Introduzca un patrón de nombre de archivo</string>
-    <string name="filename_error_pattern_illegal_chars">¿No puede contener \\ / : * ? \" &lt; &gt; |</string>
 </resources>

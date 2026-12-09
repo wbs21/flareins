@@ -1,104 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notebooks_expand_all">Erweitern Sie alle Ordner</string>
-    <string name="notebooks_collapse_all">Alle Ordner reduzieren</string>
-    <string name="notebooks_empty_title">Hier sind noch keine .org-Dateien vorhanden</string>
-    <string name="notebooks_empty_body">Erfassen Sie eine Notiz oder erstellen Sie ein Notizbuch in der Leiste unten</string>
-    <string name="notebooks_folder_empty">In diesem Ordner befindet sich noch nichts</string>
-    <string name="notebooks_no_vault_title">Wählen Sie Ihren Organisationsordner</string>
-    <string name="notebooks_no_vault_body">Wählen Sie den Ordner aus, den Syncthing mit Ihrem Laptop teilt</string>
-    <string name="notebooks_no_vault_button">Ordner auswählen</string>
-    <string name="notebooks_new_notebook">Neues Notizbuch</string>
-    <string name="notebooks_new_in_folder">in %1$s</string>
-    <string name="notebooks_rename_title">Benennen Sie %1$s um</string>
-    <string name="notebooks_folder_name_placeholder">Ordnername</string>
-    <string name="notebooks_dock_capture">Erfassen</string>
-    <string name="notebooks_color_hint_file_name">Der Buchstabe folgt dem Dateinamen</string>
-    <string name="notebooks_color_hint_title">Der Buchstabe folgt dem Titel</string>
-    <string name="notebooks_color_hint_folder">Die Farbe folgt dem Ordnernamen</string>
-    <string name="notebooks_menu_pin">Oben feststecken</string>
-    <string name="notebooks_menu_unpin">Lösen</string>
-    <string name="notebooks_menu_move">In Ordner verschieben</string>
-    <string name="notebooks_menu_icon_color">Symbolfarbe ändern</string>
-    <string name="notebooks_menu_force_reload">Neuladen erzwingen</string>
-    <string name="notebooks_menu_resolve_conflict">Konflikte lösen</string>
-    <string name="notebooks_conflict_pill">Konflikt</string>
-    <string name="notebooks_folder_has_conflict">Enthält einen Synchronisierungskonflikt</string>
-    <string name="notebooks_delete_title">%1$s löschen?</string>
-    <string name="notebooks_delete_emphasis">endgültig löschen</string>
-    <plurals name="notebooks_delete_folder_body">
-        <item quantity="one">Dadurch wird %d Notizbuch dauerhaft gelöscht und kann nicht rückgängig gemacht werden. Bist du sicher?</item>
-        <item quantity="other">Dadurch werden %d Notizbücher dauerhaft gelöscht und können nicht rückgängig gemacht werden. Bist du sicher?</item>
-    </plurals>
-    <string name="notebooks_delete_folder_attachments">Anhänge in diesem Ordner werden ebenfalls gelöscht.</string>
-    <plurals name="notebooks_delete_body">
-        <item quantity="one">Dadurch wird %d Notiz dauerhaft gelöscht und kann nicht rückgängig gemacht werden. Bist du sicher?</item>
-        <item quantity="other">Dadurch werden %d Notizen dauerhaft gelöscht und können nicht rückgängig gemacht werden. Bist du sicher?</item>
-    </plurals>
-    <string name="notebooks_delete_body_unindexed">Dadurch wird dieses Notizbuch dauerhaft gelöscht und kann nicht rückgängig gemacht werden. Bist du sicher?</string>
-    <string name="notebooks_sync_issue">Synchronisierungsproblem</string>
-    <string name="notebooks_sync_issue_detail">Synchronisierungsproblem: %1$s</string>
-    <string name="notebooks_sync_checking">Synchronisierung wird überprüft</string>
-    <string name="notebooks_sync_checking_detail">Auf Änderungen prüfen…</string>
-    <string name="notebooks_sync_pulling">Synchronisierung</string>
-    <string name="notebooks_indexing">Notizbücher indizieren</string>
-    <string name="notebooks_sync_pulling_detail">%1$s wird synchronisiert…</string>
-    <string name="notebooks_sync_conflicts">Synchronisierungskonflikte</string>
-    <string name="notebooks_synced">Synchronisiert</string>
-    <plurals name="notebooks_synced_minutes_ago">
-        <item quantity="one">Vor %d Minute synchronisiert</item>
-        <item quantity="other">Vor %d Minuten synchronisiert</item>
-    </plurals>
-    <string name="notebooks_not_synced_yet">Noch nicht synchronisiert</string>
-    <plurals name="notebooks_conflict_files">
-        <item quantity="one">%d Datei hat einen Konflikt</item>
-        <item quantity="other">%d Dateien haben Konflikte</item>
-    </plurals>
-    <string name="notebooks_move_title">Verschiebe %1$s</string>
-    <string name="notebooks_move_currently_in">Derzeit in %1$s</string>
-    <string name="notebooks_move_no_subfolders">Hier gibt es keine Unterordner</string>
-    <string name="notebooks_move_new_folder">Neuer Ordner hier</string>
-    <string name="notebooks_move_create_here">Hier erstellen und verschieben</string>
-    <string name="notebooks_move_confirm">Zu %1$s wechseln</string>
-    <string name="notebooks_folder_exists">Ein Ordner mit diesem Namen existiert bereits</string>
-    <string name="notebooks_moved_attachments_stayed">%1$s verschoben. Anhänge blieben in %2$s</string>
-    <string name="notebooks_deleted_with_attachments">%1$s und seine Anhänge wurden gelöscht</string>
-    <string name="notebooks_deleted_attachments_kept">%1$s gelöscht. Anhänge werden in %2$s gespeichert</string>
-    <plurals name="notebooks_deleted_attachments_failed">
-        <item quantity="one">Gelöscht %1$s; %2$d Anhangordner konnte nicht gelöscht werden</item>
-        <item quantity="other">Gelöscht %1$s; %2$d Anhangordner konnten nicht gelöscht werden</item>
-    </plurals>
-    <plurals name="notebooks_folder_renamed_attachments_failed">
-        <item quantity="one">Ordner umbenannt; %d Anhangordner konnte nicht verschoben werden</item>
-        <item quantity="other">Ordner umbenannt; %d Anhangordner konnten nicht verschoben werden</item>
-    </plurals>
     <string name="sync_conflict_channel">Synchronisierungskonflikte</string>
     <string name="sync_conflict_notification_title">Synchronisierungskonflikt</string>
     <plurals name="sync_conflict_notification_text">
         <item quantity="one">%1$d Synchronisierungskonflikt gefunden</item>
         <item quantity="other">%1$d Synchronisierungskonflikte gefunden</item>
     </plurals>
-    <string name="sync_failed">Die Synchronisierung ist fehlgeschlagen</string>
     <string name="conflict_resolved">Konflikt gelöst</string>
-    <string name="conflict_none">Kein Konflikt auf diesem Notebook</string>
-    <string name="conflict_explanation">Diese Datei wurde auf zwei Geräten geändert. Syncthing behielt die neuere Version und speicherte die andere als Konfliktkopie. Wählen Sie aus, was Sie behalten möchten.</string>
-    <string name="conflict_keep_both">Beide behalten (unter KONFLIKT zusammenführen)</string>
-    <string name="conflict_keep_current">Bleiben Sie auf dem Laufenden</string>
-    <string name="conflict_keep_copy">Kopie behalten</string>
-    <string name="conflict_copy_removed">In beiden Fällen wird die .sync-conflict-Kopie anschließend entfernt.</string>
-    <string name="conflict_current_version">Aktuelle Version</string>
-    <string name="conflict_conflict_copy">Konfliktkopie</string>
-    <string name="conflict_hunk_line">Zeile %1$d</string>
-    <string name="conflict_no_differences">Keine textlichen Unterschiede zwischen den beiden Exemplaren.</string>
-    <string name="notebooks_orphaned_conflict_banner">%1$s wurde hier gelöscht, aber auf einem anderen Gerät geändert.</string>
-    <string name="notebooks_orphaned_conflict_review">Rezension</string>
-    <string name="conflict_orphaned_explanation">Dieses Notizbuch wurde auf diesem Gerät gelöscht, aber von einem anderen Gerät geändert. Syncthing hat diese Version als Konfliktkopie gespeichert. Stellen Sie es wieder her oder verwerfen Sie es, damit das Notizbuch gelöscht bleibt.</string>
-    <string name="conflict_other_device_version">Die Version eines anderen Geräts</string>
-    <string name="conflict_restore">Notebook wiederherstellen</string>
-    <string name="conflict_discard">Verwerfen</string>
-    <string name="conflict_discard_confirm_title">Die Version des anderen Geräts verwerfen?</string>
-    <string name="conflict_discard_confirm_text">%1$s bleibt gelöscht und die auf dem anderen Gerät vorgenommenen Änderungen gehen verloren.</string>
-    <string name="conflict_discard_confirm_warning">Dies kann nicht rückgängig gemacht werden.</string>
     <string name="notebooks_clock_file_started">%1$s · %2$s gestartet</string>
     <string name="notebooks_clock_out">Ausstempeln</string>
     <string name="notebooks_clock_cancel">Abbrechen</string>

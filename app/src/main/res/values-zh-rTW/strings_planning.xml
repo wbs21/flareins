@@ -8,7 +8,6 @@
     <string name="planning_remove_from_all">從所有中刪除</string>
     <string name="planning_removed_from_all_note">%1$s 將從每個選定的註釋中刪除。</string>
     <plurals name="planning_timestamp_count">
-        <item quantity="one">%d 時間戳</item>
         <item quantity="other">%d 個時間戳</item>
     </plurals>
     <string name="planning_apply_dates">申請日期</string>
@@ -37,23 +36,18 @@
     <string name="planning_unit_year">年</string>
     <string name="planning_unit_hour">小時</string>
     <plurals name="planning_units_day">
-        <item quantity="one">%d 天</item>
         <item quantity="other">%d 天</item>
     </plurals>
     <plurals name="planning_units_week">
-        <item quantity="one">%d 週</item>
         <item quantity="other">%d 週</item>
     </plurals>
     <plurals name="planning_units_month">
-        <item quantity="one">%d 個月</item>
         <item quantity="other">%d 個月</item>
     </plurals>
     <plurals name="planning_units_year">
-        <item quantity="one">%d 年</item>
         <item quantity="other">%d 年</item>
     </plurals>
     <plurals name="planning_units_hour">
-        <item quantity="one">%d 小時</item>
         <item quantity="other">%d 小時</item>
     </plurals>
     <string name="planning_one_day">有一天</string>
@@ -71,11 +65,9 @@
     <string name="planning_relative_tomorrow">明天</string>
     <string name="planning_relative_yesterday">昨天</string>
     <plurals name="planning_relative_in_days">
-        <item quantity="one">%d 天后</item>
         <item quantity="other">%d 天后</item>
     </plurals>
     <plurals name="planning_relative_days_ago">
-        <item quantity="one">%d 天前</item>
         <item quantity="other">%d 天前</item>
     </plurals>
     <string name="planning_echo_every">每%1$s %2$s</string>

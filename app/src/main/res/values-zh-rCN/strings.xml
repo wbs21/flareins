@@ -12,7 +12,6 @@
     <string name="provider_warning_fallback_name">此存储提供方</string>
     <string name="search_filters_title">筛选器</string>
     <plurals name="search_filters_active_count">
-        <item quantity="one">%d filter active</item>
         <item quantity="other">已启用 %d 个筛选条件</item>
     </plurals>
     <string name="search_filters_none_active">尚未筛选，全部显示。</string>
@@ -30,11 +29,9 @@
     <string name="search_filters_all_notebooks">所有笔记本</string>
     <string name="search_filters_no_state">无状态</string>
     <plurals name="search_filters_load_more">
-        <item quantity="one">Load %d more</item>
         <item quantity="other">再加载 %d 个</item>
     </plurals>
     <plurals name="search_filters_show_results">
-        <item quantity="one">Show %d result</item>
         <item quantity="other">显示 %d 条结果</item>
     </plurals>
     <string name="search_filters_no_matches">没有匹配结果</string>
@@ -65,10 +62,4 @@
     <string name="attach_open_with">打开方式</string>
     <string name="attach_share">分享</string>
     <string name="attach_empty_file_no_id">还没有附件。%1$s 会在你第一次附加文件时为此文件加上 :ID:。</string>
-    <plurals name="outline_whole_file_too_large">
-        <item quantity="one">Too large to open whole (%1$d line). Open a heading instead.</item>
-        <item quantity="other">文件过大，无法整体打开（%1$d 行）。请改为打开某个标题。</item>
-    </plurals>
-    <string name="backup_export">导出</string>
-    <string name="backup_import">导入</string>
 </resources>

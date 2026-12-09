@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="count_notes">
-        <item quantity="one">%d remarque</item>
-        <item quantity="other">%d notes</item>
-        <item quantity="many">%d notes</item>
-</plurals>
     <plurals name="count_headings">
         <item quantity="one">%d titre</item>
         <item quantity="other">%d titres</item>
@@ -20,16 +15,6 @@
         <item quantity="other">%d dossiers</item>
         <item quantity="many">%d dossiers</item>
 </plurals>
-    <plurals name="count_backlinks">
-        <item quantity="one">%d lien retour</item>
-        <item quantity="other">%d backlinks</item>
-        <item quantity="many">%d backlinks</item>
-</plurals>
-    <plurals name="count_references">
-        <item quantity="one">%d référence</item>
-        <item quantity="other">%d références</item>
-        <item quantity="many">%d références</item>
-</plurals>
     <string name="action_rename">Renommer</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_move_up">Monter</string>
@@ -44,7 +29,6 @@
     <string name="mode_edit_state">Mode édition</string>
     <string name="metadata_fab_open">Métadonnées ouvertes</string>
     <string name="location_open_failed">Impossible d\'ouvrir %1$s</string>
-    <string name="location_notebook_exists">Un carnet portant ce nom existe déjà</string>
     <string name="snack_marked_done_refiled">Marqué comme terminé. Reclassé à %1$s</string>
     <string name="swipe_done">Terminé</string>
     <string name="swipe_reveal">Révéler</string>
@@ -55,7 +39,6 @@
     <string name="undo_file_changed">Le fichier a changé, donc cela ne peut pas être annulé</string>
     <string name="snack_marked_done">Marqué comme terminé</string>
     <string name="snack_marked_done_next">Marqué comme terminé. Occurrence suivante %1$s</string>
-    <string name="directory_vault_root">(racine du coffre-fort)</string>
     <string name="scroll_to_top">Faire défiler vers le haut</string>
     <string name="scroll_to_bottom">Faire défiler vers le bas</string>
     <string name="monogram_change_color">Changer la couleur de l\'icône</string>

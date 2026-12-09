@@ -1,83 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notebooks_expand_all">Expandir todas las carpetas</string>
-    <string name="notebooks_collapse_all">Contraer todas las carpetas</string>
-    <string name="notebooks_empty_title">Aún no hay archivos .org aquí</string>
-    <string name="notebooks_empty_body">Capture una nota o cree un cuaderno desde la barra de abajo</string>
-    <string name="notebooks_folder_empty">Nada en esta carpeta todavía</string>
-    <string name="notebooks_no_vault_title">Elija su carpeta de organización</string>
-    <string name="notebooks_no_vault_body">Elija la carpeta que Syncthing comparte con su computadora portátil</string>
-    <string name="notebooks_no_vault_button">Elige carpeta</string>
-    <string name="notebooks_new_notebook">Nuevo cuaderno</string>
-    <string name="notebooks_new_in_folder">en %1$s</string>
-    <string name="notebooks_rename_title">Cambiar el nombre de %1$s</string>
-    <string name="notebooks_folder_name_placeholder">nombre de la carpeta</string>
-    <string name="notebooks_dock_capture">Capturar</string>
-    <string name="notebooks_color_hint_file_name">La letra sigue al nombre del archivo.</string>
-    <string name="notebooks_color_hint_title">La letra sigue al título.</string>
-    <string name="notebooks_color_hint_folder">El color sigue el nombre de la carpeta.</string>
-    <string name="notebooks_menu_pin">Fijar arriba</string>
-    <string name="notebooks_menu_unpin">Desanclar</string>
-    <string name="notebooks_menu_move">Mover a la carpeta</string>
-    <string name="notebooks_menu_icon_color">Cambiar color del icono</string>
-    <string name="notebooks_menu_force_reload">Forzar recarga</string>
-    <string name="notebooks_menu_resolve_conflict">Resolver conflicto</string>
-    <string name="notebooks_conflict_pill">Conflicto</string>
-    <string name="notebooks_folder_has_conflict">Contiene un conflicto de sincronización</string>
-    <string name="notebooks_delete_title">¿Eliminar %1$s?</string>
-    <string name="notebooks_delete_emphasis">eliminar permanentemente</string>
-    <plurals name="notebooks_delete_folder_body">
-        <item quantity="one">Esto eliminará permanentemente %d libreta y no se puede deshacer. ¿Está seguro?</item>
-        <item quantity="other">Esto eliminará permanentemente %d libretas y no se puede deshacer. ¿Está seguro?</item>
-        <item quantity="many">Esto eliminará permanentemente %d libretas y no se puede deshacer. ¿Está seguro?</item>
-</plurals>
-    <string name="notebooks_delete_folder_attachments">Los archivos adjuntos de esta carpeta también se eliminan.</string>
-    <plurals name="notebooks_delete_body">
-        <item quantity="one">Esto eliminará permanentemente %d nota y no se puede deshacer. ¿Está seguro?</item>
-        <item quantity="other">Esto eliminará permanentemente %d notas y no se puede deshacer. ¿Está seguro?</item>
-        <item quantity="many">Esto eliminará permanentemente %d notas y no se puede deshacer. ¿Está seguro?</item>
-</plurals>
-    <string name="notebooks_delete_body_unindexed">Esto eliminará permanentemente este cuaderno y no se podrá deshacer. ¿Está seguro?</string>
-    <string name="notebooks_sync_issue">Problema de sincronización</string>
-    <string name="notebooks_sync_issue_detail">Problema de sincronización: %1$s</string>
-    <string name="notebooks_sync_checking">Comprobando sincronización</string>
-    <string name="notebooks_sync_checking_detail">Comprobando cambios…</string>
-    <string name="notebooks_sync_pulling">Sincronización</string>
-    <string name="notebooks_indexing">Cuadernos indexadores</string>
-    <string name="notebooks_sync_pulling_detail">Sincronizando %1$s…</string>
-    <string name="notebooks_sync_conflicts">Conflictos de sincronización</string>
-    <string name="notebooks_synced">Sincronizado</string>
-    <plurals name="notebooks_synced_minutes_ago">
-        <item quantity="one">Sincronizado hace %d minutos</item>
-        <item quantity="other">Sincronizado hace %d minutos</item>
-        <item quantity="many">Sincronizado hace %d minutos</item>
-</plurals>
-    <string name="notebooks_not_synced_yet">Aún no sincronizado</string>
-    <plurals name="notebooks_conflict_files">
-        <item quantity="one">%d archivo tiene un conflicto</item>
-        <item quantity="other">%d archivos tienen conflictos</item>
-        <item quantity="many">%d archivos tienen conflictos</item>
-</plurals>
-    <string name="notebooks_move_title">Mover %1$s</string>
-    <string name="notebooks_move_currently_in">Actualmente en %1$s</string>
-    <string name="notebooks_move_no_subfolders">No hay subcarpetas aquí</string>
-    <string name="notebooks_move_new_folder">Nueva carpeta aquí</string>
-    <string name="notebooks_move_create_here">Crea y muévete aquí</string>
-    <string name="notebooks_move_confirm">Mover a %1$s</string>
-    <string name="notebooks_folder_exists">Ya existe una carpeta con ese nombre.</string>
-    <string name="notebooks_moved_attachments_stayed">Se movió %1$s. Los archivos adjuntos permanecieron en %2$s</string>
-    <string name="notebooks_deleted_with_attachments">%1$s eliminado y sus archivos adjuntos</string>
-    <string name="notebooks_deleted_attachments_kept">Eliminado %1$s. Archivos adjuntos guardados en %2$s</string>
-    <plurals name="notebooks_deleted_attachments_failed">
-        <item quantity="one">%1$s eliminado; %2$d carpeta de archivos adjuntos no se pudo eliminar</item>
-        <item quantity="other">%1$s eliminado; No se pudieron eliminar %2$d carpetas adjuntas</item>
-        <item quantity="many">%1$s eliminado; No se pudieron eliminar %2$d carpetas adjuntas</item>
-</plurals>
-    <plurals name="notebooks_folder_renamed_attachments_failed">
-        <item quantity="one">Carpeta renombrada; %d carpeta de archivos adjuntos no se pudo mover</item>
-        <item quantity="other">Carpeta renombrada; No se pudieron mover %d carpetas de archivos adjuntos</item>
-        <item quantity="many">Carpeta renombrada; No se pudieron mover %d carpetas de archivos adjuntos</item>
-</plurals>
     <string name="sync_conflict_channel">Conflictos de sincronización</string>
     <string name="sync_conflict_notification_title">Conflicto de sincronización</string>
     <plurals name="sync_conflict_notification_text">
@@ -85,27 +7,7 @@
         <item quantity="other">Se encontraron %1$d conflictos de sincronización</item>
         <item quantity="many">Se encontraron %1$d conflictos de sincronización</item>
 </plurals>
-    <string name="sync_failed">Error de sincronización</string>
     <string name="conflict_resolved">Conflicto resuelto</string>
-    <string name="conflict_none">No hay conflictos en este cuaderno</string>
-    <string name="conflict_explanation">Este archivo cambió en dos dispositivos. Syncthing mantuvo la versión más reciente y guardó la otra como una copia en conflicto. Elige qué conservar.</string>
-    <string name="conflict_keep_both">Mantener ambos (fusionar en CONFLICTO)</string>
-    <string name="conflict_keep_current">Mantenerse actualizado</string>
-    <string name="conflict_keep_copy">conservar copia</string>
-    <string name="conflict_copy_removed">De cualquier manera, la copia .sync-conflict se elimina posteriormente.</string>
-    <string name="conflict_current_version">Versión actual</string>
-    <string name="conflict_conflict_copy">Copia de conflicto</string>
-    <string name="conflict_hunk_line">Línea %1$d</string>
-    <string name="conflict_no_differences">No hay diferencias textuales entre las dos copias.</string>
-    <string name="notebooks_orphaned_conflict_banner">%1$s se eliminó aquí pero se cambió en otro dispositivo.</string>
-    <string name="notebooks_orphaned_conflict_review">Revisión</string>
-    <string name="conflict_orphaned_explanation">Esta libreta se eliminó en este dispositivo, pero otro dispositivo la cambió. Syncthing guardó esa versión como una copia en conflicto. Restáurelo o deséchelo para mantener el cuaderno eliminado.</string>
-    <string name="conflict_other_device_version">La versión de otro dispositivo</string>
-    <string name="conflict_restore">Restaurar cuaderno</string>
-    <string name="conflict_discard">Descartar</string>
-    <string name="conflict_discard_confirm_title">¿Descartar la versión del otro dispositivo?</string>
-    <string name="conflict_discard_confirm_text">%1$s permanece eliminado y los cambios realizados en el otro dispositivo se pierden.</string>
-    <string name="conflict_discard_confirm_warning">Esto no se puede deshacer.</string>
     <string name="notebooks_clock_file_started">%1$s · iniciado %2$s</string>
     <string name="notebooks_clock_out">Reloj de salida</string>
     <string name="notebooks_clock_cancel">Cancelar</string>

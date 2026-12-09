@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_search">Rechercher</string>
     <string name="nav_notebooks">Carnets</string>
-    <string name="nav_agenda">Ordre du jour</string>
     <string name="nav_tasks">Tâches</string>
     <string name="nav_notes">Notes</string>
     <string name="notes_empty_title">Aucune note pour l\'instant</string>
@@ -164,18 +162,6 @@
     <string name="note_callout_note">Remarque</string>
     <string name="note_callout_warning">Avertissement</string>
     <string name="nav_settings">Paramètres</string>
-    <string name="nav_dailies">Quotidiens</string>
-    <string name="nav_section_searches">Recherches</string>
-    <string name="nav_section_favorites">Favoris</string>
-    <string name="nav_rename_search_title">Renommer la recherche</string>
-    <string name="nav_rename_favorite_title">Renommer le favori</string>
-    <string name="nav_rename_name_hint">Nom</string>
-    <string name="nav_vault_no_folder">aucun dossier sélectionné</string>
-    <string name="nav_vault_storage_root">(racine de stockage)</string>
-    <string name="nav_open_file_not_in_vault">\"%1$s\" ne se trouve pas dans votre dossier de coffre-fort %2$s.</string>
-    <string name="nav_open_file_failed">Impossible d\'ouvrir ce fichier dans %1$s.</string>
-    <string name="nav_capture_saved_file">\"%1$s\" enregistré</string>
-    <string name="nav_capture_visit_file">Visiter le dossier</string>
     <string name="flareins_onboarding_tagline">Tâches et notes, ensemble, sur votre téléphone.</string>
     <string name="flareins_onboarding_recommended">Recommandé</string>
     <string name="flareins_onboarding_vault_title">Choisissez votre coffre-fort</string>
