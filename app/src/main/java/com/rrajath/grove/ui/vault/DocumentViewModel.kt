@@ -125,17 +125,6 @@ class DocumentViewModel(
     private val _allTags = MutableStateFlow<List<String>>(emptyList())
     val allTags: StateFlow<List<String>> = _allTags
 
-    /** Backlinks/mentions for the Backlinks bar+sheet; refreshed by [loadLinkedReferences]. */
-    private val linkedRefs = LinkedReferencesLoader(viewModelScope, database, settingsRepository, dispatchers)
-    val linkedReferences: StateFlow<LinkedReferencesResult> = linkedRefs.result
-
-    /** See [LinkedReferencesLoader.load]. */
-    fun loadLinkedReferences(fileName: String, lineIndex: Int, targetId: String?, title: String) =
-        linkedRefs.load(fileName, lineIndex, targetId, title)
-
-    /** Empties Backlinks (and cancels a pending load) for a target whose bar can't show. */
-    fun clearLinkedReferences() = linkedRefs.clear()
-
     /**
      * Set to the line of the blank heading [withIntroHeading] just inserted, so
      * the read screen (currently showing the intro pseudo-note) can re-open it

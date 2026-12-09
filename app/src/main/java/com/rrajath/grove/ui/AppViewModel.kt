@@ -75,8 +75,6 @@ import java.time.LocalDate
 import kotlinx.coroutines.withContext
 import com.rrajath.grove.ui.vault.NoteRef
 
-/** A just-saved Roam capture file, offering a "Visit file" snackbar action (~4.2s, like [com.rrajath.grove.ui.vault.OutlineSnack]). */
-data class CaptureSavedSnack(val filePath: String, val id: Long)
 
 /** One task heading the host should open after a create action. */
 data class CreatedTask(
@@ -112,11 +110,6 @@ class AppViewModel(
         fetchTitle = { url -> com.rrajath.grove.capture.PageTitleFetcher.fetch(url, app) },
         notify = ShareIntake.toaster(app),
     ),
-    // Backup folder tree URI to its automatic-backup document URI (null when absent); injectable for tests.
-    private val findAutoBackup: suspend (String) -> String? = { app.autoBackupWriter.find(it) },
-    // AutoBackupManager.flush(force) and repairIfMissing(); injectable so tests stay off the app's DataStore.
-    private val flushAutoBackup: suspend (Boolean) -> Unit = { app.autoBackupManager.flush(it) },
-    private val repairAutoBackup: suspend () -> Unit = { app.autoBackupManager.repairIfMissing() },
 ) : ViewModel() {
 
     /** Open clocks, newest first: the sidebar card and the Notebooks banner show the first. */
@@ -243,9 +236,6 @@ class AppViewModel(
     fun renameSavedSearch(id: String, name: String) =
         viewModelScope.launch { searchRepository.renameSearch(id, name) }
 
-    fun moveSavedSearch(id: String, delta: Int) =
-        viewModelScope.launch { searchRepository.moveSearch(id, delta) }
-
     val favorites: StateFlow<List<FavoriteNote>> = favoritesRepository.favorites
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -276,18 +266,6 @@ class AppViewModel(
         }
     }
 
-    private var captureSavedSnackId = 0L
-    private val _captureSavedSnack = MutableStateFlow<CaptureSavedSnack?>(null)
-
-    /**
-     * Held here (not in [com.rrajath.grove.ui.capture.CaptureViewModel]) because
-     * it must outlive the capture screen: the capture route pops off the back
-     * stack the moment it fires, so a screen-scoped ViewModel would already be
-     * cleared by the time the snackbar needs to render over whatever's
-     * revealed underneath.
-     */
-    val captureSavedSnack: StateFlow<CaptureSavedSnack?> = _captureSavedSnack
-
     /**
      * Set right after the quick-add composer writes a task, so the host can open
      * that heading's editor. Consumed once by the navigation layer.
@@ -297,19 +275,6 @@ class AppViewModel(
 
     fun consumeQuickAddCreated() {
         _quickAddCreated.value = null
-    }
-
-    fun showCaptureSavedSnack(filePath: String) {
-        val snack = CaptureSavedSnack(filePath, ++captureSavedSnackId)
-        _captureSavedSnack.value = snack
-        viewModelScope.launch {
-            delay(4200)
-            if (_captureSavedSnack.value?.id == snack.id) _captureSavedSnack.value = null
-        }
-    }
-
-    fun dismissCaptureSavedSnack() {
-        _captureSavedSnack.value = null
     }
 
     private val _clockNotificationsOff = MutableStateFlow(false)
@@ -690,127 +655,6 @@ class AppViewModel(
     fun setAttachAutoTag(tag: String) =
         viewModelScope.launch { settingsRepository.setAttachAutoTag(tag) }
 
-    // --- location picker (Settings § Notes' archive location, Settings § Widget's
-    // quick-add target): same drill-down flow as RefileSheet, just picking a
-    // default destination instead of moving an actual note. ---
-
-    /** Which setting a confirmed [locationPicker] pick is saved to. */
-    enum class LocationPickerPurpose { ARCHIVE, QUICK_ADD, SHARE }
-
-    private val _locationPicker = MutableStateFlow<RefileUiState?>(null)
-    val locationPicker: StateFlow<RefileUiState?> = _locationPicker
-    private var locationPickerPurpose = LocationPickerPurpose.ARCHIVE
-
-    fun startArchiveLocationPick() = startLocationPick(LocationPickerPurpose.ARCHIVE)
-
-    fun startQuickAddTargetPick() = startLocationPick(LocationPickerPurpose.QUICK_ADD)
-
-    fun startShareTargetPick() = startLocationPick(LocationPickerPurpose.SHARE)
-
-    private fun startLocationPick(purpose: LocationPickerPurpose) {
-        locationPickerPurpose = purpose
-        _locationPicker.value = RefileUiState(sourceLine = -1)
-        viewModelScope.launch {
-            // From the Room index, not vault.notebooks() (which re-parses every
-            // .org file); fileName + noteCount are columns on NotebookEntity.
-            val notebooks = database.indexDao().notebooks()
-                .sortedBy { it.fileName }
-                .map { RefileNotebook(it.fileName, it.noteCount) }
-                .toImmutableList()
-            _locationPicker.value = _locationPicker.value?.copy(notebooks = notebooks)
-        }
-        viewModelScope.launch {
-            val searchIndex = loadRefileSearchIndex(database.headingOutlines)
-            _locationPicker.value = _locationPicker.value?.copy(searchIndex = searchIndex)
-        }
-    }
-
-    /** A tap on a live-search result: same picker state as picking it in the drill-down (no exclusions here). */
-    suspend fun locationSelectSearchResult(item: LinkSearchItem): Boolean {
-        if (_locationPicker.value == null) return false
-        val doc = vaultFlow.value?.open(item.fileName)
-        if (doc == null) {
-            toast(R.string.location_open_failed, item.fileName.removeSuffix(".org"))
-            return false
-        }
-        val picker = _locationPicker.value ?: return false
-        val next = picker.withSearchHit(item, doc, excluded = emptyList())
-        if (next == null) {
-            toast(app.getString(R.string.refile_search_stale_heading))
-            return false
-        }
-        _locationPicker.value = next
-        return true
-    }
-
-    fun locationPickNotebook(fileName: String) {
-        viewModelScope.launch {
-            val doc = vaultFlow.value?.open(fileName)
-            if (doc == null) {
-                toast(R.string.location_open_failed, fileName.removeSuffix(".org"))
-                return@launch
-            }
-            _locationPicker.value =
-                _locationPicker.value?.copy(pickedFile = fileName, pickedDoc = doc, path = persistentListOf())
-        }
-    }
-
-    /**
-     * The picker's "New file…": creates [name] (a vault-relative path; `.org` is
-     * appended when missing) and opens it in the picker, ready to confirm or to
-     * pick a heading in once it has one.
-     */
-    fun locationCreateFile(name: String) {
-        val vault = vaultFlow.value ?: return
-        val trimmed = name.trim()
-        val fileName = if (trimmed.endsWith(".org")) trimmed else "$trimmed.org"
-        viewModelScope.launch {
-            if (!vault.withWriteLock { vault.createNotebook(fileName) }) {
-                toast(R.string.location_notebook_exists)
-                return@launch
-            }
-            sync.requestSync("notebook created")
-            _locationPicker.value = _locationPicker.value?.let { picker ->
-                picker.copy(
-                    notebooks = (picker.notebooks.orEmpty() + RefileNotebook(fileName, 0))
-                        .sortedBy { it.fileName }
-                        .toImmutableList(),
-                )
-            }
-            locationPickNotebook(fileName)
-        }
-    }
-
-    fun locationDrillInto(line: Int) {
-        _locationPicker.value =
-            _locationPicker.value?.let { it.copy(path = (it.path + line).toImmutableList()) }
-    }
-
-    fun locationBack() {
-        _locationPicker.value = _locationPicker.value?.let {
-            if (it.path.isNotEmpty()) it.copy(path = it.path.dropLast(1).toImmutableList())
-            else it.copy(pickedFile = null, pickedDoc = null)
-        }
-    }
-
-    fun locationCancel() {
-        _locationPicker.value = null
-    }
-
-    fun locationConfirm() {
-        val picker = _locationPicker.value ?: return
-        val fileName = picker.pickedFile ?: return
-        val headingPath = picker.path.mapNotNull { picker.pickedDoc?.headlineAtLine(it)?.title }
-        _locationPicker.value = null
-        viewModelScope.launch {
-            when (locationPickerPurpose) {
-                LocationPickerPurpose.ARCHIVE -> settingsRepository.setAutoArchiveLocation(fileName, headingPath)
-                LocationPickerPurpose.QUICK_ADD -> settingsRepository.setQuickAddTarget(fileName, headingPath)
-                LocationPickerPurpose.SHARE -> settingsRepository.setShareTarget(fileName, headingPath)
-            }
-        }
-    }
-
     fun setRemindersEnabled(enabled: Boolean) =
         viewModelScope.launch { settingsRepository.setRemindersEnabled(enabled) }
 
@@ -861,250 +705,6 @@ class AppViewModel(
 
     fun setAgendaWidgetFontSize(fontSize: FontSizePreference) =
         viewModelScope.launch { settingsRepository.setAgendaWidgetFontSize(fontSize) }
-
-    /** Write the current preferences, capture templates, favorites and saved searches
-     *  as a JSON document to the user-picked [uri]. */
-    fun exportSettings(uri: android.net.Uri) = viewModelScope.launch {
-        val text = SettingsSerialization.export(
-            settings = settingsRepository.settings.first(),
-            captureTemplates = templatesRepository.templates.first(),
-            favorites = favoritesRepository.favorites.first(),
-            savedSearches = searchRepository.savedSearches.first(),
-        )
-        val ok = withContext(dispatchers.io) {
-            runCatching {
-                app.contentResolver.openOutputStream(uri, "wt")?.use {
-                    it.write(text.toByteArray(Charsets.UTF_8))
-                } ?: error("no output stream")
-            }.isSuccess
-        }
-        toast(if (ok) R.string.settings_backup_exported else R.string.settings_backup_write_failed)
-    }
-
-    /** Bumped to re-check whether the automatic-backup file exists (Backup screen entry). */
-    private val autoBackupRefresh = MutableStateFlow(0)
-
-    /** Settings > Backup's automatic-backup state; the file check runs only while the screen collects it. */
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val autoBackup: StateFlow<com.rrajath.grove.ui.screens.settings.AutoBackupUiState> =
-        settingsRepository.settings
-            .map { s -> com.rrajath.grove.ui.screens.settings.AutoBackupUiState(
-                enabled = s.autoBackupEnabled,
-                treeUri = s.autoBackupTreeUri,
-                lastSuccessAt = s.autoBackupLastSuccessAt,
-                error = s.autoBackupLastError,
-            ) }
-            .distinctUntilChanged()
-            .let { states -> combine(states, autoBackupRefresh) { state, _ -> state } }
-            .mapLatest { state ->
-                val exists = state.treeUri != null && withContext(dispatchers.io) {
-                    runCatching { findAutoBackup(state.treeUri) != null }.getOrDefault(false)
-                }
-                // Written before but gone now (deleted in a file manager): write it again.
-                if (!exists && state.enabled && state.lastSuccessAt != null) {
-                    viewModelScope.launch { repairAutoBackup() }
-                }
-                state.copy(fileExists = exists)
-            }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.rrajath.grove.ui.screens.settings.AutoBackupUiState())
-
-    fun refreshAutoBackupFile() {
-        autoBackupRefresh.value++
-    }
-
-    /**
-     * A folder holding a backup that doesn't match this device, waiting on the
-     * Restore / Replace / Cancel dialog. Nothing is written there until the user picks.
-     */
-    private val _autoBackupConflict = MutableStateFlow<String?>(null)
-    val autoBackupConflict: StateFlow<String?> = _autoBackupConflict
-
-    /** The folder a Restore from [autoBackupConflict] adopts once its import is confirmed. */
-    private var adoptAfterImport: String? = null
-
-    /**
-     * Toggle the automatic backup; turning it on writes at once so the status confirms it,
-     * unless the remembered folder holds a different backup (then ask first).
-     */
-    fun setAutoBackupEnabled(enabled: Boolean) = viewModelScope.launch {
-        if (enabled) {
-            val tree = settingsRepository.current().autoBackupTreeUri
-            if (tree != null && existingBackupDiffers(tree)) {
-                _autoBackupConflict.value = tree
-                return@launch
-            }
-        }
-        settingsRepository.setAutoBackupEnabled(enabled)
-        if (enabled) flushAutoBackup(false)
-    }
-
-    /**
-     * The user picked [uri] (grant already persisted). A folder already holding a
-     * different backup asks Restore / Replace first; otherwise adopt it and write at once.
-     */
-    fun pickAutoBackupFolder(uri: String) = viewModelScope.launch {
-        if (existingBackupDiffers(uri)) _autoBackupConflict.value = uri else adoptAutoBackupFolder(uri)
-    }
-
-    /** The folder picker came back but Android wouldn't persist access to it. */
-    fun autoBackupGrantFailed() = viewModelScope.launch { toast(R.string.settings_auto_backup_grant_failed) }
-
-    /** Overwrite the existing backup in the conflicting folder with this device's state. */
-    fun replaceExistingAutoBackup() = viewModelScope.launch {
-        val uri = _autoBackupConflict.value ?: return@launch
-        _autoBackupConflict.value = null
-        adoptAutoBackupFolder(uri, force = true)
-    }
-
-    /**
-     * Restore the conflicting folder's backup: remember the folder (still off), then import.
-     * Backups start once the import is applied; cancelling it leaves them off and the file untouched.
-     */
-    fun restoreExistingAutoBackup() = viewModelScope.launch {
-        val uri = _autoBackupConflict.value ?: return@launch
-        _autoBackupConflict.value = null
-        switchAutoBackupFolder(uri)
-        adoptAfterImport = uri
-        when (restoreFrom(uri)) {
-            ImportOutcome.APPLIED -> adoptPendingAfterImport()
-            ImportOutcome.PENDING -> Unit
-            ImportOutcome.FAILED -> adoptAfterImport = null
-        }
-    }
-
-    /** Dismiss the conflict: nothing changes, and a newly picked folder's grant is let go. */
-    fun cancelAutoBackupConflict() = viewModelScope.launch {
-        val uri = _autoBackupConflict.value ?: return@launch
-        _autoBackupConflict.value = null
-        // Refuses the current backup folder and the vault, so only a fresh pick is released.
-        com.rrajath.grove.settings.backup.BackupFolderPermissions.releaseIfUnused(
-            app.contentResolver, uri, settingsRepository.current(),
-        )
-    }
-
-    /** Point the backup at [uri], turn it on and write at once ([force]: even when the content matches the last write). */
-    private suspend fun adoptAutoBackupFolder(uri: String, force: Boolean = false) {
-        switchAutoBackupFolder(uri)
-        settingsRepository.setAutoBackupEnabled(true)
-        flushAutoBackup(force)
-    }
-
-    /** Make [uri] the backup folder and release the previous folder's grant unless it's the vault. */
-    private suspend fun switchAutoBackupFolder(uri: String) {
-        val old = settingsRepository.current().autoBackupTreeUri
-        settingsRepository.setAutoBackupTreeUri(uri)
-        if (old != null && old != uri) {
-            // Read from storage now: a vault switched to the old folder meanwhile stays granted.
-            com.rrajath.grove.settings.backup.BackupFolderPermissions.releaseIfUnused(
-                app.contentResolver, old, settingsRepository.current(),
-            )
-        }
-    }
-
-    /** Whether [treeUri] holds a backup file whose content differs from what this device would write. */
-    private suspend fun existingBackupDiffers(treeUri: String): Boolean {
-        val doc = withContext(dispatchers.io) { runCatching { findAutoBackup(treeUri) }.getOrNull() } ?: return false
-        // Unreadable counts as different: never overwrite what can't be checked.
-        val existing = readText(android.net.Uri.parse(doc)) ?: return true
-        return existing != currentExport()
-    }
-
-    private suspend fun currentExport(): String = SettingsSerialization.export(
-        settings = settingsRepository.current(),
-        captureTemplates = templatesRepository.templates.first(),
-        favorites = favoritesRepository.favorites.first(),
-        savedSearches = searchRepository.savedSearches.first(),
-    )
-
-    private suspend fun adoptPendingAfterImport() {
-        val uri = adoptAfterImport ?: return
-        adoptAfterImport = null
-        if (settingsRepository.current().autoBackupTreeUri != uri) return
-        settingsRepository.setAutoBackupEnabled(true)
-        flushAutoBackup(true)
-    }
-
-    /**
-     * A parsed backup that carries list sections, waiting on the import dialog's
-     * checklist ([confirmImport] / [cancelImport]). A settings-only file (older
-     * export) skips the dialog and applies straight away.
-     */
-    private val _pendingImport = MutableStateFlow<com.rrajath.grove.settings.Backup?>(null)
-    val pendingImport: StateFlow<com.rrajath.grove.settings.Backup?> = _pendingImport
-
-    /** Read a JSON document from [uri]: apply a settings-only file at once, otherwise ask which sections to import. */
-    fun importSettings(uri: android.net.Uri) = viewModelScope.launch {
-        importFromText(readText(uri))
-    }
-
-    /**
-     * Settings > Backup > Restore from automatic backup: read the backup file in the
-     * chosen folder and route it through the same import path (dialog, validation, toasts).
-     * The manager then writes the restored state back, a no-op when the content matches.
-     */
-    fun restoreAutoBackup() = viewModelScope.launch {
-        val treeUri = settingsRepository.current().autoBackupTreeUri ?: return@launch
-        restoreFrom(treeUri)
-    }
-
-    private enum class ImportOutcome { APPLIED, PENDING, FAILED }
-
-    private suspend fun restoreFrom(treeUri: String): ImportOutcome {
-        val doc = withContext(dispatchers.io) { runCatching { findAutoBackup(treeUri) }.getOrNull() }
-        if (doc == null) {
-            // Deleted since the screen checked: re-check so Restore disables itself.
-            refreshAutoBackupFile()
-            toast(R.string.settings_backup_read_failed)
-            return ImportOutcome.FAILED
-        }
-        return importFromText(readText(android.net.Uri.parse(doc)))
-    }
-
-    private suspend fun readText(uri: android.net.Uri): String? = withContext(dispatchers.io) {
-        runCatching {
-            app.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-        }.getOrNull()
-    }
-
-    /** Apply a settings-only [text] at once, otherwise ask which sections to import; null means the read failed. */
-    private suspend fun importFromText(text: String?): ImportOutcome {
-        if (text == null) {
-            toast(R.string.settings_backup_read_failed)
-            return ImportOutcome.FAILED
-        }
-        val current = settingsRepository.settings.first()
-        val backup = runCatching { SettingsSerialization.parse(text, current) }.getOrNull()
-        if (backup == null) {
-            toast(R.string.settings_backup_invalid_file, app.getString(R.string.app_name))
-            return ImportOutcome.FAILED
-        }
-        return if (backup.sections() == listOf(BackupSection.SETTINGS)) {
-            settingsRepository.applyImported(backup.settings)
-            toast(R.string.settings_backup_settings_imported)
-            ImportOutcome.APPLIED
-        } else {
-            _pendingImport.value = backup
-            ImportOutcome.PENDING
-        }
-    }
-
-    /** Apply the checked [sections] of the pending backup; each replaces what's on the device. */
-    fun confirmImport(sections: Set<BackupSection>) = viewModelScope.launch {
-        val backup = _pendingImport.value ?: return@launch
-        _pendingImport.value = null
-        if (BackupSection.SETTINGS in sections) settingsRepository.applyImported(backup.settings)
-        if (BackupSection.CAPTURE_TEMPLATES in sections) backup.captureTemplates?.let { templatesRepository.save(it) }
-        if (BackupSection.FAVORITES in sections) backup.favorites?.let { favoritesRepository.replaceAll(it) }
-        if (BackupSection.SAVED_SEARCHES in sections) backup.savedSearches?.let { searchRepository.replaceAll(it) }
-        toast(R.string.settings_backup_imported)
-        adoptPendingAfterImport()
-    }
-
-    fun cancelImport() {
-        _pendingImport.value = null
-        // A Restore from an existing backup that's dismissed leaves backups off and the file as it was.
-        adoptAfterImport = null
-    }
 
     companion object {
         val Factory = object : ViewModelProvider.Factory {

@@ -70,15 +70,12 @@ import com.rrajath.grove.R
 import com.rrajath.grove.capture.CaptureTemplate
 import com.rrajath.grove.capture.RoamNodeResult
 import com.rrajath.grove.capture.formatLink
-import com.rrajath.grove.org.INTRO_LINE_INDEX
 import com.rrajath.grove.org.LineEditing
 import com.rrajath.grove.org.OrgParser
 import com.rrajath.grove.settings.FontSizePreference
 import com.rrajath.grove.ui.attach.AttachDirNoticeDialog
 import com.rrajath.grove.ui.components.ReadEditToggle
 import com.rrajath.grove.ui.components.GroveTopBar
-import com.rrajath.grove.ui.components.KeyboardHiddenLinkedReferencesBar
-import com.rrajath.grove.ui.components.LinkedReferencesSheet
 import com.rrajath.grove.ui.components.ScrollJumpButtons
 import com.rrajath.grove.ui.components.rememberImeVisible
 import com.rrajath.grove.ui.screens.IconGlyph
@@ -230,12 +227,6 @@ fun EditRegionScreen(
      */
     onSwitchToRead: (() -> Unit)? = null,
     /**
-     * Settings § Roam Features (experimental): show the Backlinks bar
-     * (backlinks). Only wired for [EditRegion.WHOLE_FILE], and only ever
-     * renders for a roam file (one with a file-level `:ID:`).
-     */
-    showBacklinks: Boolean = false,
-    /**
      * Settings § Roam Features (experimental) "Show suggestions while typing"
      * ([com.rrajath.grove.settings.GroveSettings.roamSuggestionsActive]): gates the
      * Roam suggestion providers (file/heading link chips and roam-node chips) only.
@@ -267,8 +258,6 @@ fun EditRegionScreen(
     // loads, not on every keystroke -- fileId/title don't change mid-edit, and
     // reparsing the whole buffer per keystroke would be wasted work.
     var wholeFileMeta by remember(fileName) { mutableStateOf<Pair<String?, String>?>(null) }
-    val linkedReferences by viewModel.linkedReferences.collectAsStateWithLifecycle()
-    var linkedRefsOpen by remember { mutableStateOf(false) }
     // Inline auto-link suggestion strip (whole-file editor only) -- same
     // mechanism as EditNoteScreen: an index loaded once, and a trigger word
     // recomputed on every text/selection change.
@@ -324,9 +313,6 @@ fun EditRegionScreen(
             else -> viewModel.save(onSaved = onBack)
         }
     }
-    fun openNote(target: NoteRef) {
-        if (state.dirty) viewModel.save(onSaved = { onOpenNote(target) }) else onOpenNote(target)
-    }
     androidx.activity.compose.BackHandler { leave() }
 
     // Coming back from the whole-file Read view with unsaved changes: the buffer
@@ -358,12 +344,6 @@ fun EditRegionScreen(
                 val doc = OrgParser.parse(state.buffer, state.keywords)
                 val title = doc.fileTitle ?: fileName.removeSuffix(".org")
                 wholeFileMeta = doc.fileId to title
-                // No file :ID: means no bar, so no scan.
-                if (doc.fileId != null) {
-                    viewModel.loadLinkedReferences(fileName, INTRO_LINE_INDEX, doc.fileId, title)
-                } else {
-                    viewModel.clearLinkedReferences()
-                }
             }
         }
     }
@@ -437,21 +417,12 @@ fun EditRegionScreen(
         // ime.getBottom > 0 tracks the live keyboard height, unlike isImeVisible's
         // visibility flag; see EditNoteScreen's identical wiring.
         val imeVisible by rememberImeVisible()
-        val isRoamFile = region == EditRegion.WHOLE_FILE && wholeFileMeta?.first != null
-        // While the Backlinks bar is up it runs to the screen's bottom edge, under
-        // the nav bar, exactly like the Read view's Scaffold bottomBar does.
-        val backlinksBarShown = showBacklinks && isRoamFile && !imeVisible
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                // union (not safeDrawing alone): the bar below and the toolbar must
-                // sit inside this same inset-padded Column -- see EditNoteScreen.
-                .then(
-                    if (backlinksBarShown) Modifier
-                    else Modifier.windowInsetsPadding(
-                        WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom),
-                    ),
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom),
                 ),
         ) {
             state.error?.let { error ->
@@ -478,11 +449,6 @@ fun EditRegionScreen(
                 capitalizeHeadings = capitalizeHeadings,
                 highlightCurrentLine = highlightCurrentLine,
                 showLineNumbers = showLineNumbers,
-                showBacklinks = showBacklinks,
-                isRoamFile = isRoamFile,
-                linkedCount = linkedReferences.linkedCount,
-                unlinkedCount = linkedReferences.unlinkedCount,
-                onOpenLinkedRefs = { linkedRefsOpen = true },
                 imeVisible = imeVisible,
                 onLink = { textState.applyToolbarLink(clipboard) },
                 modifier = Modifier.fillMaxSize(),
@@ -503,18 +469,6 @@ fun EditRegionScreen(
 
     val attachDirNotice by viewModel.attachDirNotice.collectAsStateWithLifecycle()
     attachDirNotice?.let { AttachDirNoticeDialog(it.changes, busy = it.busy, onOk = viewModel::acknowledgeAttachDirNotice) }
-
-    if (linkedRefsOpen) {
-        LinkedReferencesSheet(
-            title = wholeFileMeta?.second ?: fileName.removeSuffix(".org"),
-            result = linkedReferences,
-            onOpenReference = { refFileName, lineIndex, id ->
-                linkedRefsOpen = false
-                openNote(NoteRef(refFileName, lineIndex, id))
-            },
-            onDismiss = { linkedRefsOpen = false },
-        )
-    }
 }
 
 /**
@@ -541,11 +495,6 @@ internal fun WholeFileEditorBody(
     capitalizeHeadings: Boolean,
     highlightCurrentLine: Boolean,
     showLineNumbers: Boolean,
-    showBacklinks: Boolean,
-    isRoamFile: Boolean,
-    linkedCount: Int,
-    unlinkedCount: Int,
-    onOpenLinkedRefs: () -> Unit,
     imeVisible: Boolean,
     onLink: () -> Unit,
     modifier: Modifier = Modifier,
@@ -765,15 +714,6 @@ internal fun WholeFileEditorBody(
                 )
             }
         }
-        // Hidden while the keyboard is up: the bar and the toolbar both sit at
-        // the bottom of this Column, and only one of them should own that row
-        // at a time -- the toolbar takes it while typing (see EditNoteScreen).
-        KeyboardHiddenLinkedReferencesBar(
-            visible = showBacklinks && isRoamFile && !imeVisible,
-            linkedCount = linkedCount,
-            unlinkedCount = unlinkedCount,
-            onClick = onOpenLinkedRefs,
-        )
         if (imeVisible) EditorToolbar(
             onWrap = { marker -> textState.applyEdit { wrapSelection(it, marker) } },
             onInsert = { snippet -> textState.applyEdit { insertAtCursor(it, snippet) } },

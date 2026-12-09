@@ -70,10 +70,7 @@ internal fun NavGraphBuilder.groveCaptureGraph(
                 CaptureEditorScreen(
                     templateId = entry.arguments?.getString("templateId").orEmpty(),
                     onClose = closeCapture,
-                    onSaved = { savedRoamFilePath ->
-                        closeCapture()
-                        if (savedRoamFilePath != null) viewModel.showCaptureSavedSnack(savedRoamFilePath)
-                    },
+                    onSaved = { closeCapture() },
                     editModeFontSize = settings.editModeFontSize,
                     capitalizeHeadings = settings.capitalizeHeadings,
                     highlightCurrentLine = settings.highlightCurrentLine,

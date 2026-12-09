@@ -54,8 +54,6 @@ import com.rrajath.grove.sync.SyncTrigger
 import com.rrajath.grove.ui.factory
 import com.rrajath.grove.ui.util.UiText
 import com.rrajath.grove.ui.util.markedDoneMessage
-import com.rrajath.grove.ui.vault.LinkedReferencesLoader
-import com.rrajath.grove.ui.vault.LinkedReferencesResult
 import com.rrajath.grove.ui.vault.NoteRef
 import com.rrajath.grove.ui.vault.OutlineSnack
 import com.rrajath.grove.ui.vault.RefileNotebook
@@ -248,17 +246,6 @@ class EditorViewModel(
     private val _snack = MutableStateFlow<OutlineSnack?>(null)
     val snack: StateFlow<OutlineSnack?> = _snack
     private var eventId = 0L
-
-    /** Backlinks/mentions for the Backlinks bar+sheet; refreshed by [loadLinkedReferences]. */
-    private val linkedRefs = LinkedReferencesLoader(viewModelScope, database, settings, dispatchers)
-    val linkedReferences: StateFlow<LinkedReferencesResult> = linkedRefs.result
-
-    /** See [LinkedReferencesLoader.load] -- same loader as `DocumentViewModel`, own copy of the state. */
-    fun loadLinkedReferences(fileName: String, lineIndex: Int, targetId: String?, title: String) =
-        linkedRefs.load(fileName, lineIndex, targetId, title)
-
-    /** Empties Backlinks (and cancels a pending load) for a target whose bar can't show. */
-    fun clearLinkedReferences() = linkedRefs.clear()
 
     /** Everything needed to put the buffer back where [changeKeyword]'s auto-archive found it. */
     private data class ArchiveUndo(

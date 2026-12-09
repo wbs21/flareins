@@ -84,7 +84,6 @@ class AppViewModelIntegrationTest {
     private val liveVms = mutableListOf<AppViewModel>()
 
     /** Each automatic-backup flush the VM asks for, by its force flag. */
-    private val flushes = mutableListOf<Boolean>()
 
     /**
      * The real [SettingsRepository] reads its DataStore on a real IO thread that
@@ -108,7 +107,6 @@ class AppViewModelIntegrationTest {
 
     private suspend fun appVm(
         shareIntake: ShareIntake.Deps = shareDeps(),
-        findAutoBackup: suspend (String) -> String? = { null },
     ): AppViewModel {
         settingsRepository.settings.first()
         return AppViewModel(
@@ -122,9 +120,6 @@ class AppViewModelIntegrationTest {
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,
             shareIntake = shareIntake,
-            findAutoBackup = findAutoBackup,
-            flushAutoBackup = { force -> flushes += force },
-            repairAutoBackup = {},
             clockService = TestClockService.create(vaultFlow, db, store, settingsRepository, repoScope),
         ).also { liveVms += it }
     }
@@ -202,214 +197,6 @@ class AppViewModelIntegrationTest {
         assertTrue(created.ref.lineIndex >= 0)
         assertTrue(created.isNew)
         assertTrue(created.titleFirst)
-    }
-
-    @Test
-    fun `importSettings with valid JSON applies the imported values`() = runTest {
-        val vm = appVm()
-        advanceUntilIdle()
-        val before = settingsRepository.settings.first().shareTargetFile
-
-        val json = SettingsSerialization.export(GroveSettings(shareTargetFile = "imported-target.org"))
-        val uri = android.net.Uri.parse("content://test/valid-settings.json")
-        Shadows.shadowOf(app.contentResolver).registerInputStream(uri, json.byteInputStream())
-
-        vm.importSettings(uri)
-        settleUntil { settingsRepository.current().shareTargetFile == "imported-target.org" }
-
-        assertEquals("imported-target.org", settingsRepository.current().shareTargetFile)
-        assertTrue("precondition: value actually changed", before != "imported-target.org")
-    }
-
-    @Test
-    fun `importSettings with invalid JSON changes nothing`() = runTest {
-        val vm = appVm()
-        advanceUntilIdle()
-        val before = settingsRepository.settings.first()
-
-        val uri = android.net.Uri.parse("content://test/broken-settings.json")
-        Shadows.shadowOf(app.contentResolver)
-            .registerInputStream(uri, "{ this is not valid json".byteInputStream())
-
-        vm.importSettings(uri)
-        advanceUntilIdle()
-
-        assertEquals(before, settingsRepository.settings.first())
-    }
-
-    @Test
-    fun `restoreAutoBackup reads the folder's backup file into the import dialog`() = runTest {
-        val tree = "content://test/tree/backups"
-        val doc = "content://test/tree/backups/document/bloom-settings.json"
-        val json = SettingsSerialization.export(
-            settings = GroveSettings(shareTargetFile = "restored-target.org"),
-            captureTemplates = emptyList(),
-            favorites = emptyList(),
-            savedSearches = emptyList(),
-        )
-        Shadows.shadowOf(app.contentResolver)
-            .registerInputStream(android.net.Uri.parse(doc), json.byteInputStream())
-        settingsRepository.setAutoBackupTreeUri(tree)
-        val looked = mutableListOf<String>()
-        val vm = appVm(findAutoBackup = { looked += it; doc })
-        settleUntil { settingsRepository.settings.first().autoBackupTreeUri == tree }
-
-        vm.restoreAutoBackup()
-        settleUntil { vm.pendingImport.value != null }
-
-        assertEquals(listOf(tree), looked)
-        assertEquals("restored-target.org", vm.pendingImport.value!!.settings.shareTargetFile)
-    }
-
-    @Test
-    fun `restoreAutoBackup with no backup file changes nothing`() = runTest {
-        settingsRepository.setAutoBackupTreeUri("content://test/tree/empty")
-        val vm = appVm(findAutoBackup = { null })
-        settleUntil { settingsRepository.settings.first().autoBackupTreeUri != null }
-        val before = settingsRepository.settings.first()
-
-        vm.restoreAutoBackup()
-        advanceUntilIdle()
-
-        assertEquals(null, vm.pendingImport.value)
-        assertEquals(before, settingsRepository.settings.first())
-    }
-
-    private val pickedTree = "content://test/tree/picked"
-    private val pickedDoc = "content://test/tree/picked/document/bloom-settings.json"
-
-    /** [pickedDoc] reads as [json] on every open (the conflict check and the restore each read it). */
-    private fun existingBackup(json: String) {
-        Shadows.shadowOf(app.contentResolver)
-            .registerInputStreamSupplier(android.net.Uri.parse(pickedDoc)) { json.byteInputStream() }
-    }
-
-    private fun otherDeviceBackup() = SettingsSerialization.export(
-        settings = GroveSettings(shareTargetFile = "other-device.org"),
-        captureTemplates = emptyList(),
-        favorites = emptyList(),
-        savedSearches = emptyList(),
-    )
-
-    @Test
-    fun `picking a folder with a different backup asks first and writes nothing`() = runTest {
-        existingBackup(otherDeviceBackup())
-        val vm = appVm(findAutoBackup = { if (it == pickedTree) pickedDoc else null })
-        settleUntil { vm.settings.value != null }
-
-        vm.pickAutoBackupFolder(pickedTree)
-        settleUntil { vm.autoBackupConflict.value != null }
-
-        assertEquals(pickedTree, vm.autoBackupConflict.value)
-        val s = settingsRepository.current()
-        assertEquals(null, s.autoBackupTreeUri)
-        assertEquals(false, s.autoBackupEnabled)
-        assertTrue(flushes.isEmpty())
-    }
-
-    @Test
-    fun `picking a folder whose backup matches this device adopts it without asking`() = runTest {
-        val vm = appVm(findAutoBackup = { if (it == pickedTree) pickedDoc else null })
-        settleUntil { vm.settings.value != null }
-        existingBackup(
-            SettingsSerialization.export(
-                settings = settingsRepository.current(),
-                captureTemplates = app.templatesRepository.templates.first(),
-                favorites = favoritesRepository.favorites.first(),
-                savedSearches = searchRepository.savedSearches.first(),
-            )
-        )
-
-        vm.pickAutoBackupFolder(pickedTree)
-        settleUntil { flushes.isNotEmpty() }
-
-        assertEquals(null, vm.autoBackupConflict.value)
-        assertEquals(pickedTree, settingsRepository.current().autoBackupTreeUri)
-        assertTrue(settingsRepository.current().autoBackupEnabled)
-        assertEquals(listOf(false), flushes)
-    }
-
-    @Test
-    fun `replace adopts the folder and forces a write`() = runTest {
-        existingBackup(otherDeviceBackup())
-        val vm = appVm(findAutoBackup = { if (it == pickedTree) pickedDoc else null })
-        settleUntil { vm.settings.value != null }
-        vm.pickAutoBackupFolder(pickedTree)
-        settleUntil { vm.autoBackupConflict.value != null }
-
-        vm.replaceExistingAutoBackup()
-        settleUntil { flushes.isNotEmpty() }
-
-        assertEquals(null, vm.autoBackupConflict.value)
-        assertTrue(settingsRepository.current().autoBackupEnabled)
-        assertEquals(listOf(true), flushes)
-    }
-
-    @Test
-    fun `cancel leaves everything as it was`() = runTest {
-        existingBackup(otherDeviceBackup())
-        val vm = appVm(findAutoBackup = { if (it == pickedTree) pickedDoc else null })
-        settleUntil { vm.settings.value != null }
-        val before = settingsRepository.current()
-        vm.pickAutoBackupFolder(pickedTree)
-        settleUntil { vm.autoBackupConflict.value != null }
-
-        vm.cancelAutoBackupConflict()
-        settleUntil { vm.autoBackupConflict.value == null }
-
-        assertEquals(before, settingsRepository.current())
-        assertTrue(flushes.isEmpty())
-    }
-
-    @Test
-    fun `restore from an existing backup imports first and starts backups only once confirmed`() = runTest {
-        existingBackup(otherDeviceBackup())
-        val vm = appVm(findAutoBackup = { if (it == pickedTree) pickedDoc else null })
-        settleUntil { vm.settings.value != null }
-        vm.pickAutoBackupFolder(pickedTree)
-        settleUntil { vm.autoBackupConflict.value != null }
-
-        vm.restoreExistingAutoBackup()
-        settleUntil { vm.pendingImport.value != null }
-        assertEquals(pickedTree, settingsRepository.current().autoBackupTreeUri)
-        assertEquals(false, settingsRepository.current().autoBackupEnabled)
-        assertTrue(flushes.isEmpty())
-
-        vm.confirmImport(vm.pendingImport.value!!.sections().toSet())
-        settleUntil { settingsRepository.current().autoBackupEnabled }
-        assertEquals("other-device.org", settingsRepository.current().shareTargetFile)
-        assertEquals(listOf(true), flushes)
-    }
-
-    @Test
-    fun `dismissing the restore checklist keeps backups off`() = runTest {
-        existingBackup(otherDeviceBackup())
-        val vm = appVm(findAutoBackup = { if (it == pickedTree) pickedDoc else null })
-        settleUntil { vm.settings.value != null }
-        vm.pickAutoBackupFolder(pickedTree)
-        settleUntil { vm.autoBackupConflict.value != null }
-        vm.restoreExistingAutoBackup()
-        settleUntil { vm.pendingImport.value != null }
-
-        vm.cancelImport()
-        advanceUntilIdle()
-
-        assertEquals(false, settingsRepository.current().autoBackupEnabled)
-        assertTrue(flushes.isEmpty())
-    }
-
-    @Test
-    fun `turning backup on with a remembered folder holding a different backup asks first`() = runTest {
-        existingBackup(otherDeviceBackup())
-        settingsRepository.setAutoBackupTreeUri(pickedTree)
-        val vm = appVm(findAutoBackup = { if (it == pickedTree) pickedDoc else null })
-        settleUntil { vm.settings.value != null }
-
-        vm.setAutoBackupEnabled(true)
-        settleUntil { vm.autoBackupConflict.value != null }
-
-        assertEquals(false, settingsRepository.current().autoBackupEnabled)
-        assertTrue(flushes.isEmpty())
     }
 
     @Test
