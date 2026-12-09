@@ -167,7 +167,7 @@ object ReminderPlanning {
         if (!remindersEnabled) return emptyList()
         val result = mutableListOf<ReminderEntity>()
         doc.headlines.forEach { h ->
-            if (h.keyword != null && doc.keywords.isDone(h.keyword)) return@forEach
+            if (h.keyword?.let { doc.keywords.isDone(it) } == true) return@forEach
             val path = ReminderKeys.headingPath(doc, h)
             val isTask = h.keyword != null
             h.planning.scheduled?.let { ts ->

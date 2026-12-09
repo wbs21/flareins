@@ -106,7 +106,7 @@ object AutoArchive {
         // ever setting a done keyword (org semantics — it just advances the date), so archiving
         // here based on the requested newKeyword would refile a still-active recurring task.
         val shouldArchive = settings.autoArchiveDoneItems &&
-            movedHeadline.keyword != null && doc.keywords.isDone(movedHeadline.keyword)
+            movedHeadline.keyword?.let { doc.keywords.isDone(it) } == true
         if (!shouldArchive) return plain()
 
         val target = ArchiveLocation.resolve(plainDoc, movedHeadline, settingsFallback(settings), fileName) ?: return plain()
@@ -201,7 +201,9 @@ object AutoArchive {
             val fallback = settingsFallback(settings)
             // As in [apply]: a repeating task keeps an active keyword, so it never archives.
             val archiving = changedIndices.mapNotNull { index ->
-                cur.headlines.getOrNull(index)?.takeIf { h -> h.keyword != null && doc.keywords.isDone(h.keyword) }
+                cur.headlines.getOrNull(index)?.takeIf { h ->
+                    h.keyword?.let { doc.keywords.isDone(it) } == true
+                }
             }
             // A done heading inside another archiving heading's subtree goes along
             // with it, exactly as archiving that ancestor alone would, instead of

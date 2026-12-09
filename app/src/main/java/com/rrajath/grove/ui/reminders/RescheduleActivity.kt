@@ -216,8 +216,13 @@ private val RESCHEDULED_DATE: DateTimeFormatter get() = LocalDates.formatter("EE
 /** "Task rescheduled to <date[ at time]>": matches the app's "EEE, MMM d" convention. */
 private fun formatRescheduled(resources: Resources, ts: OrgTimestamp, is24Hour: Boolean): String {
     val date = ts.date.format(RESCHEDULED_DATE)
-    return if (ts.time != null) {
-        resources.getString(R.string.reminders_rescheduled_date_time, date, ts.time.format(LocalDates.clock(is24Hour)))
+    val time = ts.time
+    return if (time != null) {
+        resources.getString(
+            R.string.reminders_rescheduled_date_time,
+            date,
+            time.format(LocalDates.clock(is24Hour)),
+        )
     } else {
         date
     }

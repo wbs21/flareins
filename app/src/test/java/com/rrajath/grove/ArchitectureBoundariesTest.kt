@@ -25,6 +25,18 @@ class ArchitectureBoundariesTest {
     }
 
     @Test
+    fun `core-org stays independent of the app`() {
+        val violations = imports(
+            roots = listOf("core-org/src/main/java"),
+            forbidden = {
+                it.startsWith("import com.rrajath.grove.") &&
+                    !it.startsWith("import com.rrajath.grove.org.")
+            },
+        )
+        assertTrue("core-org boundary violations:\n${violations.joinToString("\n")}", violations.isEmpty())
+    }
+
+    @Test
     fun `note UI does not depend on Bloom task and org UI`() {
         val violations = imports(
             roots = listOf(

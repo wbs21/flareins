@@ -27,4 +27,5 @@ include(":app")
 include(":macrobenchmark")
 include(":notes-engine")
 include(":notes-sync")
+include(":core-org")
  

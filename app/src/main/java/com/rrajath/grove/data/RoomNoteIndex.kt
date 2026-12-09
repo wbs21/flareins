@@ -95,7 +95,7 @@ class RoomNoteIndex(
                 customId = h.customId,
                 createdAt = h.properties["CREATED"],
                 body = doc.bodyOf(h).joinToString("\n"),
-                isDone = h.keyword != null && doc.keywords.isDone(h.keyword),
+                isDone = h.keyword?.let { doc.keywords.isDone(it) } == true,
                 lastModified = lastModified,
                 dirProperty = h.attachDirProperty(),
                 propertyKeys = joinPropertyKeys(h.properties.keys),

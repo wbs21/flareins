@@ -353,6 +353,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(project(":notes-engine"))
     implementation(project(":notes-sync"))
+    implementation(project(":core-org"))
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -395,6 +396,7 @@ dependencies {
     // interfaces. androidx.test.core is `api` so the in-memory Room helper's
     // default ApplicationProvider context is visible to consumers.
     testFixturesApi(libs.androidx.test.core)
+    testFixturesImplementation(project(":core-org"))
     testFixturesImplementation(libs.kotlinx.coroutines.test)
     // The Compose compiler plugin is applied to every Kotlin compilation in this
     // module, testFixtures included, so its runtime must be on that classpath
