@@ -82,9 +82,6 @@ import com.rrajath.grove.org.OrgHeadline
 import com.rrajath.grove.org.OrgTimestamp
 import com.rrajath.grove.settings.FontSizePreference
 import com.rrajath.grove.settings.NewNoteCursor
-import com.rrajath.grove.attach.AttachmentInventory
-import com.rrajath.grove.ui.attach.AttachDirNoticeDialog
-import com.rrajath.grove.ui.attach.HeadingDeleteAttachmentsSheet
 import com.rrajath.grove.ui.components.EditorFabCompactWidth
 import com.rrajath.grove.ui.components.EditorFabMorphMillis
 import com.rrajath.grove.ui.components.ReadEditToggle
@@ -167,8 +164,6 @@ fun EditNoteScreen(
     var timestampPickerOpen by remember { mutableStateOf(false) }
     var confirmRefile by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var deleteInventory by remember { mutableStateOf<AttachmentInventory?>(null) }
-    val deleteScope = rememberCoroutineScope()
     val focusRequester = remember { FocusRequester() }
     // False until the note has been loaded into the text field: the field's
     // pre-load contents are not the user's edits and must not be reported.
@@ -404,11 +399,6 @@ fun EditNoteScreen(
                 ?.takeIf { (selected, _) -> !selected.contains('\n') }
         }
     }
-    // Attachments: paperclip, sheet, copies.
-    val attach = rememberAttachController(
-        textState, state.fileName, fieldLoaded, onOwnerAttached = viewModel::noteAttachedOwner,
-        fileContext = viewModel::attachFileContext,
-    )
     val keyboard = LocalSoftwareKeyboardController.current
     val blockTrigger by rememberBlockTrigger(textState)
     val propertyKeyCounts by viewModel.propertyKeyCounts.collectAsStateWithLifecycle()
@@ -684,7 +674,6 @@ fun EditNoteScreen(
                     },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
                 )
-                AttachOverlays(attach, bottomInset = if (imeVisible) SuggestionSlotHeight else 0.dp)
             }
             if (imeVisible) EditorToolbar(
                 onWrap = { marker -> textState.applyEdit { wrapSelection(it, marker) } },
@@ -707,10 +696,6 @@ fun EditNoteScreen(
                     viewModel.startLinkPicker()
                 },
                 onTimestampLongPress = { timestampPickerOpen = true },
-                onAttach = {
-                    keyboard?.hide()
-                    attach.open()
-                },
             )
         }
     }
@@ -769,10 +754,7 @@ fun EditNoteScreen(
             },
             onDelete = {
                 metadataOpen = false
-                deleteScope.launch {
-                    val inv = viewModel.headingDeleteAttachments()
-                    if (inv.isEmpty) confirmDelete = true else deleteInventory = inv
-                }
+                confirmDelete = true
             },
             clock = remember(state.buffer, state.keywords) {
                 viewModel.clockTarget?.let { (d, h) ->
@@ -788,20 +770,6 @@ fun EditNoteScreen(
         viewModel.clockMessages.collect { message ->
             android.widget.Toast.makeText(context, message.resolve(context), android.widget.Toast.LENGTH_SHORT).show()
         }
-    }
-
-    deleteInventory?.let { inv ->
-        val title = remember(state.buffer, state.keywords) { viewModel.currentHeadline?.title }
-        HeadingDeleteAttachmentsSheet(
-            title = title,
-            count = 1,
-            inventory = inv,
-            onDelete = { deleteAttachments ->
-                deleteInventory = null
-                viewModel.deleteSubtree(attachments = inv.takeIf { deleteAttachments }, onDeleted = onBack)
-            },
-            onDismiss = { deleteInventory = null },
-        )
     }
 
     if (confirmDelete) {
@@ -904,10 +872,6 @@ fun EditNoteScreen(
             onSelectSearchResult = refileViewModel::refileSelectSearchResult,
         )
     }
-
-    val attachDirNotice by viewModel.attachDirNotice.collectAsStateWithLifecycle()
-    attachDirNotice?.let { AttachDirNoticeDialog(it.changes, busy = it.busy, onOk = viewModel::acknowledgeAttachDirNotice) }
-
 
 }
 

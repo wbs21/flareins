@@ -1294,13 +1294,8 @@ class EditorViewModel(
     private val _autoLinkIndex = MutableStateFlow<ImmutableList<AutoLinkSuggestion>?>(null)
     val autoLinkIndex: StateFlow<ImmutableList<AutoLinkSuggestion>?> = _autoLinkIndex
 
-    /** Eager load for the typing suggester; a no-op unless Roam suggestions are on. */
-    fun loadAutoLinkIndex() {
-        viewModelScope.launch {
-            if (!settings.settings.first().roamSuggestionsActive) return@launch
-            _autoLinkIndex.value = fetchAutoLinkIndex()
-        }
-    }
+    /** The Roam suggestion index is gone; kept as a no-op for the editor screens. */
+    fun loadAutoLinkIndex() = Unit
 
     private suspend fun fetchAutoLinkIndex(): ImmutableList<AutoLinkSuggestion> =
         database.headingOutlines.snapshot().autoLinkIndex()
@@ -1325,16 +1320,9 @@ class EditorViewModel(
     // turn a non-collapsed selection into a link to a new or existing roam
     // node. See capture/RoamNodeSuggest.kt.
 
-    /** Roam-kind templates whose title the user actually types (see [hasUserDefinedTitle]).
-     *  Empty unless Settings § Roam Features suggestions are on ([com.rrajath.grove.settings.GroveSettings.roamSuggestionsActive]),
-     *  the same gate as the typing-triggered [loadAutoLinkIndex]. */
-    val roamNodeSuggestionTemplates: StateFlow<List<CaptureTemplate>> = combine(
-        templatesRepository.templates,
-        settings.settings.map { it.roamSuggestionsActive },
-    ) { all, suggestionsActive ->
-        if (!suggestionsActive) emptyList()
-        else all.filter { it.kind == TemplateKind.ROAM_NODE && it.hasUserDefinedTitle() }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Roam suggestion templates have no entry point since the Roam feature was removed. */
+    val roamNodeSuggestionTemplates: StateFlow<List<CaptureTemplate>> =
+        MutableStateFlow<List<CaptureTemplate>>(emptyList())
 
     /**
      * Selection-triggered chip tap: links [selectedTitle] to an already-existing

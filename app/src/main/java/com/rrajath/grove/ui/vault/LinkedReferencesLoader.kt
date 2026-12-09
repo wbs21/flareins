@@ -70,12 +70,9 @@ class LinkedReferencesLoader(
     fun load(fileName: String, lineIndex: Int, targetId: String?, title: String) {
         job?.cancel()
         job = scope.launch {
-            // Vault-wide body lookups that only the Backlinks bar uses: skip
-            // them entirely while that bar can't show.
-            if (!settings.settings.first().roamBacklinksActive) {
-                _result.value = LinkedReferencesResult.EMPTY
-                return@launch
-            }
+            // The Roam backlinks surface no longer has an entry point.
+            _result.value = LinkedReferencesResult.EMPTY
+            if (true) return@launch
             _result.value = withContext(dispatchers.default) {
                 val dao = database.indexDao()
                 val linkCandidates = targetId

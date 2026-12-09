@@ -118,13 +118,6 @@ object WritePathRegistry {
             ),
         ),
         WriteSite(
-            "ui/vault/NotebooksViewModel.kt", calls = 6,
-            harness = listOf("notebook: rename", "notebook: move into a folder"),
-            tests = listOf(
-                "NotebooksViewModelIntegrationTest", "ConcurrentWritersTest", "ExternalWriterTest",
-            ),
-        ),
-        WriteSite(
             "vault/AutoArchive.kt", calls = 2,
             harness = listOf("state: done with auto-archive to another file"),
             tests = listOf("AutoArchiveTest"),

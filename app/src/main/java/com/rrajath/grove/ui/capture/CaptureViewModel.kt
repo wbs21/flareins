@@ -159,13 +159,10 @@ class CaptureViewModel(
     val templates: StateFlow<List<CaptureTemplate>> = templatesRepository.templates
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** [templates] minus Roam-node templates when Settings § Roam Features is off. */
-    val pickerTemplates: StateFlow<List<CaptureTemplate>> = combine(
-        templatesRepository.templates,
-        settings.settings.map { it.roamFeaturesEnabled },
-    ) { all, roamEnabled ->
-        if (roamEnabled) all else all.filterNot { it.kind == TemplateKind.ROAM_NODE }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** [templates] minus Roam-node templates: the Roam feature has been removed. */
+    val pickerTemplates: StateFlow<List<CaptureTemplate>> = templatesRepository.templates
+        .map { all -> all.filterNot { it.kind == TemplateKind.ROAM_NODE } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _saveState = MutableStateFlow<SaveState>(SaveState.Idle)
     val saveState: StateFlow<SaveState> = _saveState
@@ -193,13 +190,8 @@ class CaptureViewModel(
     private val _autoLinkIndex = MutableStateFlow<ImmutableList<AutoLinkSuggestion>?>(null)
     val autoLinkIndex: StateFlow<ImmutableList<AutoLinkSuggestion>?> = _autoLinkIndex
 
-    /** Eager load for the typing suggester; a no-op unless Roam suggestions are on. */
-    fun loadAutoLinkIndex() {
-        viewModelScope.launch {
-            if (!settings.settings.first().roamSuggestionsActive) return@launch
-            _autoLinkIndex.value = fetchAutoLinkIndex()
-        }
-    }
+    /** The Roam suggestion index is gone; kept as a no-op for the capture screen. */
+    fun loadAutoLinkIndex() = Unit
 
     private suspend fun fetchAutoLinkIndex(): ImmutableList<AutoLinkSuggestion> =
         database.headingOutlines.snapshot().autoLinkIndex()
@@ -222,16 +214,9 @@ class CaptureViewModel(
     // Selection-triggered roam-node suggestions inside a Roam-kind capture
     // draft -- same mechanism as EditorViewModel's, see capture/RoamNodeSuggest.kt.
 
-    /** Roam-kind templates whose title the user actually types (see [hasUserDefinedTitle]).
-     *  Empty unless Settings § Roam Features suggestions are on ([com.rrajath.grove.settings.GroveSettings.roamSuggestionsActive]),
-     *  the same gate as the typing-triggered [loadAutoLinkIndex]. */
-    val roamNodeSuggestionTemplates: StateFlow<List<CaptureTemplate>> = combine(
-        templatesRepository.templates,
-        settings.settings.map { it.roamSuggestionsActive },
-    ) { all, suggestionsActive ->
-        if (!suggestionsActive) emptyList()
-        else all.filter { it.kind == TemplateKind.ROAM_NODE && it.hasUserDefinedTitle() }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Roam suggestion templates have no entry point since the Roam feature was removed. */
+    val roamNodeSuggestionTemplates: StateFlow<List<CaptureTemplate>> =
+        MutableStateFlow<List<CaptureTemplate>>(emptyList())
 
     /** Selection-triggered chip tap inside the capture draft; see EditorViewModel.createOrLinkRoamNode. */
     suspend fun createOrLinkRoamNode(template: CaptureTemplate, selectedTitle: String): RoamNodeResult? {

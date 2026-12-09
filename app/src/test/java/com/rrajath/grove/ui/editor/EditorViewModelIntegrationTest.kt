@@ -640,51 +640,6 @@ class EditorViewModelIntegrationTest {
         )
     }
 
-    // --- roam-node suggestion gate ---
-
-    private val eligibleRoam = CaptureTemplate(
-        id = "roam-typed-title",
-        name = "Roam",
-        targetFile = "unused.org",
-        location = TargetLocation.BottomOfFile,
-        template = "unused",
-        kind = TemplateKind.ROAM_NODE,
-        newFileTemplate = ":PROPERTIES:\n:ID: %(id)\n:END:\n#+title: %?",
-    )
-    private val fixedTitleRoam = eligibleRoam.copy(id = "roam-fixed-title", newFileTemplate = "#+title: Inbox")
-    private val plain = eligibleRoam.copy(id = "plain", kind = TemplateKind.PLAIN)
-
-    @Test
-    fun `roamNodeSuggestionTemplates needs both Roam Features and its suggestions toggle`() = runTest {
-        settings.update { it.copy(roamFeaturesEnabled = true, roamShowSuggestions = true) }
-        templatesRepository.save(listOf(eligibleRoam, fixedTitleRoam, plain))
-        try {
-            val vm = editor()
-            backgroundScope.launch { vm.roamNodeSuggestionTemplates.collect {} }
-            // The templates DataStore reads on a real IO thread, so wait for it rather
-            // than advanceUntilIdle; only typed-title Roam templates are offered.
-            assertEquals(listOf(eligibleRoam), vm.roamNodeSuggestionTemplates.first { it.isNotEmpty() })
-
-            // Roam Features on but "Show suggestions while typing" off: nothing offered
-            // (this used to key on roamFeaturesEnabled alone).
-            settings.update { it.copy(roamShowSuggestions = false) }
-            advanceUntilIdle()
-            assertEquals(emptyList<CaptureTemplate>(), vm.roamNodeSuggestionTemplates.value)
-
-            // The sub-toggle alone is inert without the Roam Features master switch.
-            settings.update { it.copy(roamFeaturesEnabled = false, roamShowSuggestions = true) }
-            advanceUntilIdle()
-            assertEquals(emptyList<CaptureTemplate>(), vm.roamNodeSuggestionTemplates.value)
-
-            settings.update { it.copy(roamFeaturesEnabled = true) }
-            advanceUntilIdle()
-            assertEquals(listOf(eligibleRoam), vm.roamNodeSuggestionTemplates.value)
-        } finally {
-            // The templates DataStore is process-wide; put the defaults back for later tests.
-            templatesRepository.save(DefaultTemplates.all)
-        }
-    }
-
     @Test
     fun `deleteSubtree deletes the edited note, not whatever heading moved onto its old line`() = runTest {
         store.write("test.org", "* A\n* B\n* C\n")

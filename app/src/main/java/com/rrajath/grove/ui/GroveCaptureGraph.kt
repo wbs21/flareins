@@ -77,7 +77,7 @@ internal fun NavGraphBuilder.groveCaptureGraph(
                     editModeFontSize = settings.editModeFontSize,
                     capitalizeHeadings = settings.capitalizeHeadings,
                     highlightCurrentLine = settings.highlightCurrentLine,
-                    roamSuggestionsEnabled = settings.roamSuggestionsActive,
+                    roamSuggestionsEnabled = false,
                     onOpenImage = { path, name -> navController.navigate(Routes.attachmentViewer(path, name)) },
                 )
             }
@@ -85,7 +85,7 @@ internal fun NavGraphBuilder.groveCaptureGraph(
                 TemplateEditScreen(
                     templateId = entry.arguments?.getString("templateId").orEmpty(),
                     onBack = { navController.popBackStack() },
-                    roamFeaturesEnabled = settings.roamFeaturesEnabled,
+                    roamFeaturesEnabled = false,
                 )
             }
 

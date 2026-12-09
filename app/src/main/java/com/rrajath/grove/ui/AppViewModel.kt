@@ -608,15 +608,6 @@ class AppViewModel(
     fun setAutoArchiveDoneItems(enabled: Boolean) =
         viewModelScope.launch { settingsRepository.setAutoArchiveDoneItems(enabled) }
 
-    fun setRoamFeaturesEnabled(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setRoamFeaturesEnabled(enabled) }
-
-    fun setRoamShowBacklinks(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setRoamShowBacklinks(enabled) }
-
-    fun setRoamShowSuggestions(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setRoamShowSuggestions(enabled) }
-
     fun setAttachPhotoSize(size: com.rrajath.grove.settings.AttachPhotoSize) =
         viewModelScope.launch { settingsRepository.setAttachPhotoSize(size) }
 
@@ -698,9 +689,6 @@ class AppViewModel(
 
     fun setAttachAutoTag(tag: String) =
         viewModelScope.launch { settingsRepository.setAttachAutoTag(tag) }
-
-    fun setRoamOpenWholeFile(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setRoamOpenWholeFile(enabled) }
 
     // --- location picker (Settings § Notes' archive location, Settings § Widget's
     // quick-add target): same drill-down flow as RefileSheet, just picking a

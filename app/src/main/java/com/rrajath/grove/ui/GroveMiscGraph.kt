@@ -7,7 +7,6 @@ import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
 import com.rrajath.grove.ui.reminders.ReminderResolveScreen
-import com.rrajath.grove.ui.screens.ConflictScreen
 import com.rrajath.grove.ui.search.SearchScreen
 
 internal fun NavGraphBuilder.groveMiscGraph(
@@ -30,7 +29,7 @@ internal fun NavGraphBuilder.groveMiscGraph(
                         ) { popUpTo(Routes.REMINDER) { inclusive = true } }
                     },
                     onFailed = {
-                        navController.navigate(Routes.NOTEBOOKS) {
+                        navController.navigate(Routes.HOME) {
                             popUpTo(Routes.REMINDER) { inclusive = true }
                         }
                     },
@@ -48,8 +47,7 @@ internal fun NavGraphBuilder.groveMiscGraph(
                     onOpenTextMatch = { ref, bodyLine ->
                         navController.navigate(Routes.note(ref.encode(), revealLine = bodyLine))
                     },
-                    onOpenOutline = { fileName -> navController.navigate(Routes.outline(fileName, autoOpen = true)) },
-                    onShowInNotebook = { ref -> navController.navigate(Routes.outline(ref.fileName, reveal = ref.lineIndex)) },
+                    onShowInNotebook = { ref -> navController.navigate(Routes.note(ref.encode())) },
                     runningClock = runningClock,
                 )
             }
@@ -60,13 +58,7 @@ internal fun NavGraphBuilder.groveMiscGraph(
                 AgendaScreen(
                     onBack = { navController.popBackStack() },
                     onOpenNote = { ref -> navController.navigate(Routes.note(ref.encode())) },
-                    onShowInNotebook = { ref -> navController.navigate(Routes.outline(ref.fileName, reveal = ref.lineIndex)) },
-                )
-            }
-            screen(Routes.CONFLICT) { entry ->
-                ConflictScreen(
-                    notebookId = entry.arguments?.getString("notebookId").orEmpty(),
-                    onBack = { navController.popBackStack() },
+                    onShowInNotebook = { ref -> navController.navigate(Routes.note(ref.encode())) },
                 )
             }
 

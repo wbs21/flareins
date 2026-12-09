@@ -9,15 +9,6 @@ import org.junit.Test
 class RoutesTest {
 
     @Test
-    fun `outline route encodes notebook id`() {
-        assertEquals("outline/travel.org", Routes.outline("travel.org"))
-        // Spaces must encode as %20 (not +): androidx.navigation decodes via Uri.decode,
-        // which leaves a literal + intact and would break exact-string matching.
-        assertEquals("outline/my%20notes.org", Routes.outline("my notes.org"))
-        assertEquals("outline/a%2Fb.org", Routes.outline("a/b.org"))
-    }
-
-    @Test
     fun `encode uses percent-20 for spaces and round-trips through Uri-style decode`() {
         // Regression for the reminder reschedule deep link (and multi-word note ids /
         // search queries): every real org heading has a space. Emulate Uri.decode
@@ -44,18 +35,6 @@ class RoutesTest {
             }
         }
         return bytes.toByteArray().toString(Charsets.UTF_8)
-    }
-
-    @Test
-    fun `nested notebook path round-trips through the outline path arg`() {
-        // The vault is a tree now: ids like "projects/clients/acme.org" flow
-        // through outline/{notebookId}. Every "/" must survive as %2F and come
-        // back intact through androidx.navigation's Uri.decode.
-        val id = "projects/clients/acme.org"
-        val route = Routes.outline(id)
-        assertEquals("outline/projects%2Fclients%2Facme.org", route)
-        assertFalse(route.removePrefix("outline/").contains('/'))
-        assertEquals(id, uriStyleDecode(route.removePrefix("outline/")))
     }
 
     @Test
@@ -120,17 +99,6 @@ class RoutesTest {
     }
 
     @Test
-    fun `drawer route carries kind and an optional owning note id`() {
-        assertEquals("drawer/notes.org?kind=fileProps", Routes.drawer("notes.org", "fileProps"))
-        assertEquals(
-            "drawer/notes.org?kind=headingProps&noteId=notes.org%4012%23h",
-            Routes.drawer("notes.org", "headingProps", "notes.org@12#h"),
-        )
-        // The built form must still start with the path the NavHost registers.
-        assertTrue(Routes.drawer("notes.org", "fileProps").startsWith(Routes.DRAWER.substringBefore("{")))
-    }
-
-    @Test
     fun `capture route with and without template`() {
         assertEquals("capture", Routes.capture())
         assertEquals("capture/journal", Routes.capture("journal"))
@@ -162,51 +130,6 @@ class RoutesTest {
     }
 
     @Test
-    fun `conflict route encodes notebook id`() {
-        assertEquals("conflict/journal.org", Routes.conflict("journal.org"))
-    }
-
-    @Test
-    fun `preface route encodes the file name`() {
-        assertEquals("preface/travel.org", Routes.preface("travel.org"))
-        assertEquals("preface/my%20notes.org", Routes.preface("my notes.org"))
-        assertEquals(
-            Routes.PREFACE.substringBefore("{"),
-            Routes.preface("x").substringBefore("x"),
-        )
-    }
-
-    @Test
-    fun `outline route omits narrowTo by default and appends it when set`() {
-        assertEquals("outline/travel.org", Routes.outline("travel.org"))
-        assertEquals("outline/travel.org?narrowTo=42", Routes.outline("travel.org", narrowTo = 42))
-    }
-
-    @Test
-    fun `outline route carries auto only when opening the notebook itself`() {
-        assertEquals("outline/travel.org?auto=true", Routes.outline("travel.org", autoOpen = true))
-        assertEquals(
-            "outline/travel.org?narrowTo=42&auto=true",
-            Routes.outline("travel.org", narrowTo = 42, autoOpen = true),
-        )
-        assertFalse(Routes.outline("travel.org").contains("auto"))
-    }
-
-    @Test
-    fun `outline route carries reveal only when set`() {
-        assertEquals("outline/travel.org?reveal=7", Routes.outline("travel.org", reveal = 7))
-        assertFalse(Routes.outline("travel.org").contains("reveal"))
-        assertTrue(Routes.OUTLINE.contains("reveal={reveal}"))
-    }
-
-    @Test
-    fun `file route encodes the file name and defaults to read mode`() {
-        assertEquals("file/my%20notes.org?mode=read", Routes.file("my notes.org"))
-        assertEquals("file/a%2Fb.org?mode=edit", Routes.file("a/b.org", mode = "edit"))
-        assertEquals(Routes.FILE.substringBefore("{"), Routes.file("x").substringBefore("x"))
-    }
-
-    @Test
     fun `attachment viewer route encodes the vault path and title`() {
         val route = Routes.attachmentViewer("data/ab/cd-ef/torii path.jpg", "torii path.jpg")
         assertEquals("attachment/view?path=data%2Fab%2Fcd-ef%2Ftorii%20path.jpg&title=torii%20path.jpg", route)
@@ -216,11 +139,6 @@ class RoutesTest {
 
     @Test
     fun `built routes match declared patterns`() {
-        // outline/{notebookId}
-        assertEquals(
-            Routes.OUTLINE.substringBefore("{"),
-            Routes.outline("x").substringBefore("x"),
-        )
         // note/{noteId}?mode={mode}&isNew={isNew}
         assertEquals(
             Routes.NOTE.substringBefore("{"),

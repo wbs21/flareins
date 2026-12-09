@@ -343,24 +343,6 @@ data class GroveSettings(
     val expandedFolders: Set<String> = emptySet(),
     /** True once the first-open folder-expansion heuristic has run for this vault. */
     val notebooksTreeDefaultsApplied: Boolean = false,
-    /**
-     * Settings § Roam Features (experimental, off by default): master switch for
-     * [roamShowBacklinks] / [roamShowSuggestions]. Both sub-toggles are inert
-     * while this is off, regardless of their own stored value.
-     */
-    val roamFeaturesEnabled: Boolean = false,
-    /** Roam Features sub-toggle: show the Backlinks bar in Outline/Read/Edit. */
-    val roamShowBacklinks: Boolean = false,
-    /** Roam Features sub-toggle: show file/heading link suggestions while typing in Edit mode. */
-    val roamShowSuggestions: Boolean = false,
-    /**
-     * Roam Features sub-toggle: opening a notebook (Notebooks list, a `[[file:]]`
-     * link, a search file match) whose file is under the whole-file line limit
-     * skips the outline and opens the file as one note (`Routes.FILE`). On by
-     * default (unlike the other Roam Features sub-toggles) once the master
-     * switch is on.
-     */
-    val roamOpenWholeFile: Boolean = true,
     /** Settings § Attachments (experimental): resize target for Camera and Photos images. */
     val attachPhotoSize: AttachPhotoSize = AttachPhotoSize.ORIGINAL,
     /** Settings § Attachments: default read-mode image width mode. */
@@ -383,14 +365,6 @@ data class GroveSettings(
     /** What closing a clock does, from [clockOutWhenDone] and [discardZeroClocks]. */
     val clockOutPolicy: ClockOutPolicy
         get() = ClockOutPolicy(whenDone = clockOutWhenDone, removeZero = discardZeroClocks)
-
-    /** Backlinks are both enabled and visible; the backlinks scan runs only then. */
-    val roamBacklinksActive: Boolean
-        get() = roamFeaturesEnabled && roamShowBacklinks
-
-    /** Typing suggestions are both enabled and visible; the suggestion index loads eagerly only then. */
-    val roamSuggestionsActive: Boolean
-        get() = roamFeaturesEnabled && roamShowSuggestions
 
     companion object {
         const val DEFAULT_TODO_KEYWORDS = "TODO IN-PROGRESS | DONE CANCELLED"  // i18n: org keywords, never translate
@@ -537,10 +511,6 @@ class SettingsRepository(
         val quickAddHeadingPath = stringPreferencesKey("quick_add_heading_path")
         val expandedFolders = stringPreferencesKey("expanded_folders")
         val notebooksTreeDefaultsApplied = booleanPreferencesKey("notebooks_tree_defaults_applied")
-        val roamFeaturesEnabled = booleanPreferencesKey("roam_features_enabled")
-        val roamShowBacklinks = booleanPreferencesKey("roam_show_backlinks")
-        val roamShowSuggestions = booleanPreferencesKey("roam_show_suggestions")
-        val roamOpenWholeFile = booleanPreferencesKey("roam_open_whole_file")
         val attachPhotoSize = stringPreferencesKey("attach_photo_size")
         val attachImageWidth = stringPreferencesKey("attach_image_width")
         val attachImageWidthPx = intPreferencesKey("attach_image_width_px")
@@ -682,14 +652,6 @@ class SettingsRepository(
             quickAddHeadingPath = prefs[Keys.quickAddHeadingPath] ?: "",
             expandedFolders = decodeFolderSet(prefs[Keys.expandedFolders]),
             notebooksTreeDefaultsApplied = prefs[Keys.notebooksTreeDefaultsApplied] ?: false,
-            // Roam Features are debug- and perf-build-only for now (BuildConfig.ROAM_FEATURES):
-            // a release build reads the master switch as off (the stored value is left
-            // alone), which hides every Roam surface keyed off it -- Dailies, backlinks,
-            // suggestions, roam templates.
-            roamFeaturesEnabled = com.rrajath.grove.BuildConfig.ROAM_FEATURES && (prefs[Keys.roamFeaturesEnabled] ?: false),
-            roamShowBacklinks = prefs[Keys.roamShowBacklinks] ?: false,
-            roamShowSuggestions = prefs[Keys.roamShowSuggestions] ?: false,
-            roamOpenWholeFile = prefs[Keys.roamOpenWholeFile] ?: true,
             attachPhotoSize = AttachPhotoSize.fromStorage(prefs[Keys.attachPhotoSize]),
             attachImageWidth = AttachImageWidth.fromStorage(prefs[Keys.attachImageWidth]),
             attachImageWidthPx = AttachImageWidth.clampPx(prefs[Keys.attachImageWidthPx] ?: AttachImageWidth.DEFAULT_PX),
@@ -841,10 +803,6 @@ class SettingsRepository(
             if (s.lastRefileFile == null) p.remove(Keys.lastRefileFile)
             else p[Keys.lastRefileFile] = s.lastRefileFile
             p[Keys.lastRefileHeadingPath] = s.lastRefileHeadingPath
-            p[Keys.roamFeaturesEnabled] = s.roamFeaturesEnabled
-            p[Keys.roamShowBacklinks] = s.roamShowBacklinks
-            p[Keys.roamShowSuggestions] = s.roamShowSuggestions
-            p[Keys.roamOpenWholeFile] = s.roamOpenWholeFile
             p[Keys.attachPhotoSize] = s.attachPhotoSize.storageKey
             p[Keys.attachImageWidth] = s.attachImageWidth.storageKey
             p[Keys.attachImageWidthPx] = AttachImageWidth.clampPx(s.attachImageWidthPx)
@@ -1301,22 +1259,6 @@ class SettingsRepository(
     suspend fun setAttachAutoTag(tag: String) {
         val normalized = AttachAutoTag.normalize(tag) ?: return
         dataStore.edit { it[Keys.attachAutoTag] = normalized }
-    }
-
-    suspend fun setRoamFeaturesEnabled(enabled: Boolean) {
-        editSettings { it[Keys.roamFeaturesEnabled] = enabled }
-    }
-
-    suspend fun setRoamShowBacklinks(enabled: Boolean) {
-        editSettings { it[Keys.roamShowBacklinks] = enabled }
-    }
-
-    suspend fun setRoamShowSuggestions(enabled: Boolean) {
-        editSettings { it[Keys.roamShowSuggestions] = enabled }
-    }
-
-    suspend fun setRoamOpenWholeFile(enabled: Boolean) {
-        editSettings { it[Keys.roamOpenWholeFile] = enabled }
     }
 
     suspend fun setAutoArchiveDoneItems(enabled: Boolean) {

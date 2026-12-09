@@ -10,57 +10,28 @@ object Routes {
     const val ONBOARDING = "onboarding"
     /**
      * FlareIns' top-level home: a task agenda and a notes list behind one
-     * top-bar segmented control. This is the app's start destination; the old
-     * Notebooks/Outline flow remains reachable only from legacy routes.
+     * top-bar segmented control. This is the app's start destination.
      */
     const val HOME = "home"
-    const val NOTEBOOKS = "notebooks"
-    /**
-     * [auto] is `true` when the outline was reached by opening the notebook itself
-     * (Notebooks list, a `[[file:]]` link, a search file match): with the Roam
-     * "open small files as one note" toggle on, a file under the line limit then
-     * skips the outline and lands on [FILE] instead. Breadcrumbs and the file
-     * view's own filename tap ask for the outline explicitly and leave it off.
-     * [reveal] is a heading's line index to scroll to and briefly highlight
-     * (Search's "show in notebook").
-     */
-    const val OUTLINE = "outline/{notebookId}?narrowTo={narrowTo}&auto={auto}&reveal={reveal}"
     /** [clockIn] (`true`) starts a clock-in on the heading once Read mode shows it (reminder Clock in).
      *  [revealLine] is a 0-based body line index to scroll to and briefly highlight (Search text match). */
     const val NOTE = "note/{noteId}?mode={mode}&isNew={isNew}&clockIn={clockIn}&revealLine={revealLine}&focus={focus}&titleFirst={titleFirst}"
     /**
      * Obsidian Markdown note. [path] is vault-relative under notes/ and
      * URL-encoded; mode is `read` or `edit`. Kept separate from [NOTE], which
-     * addresses Bloom's Org task documents.
+     * addresses the Org task documents.
      */
     const val MD_NOTE = "md/{path}?mode={mode}&isNew={isNew}"
     /** One check-in project: [file] is its file name under `checkins/`. */
     const val CHECKIN = "checkin/{file}"
     /** Full-screen accounting statistics. */
     const val ACCOUNT_STATS = "account/stats"
-    /**
-     * The whole `.org` file as one note: preface, intro and every heading in one
-     * Read scroll, or the entire buffer in one editor. Gated on the file's line
-     * count (`WHOLE_FILE_LINE_LIMIT`) so a huge file can't freeze the editor.
-     */
-    const val FILE = "file/{fileName}?mode={mode}"
-    /** A file's preamble (everything before its first heading), opened by double-tapping
-     *  Outline's PREFACE section; scoped to just that region, unlike NOTE. */
-    const val PREFACE = "preface/{fileName}"
-    /** A single metadata drawer, opened by double-tapping it: [kind] is `fileProps`
-     *  (file-level `:PROPERTIES:`), `headingProps` or `headingLog`; [noteId] is the
-     *  encoded NoteRef of the owning heading (absent for `fileProps`). */
-    const val DRAWER = "drawer/{fileName}?kind={kind}&noteId={noteId}"
-    /** A single `#+BEGIN_x … #+END_x` block, opened by double-tapping it in Read mode;
-     *  [line] is the absolute doc line of its `#+BEGIN` (or first affiliated line). */
-    const val BLOCK = "block/{fileName}?line={line}"
     const val CAPTURE = "capture"
     const val CAPTURE_TEMPLATE = "capture/{templateId}"
     const val SEARCH = "search?q={q}&notebook={notebook}"
     /** FlareIns Markdown note search, separate from Bloom's Org task search. */
     const val NOTES_SEARCH = "notes-search?q={q}"
     const val AGENDA = "agenda"
-    const val CONFLICT = "conflict/{notebookId}"
     const val SETTINGS = "settings"
     /** Notes-only LAN sync: pairing, transfer, conflicts and recovery. */
     const val SETTINGS_NOTES_SYNC = "settings/notes-sync"
@@ -101,20 +72,6 @@ object Routes {
      */
     fun encode(id: String): String = URLEncoder.encode(id, "UTF-8").replace("+", "%20")
 
-    /**
-     * [narrowTo] is a heading's line index, set when navigating here from a
-     * Read Mode breadcrumb, so the Outline shows only that heading's subtree
-     * (org-narrow-to-subtree semantics) until the user taps "widen".
-     */
-    fun outline(notebookId: String, narrowTo: Int? = null, autoOpen: Boolean = false, reveal: Int? = null): String {
-        val params = listOfNotNull(
-            narrowTo?.let { "narrowTo=$it" },
-            "auto=true".takeIf { autoOpen },
-            reveal?.let { "reveal=$it" },
-        )
-        return "outline/${encode(notebookId)}" + if (params.isEmpty()) "" else "?" + params.joinToString("&")
-    }
-
     fun note(
         noteId: String,
         mode: String = "read",
@@ -134,21 +91,10 @@ object Routes {
     fun mdNote(path: String, edit: Boolean = false, isNew: Boolean = false) =
         // i18n: navigation route, never translate
         "md/${encode(path)}?mode=${if (edit) "edit" else "read"}&isNew=$isNew"
-    fun file(fileName: String, mode: String = "read") = "file/${encode(fileName)}?mode=$mode"
-    fun preface(fileName: String) = "preface/${encode(fileName)}"
-    fun drawer(fileName: String, kind: String, noteId: String? = null) =
-        "drawer/${encode(fileName)}?kind=$kind" + (noteId?.let { "&noteId=${encode(it)}" } ?: "")
-    fun block(fileName: String, line: Int) = "block/${encode(fileName)}?line=$line"
     fun capture(templateId: String? = null) =
         if (templateId == null) CAPTURE else "capture/${encode(templateId)}"
-    fun conflict(notebookId: String) = "conflict/${encode(notebookId)}"
     fun templateEdit(templateId: String) = "template/${encode(templateId)}"
-    /**
-     * [notebook] pins the search's notebook facet to one file: used by the
-     * Outline's search action, which searches inside the notebook you're
-     * already looking at. The user can still widen it back to all notebooks
-     * from the Filters sheet.
-     */
+    /** [notebook] pins the search's notebook facet to one file; null searches the whole vault. */
     fun search(query: String? = null, notebook: String? = null) =
         "search?q=" + (if (query.isNullOrBlank()) "" else encode(query)) +
                 (if (notebook.isNullOrBlank()) "" else "&notebook=${encode(notebook)}")

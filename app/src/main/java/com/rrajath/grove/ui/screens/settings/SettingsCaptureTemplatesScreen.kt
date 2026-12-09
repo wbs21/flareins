@@ -20,11 +20,7 @@ fun SettingsCaptureTemplatesScreen(
     templatesViewModel: TemplatesViewModel = viewModel(factory = TemplatesViewModel.Factory),
 ) {
     val allTemplates by templatesViewModel.templates.collectAsStateWithLifecycle()
-    val templates = if (settings.roamFeaturesEnabled) {
-        allTemplates
-    } else {
-        allTemplates.filterNot { it.kind == TemplateKind.ROAM_NODE }
-    }
+    val templates = allTemplates.filterNot { it.kind == TemplateKind.ROAM_NODE }
     SettingsPageScaffold(title = stringResource(R.string.settings_page_capture_templates_title), onBack = onBack) {
         SettingsGroup {
             templates.forEachIndexed { i, template ->
