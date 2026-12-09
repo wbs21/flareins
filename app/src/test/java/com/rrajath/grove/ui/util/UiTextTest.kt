@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.util
 
+import com.rrajath.grove.attachlib.R as AttachR
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.R
@@ -19,7 +20,7 @@ class UiTextTest {
     @Test
     fun `string resource without and with arguments`() {
         assertEquals(context.getString(R.string.app_name), UiText.res(R.string.app_name).resolve(context))
-        assertEquals("Folder from * Trip", UiText.res(R.string.attach_folder_from, "* Trip").resolve(context))
+        assertEquals("Folder from * Trip", UiText.res(AttachR.string.attach_folder_from, "* Trip").resolve(context))
     }
 
     @Test
@@ -30,7 +31,7 @@ class UiTextTest {
 
     @Test
     fun `nested UiText arguments are resolved first`() {
-        val nested = UiText.res(R.string.attach_folder_from, UiText.res(R.string.app_name))
+        val nested = UiText.res(AttachR.string.attach_folder_from, UiText.res(R.string.app_name))
         assertEquals("Folder from ${context.getString(R.string.app_name)}", nested.resolve(context))
     }
 

@@ -6,4 +6,20 @@
     <string name="settings_week_start_monday">月曜日</string>
     <string name="settings_week_start_sunday">日曜日</string>
     <string name="settings_week_start_system">システムのデフォルト</string>
+    <string name="tag_error_charset">文字、数字、_ @ # パーセント、または - を使用します。</string>
+    <string name="tag_error_colons">タグにコロンを含めることはできません。</string>
+    <string name="tag_error_empty">タグを入力します。</string>
+    <string name="tag_error_spaces">タグにはスペースを含めることはできません。</string>
+    <string name="settings_attach_photo_size_original">オリジナル</string>
+    <string name="settings_attach_photo_size_large">大</string>
+    <string name="settings_attach_photo_size_medium">中</string>
+    <string name="settings_attach_photo_size_small">小</string>
+    <string name="settings_attach_image_width_fit">列のフィット</string>
+    <string name="settings_attach_image_width_fixed">修正済み</string>
+    <string name="settings_attach_folder_error_empty">フォルダーを入力します。</string>
+    <string name="settings_attach_folder_error_tilde">～はサポートされていません。</string>
+    <string name="settings_attach_folder_error_backslash">フォルダー間では / を使用します。</string>
+    <string name="settings_attach_folder_error_parent">ボールト内のフォルダーを使用します。 .. はサポートされていません。</string>
+    <string name="settings_attach_folder_error_dot">「.」ではなくフォルダー名を使用してください。</string>
+    <string name="settings_attach_folder_error_space">フォルダー名の先頭または末尾にスペースを使用することはできません。</string>
 </resources>

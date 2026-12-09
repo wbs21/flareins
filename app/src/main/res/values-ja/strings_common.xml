@@ -3,12 +3,6 @@
     <plurals name="count_headings">
         <item quantity="other">%d 個の見出し</item>
     </plurals>
-    <plurals name="count_files">
-        <item quantity="other">%d ファイル</item>
-    </plurals>
-    <plurals name="count_folders">
-        <item quantity="other">%d 個のフォルダー</item>
-    </plurals>
     <string name="action_rename">名前の変更</string>
     <string name="action_delete">削除</string>
     <string name="action_move_up">上に移動</string>
@@ -27,8 +21,4 @@
     <string name="snack_marked_done">完了マークを付けました</string>
     <string name="row_changed_not_applied">そのメモはファイル内で変更されたため、何も適用されませんでした。もう一度やり直してください</string>
     <string name="snack_marked_done_next">完了とマークされました。次の出現 %1$s</string>
-    <string name="tag_error_charset">文字、数字、_ @ # パーセント、または - を使用します。</string>
-    <string name="tag_error_colons">タグにコロンを含めることはできません。</string>
-    <string name="tag_error_empty">タグを入力します。</string>
-    <string name="tag_error_spaces">タグにはスペースを含めることはできません。</string>
 </resources>

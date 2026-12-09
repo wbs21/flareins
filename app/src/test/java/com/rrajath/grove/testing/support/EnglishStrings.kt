@@ -1,6 +1,9 @@
 package com.rrajath.grove.testing.support
 
 import com.rrajath.grove.R
+import com.rrajath.grove.attachlib.R as AttachR
+import com.rrajath.grove.coremodel.R as CoreModelR
+import com.rrajath.grove.coreui.R as CoreUiR
 import com.rrajath.grove.ui.util.UiText
 import org.w3c.dom.Element
 import java.io.File
@@ -24,8 +27,8 @@ private object EnglishStrings {
     private val plurals = mutableMapOf<String, Map<String, String>>()
 
     init {
-        val dir = File(appModuleDir, "src/main/res/values")
-        dir.listFiles { f -> f.name.startsWith("strings") && f.extension == "xml" }.orEmpty().forEach { file ->
+        resourceDirs().forEach { dir ->
+            dir.listFiles { f -> f.name.startsWith("strings") && f.extension == "xml" }.orEmpty().forEach { file ->
             val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
             val strs = doc.getElementsByTagName("string")
             for (i in 0 until strs.length) {
@@ -42,18 +45,31 @@ private object EnglishStrings {
                 }
             }
         }
+        }
     }
 
-    private fun nameOf(id: Int, holder: Class<*>): String =
-        holder.fields.first { it.getInt(null) == id }.name
+    /** Base English resource dirs from every module that owns UI strings. */
+    private fun resourceDirs(): List<File> = listOfNotNull(
+        File(appModuleDir, "src/main/res/values").takeIf { it.isDirectory },
+        modulePath("attach/src/main/res/values"),
+        modulePath("core-model/src/main/res/values"),
+        modulePath("core-ui/src/main/res/values"),
+    )
+
+    private fun modulePath(path: String): File? =
+        File(path).takeIf { it.isDirectory }
+            ?: File(appModuleDir.canonicalFile.parentFile, path).takeIf { it.isDirectory }
+
+    private fun nameOf(id: Int, holders: List<Class<*>>): String =
+        holders.firstNotNullOf { holder -> holder.fields.firstOrNull { it.getInt(null) == id }?.name }
 
     fun string(id: Int): String {
-        val name = nameOf(id, R.string::class.java)
+        val name = nameOf(id, STRING_HOLDERS)
         return strings[name] ?: error("no English string $name")
     }
 
     fun plural(id: Int, count: Int): String {
-        val name = nameOf(id, R.plurals::class.java)
+        val name = nameOf(id, PLURAL_HOLDERS)
         val forms = plurals[name] ?: error("no English plurals $name")
         return forms[if (count == 1) "one" else "other"] ?: forms.getValue("other")
     }
@@ -65,4 +81,12 @@ private object EnglishStrings {
     }
 
     private fun unescape(s: String): String = s.replace("\\'", "'").replace("\\\"", "\"").replace("\\n", "\n")
+
+    private val STRING_HOLDERS = listOf(
+        R.string::class.java, AttachR.string::class.java,
+        CoreModelR.string::class.java, CoreUiR.string::class.java,
+    )
+    private val PLURAL_HOLDERS = listOf(
+        R.plurals::class.java, AttachR.plurals::class.java,
+    )
 }

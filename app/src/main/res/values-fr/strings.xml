@@ -65,7 +65,5 @@
     <string name="quick_start_today">Aujourd\'hui</string>
     <string name="quick_start_open_tasks">Tâches ouvertes</string>
     <string name="quick_start_unscheduled">Non programmé</string>
-    <string name="attach_open_with">Ouvrir avec</string>
-    <string name="attach_share">Partager</string>
     <string name="attach_empty_file_no_id">Aucune pièce jointe pour l\'instant. %1$s ajoute un :ID: à ce fichier la première fois que vous le joignez.</string>
 </resources>

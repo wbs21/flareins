@@ -6,4 +6,20 @@
     <string name="settings_week_start_monday">Montag</string>
     <string name="settings_week_start_sunday">Sonntag</string>
     <string name="settings_week_start_system">Systemstandard</string>
+    <string name="tag_error_charset">Verwenden Sie Buchstaben, Zahlen, _ @ # Prozent oder -.</string>
+    <string name="tag_error_colons">Tags dürfen keine Doppelpunkte enthalten.</string>
+    <string name="tag_error_empty">Geben Sie einen Tag ein.</string>
+    <string name="tag_error_spaces">Tags dürfen keine Leerzeichen enthalten.</string>
+    <string name="settings_attach_photo_size_original">Original</string>
+    <string name="settings_attach_photo_size_large">Groß</string>
+    <string name="settings_attach_photo_size_medium">Mittel</string>
+    <string name="settings_attach_photo_size_small">Klein</string>
+    <string name="settings_attach_image_width_fit">Spalte anpassen</string>
+    <string name="settings_attach_image_width_fixed">Behoben</string>
+    <string name="settings_attach_folder_error_empty">Geben Sie einen Ordner ein.</string>
+    <string name="settings_attach_folder_error_tilde">~ wird nicht unterstützt.</string>
+    <string name="settings_attach_folder_error_backslash">Verwenden Sie / zwischen Ordnern.</string>
+    <string name="settings_attach_folder_error_parent">Verwenden Sie einen Ordner im Tresor. .. wird nicht unterstützt.</string>
+    <string name="settings_attach_folder_error_dot">Verwenden Sie Ordnernamen, nicht „.“</string>
+    <string name="settings_attach_folder_error_space">Ordnernamen dürfen nicht mit einem Leerzeichen beginnen oder enden.</string>
 </resources>

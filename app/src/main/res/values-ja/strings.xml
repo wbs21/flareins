@@ -59,7 +59,5 @@
     <string name="quick_start_today">今日</string>
     <string name="quick_start_open_tasks">開いているタスク</string>
     <string name="quick_start_unscheduled">予定外</string>
-    <string name="attach_open_with">で開く</string>
-    <string name="attach_share">シェアする</string>
     <string name="attach_empty_file_no_id">まだ添付ファイルはありません。初めて添付するときに、%1$s によってこのファイルに :ID: が追加されます。</string>
 </resources>

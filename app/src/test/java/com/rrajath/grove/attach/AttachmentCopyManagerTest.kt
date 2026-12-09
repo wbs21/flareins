@@ -191,7 +191,7 @@ class AttachmentCopyManagerTest {
 
         val toast = applyAttachDoneToFile(Vault(store), done) { _, _ -> error("nothing to reindex") }
 
-        assertEquals(UiText.res(com.rrajath.grove.R.string.attach_kept_heading_missing), toast)
+        assertEquals(UiText.res(com.rrajath.grove.attachlib.R.string.attach_kept_heading_missing), toast)
         assertTrue(store.snapshot().isEmpty())
     }
 

@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.editor
 
+import com.rrajath.grove.attachlib.R as AttachR
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -387,9 +388,9 @@ class AttachController internal constructor(
         val h = owner as? AttachOwner.Heading ?: return null
         return when (val from = h.dirFrom) {
             null -> null
-            is AttachOwner.File -> context.getString(R.string.attach_folder_from_file)
+            is AttachOwner.File -> context.getString(AttachR.string.attach_folder_from_file)
             is AttachOwner.Heading ->
-                context.getString(R.string.attach_folder_from, "*".repeat(placed.dirFromLevel(h) ?: 1) + " " + from.title)
+                context.getString(AttachR.string.attach_folder_from, "*".repeat(placed.dirFromLevel(h) ?: 1) + " " + from.title)
         }
     }
 
@@ -399,7 +400,7 @@ class AttachController internal constructor(
         scope.launch {
             val text = readDisk(store)
             if (text == null) {
-                systemToast(context.getString(R.string.attach_capture_no_target, orgFileName))
+                systemToast(context.getString(AttachR.string.attach_capture_no_target, orgFileName))
                 return@launch
             }
             diskText = text
@@ -417,7 +418,7 @@ class AttachController internal constructor(
                 shown = PAGE_SIZE,
                 onDisk = true,
             )
-            if (!introOfFile) systemToast(context.getString(R.string.attach_capture_file_fallback, orgFileName))
+            if (!introOfFile) systemToast(context.getString(AttachR.string.attach_capture_file_fallback, orgFileName))
             load(scopes.first())
         }
     }
@@ -555,7 +556,7 @@ class AttachController internal constructor(
                 val text = readDisk(store)
                 if (text == null) {
                     cameraFile?.delete()
-                    showToast(context.getString(R.string.attach_capture_no_target, orgFileName))
+                    showToast(context.getString(AttachR.string.attach_capture_no_target, orgFileName))
                     return
                 }
                 // The heading is gone: the file itself is the owner left.
@@ -579,7 +580,7 @@ class AttachController internal constructor(
         val dir = withContext(Dispatchers.IO) { AttachDirResolver(AttachmentFiles(store), attachConfig()).writeDir(orgFile, writeOwner) }
         if (dir == null) {
             cameraFile?.delete()
-            showToast(context.getString(R.string.attach_failed_write, sources.first().displayName))
+            showToast(context.getString(AttachR.string.attach_failed_write, sources.first().displayName))
             return
         }
         val request = AttachRequest(
@@ -632,7 +633,7 @@ class AttachController internal constructor(
                     done.request.owner, done.request.newId, r.names, done.request.autoTag,
                 )
                 if (edit == null) {
-                    showToast(context.getString(R.string.attach_kept_heading_missing))
+                    showToast(context.getString(AttachR.string.attach_kept_heading_missing))
                     return
                 }
                 // One edit, so editor undo treats the ID + links as a single step.
@@ -681,7 +682,7 @@ class AttachController internal constructor(
         insertBlockAtCursor(block)
         showToast(
             if (idSaved) successMessage(request, result)
-            else UiText.res(R.string.attach_capture_id_failed, (owner as? AttachOwner.Heading)?.title ?: orgFileName),
+            else UiText.res(AttachR.string.attach_capture_id_failed, (owner as? AttachOwner.Heading)?.title ?: orgFileName),
         )
     }
 
@@ -709,7 +710,7 @@ class AttachController internal constructor(
         if (row.dir == model.dir && (introOfFile || (model.onDisk && model.owner is AttachOwner.Heading))) {
             sheet = null
             insertBlockAtCursor(attachmentLinkText(name))
-            showToast(context.getString(R.string.attach_linked, name))
+            showToast(context.getString(AttachR.string.attach_linked, name))
             return
         }
         // The capture fallback's owner isn't in the buffer, so even its own files get file links.
@@ -723,11 +724,11 @@ class AttachController internal constructor(
                 replace(0, length, edit.text)
                 selection = TextRange(edit.cursor)
             }
-            showToast(context.getString(R.string.attach_linked, name))
+            showToast(context.getString(AttachR.string.attach_linked, name))
             return
         }
         if (!linkableName(row.file.name)) {
-            val reason = if ("::" in row.file.name) R.string.attach_link_colons_refused else R.string.attach_link_bracket_refused
+            val reason = if ("::" in row.file.name) AttachR.string.attach_link_colons_refused else AttachR.string.attach_link_bracket_refused
             showToast(context.getString(reason))
             return
         }
@@ -739,7 +740,7 @@ class AttachController internal constructor(
             selection = TextRange(cursor + link.length)
         }
         val source = row.ownerTitle ?: row.ownerOrgFile.substringAfterLast('/')
-        showToast(context.getString(R.string.attach_linked_from, name, source))
+        showToast(context.getString(AttachR.string.attach_linked_from, name, source))
     }
 
     /** A content URI the sheet's image thumbnails load from; null when the file can't be resolved. */
@@ -753,7 +754,7 @@ class AttachController internal constructor(
         scope.launch {
             when (AttachmentIntents.open(context, store, file.name)) {
                 AttachmentIntents.Result.NoHandler -> showToast(UiText.res(AttachmentIntents.NO_HANDLER_MESSAGE))
-                AttachmentIntents.Result.Missing -> showToast(context.getString(R.string.attach_file_not_found, file.name.substringAfterLast('/')))
+                AttachmentIntents.Result.Missing -> showToast(context.getString(AttachR.string.attach_file_not_found, file.name.substringAfterLast('/')))
                 AttachmentIntents.Result.Launched -> Unit
             }
         }
@@ -772,7 +773,7 @@ class AttachController internal constructor(
                 if (deleted && model.dir != null) files.pruneEmpty(model.dir, orgFile.substringBeforeLast('/', ""))
                 deleted
             }
-            showToast(context.getString(if (ok) R.string.attach_deleted else R.string.attach_delete_failed, name))
+            showToast(context.getString(if (ok) AttachR.string.attach_deleted else AttachR.string.attach_delete_failed, name))
             invalidate()
             sheet?.let { load(it.scope) }
         }

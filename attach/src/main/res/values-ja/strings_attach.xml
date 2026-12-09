@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attach_scope_label">添付ファイルを表示する場所:</string>
+    <string name="attach_folder_from">%1$s からのフォルダー</string>
+    <string name="attach_folder_from_file">ファイル設定からのフォルダー</string>
+    <string name="attach_scope_heading">この見出し</string>
+    <string name="attach_scope_file">このファイル</string>
+    <string name="attach_load_more">さらにロードする</string>
+    <string name="attach_empty_heading">まだ添付ファイルはありません。</string>
+    <string name="attach_empty_file">このファイルには添付ファイルがありません。</string>
+    <string name="attach_empty_vault">ボールトに添付ファイルはありません。</string>
+    <string name="attach_linked">リンクされた %1$s</string>
+    <string name="attach_linked_from">%2$s から %1$s をリンクしました</string>
+    <string name="attach_link_bracket_refused">ファイル名を [ または ] でリンクすることはできません</string>
+    <string name="attach_link_colons_refused">ファイル名を :: でリンクすることはできません</string>
+    <string name="attach_action_insert_link">リンクを挿入</string>
+    <string name="attach_action_open_with">で開く</string>
+    <string name="attach_action_delete">ファイルの削除</string>
+    <string name="attach_capture_file_fallback">このキャプチャには見出しがありません。 %1$s に接続中</string>
+    <string name="attach_capture_no_target">%1$s はまだ存在しません。添付ファイルに見出しを追加する</string>
+    <string name="attach_capture_id_failed">添付されましたが、%1$s に ID を追加できませんでした</string>
+    <string name="attach_dir_added">:DIR: プロパティが検出されました。添付ファイルは %1$s に移動されます</string>
+    <string name="attach_dir_removed">:DIR: プロパティが削除されました。添付ファイルは %1$s に移動されます</string>
+    <string name="attach_dir_changed">:DIR: プロパティが変更されました。添付ファイルは %1$s に移動されます</string>
+    <string name="attach_dir_new_id">Inherited :DIR: プロパティが削除されました。 :ID: が追加され、添付ファイルが %1$s に移動されます</string>
+    <string name="attach_dir_broken">画像のリンクが切れています。 :ID: または :DIR: プロパティが見つかりませんでした</string>
+    <string name="attach_dir_notice_title">添付ファイル</string>
+    <plurals name="attach_copying_files">
+        <item quantity="other">%1$d ファイルをコピーしています</item>
+    </plurals>
+    <plurals name="attach_copying_photos">
+        <item quantity="other">%1$d 枚の写真をコピーしています</item>
+    </plurals>
+    <string name="attach_copy_index">%1$d/%2$d</string>
+    <string name="attach_copying_one">%1$sをコピーしています</string>
+    <string name="attach_to">添付する</string>
+    <string name="attach_source_camera">カメラ</string>
+    <string name="attach_source_photos">写真</string>
+    <string name="attach_source_files">ファイル</string>
+    <string name="attach_source_camera_unavailable">カメラ · カメラ アプリが見つかりません</string>
+    <string name="attach_row_insert_link">カーソル位置にリンクを挿入</string>
+    <string name="attach_row_open_with">…で開く</string>
+    <string name="attach_delete_title">%1$sを削除しますか?</string>
+    <string name="attach_delete_body_heading">ファイルはこの見出しの添付フォルダーから削除されます。それへのリンクはメモに残り、見つからないものとして表示されます。</string>
+    <string name="attach_delete_body_file">ファイルは、このファイルの添付フォルダーから削除されます。それへのリンクはメモに残り、見つからないものとして表示されます。</string>
+    <string name="attach_failed_write">%1$s をアタッチできませんでした: ボールトに書き込めませんでした</string>
+    <string name="attach_kept_heading_missing">添付ファイルは保持されましたが、見出しが見つかりませんでした</string>
+    <string name="attach_file_not_found">ファイルが見つかりません: %1$s</string>
+    <string name="attach_deleted">%1$s を削除しました</string>
+    <string name="attach_delete_failed">%1$sを削除できませんでした</string>
+    <string name="attach_failed_storage_full">%1$s を接続できませんでした: ストレージがいっぱいです</string>
+    <string name="attach_failed_unavailable">%1$s を添付できませんでした: ファイルが利用できません</string>
+    <string name="attach_attached_to">%1$s に添付されています</string>
+    <string name="attach_heading_changed">見出しが変更されました。 %1$s に添付されています</string>
+    <plurals name="attach_files_attached">
+        <item quantity="other">%1$d 個のファイルが %2$s に添付されました</item>
+    </plurals>
+    <plurals name="attach_photos_attached">
+        <item quantity="other">%1$d 枚の写真が %2$s に添付されました</item>
+    </plurals>
+    <string name="attach_saved_as">%1$s として保存されました (名前はすでに使用されています)</string>
+    <string name="attach_owner_this_file">このファイル</string>
+    <string name="attach_no_handler">このファイルを開くアプリはありません</string>
+    <plurals name="attach_follow_failed_undone">
+        <item quantity="other">元に戻す; %1$d 個の添付ファイル フォルダを移動できませんでした</item>
+    </plurals>
+    <plurals name="attach_follow_failed_archived">
+        <item quantity="other">アーカイブ済み。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
+    </plurals>
+    <plurals name="attach_follow_failed_refiled">
+        <item quantity="other">リファイリング済み。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
+    </plurals>
+    <plurals name="attach_move_failed">
+        <item quantity="other">%1$d 個の添付ファイル フォルダを移動できませんでした</item>
+    </plurals>
+    <string name="attach_notebook_moved">%1$s を %2$s に移動しました</string>
+    <plurals name="attach_notebook_moved_with">
+        <item quantity="other">%2$s と %1$d の添付ファイル フォルダーを %3$s に移動しました</item>
+    </plurals>
+    <plurals name="attach_notebook_moved_failed">
+        <item quantity="other">%2$s を移動しました。 %1$d 個の添付ファイル フォルダを移動できませんでした</item>
+    </plurals>
+    <string name="attach_size_bytes">%1$dB</string>
+    <string name="attach_size_kb">%1$d KB</string>
+    <string name="attach_size_mb">%1$.1f MB</string>
+    <string name="attach_size_mb_whole">%1$d MB</string>
+    <string name="attach_progress_kb">%1$d/%2$d KB</string>
+    <string name="attach_progress_mb">%1$.1f / %2$.1f MB</string>
+    <string name="attach_inventory_detail">%1$s · %2$s · %3$s</string>
+    <string name="attach_move_subline">%1$s → %2$s · %3$s · %4$s</string>
+    <string name="attach_move_sheet_title">このノートには添付ファイルがあります。それらも移動しますか？</string>
+    <string name="attach_move_choice_move">添付ファイルの移動</string>
+    <string name="attach_move_choice_move_body">フォルダーは %1$s に移動し、そこにあるものと結合されます。</string>
+    <plurals name="attach_move_choice_move_shared">
+        <item quantity="other">代わりに、%2$s のメモと共有されている %1$d フォルダがコピーされます。</item>
+    </plurals>
+    <string name="attach_move_choice_only">ノートブックのみを移動する</string>
+    <string name="attach_move_choice_only_body">添付ファイルは %1$s に残ります。 %2$s 内のリンクは見つからないと表示されます。</string>
+    <string name="attach_move_not_moved">どちらの方向にも移動しません:</string>
+    <string name="attach_move_confirm">移動</string>
+    <string name="attach_delete_notebook_permanent">削除は永久的です。 %1$s はファイルを直接削除するため、復元できるゴミ箱はありません。</string>
+    <string name="attach_delete_notebook_and_attachments">ノートブックと添付ファイルを削除する</string>
+    <string name="attach_delete_notebook">ノートブックの削除</string>
+    <plurals name="attach_delete_notes_title">
+        <item quantity="other">%1$d 個のメモを削除しますか?</item>
+    </plurals>
+    <string name="attach_delete_note_title">「%1$s」を削除しますか?</string>
+    <string name="attach_delete_note_and_attachments">メモと添付ファイルを削除する</string>
+    <string name="attach_delete_notes_and_attachments">メモと添付ファイルを削除する</string>
+    <string name="attach_delete_also">添付ファイルも削除</string>
+    <plurals name="attach_delete_detail_shared">
+        <item quantity="other">%1$s。他のメモと共有されている %2$d フォルダーが保持されます。</item>
+    </plurals>
+    <string name="attach_dir_notice_moving">移動中…</string>
+    <string name="attach_image_not_found">画像が見つかりません: %1$s</string>
+    <string name="attach_image_cant_display_named">画像を表示できません: %1$s</string>
+    <string name="attach_image_cant_display">画像を表示できません</string>
+    <string name="attach_gif_caption">%1$s · ビューアで再生します</string>
+    <string name="attach_viewer_close">閉じる</string>
+    <string name="attach_viewer_open_in">で開く…</string>
+    <string name="attach_viewer_tap_hint">タップしてコントロール</string>
+    <string name="settings_attach_move_title">既存の添付ファイルを移動しますか?</string>
+    <string name="settings_attach_move_subline">%1$s → %2$s · %3$s</string>
+    <string name="settings_attach_move_body">メモの隣に添付ファイル フォルダーが見つかりました。リンクが機能し続けるようにそれらを %1$s に移動しますか?別のファイルによって名前がすでにそこに取られているファイルは、そのままの場所に残ります。</string>
+    <string name="settings_attach_move_keep">そのままの場所に保管してください</string>
+    <string name="settings_attach_move_confirm">移動</string>
+    <plurals name="count_files">
+        <item quantity="other">%d ファイル</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="other">%d 個のフォルダー</item>
+    </plurals>
+    <string name="action_delete">削除</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="attach_open_with">で開く</string>
+    <string name="attach_share">シェアする</string>
+</resources>

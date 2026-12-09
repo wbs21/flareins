@@ -4,14 +4,6 @@
         <item quantity="one">%d Überschrift</item>
         <item quantity="other">%d Überschriften</item>
     </plurals>
-    <plurals name="count_files">
-        <item quantity="one">%d Datei</item>
-        <item quantity="other">%d Dateien</item>
-    </plurals>
-    <plurals name="count_folders">
-        <item quantity="one">%d Ordner</item>
-        <item quantity="other">%d Ordner</item>
-    </plurals>
     <string name="action_rename">Umbenennen</string>
     <string name="action_delete">Löschen</string>
     <string name="action_move_up">Bewegen Sie sich nach oben</string>
@@ -30,8 +22,4 @@
     <string name="snack_marked_done">Als erledigt markiert</string>
     <string name="row_changed_not_applied">Diese Notiz wurde in ihrer Datei geändert, sodass nichts angewendet wurde. Versuchen Sie es erneut</string>
     <string name="snack_marked_done_next">Als erledigt markiert. Nächstes Vorkommen %1$s</string>
-    <string name="tag_error_charset">Verwenden Sie Buchstaben, Zahlen, _ @ # Prozent oder -.</string>
-    <string name="tag_error_colons">Tags dürfen keine Doppelpunkte enthalten.</string>
-    <string name="tag_error_empty">Geben Sie einen Tag ein.</string>
-    <string name="tag_error_spaces">Tags dürfen keine Leerzeichen enthalten.</string>
 </resources>

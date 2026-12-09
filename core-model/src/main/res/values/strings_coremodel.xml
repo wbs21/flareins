@@ -6,4 +6,20 @@
     <string name="settings_week_start_monday">Monday</string>
     <string name="settings_week_start_sunday">Sunday</string>
     <string name="settings_week_start_system">System default</string>
+    <string name="tag_error_charset">Use letters, numbers, _ @ # percent, or -.</string>
+    <string name="tag_error_colons">Tags can\'t contain colons.</string>
+    <string name="tag_error_empty">Enter a tag.</string>
+    <string name="tag_error_spaces">Tags can\'t contain spaces.</string>
+    <string name="settings_attach_photo_size_original">Original</string>
+    <string name="settings_attach_photo_size_large">Large</string>
+    <string name="settings_attach_photo_size_medium">Medium</string>
+    <string name="settings_attach_photo_size_small">Small</string>
+    <string name="settings_attach_image_width_fit">Fit column</string>
+    <string name="settings_attach_image_width_fixed">Fixed</string>
+    <string name="settings_attach_folder_error_empty">Enter a folder.</string>
+    <string name="settings_attach_folder_error_tilde">~ isn\'t supported.</string>
+    <string name="settings_attach_folder_error_backslash">Use / between folders.</string>
+    <string name="settings_attach_folder_error_parent">Use a folder inside the vault; .. isn\'t supported.</string>
+    <string name="settings_attach_folder_error_dot">Use folder names, not \".\".</string>
+    <string name="settings_attach_folder_error_space">Folder names can\'t start or end with a space.</string>
 </resources>

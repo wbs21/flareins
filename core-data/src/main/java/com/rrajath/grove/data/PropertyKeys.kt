@@ -4,7 +4,7 @@ package com.rrajath.grove.data
  * [keys] as the space-joined [NoteEntity.propertyKeys] form, or null when empty.
  * An org append key (`:FOO+:`) counts as `FOO`.
  */
-internal fun joinPropertyKeys(keys: Collection<String>): String? =
+fun joinPropertyKeys(keys: Collection<String>): String? =
     keys.map { it.removeSuffix("+") }.filter { it.isNotEmpty() }.distinct()
         .takeIf { it.isNotEmpty() }?.joinToString(" ")
 

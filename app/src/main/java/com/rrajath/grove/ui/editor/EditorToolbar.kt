@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.editor
 
+import com.rrajath.grove.attachlib.R as AttachR
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -118,13 +119,13 @@ fun EditorToolbar(
             ToolButton(icon = R.drawable.ic_format_italic, color = c.ink, modifier = fixed) { onWrap('/') }
             ToolButton(icon = R.drawable.ic_format_underlined, color = c.ink, modifier = fixed) { onWrap('_') }
             ToolButton(icon = R.drawable.ic_code, color = c.ink, modifier = fixed) { onWrap('~') }
-            ToolButton(icon = R.drawable.ic_check_box, color = c.ink, modifier = fixed) { onInsert("\n- [ ] ") }
+            ToolButton(icon = AttachR.drawable.ic_check_box, color = c.ink, modifier = fixed) { onInsert("\n- [ ] ") }
             // The thin, 45-degree paperclip reads small next to the square
             // glyphs at the shared 20dp, so 22dp matches the checkbox's visual
             // height. The Box centers it on both axes like every other button.
             NewDotBadge(NewAnchors.EDITOR_ATTACH, ringColor = c.surface) {
                 ToolButton(
-                    icon = R.drawable.ic_attach_file, color = c.ink, iconSize = 22.dp,
+                    icon = AttachR.drawable.ic_attach_file, color = c.ink, iconSize = 22.dp,
                     contentDescription = stringResource(R.string.editor_toolbar_attach),
                     modifier = fixed.testTag("editor_attach"),
                     onClick = onAttach,
@@ -154,7 +155,7 @@ fun EditorToolbar(
         ToolButton(icon = R.drawable.ic_format_italic, color = c.ink, modifier = Modifier.weight(1f)) { onWrap('/') }
         ToolButton(icon = R.drawable.ic_format_underlined, color = c.ink, modifier = Modifier.weight(1f)) { onWrap('_') }
         ToolButton(icon = R.drawable.ic_code, color = c.ink, modifier = Modifier.weight(1f)) { onWrap('~') }
-        ToolButton(icon = R.drawable.ic_check_box, color = c.ink, modifier = Modifier.weight(1f)) { onInsert("\n- [ ] ") }
+        ToolButton(icon = AttachR.drawable.ic_check_box, color = c.ink, modifier = Modifier.weight(1f)) { onInsert("\n- [ ] ") }
         LinkToolButton(onLink = onLink, onLongPress = onLinkLongPress)
         // The clock glyph is drawn smaller than the letters at a given size, so
         // bump its font so it reads at the same height as the other buttons.

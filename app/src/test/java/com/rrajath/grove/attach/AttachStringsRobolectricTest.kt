@@ -2,7 +2,7 @@ package com.rrajath.grove.attach
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.R
+import com.rrajath.grove.attachlib.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

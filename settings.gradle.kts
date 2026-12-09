@@ -31,4 +31,5 @@ include(":core-org")
 include(":core-model")
 include(":core-data")
 include(":core-ui")
+include(":attach")
  

@@ -357,6 +357,7 @@ dependencies {
     implementation(project(":core-model"))
     implementation(project(":core-data"))
     implementation(project(":core-ui"))
+    implementation(project(":attach"))
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -403,6 +404,7 @@ dependencies {
     testFixturesImplementation(project(":core-model"))
     testFixturesImplementation(project(":core-data"))
     testFixturesImplementation(project(":core-ui"))
+    testFixturesImplementation(project(":attach"))
     testFixturesImplementation(libs.kotlinx.coroutines.test)
     // The Compose compiler plugin is applied to every Kotlin compilation in this
     // module, testFixtures included, so its runtime must be on that classpath

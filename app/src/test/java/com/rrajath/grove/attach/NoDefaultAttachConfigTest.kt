@@ -13,8 +13,11 @@ import java.io.File
  */
 class NoDefaultAttachConfigTest {
 
-    private val appDir: File =
-        File("app").takeIf { File(it, "src/main").isDirectory } ?: File(".")
+    private val repoDir: File =
+        File("app").takeIf { File(it, "src/main").isDirectory }?.parentFile ?: File("..")
+
+    private val appDir: File = File(repoDir, "app")
+    private val attachDir: File = File(repoDir, "attach")
 
     private val literal = Regex("""\bAttachConfig\.Default\b|\bAttachConfig\s*\(""")
 
@@ -27,17 +30,20 @@ class NoDefaultAttachConfigTest {
 
     @Test
     fun `app code never names an attach config directly`() {
-        val root = File(appDir, "src/main/java/com/rrajath/grove")
-        assertTrue("source root not found: $root", root.isDirectory)
-        val hits = root.walkTopDown()
-            .filter { it.isFile && it.extension == "kt" }
-            .filter { it.relativeTo(root).invariantSeparatorsPath !in allowed }
-            .flatMap { file ->
-                file.readLines().mapIndexedNotNull { i, line ->
-                    "${file.relativeTo(appDir)}:${i + 1}: ${line.trim()}".takeIf { literal.containsMatchIn(line) }
+        val roots = listOf(appDir, attachDir).map { File(it, "src/main/java/com/rrajath/grove") }
+        roots.forEach { assertTrue("source root not found: $it", it.isDirectory) }
+        val hits = roots.flatMap { root ->
+            root.walkTopDown()
+                .filter { it.isFile && it.extension == "kt" }
+                .filter { it.relativeTo(root).invariantSeparatorsPath !in allowed }
+                .flatMap { file ->
+                    file.readLines().mapIndexedNotNull { i, line ->
+                        val module = if (file.startsWith(attachDir)) attachDir else appDir
+                        "${file.relativeTo(module)}:${i + 1}: ${line.trim()}".takeIf { literal.containsMatchIn(line) }
+                    }
                 }
-            }
-            .toList()
+                .toList()
+        }
         assertTrue(
             "Attach config named directly; take it from GroveApplication.attachConfigSource.current():\n" +
                 hits.joinToString("\n"),
@@ -47,8 +53,8 @@ class NoDefaultAttachConfigTest {
 
     @Test
     fun `allowlisted files exist`() {
-        val root = File(appDir, "src/main/java/com/rrajath/grove")
-        val missing = allowed.keys.filterNot { File(root, it).isFile }
+        val roots = listOf(appDir, attachDir).map { File(it, "src/main/java/com/rrajath/grove") }
+        val missing = allowed.keys.filterNot { key -> roots.any { File(it, key).isFile } }
         assertTrue("Stale allowlist entries: $missing", missing.isEmpty())
     }
 }

@@ -5,16 +5,6 @@
         <item quantity="other">%d encabezados</item>
         <item quantity="many">%d encabezados</item>
 </plurals>
-    <plurals name="count_files">
-        <item quantity="one">%d archivo</item>
-        <item quantity="other">%d archivos</item>
-        <item quantity="many">%d archivos</item>
-</plurals>
-    <plurals name="count_folders">
-        <item quantity="one">%d carpeta</item>
-        <item quantity="other">%d carpetas</item>
-        <item quantity="many">%d carpetas</item>
-</plurals>
     <string name="action_rename">Cambiar nombre</string>
     <string name="action_delete">Eliminar</string>
     <string name="action_move_up">Subir</string>
@@ -33,8 +23,4 @@
     <string name="snack_marked_done">marcado hecho</string>
     <string name="row_changed_not_applied">Esa nota cambió en su expediente, por lo que no se aplicó nada. Intentar otra vez</string>
     <string name="snack_marked_done_next">Marcado hecho. Próxima aparición %1$s</string>
-    <string name="tag_error_charset">Utilice letras, números, _ @ # por ciento o -.</string>
-    <string name="tag_error_colons">Las etiquetas no pueden contener dos puntos.</string>
-    <string name="tag_error_empty">Introduzca una etiqueta.</string>
-    <string name="tag_error_spaces">Las etiquetas no pueden contener espacios.</string>
 </resources>

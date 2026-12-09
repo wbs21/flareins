@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.editor
 
+import com.rrajath.grove.attachlib.R as AttachR
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -91,7 +92,6 @@ import com.rrajath.grove.ui.components.GroveToast
 import com.rrajath.grove.ui.components.SegmentedControl
 import com.rrajath.grove.ui.newbadge.MarkNewFeatureSeen
 import com.rrajath.grove.ui.newbadge.NewAnchors
-import com.rrajath.grove.ui.theme.GroveColors
 import com.rrajath.grove.ui.theme.PlexMono
 import com.rrajath.grove.ui.theme.PlexSans
 import com.rrajath.grove.ui.theme.grove
@@ -127,14 +127,14 @@ fun BoxScope.AttachOverlays(controller: AttachController, bottomInset: Dp) {
         title = when {
             ui == null -> ""
             ui.count > 1 -> pluralStringResource(
-                if (mine.kind == AttachKind.Files) R.plurals.attach_copying_files else R.plurals.attach_copying_photos,
+                if (mine.kind == AttachKind.Files) AttachR.plurals.attach_copying_files else AttachR.plurals.attach_copying_photos,
                 ui.count, ui.count,
             )
-            else -> stringResource(R.string.attach_copying_one, ui.name)
+            else -> stringResource(AttachR.string.attach_copying_one, ui.name)
         },
         subline = when {
             ui == null -> ""
-            ui.count > 1 -> stringResource(R.string.attach_copy_index, ui.index, ui.count)
+            ui.count > 1 -> stringResource(AttachR.string.attach_copy_index, ui.index, ui.count)
             else -> formatCopyBytes(ui.bytesDone, ui.bytesTotal).asString()
         },
         fraction = when {
@@ -253,7 +253,7 @@ internal fun AttachSheetContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.attach_to), fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2)
+            Text(stringResource(AttachR.string.attach_to), fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2)
             Text(
                 model.stars,
                 fontFamily = PlexMono, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = c.synStar,
@@ -278,14 +278,14 @@ internal fun AttachSheetContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             SourcePill(
-                R.drawable.ic_attach_camera, stringResource(R.string.attach_source_camera), enabled = cameraAvailable,
-                disabledDescription = stringResource(R.string.attach_source_camera_unavailable),
+                AttachR.drawable.ic_attach_camera, stringResource(AttachR.string.attach_source_camera), enabled = cameraAvailable,
+                disabledDescription = stringResource(AttachR.string.attach_source_camera_unavailable),
                 modifier = Modifier.weight(1f).testTag("attach_camera"),
             ) { onPick(AttachKind.Camera) }
-            SourcePill(R.drawable.ic_attach_image, stringResource(R.string.attach_source_photos), modifier = Modifier.weight(1f).testTag("attach_photos")) {
+            SourcePill(AttachR.drawable.ic_attach_image, stringResource(AttachR.string.attach_source_photos), modifier = Modifier.weight(1f).testTag("attach_photos")) {
                 onPick(AttachKind.Photos)
             }
-            SourcePill(R.drawable.ic_attach_folder, stringResource(R.string.attach_source_files), modifier = Modifier.weight(1f).testTag("attach_files")) {
+            SourcePill(AttachR.drawable.ic_attach_folder, stringResource(AttachR.string.attach_source_files), modifier = Modifier.weight(1f).testTag("attach_files")) {
                 onPick(AttachKind.Files)
             }
         }
@@ -298,7 +298,7 @@ internal fun AttachSheetContent(
                 .padding(vertical = 6.dp),
         ) {
             Text(
-                stringResource(R.string.attach_scope_label),
+                stringResource(AttachR.string.attach_scope_label),
                 fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = c.ink2,
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 6.dp),
             )
@@ -318,11 +318,11 @@ internal fun AttachSheetContent(
                 rows == null -> Spacer(Modifier.height(40.dp))
                 rows.isEmpty() -> Text(
                     when {
-                        model.scope == AttachScope.VAULT -> stringResource(R.string.attach_empty_vault)
+                        model.scope == AttachScope.VAULT -> stringResource(AttachR.string.attach_empty_vault)
                         model.owner is AttachOwner.File && model.owner.id == null && model.owner.dirProperty == null ->
                             stringResource(R.string.attach_empty_file_no_id, stringResource(R.string.app_name))
-                        model.scope == AttachScope.FILE -> stringResource(R.string.attach_empty_file)
-                        else -> stringResource(R.string.attach_empty_heading)
+                        model.scope == AttachScope.FILE -> stringResource(AttachR.string.attach_empty_file)
+                        else -> stringResource(AttachR.string.attach_empty_heading)
                     },
                     fontFamily = PlexSans, fontSize = 13.sp, lineHeight = 1.5.em, color = c.ink2,
                     modifier = Modifier
@@ -430,20 +430,20 @@ private fun AttachmentRow(
             }
         }
         RowIconButton(
-            R.drawable.ic_attach_insert_link, 17.dp, c.accent, c.surface3, c.accent,
-            stringResource(R.string.attach_row_insert_link), "attach_insert_$name", onInsert,
-            hint = stringResource(R.string.attach_action_insert_link), onHint = onHint,
+            AttachR.drawable.ic_attach_insert_link, 17.dp, c.accent, c.surface3, c.accent,
+            stringResource(AttachR.string.attach_row_insert_link), "attach_insert_$name", onInsert,
+            hint = stringResource(AttachR.string.attach_action_insert_link), onHint = onHint,
         )
         RowIconButton(
-            R.drawable.ic_attach_open_with, 16.dp, c.ink2, c.surface3, c.ink2,
-            stringResource(R.string.attach_row_open_with), "attach_open_$name", onOpen,
-            hint = stringResource(R.string.attach_action_open_with), onHint = onHint,
+            AttachR.drawable.ic_attach_open_with, 16.dp, c.ink2, c.surface3, c.ink2,
+            stringResource(AttachR.string.attach_row_open_with), "attach_open_$name", onOpen,
+            hint = stringResource(AttachR.string.attach_action_open_with), onHint = onHint,
         )
         if (onDelete != null) {
             RowIconButton(
-                R.drawable.ic_attach_delete, 16.dp, c.ink3, c.redSoft, c.red,
+                AttachR.drawable.ic_attach_delete, 16.dp, c.ink3, c.redSoft, c.red,
                 stringResource(R.string.action_delete), "attach_delete_$name", onDelete,
-                hint = stringResource(R.string.attach_action_delete), onHint = onHint,
+                hint = stringResource(AttachR.string.attach_action_delete), onHint = onHint,
             )
         }
     }
@@ -465,7 +465,7 @@ private fun LoadMoreButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            stringResource(R.string.attach_load_more),
+            stringResource(AttachR.string.attach_load_more),
             fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = c.accent,
         )
     }
@@ -537,16 +537,6 @@ private fun RowIconButton(
     }
 }
 
-/** Badge colors per category (tech design 4.5). */
-internal fun categoryColors(c: GroveColors, category: AttachmentCategory): Pair<Color, Color> = when (category) {
-    AttachmentCategory.DOCUMENT -> c.red to c.redSoft
-    AttachmentCategory.IMAGE -> c.blue to c.blueSoft
-    AttachmentCategory.AUDIO -> c.violet to c.violetSoft
-    AttachmentCategory.VIDEO -> c.amber to c.amberSoft
-    AttachmentCategory.ARCHIVE -> c.green to c.greenSoft
-    AttachmentCategory.GENERIC -> c.ink2 to c.surface3
-}
-
 /** 1c delete confirmation. */
 @Composable
 internal fun DeleteAttachmentDialog(name: String, fileOwner: Boolean, onCancel: () -> Unit, onConfirm: () -> Unit) {
@@ -557,13 +547,13 @@ internal fun DeleteAttachmentDialog(name: String, fileOwner: Boolean, onCancel: 
         shape = RoundedCornerShape(24.dp),
         title = {
             Text(
-                stringResource(R.string.attach_delete_title, name),
+                stringResource(AttachR.string.attach_delete_title, name),
                 fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = c.ink,
             )
         },
         text = {
             Text(
-                stringResource(if (fileOwner) R.string.attach_delete_body_file else R.string.attach_delete_body_heading),
+                stringResource(if (fileOwner) AttachR.string.attach_delete_body_file else AttachR.string.attach_delete_body_heading),
                 fontFamily = PlexSans, fontSize = 14.sp, lineHeight = 1.5.em, color = c.ink2,
             )
         },

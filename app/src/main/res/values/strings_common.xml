@@ -10,14 +10,6 @@
         <item quantity="other">%d headings</item>
     </plurals>
     <!-- Files on disk, e.g. .org files inside a folder of the notes folder. -->
-    <plurals name="count_files">
-        <item quantity="one">%d file</item>
-        <item quantity="other">%d files</item>
-    </plurals>
-    <plurals name="count_folders">
-        <item quantity="one">%d folder</item>
-        <item quantity="other">%d folders</item>
-    </plurals>
     <!-- Links from other notes pointing at this one. -->
     <!-- Places in other notes that mention this note. -->
     <!-- Shared actions. Reuse a key only where the meaning and grammar match. -->
@@ -68,8 +60,4 @@
     <!-- Snackbar when a list row (Agenda, Search) is out of date: the file changed since the list was built and the row's heading can't be found for sure. -->
     <string name="row_changed_not_applied">That note changed in its file, so nothing was applied. Try again</string>
     <string name="snack_marked_done_next">Marked done. Next occurrence %1$s</string>
-    <string name="tag_error_charset">Use letters, numbers, _ @ # percent, or -.</string>
-    <string name="tag_error_colons">Tags can\'t contain colons.</string>
-    <string name="tag_error_empty">Enter a tag.</string>
-    <string name="tag_error_spaces">Tags can\'t contain spaces.</string>
 </resources>

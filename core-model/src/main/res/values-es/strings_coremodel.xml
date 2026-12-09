@@ -6,4 +6,20 @@
     <string name="settings_week_start_monday">lunes</string>
     <string name="settings_week_start_sunday">domingo</string>
     <string name="settings_week_start_system">Valor predeterminado del sistema</string>
+    <string name="tag_error_charset">Utilice letras, números, _ @ # por ciento o -.</string>
+    <string name="tag_error_colons">Las etiquetas no pueden contener dos puntos.</string>
+    <string name="tag_error_empty">Introduzca una etiqueta.</string>
+    <string name="tag_error_spaces">Las etiquetas no pueden contener espacios.</string>
+    <string name="settings_attach_photo_size_original">Originales</string>
+    <string name="settings_attach_photo_size_large">Grande</string>
+    <string name="settings_attach_photo_size_medium">Medio</string>
+    <string name="settings_attach_photo_size_small">pequeño</string>
+    <string name="settings_attach_image_width_fit">Ajustar columna</string>
+    <string name="settings_attach_image_width_fixed">Fijo</string>
+    <string name="settings_attach_folder_error_empty">Ingrese a una carpeta.</string>
+    <string name="settings_attach_folder_error_tilde">~ no es compatible.</string>
+    <string name="settings_attach_folder_error_backslash">Usar / entre carpetas.</string>
+    <string name="settings_attach_folder_error_parent">Utilice una carpeta dentro de la bóveda; .. no es compatible.</string>
+    <string name="settings_attach_folder_error_dot">Utilice nombres de carpetas, no \".\".</string>
+    <string name="settings_attach_folder_error_space">Los nombres de las carpetas no pueden comenzar ni terminar con un espacio.</string>
 </resources>

@@ -3,12 +3,6 @@
     <plurals name="count_headings">
         <item quantity="other">%d 个标题</item>
     </plurals>
-    <plurals name="count_files">
-        <item quantity="other">%d 个文件</item>
-    </plurals>
-    <plurals name="count_folders">
-        <item quantity="other">%d 个文件夹</item>
-    </plurals>
     <string name="action_rename">重命名</string>
     <string name="action_delete">删除</string>
     <string name="action_move_up">上移</string>
@@ -27,8 +21,4 @@
     <string name="undo_file_changed">文件已更改，无法撤销</string>
     <string name="row_changed_not_applied">该笔记在文件中已更改，未应用修改。请重试</string>
     <string name="snack_marked_done_next">已标记为完成，下次：%1$s</string>
-    <string name="tag_error_charset">可以使用字母、数字、_、@、#、百分号，或 -。</string>
-    <string name="tag_error_colons">标签不能包含冒号。</string>
-    <string name="tag_error_empty">请输入标签。</string>
-    <string name="tag_error_spaces">标签不能包含空格。</string>
 </resources>

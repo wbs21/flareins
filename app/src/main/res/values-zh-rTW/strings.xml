@@ -59,7 +59,5 @@
     <string name="quick_start_today">今天</string>
     <string name="quick_start_open_tasks">開放任務</string>
     <string name="quick_start_unscheduled">計劃外</string>
-    <string name="attach_open_with">打開方式</string>
-    <string name="attach_share">分享</string>
     <string name="attach_empty_file_no_id">還沒有附件。第一次附加時，%1$s 會新增 :ID:到該檔案中。</string>
 </resources>

@@ -6,4 +6,20 @@
     <string name="settings_week_start_monday">星期一</string>
     <string name="settings_week_start_sunday">星期日</string>
     <string name="settings_week_start_system">系统默认</string>
+    <string name="tag_error_charset">可以使用字母、数字、_、@、#、百分号，或 -。</string>
+    <string name="tag_error_colons">标签不能包含冒号。</string>
+    <string name="tag_error_empty">请输入标签。</string>
+    <string name="tag_error_spaces">标签不能包含空格。</string>
+    <string name="settings_attach_photo_size_original">原始</string>
+    <string name="settings_attach_photo_size_large">大</string>
+    <string name="settings_attach_photo_size_medium">中</string>
+    <string name="settings_attach_photo_size_small">小</string>
+    <string name="settings_attach_image_width_fit">适应栏宽</string>
+    <string name="settings_attach_image_width_fixed">固定</string>
+    <string name="settings_attach_folder_error_empty">请输入文件夹。</string>
+    <string name="settings_attach_folder_error_tilde">不支持 ~</string>
+    <string name="settings_attach_folder_error_backslash">文件夹之间请用 /</string>
+    <string name="settings_attach_folder_error_parent">请使用笔记库内的文件夹；不支持 ..</string>
+    <string name="settings_attach_folder_error_dot">请使用文件夹名称，而不是“.”</string>
+    <string name="settings_attach_folder_error_space">文件夹名称不能以空格开头或结尾。</string>
 </resources>

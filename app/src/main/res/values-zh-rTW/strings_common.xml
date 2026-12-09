@@ -3,12 +3,6 @@
     <plurals name="count_headings">
         <item quantity="other">%d 個標題</item>
     </plurals>
-    <plurals name="count_files">
-        <item quantity="other">%d 個文件</item>
-    </plurals>
-    <plurals name="count_folders">
-        <item quantity="other">%d 個資料夾</item>
-    </plurals>
     <string name="action_rename">重新命名</string>
     <string name="action_delete">刪除</string>
     <string name="action_move_up">向上移動</string>
@@ -27,8 +21,4 @@
     <string name="snack_marked_done">標記為完成</string>
     <string name="row_changed_not_applied">該註釋在其文件中發生了更改，因此沒有應用任何內容。再試一次</string>
     <string name="snack_marked_done_next">標記為完成。下次出現%1$s</string>
-    <string name="tag_error_charset">使用字母、數字、_ @ # 百分比或 -。</string>
-    <string name="tag_error_colons">標籤不能包含冒號。</string>
-    <string name="tag_error_empty">輸入標籤。</string>
-    <string name="tag_error_spaces">標籤不能包含空格。</string>
 </resources>

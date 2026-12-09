@@ -12,7 +12,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.attach.AttachConfig
 import com.rrajath.grove.attach.AttachFileContext
-import com.rrajath.grove.R
+import com.rrajath.grove.attachlib.R
 import com.rrajath.grove.attach.AttachOwner
 import com.rrajath.grove.attach.AttachScope
 import com.rrajath.grove.attach.AttachmentCopyManager

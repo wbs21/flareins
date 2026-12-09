@@ -1,5 +1,6 @@
 package com.rrajath.grove
 
+import com.rrajath.grove.attachlib.R as AttachR
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
@@ -106,7 +107,8 @@ import kotlinx.coroutines.sync.Mutex
  */
 private const val LEGACY_IGNORE_FILE_NAME = ".orgzlyignore"
 
-open class GroveApplication : Application(), SingletonImageLoader.Factory {
+open class GroveApplication : Application(), SingletonImageLoader.Factory,
+    com.rrajath.grove.attach.AttachmentHost {
 
     /** Coil's singleton loader, built lazily on the first image request (attachments). */
     override fun newImageLoader(context: PlatformContext): ImageLoader = AttachmentImageLoader.build(context)
@@ -396,7 +398,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
      * app-private `tasks/` directory. [TestVaultHook.root] still overrides both
      * for Maestro / macrobenchmark.
      */
-    val fileStore: StateFlow<FileStore?> by lazy {
+    override val fileStore: StateFlow<FileStore?> by lazy {
         combine(
             settingsRepository.settings.map { it.ignoreList }.distinctUntilChanged(),
             TestVaultHook.root,
@@ -406,7 +408,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             attachConfigSource.config,
         ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
-            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it) }
+            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
             val location = vaultLocation
             val safRoot = location.root
             val safTasksDoc = location.tasksDocId
@@ -442,7 +444,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             attachConfigSource.config,
         ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
-            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it) }
+            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
             val location = vaultLocation
             val safRoot = location.root
             when {
@@ -517,7 +519,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             attachConfigSource.config,
         ) { ignoreListText, testRoot, attachConfig ->
             val ignore = IgnorePatterns(ignoreListText)
-            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it) }
+            val attachRoots = attachConfig?.let { com.rrajath.grove.attach.AttachSkipRoots.of(it.idDir, it.isVaultRoot) }
             val location = vaultLocation
             val safRoot = location.root
             when {
@@ -604,7 +606,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
      * The org-attach config (Settings § Attachments' attachment folder) every
      * attachment resolver, lookup and lifecycle uses.
      */
-    val attachConfigSource: com.rrajath.grove.attach.AttachConfigSource by lazy {
+    override val attachConfigSource: com.rrajath.grove.attach.AttachConfigSource by lazy {
         com.rrajath.grove.attach.SettingsAttachConfigSource(
             settingsRepository.settings.map { it.attachFolder },
             appScope,
@@ -630,10 +632,22 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             attachConfigSource.onConfigChange(appScope) { cache.clear() }
         }
     }
-    val attachmentStatusCache: com.rrajath.grove.attach.AttachmentStatusCache by attachmentStatusCacheLazy
+    override val attachmentStatusCache: com.rrajath.grove.attach.AttachmentStatusCache by attachmentStatusCacheLazy
+
+    /** Attach display settings read by the attach module's rendering layer. */
+    override val attachmentDisplay: StateFlow<com.rrajath.grove.attach.AttachDisplaySettings?> by lazy {
+        settingsRepository.settings
+            .map {
+                com.rrajath.grove.attach.AttachDisplaySettings(it.attachImageWidth, it.attachImageWidthPx)
+            }
+            .stateIn(appScope, SharingStarted.Eagerly, null)
+    }
+
+    /** I/O dispatcher for the attach module's rendering/lookup work. */
+    override val attachmentIo: kotlinx.coroutines.CoroutineDispatcher get() = dispatchers.io
 
     /** Existence checks for outline and search attachment chips; shares [attachmentStatusCache]. */
-    val previewChipChecker: com.rrajath.grove.attach.PreviewChipChecker by lazy {
+    override val previewChipChecker: com.rrajath.grove.attach.PreviewChipChecker by lazy {
         com.rrajath.grove.attach.PreviewChipChecker(
             store = { fileStore.value },
             config = { attachConfigSource.current() },
@@ -723,7 +737,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory {
             }
             val outcome = job.await()
             if (outcome.failed > 0) {
-                val text = resources.getQuantityString(R.plurals.attach_move_failed, outcome.failed, outcome.failed)
+                val text = resources.getQuantityString(AttachR.plurals.attach_move_failed, outcome.failed, outcome.failed)
                 withContext(dispatchers.main) {
                     android.widget.Toast.makeText(
                         this@GroveApplication, text, android.widget.Toast.LENGTH_SHORT,

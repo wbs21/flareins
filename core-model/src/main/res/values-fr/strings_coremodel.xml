@@ -6,4 +6,20 @@
     <string name="settings_week_start_monday">lundi</string>
     <string name="settings_week_start_sunday">dimanche</string>
     <string name="settings_week_start_system">Valeur par défaut du système</string>
+    <string name="tag_error_charset">Utilisez des lettres, des chiffres, _ @ # pour cent ou -.</string>
+    <string name="tag_error_colons">Les balises ne peuvent pas contenir de deux-points.</string>
+    <string name="tag_error_empty">Entrez une balise.</string>
+    <string name="tag_error_spaces">Les balises ne peuvent pas contenir d\'espaces.</string>
+    <string name="settings_attach_photo_size_original">Originale</string>
+    <string name="settings_attach_photo_size_large">Grand</string>
+    <string name="settings_attach_photo_size_medium">Moyen</string>
+    <string name="settings_attach_photo_size_small">Petit</string>
+    <string name="settings_attach_image_width_fit">Ajuster la colonne</string>
+    <string name="settings_attach_image_width_fixed">Corrigé</string>
+    <string name="settings_attach_folder_error_empty">Entrez un dossier.</string>
+    <string name="settings_attach_folder_error_tilde">~ n\'est pas pris en charge.</string>
+    <string name="settings_attach_folder_error_backslash">Utilisez / entre les dossiers.</string>
+    <string name="settings_attach_folder_error_parent">Utilisez un dossier dans le coffre-fort ; .. n\'est pas pris en charge.</string>
+    <string name="settings_attach_folder_error_dot">Utilisez des noms de dossiers, pas \".\".</string>
+    <string name="settings_attach_folder_error_space">Les noms de dossiers ne peuvent pas commencer ou se terminer par un espace.</string>
 </resources>

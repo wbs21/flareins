@@ -59,7 +59,5 @@
     <string name="quick_start_today">今天</string>
     <string name="quick_start_open_tasks">未完成任务</string>
     <string name="quick_start_unscheduled">未设日期</string>
-    <string name="attach_open_with">打开方式</string>
-    <string name="attach_share">分享</string>
     <string name="attach_empty_file_no_id">还没有附件。%1$s 会在你第一次附加文件时为此文件加上 :ID:。</string>
 </resources>

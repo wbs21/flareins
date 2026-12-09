@@ -62,7 +62,5 @@
     <string name="quick_start_today">Heute</string>
     <string name="quick_start_open_tasks">Offene Aufgaben</string>
     <string name="quick_start_unscheduled">Außerplanmäßig</string>
-    <string name="attach_open_with">Öffnen mit</string>
-    <string name="attach_share">Teilen</string>
     <string name="attach_empty_file_no_id">Noch keine Anhänge. %1$s fügt dieser Datei beim ersten Anhängen eine :ID: hinzu.</string>
 </resources>

@@ -50,7 +50,7 @@ class AttachShardSkipTest {
 
     @Test
     fun `the configured folder is a root as well as data`() {
-        val roots = AttachSkipRoots.of(AttachConfig(idDir = "attach/"))
+        val roots = AttachSkipRoots.of("attach/", vaultRoot = false)
         assertTrue(isSkippedVaultDir("3F", "attach", roots))
         assertTrue(isSkippedVaultDir("3F", "Work/attach", roots))
         assertTrue(isSkippedVaultDir("3F", "Work/data", roots))
@@ -60,7 +60,7 @@ class AttachShardSkipTest {
 
     @Test
     fun `a nested folder matches as a trailing path`() {
-        val roots = AttachSkipRoots.of(AttachConfig(idDir = "media/files/"))
+        val roots = AttachSkipRoots.of("media/files/", vaultRoot = false)
         assertTrue(isSkippedVaultDir("3F", "media/files", roots))
         assertTrue(isSkippedVaultDir("3F", "Work/media/files", roots))
         assertFalse(isSkippedVaultDir("3F", "Work/files", roots))
@@ -69,19 +69,19 @@ class AttachShardSkipTest {
 
     @Test
     fun `a vault root folder matches only at the vault root`() {
-        val roots = AttachSkipRoots.of(AttachConfig(idDir = "/attach/"))
+        val roots = AttachSkipRoots.of("/attach/", vaultRoot = true)
         assertTrue(isSkippedVaultDir("3F", "attach", roots))
         assertFalse(isSkippedVaultDir("3F", "Work/attach", roots))
         assertTrue(isSkippedVaultDir("3F", "Work/data", roots))
         assertTrue(isSkippedVaultDir("3F", "data", roots))
-        val nested = AttachSkipRoots.of(AttachConfig(idDir = "/media/files/"))
+        val nested = AttachSkipRoots.of("/media/files/", vaultRoot = true)
         assertTrue(isSkippedVaultDir("3F", "media/files", nested))
         assertFalse(isSkippedVaultDir("3F", "Work/media/files", nested))
     }
 
     @Test
     fun `the default config skips only data`() {
-        val roots = AttachSkipRoots.of(AttachConfig.Default)
+        val roots = AttachSkipRoots.of("data/", vaultRoot = false)
         assertTrue(isSkippedVaultDir("3F", "data", roots))
         assertFalse(isSkippedVaultDir("3F", "attach", roots))
     }
@@ -93,7 +93,7 @@ class AttachShardSkipTest {
         put("Work/attach/3F/ABC/a.jpg")
         put("Work/data/4E/DEF/b.jpg")
         put("Work/attach/notes.org")
-        val store = JvmFileStore(tmp.root, attachRoots = AttachSkipRoots.of(AttachConfig(idDir = "attach/")))
+        val store = JvmFileStore(tmp.root, attachRoots = AttachSkipRoots.of("attach/", vaultRoot = false))
         assertEquals(listOf("Work/attach/notes.org", "Work/n.org"), store.list().map { it.name }.sorted())
         val dataOnlyStore = JvmFileStore(tmp.root)
         assertTrue(dataOnlyStore.list().any { it.name == "Work/attach/3F/ABC/a.jpg" })

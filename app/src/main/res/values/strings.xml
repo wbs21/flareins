@@ -74,8 +74,6 @@
     <string name="quick_start_open_tasks">Open tasks</string>
     <string name="quick_start_unscheduled">Unscheduled</string>
     <!-- Attachments: chooser titles (attach/AttachmentIntents.kt). -->
-    <string name="attach_open_with">Open with</string>
-    <string name="attach_share">Share</string>
     <string name="attach_empty_file_no_id">No attachments yet. %1$s adds an :ID: to this file the first time you attach.</string>
     <!-- Outline: why a file can't open as one note (the disabled ⋮ › View file hint, and the toast
          for a double-tap below the last heading). %1$d is the file's line count. -->

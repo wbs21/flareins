@@ -159,17 +159,28 @@ class WritePathRegistryTest {
     )
 
     private fun loadClasses(): List<ClassInfo> {
-        val root = File(Vault::class.java.protectionDomain.codeSource.location.toURI())
-        val bytes: Sequence<ByteArray> = if (root.isDirectory) {
-            root.walkTopDown().filter { it.isFile && it.extension == "class" }.map { it.readBytes() }
-        } else {
-            JarFile(root).use { jar ->
-                jar.entries().toList().filter { it.name.endsWith(".class") }
-                    .map { e -> jar.getInputStream(e).use { it.readBytes() } }
-            }.asSequence()
+        // Vault lives in :core-org, the attachment writers in :attach and the rest
+        // in :app; scan every module's compiled output so the registry stays whole.
+        val roots = listOf(
+            Vault::class.java,
+            com.rrajath.grove.attach.AttachmentCopyManager::class.java,
+            com.rrajath.grove.GroveApplication::class.java,
+        ).map { it.protectionDomain.codeSource.location.toURI() }
+            .map(::File)
+            .distinct()
+        val bytes = roots.asSequence().flatMap { root ->
+            if (root.isDirectory) {
+                root.walkTopDown().filter { it.isFile && it.extension == "class" }.map { it.readBytes() }
+            } else {
+                JarFile(root).use { jar ->
+                    jar.entries().toList().filter { it.name.endsWith(".class") }
+                        .map { e -> jar.getInputStream(e).use { it.readBytes() } }
+                }.asSequence()
+            }
         }
-        return bytes.map(::read).filter { it.name.startsWith(ROOT_PKG) }.toList()
-            .also { check(it.isNotEmpty()) { "no app classes found under $root" } }
+        return bytes.map(::read).filter { it.name.startsWith(ROOT_PKG) }
+            .distinctBy { it.name }.toList()
+            .also { check(it.isNotEmpty()) { "no app classes found under $roots" } }
     }
 
     private fun read(bytes: ByteArray): ClassInfo {

@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.editor
 
+import com.rrajath.grove.attachlib.R as AttachR
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -102,7 +103,7 @@ class AttachSheetRobolectricTest {
         composeRule.onNodeWithText("Attach to").assertIsDisplayed()
         composeRule.onNodeWithText("**").assertIsDisplayed()
         composeRule.onNodeWithTag("attach_owner_title").assertTextEquals("Lunch")
-        composeRule.onNodeWithText(str(R.string.attach_scope_label)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_label)).assertIsDisplayed()
         composeRule.onNodeWithText("182 KB").assertDoesNotExist()
         composeRule.onNodeWithText("2.4 MB").assertDoesNotExist()
         composeRule.onNodeWithText("PDF").assertIsDisplayed()
@@ -128,9 +129,9 @@ class AttachSheetRobolectricTest {
         composeRule.onNodeWithTag("attach_delete_receipt.pdf").performTouchInput { longClick() }
         assertEquals(
             listOf(
-                str(R.string.attach_action_insert_link),
-                str(R.string.attach_action_open_with),
-                str(R.string.attach_action_delete),
+                str(AttachR.string.attach_action_insert_link),
+                str(AttachR.string.attach_action_open_with),
+                str(AttachR.string.attach_action_delete),
             ),
             hints,
         )
@@ -158,7 +159,7 @@ class AttachSheetRobolectricTest {
         show(sheetModel(AttachOwner.File(null, null), "#+", "travel.org", null, emptyList()))
         composeRule.onNodeWithText("#+").assertIsDisplayed()
         composeRule.onNodeWithTag("attach_owner_title").assertTextEquals("travel.org")
-        composeRule.onNodeWithText(str(R.string.attach_scope_label)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_label)).assertIsDisplayed()
         composeRule.onNodeWithTag("attach_empty")
             .assertTextEquals("No attachments yet. $appName adds an :ID: to this file the first time you attach.")
     }
@@ -166,32 +167,32 @@ class AttachSheetRobolectricTest {
     @Test
     fun `heading owner empty state is short`() {
         show(sheetModel(lunch, "**", "Lunch", null, emptyList()))
-        composeRule.onNodeWithTag("attach_empty").assertTextEquals(str(R.string.attach_empty_heading))
+        composeRule.onNodeWithTag("attach_empty").assertTextEquals(str(AttachR.string.attach_empty_heading))
     }
 
     @Test
     fun `header shows the scope control without a dir label`() {
         show(sheetModel(lunch, "**", "Lunch", "data/8B/41D2F0-1C9E", files))
-        composeRule.onNodeWithText(str(R.string.attach_scope_label)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_label)).assertIsDisplayed()
         composeRule.onNodeWithTag("attach_dir_label").assertDoesNotExist()
         composeRule.onNodeWithTag("attach_scope").assertIsDisplayed()
-        composeRule.onNodeWithText(str(R.string.attach_scope_heading)).assertIsDisplayed()
-        composeRule.onNodeWithText(str(R.string.attach_scope_file)).assertIsDisplayed()
-        composeRule.onNodeWithText(str(R.string.attach_scope_vault)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_heading)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_file)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_vault)).assertIsDisplayed()
     }
 
     @Test
     fun `file owner shows two scopes`() {
         show(sheetModel(AttachOwner.File("F1", null), "#+", "travel.org", null, emptyList()))
-        composeRule.onNodeWithText(str(R.string.attach_scope_file)).assertIsDisplayed()
-        composeRule.onNodeWithText(str(R.string.attach_scope_vault)).assertIsDisplayed()
-        composeRule.onNodeWithText(str(R.string.attach_scope_heading)).assertDoesNotExist()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_file)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_vault)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_heading)).assertDoesNotExist()
     }
 
     @Test
     fun `tapping vault reports the scope`() {
         show(sheetModel(lunch, "**", "Lunch", null, emptyList()))
-        composeRule.onNodeWithText(str(R.string.attach_scope_vault)).performClick()
+        composeRule.onNodeWithText(str(AttachR.string.attach_scope_vault)).performClick()
         assertEquals(listOf(AttachScope.VAULT), scopesPicked)
     }
 
@@ -211,7 +212,7 @@ class AttachSheetRobolectricTest {
     fun `load more shows only when more remain and reports taps`() {
         val many = (1..11).map { FileEntry("data/8B/41D2F0-1C9E/f$it.txt", 0, 10) }
         show(sheetModel(lunch, "**", "Lunch", "data/8B/41D2F0-1C9E", many))
-        composeRule.onNodeWithTag("attach_load_more").assertTextEquals(str(R.string.attach_load_more))
+        composeRule.onNodeWithTag("attach_load_more").assertTextEquals(str(AttachR.string.attach_load_more))
         composeRule.onNodeWithTag("attach_load_more").performClick()
         assertEquals(1, loadMoreTaps)
     }
@@ -226,14 +227,14 @@ class AttachSheetRobolectricTest {
     fun `vault and file empty states`() {
         val scopes = scopesFor(lunch)
         show(AttachSheetModel(lunch, "**", "Lunch", null, scopes, AttachScope.VAULT, emptyList(), AttachController.PAGE_SIZE))
-        composeRule.onNodeWithTag("attach_empty").assertTextEquals(str(R.string.attach_empty_vault))
+        composeRule.onNodeWithTag("attach_empty").assertTextEquals(str(AttachR.string.attach_empty_vault))
     }
 
     @Test
     fun `file scope empty state`() {
         val scopes = scopesFor(lunch)
         show(AttachSheetModel(lunch, "**", "Lunch", null, scopes, AttachScope.FILE, emptyList(), AttachController.PAGE_SIZE))
-        composeRule.onNodeWithTag("attach_empty").assertTextEquals(str(R.string.attach_empty_file))
+        composeRule.onNodeWithTag("attach_empty").assertTextEquals(str(AttachR.string.attach_empty_file))
     }
 
     @Test
