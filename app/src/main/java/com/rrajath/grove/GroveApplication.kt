@@ -45,8 +45,8 @@ import com.rrajath.grove.search.SearchRepository
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.coremodel.settings.ThemePreference
-import com.rrajath.grove.ui.home.clearNoteThumbnailCache
-import com.rrajath.grove.ui.notes.clearReaderImageCache
+import com.rrajath.grove.notesfeature.ui.home.clearNoteThumbnailCache
+import com.rrajath.grove.notesfeature.ui.notes.clearReaderImageCache
 import com.rrajath.grove.coreui.ui.theme.isNightMode
 import com.rrajath.grove.coreui.ui.theme.systemDarkThemeSupported
 import com.rrajath.grove.coremodel.ui.util.UiText

@@ -1,21 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notes_empty_title">まだメモはありません</string>
-    <string name="notes_empty_body">ここには、notes/ 内の Markdown ファイルが表示されます。</string>
-    <string name="note_properties">プロパティ</string>
-    <string name="note_attach_image">画像の挿入</string>
-    <string name="note_attach_failed">その画像を添付できませんでした</string>
-    <string name="note_image_missing">画像が見つかりません: %1$s</string>
-    <string name="note_toc">内容</string>
-    <plurals name="note_backlinks_more">
-        <item quantity="other">他に%1$d件のバックリンクを表示</item>
-    </plurals>
-    <string name="note_backlinks_less">バックリンクを折りたたむ</string>
-    <string name="note_backlinks">バックリンク</string>
-    <string name="note_refs">%1$d 個のリンク · %2$d 個のバックリンク</string>
-    <string name="note_empty_body">このメモは空です。</string>
-    <string name="note_new">新規ノート</string>
-    <string name="note_edit">ノートを編集</string>
     <string name="note_sync_status">状態</string>
     <string name="note_sync_connected">接続済み</string>
     <string name="note_sync_offline">オフライン</string>
@@ -61,33 +45,8 @@
     <string name="note_sync_scan_invalid">無効なペアリング QR</string>
     <string name="note_sync_scan_failed">ペアリングに失敗しました: %1$s</string>
     <string name="note_sync_camera_denied">ペアリング QR をスキャンするにはカメラの許可が必要です</string>
-    <string name="note_link_create_title">不足しているノートを作成しますか？</string>
-    <string name="note_link_create_body">「%1$s」はまだ存在しません。今作成しますか？</string>
-    <string name="note_link_create_failed">このノートを作成できませんでした</string>
-    <string name="note_link_missing">リンクされたノートが見つかりません</string>
-    <string name="note_rename">メモの名前を変更する</string>
-    <string name="note_save_failed">このノートを保存できませんでした</string>
-    <string name="note_rename_failed">このノートの名前を変更できませんでした</string>\n    <string name="note_rename_confirm">名前の変更</string>
-    <string name="note_rename_context">このノートへのリンクは更新されます。</string>
-    <string name="note_rename_hint">ノートのタイトル</string>
-    <string name="notes_load_more_retry">再試行</string>\n    <string name="note_delete">ノートを削除</string>
-    <string name="note_delete_title">このノートを削除しますか？</string>
-    <string name="note_delete_body">%1$s は完全に削除されます。元に戻せません。</string>
-    <string name="note_delete_attachments">他のノートで未使用の添付ファイルを削除</string>
-    <plurals name="note_delete_backlinks">
-        <item quantity="other">他に%1$d件のノートからリンクされています。これらのリンクは未解決になります。</item>
-    </plurals>
-    <string name="note_delete_confirm">削除</string>
+    <string name="note_rename_failed">このノートの名前を変更できませんでした</string>
     <string name="note_delete_failed">ノートを削除できませんでした</string>
-    <string name="notes_search_tags_title">タグで絞り込む</string>
-    <string name="notes_search_tags_hint">タグを検索</string>
-    <string name="notes_search_tags_reset">リセット</string>
-    <string name="notes_search_tags_none">一致するタグはありません</string>
-    <string name="notes_search_tags_button">タグ</string>
-    <string name="notes_search_title">メモを検索する</string>
-    <string name="notes_search_hint">Markdown ノートの検索</string>
-    <string name="notes_search_start">入力してメモを検索します</string>
-    <string name="notes_search_failed">ノートを検索できませんでした</string>\n    <string name="notes_search_empty">一致するノートはありません</string>
     <string name="settings_storage">ストレージ</string>
     <string name="settings_vault_folder">ボールトフォルダ</string>
     <string name="settings_vault_folder_desc">%1$s · タスク/ + メモ/ + チェックイン/ + 家計簿/</string>
@@ -150,8 +109,6 @@
     <string name="settings_reminders_default_time">デフォルトのリマインダー時間</string>
     <string name="settings_appearance">外観</string>
     <string name="settings_about">について</string>
-    <string name="note_callout_note">注記</string>
-    <string name="note_callout_warning">警告</string>
     <string name="nav_settings">設定</string>
     <string name="flareins_onboarding_tagline">タスクとメモを携帯電話にまとめて保存できます。</string>
     <string name="flareins_onboarding_recommended">推奨</string>

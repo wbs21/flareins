@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import android.provider.OpenableColumns
 import android.widget.Toast
@@ -64,7 +64,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.flareins.engine.Engine
-import com.rrajath.grove.R
+import com.rrajath.grove.notesfeature.R
 import com.rrajath.grove.coreui.ui.components.EditorMenuFab
 import com.rrajath.grove.coreui.ui.components.GroveDropdownMenu
 import com.rrajath.grove.coreui.ui.components.LocalFlareInsBackController

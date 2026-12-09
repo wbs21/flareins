@@ -1,8 +1,8 @@
-package com.rrajath.grove.ui.home
+package com.rrajath.grove.notesfeature.ui.home
 
 import android.app.Application
 import com.flareins.engine.Engine
-import com.rrajath.grove.testing.support.MainDispatcherRule
+import com.rrajath.grove.notesfeature.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle

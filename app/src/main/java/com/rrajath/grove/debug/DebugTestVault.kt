@@ -12,7 +12,7 @@ import com.flareins.app.lan.FileState
 import com.flareins.app.lan.LanSyncState
 import com.flareins.app.lan.SyncConflictRecord
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.ui.notes.renameNote
+import com.rrajath.grove.notesfeature.ui.notes.renameNote
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest

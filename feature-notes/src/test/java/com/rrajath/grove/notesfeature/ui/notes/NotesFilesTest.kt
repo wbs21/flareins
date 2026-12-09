@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import android.app.Application
 import com.flareins.engine.Engine

@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import com.flareins.engine.Engine
 import com.flareins.engine.Frontmatter

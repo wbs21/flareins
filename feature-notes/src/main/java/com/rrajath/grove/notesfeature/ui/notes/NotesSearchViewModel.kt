@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -8,7 +8,7 @@ import com.flareins.engine.NoteQuery
 import com.flareins.engine.NoteSort
 import com.flareins.engine.NoteSummary
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.ui.factory
+import com.rrajath.grove.notesfeature.ui.notesViewModelFactory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.delay
@@ -359,8 +359,7 @@ class NotesSearchViewModel(
     )
 
     companion object {
-        fun factoryFor(engine: Engine, initialQuery: String = "") = factory {
-            NotesSearchViewModel(engine, it.dispatchers, initialQuery)
-        }
+        fun factory(engine: Engine, dispatchers: AppDispatchers, initialQuery: String = "") =
+            notesViewModelFactory { NotesSearchViewModel(engine, dispatchers, initialQuery) }
     }
 }

@@ -3,23 +3,6 @@
     <!-- Navigation drawer (ui/screens/DrawerContent.kt). -->
     <!-- The list of .org files in the notes folder. -->
     <!-- FlareIns top-level modules: task agenda and the Markdown notes library. -->
-    <string name="notes_empty_title">No notes yet</string>
-    <string name="notes_empty_body">Markdown files in notes/ will appear here.</string>
-    <string name="note_properties">Properties</string>
-    <string name="note_attach_image">Insert image</string>
-    <string name="note_attach_failed">Could not attach that image</string>
-    <string name="note_image_missing">Image not found: %1$s</string>
-    <string name="note_toc">Contents</string>
-    <plurals name="note_backlinks_more">
-        <item quantity="one">Show %1$d more backlink</item>
-        <item quantity="other">Show %1$d more backlinks</item>
-    </plurals>
-    <string name="note_backlinks_less">Show fewer backlinks</string>
-    <string name="note_backlinks">Backlinks</string>
-    <string name="note_refs" tools:ignore="PluralsCandidate">%1$d links · %2$d backlinks</string>
-    <string name="note_empty_body">This note is empty.</string>
-    <string name="note_new">New note</string>
-    <string name="note_edit">Edit note</string>
     <string name="note_sync_status">Status</string>
     <string name="note_sync_connected">Connected</string>
     <string name="note_sync_offline">Offline</string>
@@ -65,34 +48,8 @@
     <string name="note_sync_scan_invalid">Invalid pairing QR</string>
     <string name="note_sync_scan_failed">Pairing failed: %1$s</string>
     <string name="note_sync_camera_denied">Camera permission is required to scan the pairing QR</string>
-    <string name="note_link_create_title">Create missing note?</string>
-    <string name="note_link_create_body">“%1$s” doesn’t exist yet. Create it now?</string>
-    <string name="note_link_create_failed">Could not create this note</string>
-    <string name="note_link_missing">Linked note not found</string>
-    <string name="note_rename">Rename note</string>
-    <string name="note_save_failed">Could not save this note</string>
-    <string name="note_rename_failed">Could not rename this note</string>\n    <string name="note_rename_confirm">Rename</string>
-    <string name="note_rename_context">Links to this note will be updated.</string>
-    <string name="note_rename_hint">Note title</string>
-    <string name="notes_load_more_retry">Retry</string>\n    <string name="note_delete">Delete note</string>
-    <string name="note_delete_title">Delete this note?</string>
-    <string name="note_delete_body">%1$s will be permanently deleted. This cannot be undone.</string>
-    <string name="note_delete_attachments">Delete attachments not used by other notes</string>
-    <plurals name="note_delete_backlinks">
-        <item quantity="one">1 other note links here; that link will become unresolved.</item>
-        <item quantity="other">%1$d other notes link here; those links will become unresolved.</item>
-    </plurals>
-    <string name="note_delete_confirm">Delete</string>
+    <string name="note_rename_failed">Could not rename this note</string>
     <string name="note_delete_failed">Could not delete this note</string>
-    <string name="notes_search_tags_title">Filter by tag</string>
-    <string name="notes_search_tags_hint">Search tags</string>
-    <string name="notes_search_tags_reset">Reset</string>
-    <string name="notes_search_tags_none">No matching tags</string>
-    <string name="notes_search_tags_button">Tags</string>
-    <string name="notes_search_title">Search notes</string>
-    <string name="notes_search_hint">Search Markdown notes</string>
-    <string name="notes_search_start">Type to search notes</string>
-    <string name="notes_search_failed">Could not search notes</string>\n    <string name="notes_search_empty">No notes match</string>
     <string name="settings_storage">Storage</string>
     <string name="settings_vault_folder">Vault folder</string>
     <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/ + checkins/ + account/</string>
@@ -155,8 +112,6 @@
     <string name="settings_reminders_default_time">Default reminder time</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_about">About</string>
-    <string name="note_callout_note">Note</string>
-    <string name="note_callout_warning">Warning</string>
     <string name="nav_settings">Settings</string>
     <!-- One note per day (org-roam dailies). -->
     <!-- Drawer section headers for saved searches and favorite notes. Written in normal case;

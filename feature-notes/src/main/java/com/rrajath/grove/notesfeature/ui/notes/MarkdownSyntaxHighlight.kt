@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer

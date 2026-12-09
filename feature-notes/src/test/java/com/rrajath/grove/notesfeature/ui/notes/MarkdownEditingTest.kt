@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import androidx.compose.ui.text.TextRange
 import org.junit.Assert.assertEquals

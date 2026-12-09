@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.home
+package com.rrajath.grove.notesfeature.ui.home
 
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -55,8 +55,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.flareins.engine.Engine
 import com.flareins.engine.NoteSummary
-import com.rrajath.grove.R
-import com.rrajath.grove.ui.notes.resolveAttachmentPath
+import com.rrajath.grove.coremodel.AppDispatchers
+import com.rrajath.grove.notesfeature.R
+import com.rrajath.grove.notesfeature.ui.notes.resolveAttachmentPath
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
 import com.rrajath.grove.coreui.ui.theme.grove
@@ -78,7 +79,10 @@ fun NotesHomeScreen(
     onEditNote: (String) -> Unit,
     onNewNote: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: NotesHomeViewModel = viewModel(factory = NotesHomeViewModel.Factory),
+    dispatchers: AppDispatchers = AppDispatchers(),
+    viewModel: NotesHomeViewModel = viewModel(
+        factory = NotesHomeViewModel.factory(engine(), dispatchers),
+    ),
 ) {
     val c = MaterialTheme.grove
     val noteEngine = remember { engine() }
@@ -366,7 +370,7 @@ private fun NoteThumbnail(
 }
 
 /** Frees decoded list thumbnails when the process comes under memory pressure. */
-internal fun clearNoteThumbnailCache() {
+fun clearNoteThumbnailCache() {
     NoteThumbnailCache.evictAll()
 }
 

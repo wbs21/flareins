@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.flareins.engine.Frontmatter
-import com.rrajath.grove.R
+import com.rrajath.grove.notesfeature.R
 import com.rrajath.grove.coreui.ui.theme.GroveColors
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
@@ -222,7 +222,7 @@ fun MarkdownBody(
 }
 
 /** Frees decoded note images when the process comes under memory pressure. */
-internal fun clearReaderImageCache() {
+fun clearReaderImageCache() {
     ReaderImageCache.evictAll()
 }
 

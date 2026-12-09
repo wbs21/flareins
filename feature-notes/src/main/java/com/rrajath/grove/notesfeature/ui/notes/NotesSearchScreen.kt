@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,7 +57,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.flareins.engine.Engine
-import com.rrajath.grove.R
+import com.rrajath.grove.coremodel.AppDispatchers
+import com.rrajath.grove.notesfeature.R
 import com.rrajath.grove.coreui.ui.components.Pill
 import com.rrajath.grove.coreui.ui.components.searchIcon
 import com.rrajath.grove.coreui.ui.screens.IconGlyph
@@ -78,8 +79,9 @@ fun NotesSearchScreen(
     initialQuery: String? = null,
     onBack: () -> Unit,
     onOpenNote: (String) -> Unit,
+    dispatchers: AppDispatchers = AppDispatchers(),
     viewModel: NotesSearchViewModel = viewModel(
-        factory = NotesSearchViewModel.factoryFor(engine, initialQuery.orEmpty()),
+        factory = NotesSearchViewModel.factory(engine, dispatchers, initialQuery.orEmpty()),
     ),
 ) {
     val c = MaterialTheme.grove

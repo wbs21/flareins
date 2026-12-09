@@ -1,22 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_settings">设置</string>
-    <string name="notes_empty_title">暂无笔记</string>
-    <string name="notes_empty_body">notes/ 中的 Markdown 文件会显示在这里。</string>
-    <string name="note_properties">属性</string>
-    <string name="note_attach_image">插入图片</string>
-    <string name="note_attach_failed">无法附加该图片</string>
-    <string name="note_image_missing">找不到图片：%1$s</string>
-    <string name="note_toc">目录</string>
-    <plurals name="note_backlinks_more">
-        <item quantity="other">再显示 %1$d 条反链</item>
-    </plurals>
-    <string name="note_backlinks_less">收起反链</string>
-    <string name="note_backlinks">反向链接</string>
-    <string name="note_refs">%1$d 个链接 · %2$d 个反向链接</string>
-    <string name="note_empty_body">这篇笔记是空的。</string>
-    <string name="note_new">新建笔记</string>
-    <string name="note_edit">编辑笔记</string>
     <string name="note_sync_status">状态</string>
     <string name="note_sync_connected">已连接</string>
     <string name="note_sync_offline">离线</string>
@@ -62,33 +46,8 @@
     <string name="note_sync_scan_invalid">配对二维码无效</string>
     <string name="note_sync_scan_failed">配对失败：%1$s</string>
     <string name="note_sync_camera_denied">需要相机权限才能扫描配对二维码</string>
-    <string name="note_link_create_title">创建缺失的笔记？</string>
-    <string name="note_link_create_body">“%1$s”尚不存在，现在创建吗？</string>
-    <string name="note_link_create_failed">无法创建此笔记</string>
-    <string name="note_link_missing">找不到链接的笔记</string>
-    <string name="note_rename">重命名笔记</string>
-    <string name="note_save_failed">无法保存此笔记</string>
-    <string name="note_rename_failed">无法重命名此笔记</string>\n    <string name="note_rename_confirm">重命名</string>
-    <string name="note_rename_context">指向此笔记的链接会一并更新。</string>
-    <string name="note_rename_hint">笔记标题</string>
-    <string name="notes_load_more_retry">重试</string>\n    <string name="note_delete">删除笔记</string>
-    <string name="note_delete_title">删除这篇笔记？</string>
-    <string name="note_delete_body">%1$s 将被永久删除，且无法恢复。</string>
-    <string name="note_delete_attachments">删除未被其他笔记使用的附件</string>
-    <plurals name="note_delete_backlinks">
-        <item quantity="other">另有 %1$d 篇笔记链接到此处，这些链接将变为未解析。</item>
-    </plurals>
-    <string name="note_delete_confirm">删除</string>
+    <string name="note_rename_failed">无法重命名此笔记</string>
     <string name="note_delete_failed">无法删除这篇笔记</string>
-    <string name="notes_search_tags_title">按标签筛选</string>
-    <string name="notes_search_tags_hint">搜索标签</string>
-    <string name="notes_search_tags_reset">重置</string>
-    <string name="notes_search_tags_none">没有匹配的标签</string>
-    <string name="notes_search_tags_button">标签</string>
-    <string name="notes_search_title">搜索笔记</string>
-    <string name="notes_search_hint">搜索 Markdown 笔记</string>
-    <string name="notes_search_start">输入以搜索笔记</string>
-    <string name="notes_search_failed">无法搜索笔记</string>\n    <string name="notes_search_empty">没有匹配的笔记</string>
     <string name="settings_storage">存储</string>
     <string name="settings_vault_folder">仓库文件夹</string>
     <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/ + checkins/ + account/</string>
@@ -151,8 +110,6 @@
     <string name="settings_reminders_default_time">默认提醒时间</string>
     <string name="settings_appearance">外观</string>
     <string name="settings_about">关于</string>
-    <string name="note_callout_note">提示</string>
-    <string name="note_callout_warning">警告</string>
     <string name="flareins_onboarding_tagline">任务和笔记，一起放在手机上。</string>
     <string name="flareins_onboarding_recommended">推荐</string>
     <string name="flareins_onboarding_vault_title">选择仓库</string>

@@ -22,6 +22,7 @@ class ResourceDriftTest {
     private val modules = listOf(
         "app", "core-org", "core-model", "core-data", "core-ui",
         "attach", "attach-ui", "org-editor-ui", "task-editor", "feature-capture",
+        "feature-notes",
     )
     private val repoRoot = appModuleDir.canonicalFile.parentFile
 

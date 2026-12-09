@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.flareins.engine.Engine
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.rrajath.grove.coremodel.AppDispatchers
+import com.rrajath.grove.notesfeature.ui.home.NotesHomeScreen
 import com.rrajath.grove.ui.agenda.AgendaViewModel
 import com.rrajath.grove.coreui.ui.theme.grove
 import com.rrajath.grove.account.AccountHomeScreen
@@ -35,6 +37,7 @@ fun HomeScreen(
     onOpenCheckin: (String) -> Unit,
     accountStore: FileStore?,
     onOpenAccountStats: () -> Unit,
+    dispatchers: AppDispatchers = AppDispatchers(),
 ) {
     val c = MaterialTheme.grove
     val tab = selectedTab
@@ -69,6 +72,7 @@ fun HomeScreen(
                 }
                 else -> NotesHomeScreen(
                     engine = notesEngine,
+                    dispatchers = dispatchers,
                     onOpenNote = onOpenNote,
                     onEditNote = onEditNote,
                     onNewNote = onNewNote,

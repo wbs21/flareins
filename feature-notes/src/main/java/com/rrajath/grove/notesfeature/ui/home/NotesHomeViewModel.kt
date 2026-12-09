@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.home
+package com.rrajath.grove.notesfeature.ui.home
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -8,7 +8,7 @@ import com.flareins.engine.NoteQuery
 import com.flareins.engine.NoteSort
 import com.flareins.engine.NoteSummary
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.ui.factory
+import com.rrajath.grove.notesfeature.ui.notesViewModelFactory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -168,6 +168,7 @@ class NotesHomeViewModel(
         queryNotes(NoteQuery(limit = pageSize, offset = offset, sort = NoteSort.UPDATED))
 
     companion object {
-        val Factory = factory { NotesHomeViewModel(it.notesEngine, it.dispatchers) }
+        fun factory(engine: Engine, dispatchers: AppDispatchers) =
+            notesViewModelFactory { NotesHomeViewModel(engine, dispatchers) }
     }
 }

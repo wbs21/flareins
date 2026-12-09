@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="notes_empty_title">まだメモはありません</string>
+    <string name="notes_empty_body">ここには、notes/ 内の Markdown ファイルが表示されます。</string>
+    <string name="note_properties">プロパティ</string>
+    <string name="note_attach_image">画像の挿入</string>
+    <string name="note_attach_failed">その画像を添付できませんでした</string>
+    <string name="note_image_missing">画像が見つかりません: %1$s</string>
+    <string name="note_callout_note">注記</string>
+    <string name="note_callout_warning">警告</string>
+    <string name="note_toc">内容</string>
+    <string name="note_backlinks_less">バックリンクを折りたたむ</string>
+    <string name="note_backlinks">バックリンク</string>
+    <string name="note_refs">%1$d 個のリンク · %2$d 個のバックリンク</string>
+    <string name="note_empty_body">このメモは空です。</string>
+    <string name="note_new">新規ノート</string>
+    <string name="note_edit">ノートを編集</string>
+    <string name="note_link_create_title">不足しているノートを作成しますか？</string>
+    <string name="note_link_create_body">「%1$s」はまだ存在しません。今作成しますか？</string>
+    <string name="note_link_create_failed">このノートを作成できませんでした</string>
+    <string name="note_link_missing">リンクされたノートが見つかりません</string>
+    <string name="note_rename">メモの名前を変更する</string>
+    <string name="note_save_failed">このノートを保存できませんでした</string>
+    <string name="note_rename_confirm">名前の変更</string>
+    <string name="note_rename_context">このノートへのリンクは更新されます。</string>
+    <string name="note_rename_hint">ノートのタイトル</string>
+    <string name="notes_load_more_retry">再試行</string>
+    <string name="note_delete">ノートを削除</string>
+    <string name="note_delete_title">このノートを削除しますか？</string>
+    <string name="note_delete_body">%1$s は完全に削除されます。元に戻せません。</string>
+    <string name="note_delete_attachments">他のノートで未使用の添付ファイルを削除</string>
+    <string name="note_delete_confirm">削除</string>
+    <string name="notes_search_tags_title">タグで絞り込む</string>
+    <string name="notes_search_tags_hint">タグを検索</string>
+    <string name="notes_search_tags_reset">リセット</string>
+    <string name="notes_search_tags_none">一致するタグはありません</string>
+    <string name="notes_search_tags_button">タグ</string>
+    <string name="notes_search_title">メモを検索する</string>
+    <string name="notes_search_hint">Markdown ノートの検索</string>
+    <string name="notes_search_start">入力してメモを検索します</string>
+    <string name="notes_search_failed">ノートを検索できませんでした</string>
+    <string name="notes_search_empty">一致するノートはありません</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_create">作成</string>
+    <string name="note_rename_failed">このノートの名前を変更できませんでした</string>
+    <plurals name="note_backlinks_more">
+        <item quantity="other">他に%1$d件のバックリンクを表示</item>
+    </plurals>
+    <plurals name="note_delete_backlinks">
+        <item quantity="other">他に%1$d件のノートからリンクされています。これらのリンクは未解決になります。</item>
+    </plurals>
+</resources>

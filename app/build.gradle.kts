@@ -362,6 +362,7 @@ dependencies {
     implementation(project(":org-editor-ui"))
     implementation(project(":task-editor"))
     implementation(project(":feature-capture"))
+    implementation(project(":feature-notes"))
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

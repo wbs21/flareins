@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.notes
+package com.rrajath.grove.notesfeature.ui.notes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,7 +44,7 @@ import com.flareins.engine.Engine
 import com.flareins.engine.BacklinkContext
 import com.flareins.engine.Frontmatter
 import com.flareins.engine.MarkdownParser
-import com.rrajath.grove.R
+import com.rrajath.grove.notesfeature.R
 import com.rrajath.grove.coreui.ui.components.GroveDropdownMenu
 import com.rrajath.grove.coreui.ui.components.Pill
 import com.rrajath.grove.coreui.ui.components.ReadEditToggle

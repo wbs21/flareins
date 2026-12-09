@@ -1,23 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notes_empty_title">Aucune note pour l\'instant</string>
-    <string name="notes_empty_body">Les fichiers Markdown dans notes/ apparaîtront ici.</string>
-    <string name="note_properties">Propriétés</string>
-    <string name="note_attach_image">Insérer une image</string>
-    <string name="note_attach_failed">Impossible de joindre cette image</string>
-    <string name="note_image_missing">Image introuvable : %1$s</string>
-    <string name="note_toc">Contenu</string>
-    <plurals name="note_backlinks_more">
-        <item quantity="one">Afficher %1$d autre rétrolien</item>
-        <item quantity="many">Afficher %1$d autres rétroliens</item>
-        <item quantity="other">Afficher %1$d autres rétroliens</item>
-    </plurals>
-    <string name="note_backlinks_less">Afficher moins de rétroliens</string>
-    <string name="note_backlinks">Liens retour</string>
-    <string name="note_refs">%1$d liens · %2$d backlinks</string>
-    <string name="note_empty_body">Cette note est vide.</string>
-    <string name="note_new">Nouvelle note</string>
-    <string name="note_edit">Modifier la note</string>
     <string name="note_sync_status">État</string>
     <string name="note_sync_connected">Connecté</string>
     <string name="note_sync_offline">Hors ligne</string>
@@ -63,35 +45,8 @@
     <string name="note_sync_scan_invalid">QR d\'appariement invalide</string>
     <string name="note_sync_scan_failed">Échec du couplage : %1$s</string>
     <string name="note_sync_camera_denied">L\'autorisation de la caméra est requise pour scanner le QR d\'appairage</string>
-    <string name="note_link_create_title">Créer la note manquante ?</string>
-    <string name="note_link_create_body">« %1$s » n’existe pas encore. La créer maintenant ?</string>
-    <string name="note_link_create_failed">Impossible de créer cette note</string>
-    <string name="note_link_missing">Note liée introuvable</string>
-    <string name="note_rename">Renommer la note</string>
-    <string name="note_save_failed">Impossible d’enregistrer cette note</string>
-    <string name="note_rename_failed">Impossible de renommer cette note</string>\n    <string name="note_rename_confirm">Renommer</string>
-    <string name="note_rename_context">Les liens vers cette note seront mis à jour.</string>
-    <string name="note_rename_hint">Titre de la note</string>
-    <string name="notes_load_more_retry">Réessayer</string>\n    <string name="note_delete">Supprimer la note</string>
-    <string name="note_delete_title">Supprimer cette note ?</string>
-    <string name="note_delete_body">%1$s sera définitivement supprimé. Cette action est irréversible.</string>
-    <string name="note_delete_attachments">Supprimer les pièces jointes non utilisées ailleurs</string>
-    <plurals name="note_delete_backlinks">
-        <item quantity="one">%1$d autre note renvoie ici ; ce lien deviendra introuvable.</item>
-        <item quantity="many">%1$d autres notes renvoient ici ; ces liens deviendront introuvables.</item>
-        <item quantity="other">%1$d autres notes renvoient ici ; ces liens deviendront introuvables.</item>
-    </plurals>
-    <string name="note_delete_confirm">Supprimer</string>
+    <string name="note_rename_failed">Impossible de renommer cette note</string>
     <string name="note_delete_failed">Impossible de supprimer cette note</string>
-    <string name="notes_search_tags_title">Filtrer par tag</string>
-    <string name="notes_search_tags_hint">Rechercher des tags</string>
-    <string name="notes_search_tags_reset">Réinitialiser</string>
-    <string name="notes_search_tags_none">Aucun tag correspondant</string>
-    <string name="notes_search_tags_button">Tags</string>
-    <string name="notes_search_title">Notes de recherche</string>
-    <string name="notes_search_hint">Rechercher des notes de démarque</string>
-    <string name="notes_search_start">Tapez pour rechercher des notes</string>
-    <string name="notes_search_failed">Impossible de rechercher dans les notes</string>\n    <string name="notes_search_empty">Aucune note ne correspond</string>
     <string name="settings_storage">Stockage</string>
     <string name="settings_vault_folder">Dossier du coffre-fort</string>
     <string name="settings_vault_folder_desc">%1$s · tâches/ + notes/ + checkins/ + account/</string>
@@ -154,8 +109,6 @@
     <string name="settings_reminders_default_time">Heure de rappel par défaut</string>
     <string name="settings_appearance">Apparence</string>
     <string name="settings_about">À propos</string>
-    <string name="note_callout_note">Remarque</string>
-    <string name="note_callout_warning">Avertissement</string>
     <string name="nav_settings">Paramètres</string>
     <string name="flareins_onboarding_tagline">Tâches et notes, ensemble, sur votre téléphone.</string>
     <string name="flareins_onboarding_recommended">Recommandé</string>

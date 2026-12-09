@@ -9,12 +9,12 @@ import com.rrajath.grove.ui.AppViewModel
 import com.rrajath.grove.ui.home.HomeScreen
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
-import com.rrajath.grove.ui.notes.NoteEditorScreen
-import com.rrajath.grove.ui.notes.NoteReaderScreen
-import com.rrajath.grove.ui.notes.NotesSearchScreen
-import com.rrajath.grove.ui.notes.createNote
-import com.rrajath.grove.ui.notes.deleteNote
-import com.rrajath.grove.ui.notes.renameNote
+import com.rrajath.grove.notesfeature.ui.notes.NoteEditorScreen
+import com.rrajath.grove.notesfeature.ui.notes.NoteReaderScreen
+import com.rrajath.grove.notesfeature.ui.notes.NotesSearchScreen
+import com.rrajath.grove.notesfeature.ui.notes.createNote
+import com.rrajath.grove.notesfeature.ui.notes.deleteNote
+import com.rrajath.grove.notesfeature.ui.notes.renameNote
 import com.rrajath.grove.ui.settings.NotesSyncSettingsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,6 +32,7 @@ internal fun NavGraphBuilder.groveNotesGraph(
                 val accountStore by app.accountStore.collectAsStateWithLifecycle()
                 HomeScreen(
                     notesEngine = { app.notesEngine },
+                    dispatchers = app.dispatchers,
                     onOpenTask = { ref ->
                         navController.navigate(Routes.note(ref.encode(), "edit", focus = true))
                     },
@@ -165,6 +166,7 @@ internal fun NavGraphBuilder.groveNotesGraph(
                     initialQuery = entry.arguments?.getString("q"),
                     onBack = { navController.popBackStack() },
                     onOpenNote = { path -> navController.navigate(Routes.mdNote(path)) },
+                    dispatchers = app.dispatchers,
                 )
             }
 }
