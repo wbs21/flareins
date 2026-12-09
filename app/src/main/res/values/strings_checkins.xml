@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_checkins">Check-ins</string>
     <string name="checkins_empty">No check-in projects yet</string>
     <string name="checkins_new_project">New check-in project</string>
     <string name="checkins_edit_project">Edit check-in project</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_account">Buchhaltung</string>
     <string name="account_add">Ausgabe erfassen</string>
     <string name="account_stats">Statistiken</string>
     <string name="account_stats_title">Statistiken</string>

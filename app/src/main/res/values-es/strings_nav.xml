@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_notebooks">Cuadernos</string>
-    <string name="nav_tasks">Tareas</string>
-    <string name="nav_notes">Notas</string>
     <string name="notes_empty_title">Aún no hay notas</string>
     <string name="notes_empty_body">Los archivos Markdown en notas/aparecerán aquí.</string>
     <string name="note_properties">Propiedades</string>
@@ -95,8 +93,6 @@
     <string name="notes_search_hint">Buscar notas de Markdown</string>
     <string name="notes_search_start">Escribe para buscar notas</string>
     <string name="notes_search_failed">No se pudieron buscar las notas</string>\n    <string name="notes_search_empty">Ninguna nota coincide</string>
-    <string name="search_tasks">Tareas de búsqueda</string>
-    <string name="search_notes">Notas de búsqueda</string>
     <string name="settings_storage">Almacenamiento</string>
     <string name="settings_vault_folder">Carpeta de bóveda</string>
     <string name="settings_vault_folder_desc">%1$s · tareas/ + notas/ + checkins/ + account/</string>
@@ -169,8 +165,4 @@
     <string name="flareins_onboarding_choose">Elige una carpeta</string>
     <string name="flareins_onboarding_use_app_storage">Usar almacenamiento de aplicaciones</string>
     <string name="flareins_onboarding_app_storage_desc">Mantén todo dentro de FlareIns. Puedes cambiar esto más tarde en Configuración.</string>
-    <string name="nav_clocked_in">Marcado en</string>
-    <string name="nav_clock_out">Reloj de salida</string>
-    <string name="nav_clock_cancel">Cancelar</string>
-    <string name="nav_clock_file_since">%1$s · desde %2$s</string>
 </resources>

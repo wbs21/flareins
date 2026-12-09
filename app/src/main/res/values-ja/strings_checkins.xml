@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_checkins">チェックイン</string>
     <string name="checkins_empty">チェックイン項目はまだありません</string>
     <string name="checkins_new_project">新しいチェックイン項目</string>
     <string name="checkins_edit_project">チェックイン項目を編集</string>

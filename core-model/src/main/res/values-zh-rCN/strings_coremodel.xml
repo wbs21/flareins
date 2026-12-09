@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="settings_font_size_large">大</string>
+    <string name="settings_font_size_medium">中</string>
+    <string name="settings_font_size_small">小</string>
+    <string name="settings_week_start_monday">星期一</string>
+    <string name="settings_week_start_sunday">星期日</string>
+    <string name="settings_week_start_system">系统默认</string>
+</resources>

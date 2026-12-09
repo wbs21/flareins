@@ -2,9 +2,6 @@
 <resources>
     <string name="outline_favorite_removed">已取消收藏</string>
     <string name="outline_favorite_added">★ 已添加到收藏</string>
-    <string name="outline_add_note_title">添加日志</string>
-    <string name="outline_add_note_placeholder">日志内容</string>
-    <string name="outline_add_note_confirm">添加</string>
     <string name="outline_delete_one_title">删除此笔记？</string>
     <string name="outline_delete_one_body">这将删除该标题及其下的所有内容。</string>
     <plurals name="outline_refile_title">

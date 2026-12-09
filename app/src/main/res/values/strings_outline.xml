@@ -21,9 +21,6 @@
     <!-- Insert a new heading above / below this one, or as its child (sub-heading). -->
     <!-- Move the heading to another notebook or under another heading. -->
     <!-- Dialog from the Note swipe action: free text logged into the heading's LOGBOOK. -->
-    <string name="outline_add_note_title">Add note</string>
-    <string name="outline_add_note_placeholder">Note contents</string>
-    <string name="outline_add_note_confirm">Add</string>
 
     <!-- Selection bar (long-press headings). %d = number of selected headings. -->
     <!-- Screen reader labels: promote = one level up (fewer stars), demote = one level down. -->

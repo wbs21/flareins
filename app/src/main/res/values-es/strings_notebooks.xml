@@ -8,9 +8,4 @@
         <item quantity="many">Se encontraron %1$d conflictos de sincronización</item>
 </plurals>
     <string name="conflict_resolved">Conflicto resuelto</string>
-    <string name="notebooks_clock_file_started">%1$s · iniciado %2$s</string>
-    <string name="notebooks_clock_out">Reloj de salida</string>
-    <string name="notebooks_clock_cancel">Cancelar</string>
-    <string name="notebooks_clock_open">Abierto</string>
-    <string name="notebooks_clock_pill">Reloj corriendo</string>
 </resources>

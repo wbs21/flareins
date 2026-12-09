@@ -99,10 +99,4 @@
     <string name="share_no_vault">在共享到 %1$s 之前設定同步資料夾</string>
     <string name="share_saved_to">已儲存至%1$s</string>
     <string name="share_heading_not_found">未找到標題“%1$s”。已儲存至%2$s</string>
-    <string name="filename_error_enter_filename">輸入檔名</string>
-    <string name="filename_error_enter_name">輸入姓名</string>
-    <string name="filename_error_invalid_path">不是有效路徑</string>
-    <string name="filename_error_illegal_chars">不能包含 \\ : * ？ ” &lt; &gt; |</string>
-    <string name="filename_error_must_end_org">檔案名稱必須以 .org 結尾</string>
-    <string name="filename_error_rename_no_slash">名稱不能包含/。使用移動來更改資料夾。</string>
 </resources>

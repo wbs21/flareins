@@ -2,9 +2,6 @@
 <resources>
     <string name="outline_favorite_removed">Favoris supprimé</string>
     <string name="outline_favorite_added">★ Ajouté aux favoris</string>
-    <string name="outline_add_note_title">Ajouter une note</string>
-    <string name="outline_add_note_placeholder">Contenu de la note</string>
-    <string name="outline_add_note_confirm">Ajouter</string>
     <string name="outline_delete_one_title">Supprimer cette note ?</string>
     <string name="outline_delete_one_body">Cela supprimera le titre et tout ce qui se trouve en dessous.</string>
     <plurals name="outline_refile_title">

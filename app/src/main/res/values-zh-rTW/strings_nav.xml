@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_notebooks">筆記型電腦</string>
-    <string name="nav_tasks">任務</string>
-    <string name="nav_notes">筆記</string>
     <string name="notes_empty_title">還沒筆記</string>
     <string name="notes_empty_body">Notes/ 中的 Markdown 檔案將會出現在這裡。</string>
     <string name="note_properties">屬性</string>
@@ -91,8 +89,6 @@
     <string name="notes_search_hint">搜尋 Markdown 筆記</string>
     <string name="notes_search_start">輸入搜尋筆記</string>
     <string name="notes_search_failed">無法搜尋筆記</string>\n    <string name="notes_search_empty">沒有相符的註釋</string>
-    <string name="search_tasks">搜尋任務</string>
-    <string name="search_notes">搜尋筆記</string>
     <string name="settings_storage">儲存</string>
     <string name="settings_vault_folder">保管庫資料夾</string>
     <string name="settings_vault_folder_desc">%1$s · 任務/ + 註/ + 打卡/ + 記帳/</string>
@@ -165,8 +161,4 @@
     <string name="flareins_onboarding_choose">選擇一個資料夾</string>
     <string name="flareins_onboarding_use_app_storage">使用應用程式存儲</string>
     <string name="flareins_onboarding_app_storage_desc">將所有內容保存在 FlareIns 內。您可以稍後在“設定”中更改此設定。</string>
-    <string name="nav_clocked_in">已打卡上班</string>
-    <string name="nav_clock_out">打卡下班</string>
-    <string name="nav_clock_cancel">取消</string>
-    <string name="nav_clock_file_since">%1$s · 自 %2$s 起</string>
 </resources>

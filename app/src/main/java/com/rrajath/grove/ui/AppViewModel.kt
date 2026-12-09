@@ -471,7 +471,7 @@ class AppViewModel(
 
     /** Which "NEW" feature badges are live (see `ui/newbadge`). */
     val newBadgeState: StateFlow<NewBadgeState> = settingsRepository.settings
-        .map { NewBadgeState.from(it) }
+        .map { NewBadgeState.from(it.newBadgeBaseline, it.seenNewFeatures) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NewBadgeState.EMPTY)
 
     /** Record the "was I here before this feature?" baseline on first run; a no-op after that. */

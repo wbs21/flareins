@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_notebooks">Notizbücher</string>
-    <string name="nav_tasks">Aufgaben</string>
-    <string name="nav_notes">Notizen</string>
     <string name="notes_empty_title">Noch keine Notizen</string>
     <string name="notes_empty_body">Markdown-Dateien in Notizen/ werden hier angezeigt.</string>
     <string name="note_properties">Eigenschaften</string>
@@ -93,8 +91,6 @@
     <string name="notes_search_hint">Durchsuchen Sie Markdown-Notizen</string>
     <string name="notes_search_start">Geben Sie ein, um nach Notizen zu suchen</string>
     <string name="notes_search_failed">Notizen konnten nicht durchsucht werden</string>\n    <string name="notes_search_empty">Keine Notizen stimmen überein</string>
-    <string name="search_tasks">Suchaufgaben</string>
-    <string name="search_notes">Notizen durchsuchen</string>
     <string name="settings_storage">Lagerung</string>
     <string name="settings_vault_folder">Tresorordner</string>
     <string name="settings_vault_folder_desc">%1$s · Aufgaben/ + Notizen/ + Check-ins/ + Buchhaltung/</string>
@@ -167,8 +163,4 @@
     <string name="flareins_onboarding_choose">Wählen Sie einen Ordner</string>
     <string name="flareins_onboarding_use_app_storage">Nutzen Sie den App-Speicher</string>
     <string name="flareins_onboarding_app_storage_desc">Bewahren Sie alles in FlareIns auf. Sie können dies später in den Einstellungen ändern.</string>
-    <string name="nav_clocked_in">Eingestempelt</string>
-    <string name="nav_clock_out">Ausstempeln</string>
-    <string name="nav_clock_cancel">Abbrechen</string>
-    <string name="nav_clock_file_since">%1$s · seit %2$s</string>
 </resources>

@@ -2,12 +2,6 @@
 <resources>
     <string name="nav_notebooks">笔记本</string>
     <string name="nav_settings">设置</string>
-    <string name="nav_clocked_in">计时中</string>
-    <string name="nav_clock_out">结束计时</string>
-    <string name="nav_clock_cancel">取消</string>
-    <string name="nav_clock_file_since">%1$s · 始于 %2$s</string>
-    <string name="nav_tasks">任务</string>
-    <string name="nav_notes">笔记</string>
     <string name="notes_empty_title">暂无笔记</string>
     <string name="notes_empty_body">notes/ 中的 Markdown 文件会显示在这里。</string>
     <string name="note_properties">属性</string>
@@ -96,8 +90,6 @@
     <string name="notes_search_hint">搜索 Markdown 笔记</string>
     <string name="notes_search_start">输入以搜索笔记</string>
     <string name="notes_search_failed">无法搜索笔记</string>\n    <string name="notes_search_empty">没有匹配的笔记</string>
-    <string name="search_tasks">搜索任务</string>
-    <string name="search_notes">搜索笔记</string>
     <string name="settings_storage">存储</string>
     <string name="settings_vault_folder">仓库文件夹</string>
     <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/ + checkins/ + account/</string>

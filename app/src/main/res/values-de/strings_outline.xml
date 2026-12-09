@@ -2,9 +2,6 @@
 <resources>
     <string name="outline_favorite_removed">Favorit entfernt</string>
     <string name="outline_favorite_added">★ Zu den Favoriten hinzugefügt</string>
-    <string name="outline_add_note_title">Notiz hinzufügen</string>
-    <string name="outline_add_note_placeholder">Inhalt beachten</string>
-    <string name="outline_add_note_confirm">Hinzufügen</string>
     <string name="outline_delete_one_title">Diese Notiz löschen?</string>
     <string name="outline_delete_one_body">Dadurch wird die Überschrift und alles darunter gelöscht.</string>
     <plurals name="outline_refile_title">

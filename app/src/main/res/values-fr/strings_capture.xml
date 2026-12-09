@@ -103,10 +103,4 @@
     <string name="share_no_vault">Définir un dossier de synchronisation avant de partager avec %1$s</string>
     <string name="share_saved_to">Enregistré dans %1$s</string>
     <string name="share_heading_not_found">Titre \"%1$s\" introuvable. Enregistré dans %2$s</string>
-    <string name="filename_error_enter_filename">Entrez un nom de fichier</string>
-    <string name="filename_error_enter_name">Entrez un nom</string>
-    <string name="filename_error_invalid_path">Pas un chemin valide</string>
-    <string name="filename_error_illegal_chars">Ne peut pas contenir \\ : * ? \" &lt; &gt; |</string>
-    <string name="filename_error_must_end_org">Le nom du fichier doit se terminer par .org</string>
-    <string name="filename_error_rename_no_slash">Les noms ne peuvent pas contenir /. Utilisez Déplacer pour changer de dossier.</string>
 </resources>

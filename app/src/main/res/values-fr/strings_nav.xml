@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_notebooks">Carnets</string>
-    <string name="nav_tasks">Tâches</string>
-    <string name="nav_notes">Notes</string>
     <string name="notes_empty_title">Aucune note pour l\'instant</string>
     <string name="notes_empty_body">Les fichiers Markdown dans notes/ apparaîtront ici.</string>
     <string name="note_properties">Propriétés</string>
@@ -95,8 +93,6 @@
     <string name="notes_search_hint">Rechercher des notes de démarque</string>
     <string name="notes_search_start">Tapez pour rechercher des notes</string>
     <string name="notes_search_failed">Impossible de rechercher dans les notes</string>\n    <string name="notes_search_empty">Aucune note ne correspond</string>
-    <string name="search_tasks">Tâches de recherche</string>
-    <string name="search_notes">Notes de recherche</string>
     <string name="settings_storage">Stockage</string>
     <string name="settings_vault_folder">Dossier du coffre-fort</string>
     <string name="settings_vault_folder_desc">%1$s · tâches/ + notes/ + checkins/ + account/</string>
@@ -169,8 +165,4 @@
     <string name="flareins_onboarding_choose">Choisissez un dossier</string>
     <string name="flareins_onboarding_use_app_storage">Utiliser le stockage des applications</string>
     <string name="flareins_onboarding_app_storage_desc">Gardez tout dans FlareIns. Vous pourrez modifier cela ultérieurement dans Paramètres.</string>
-    <string name="nav_clocked_in">Pointé à l\'arrivée</string>
-    <string name="nav_clock_out">Pointage</string>
-    <string name="nav_clock_cancel">Annuler</string>
-    <string name="nav_clock_file_since">%1$s · depuis %2$s</string>
 </resources>

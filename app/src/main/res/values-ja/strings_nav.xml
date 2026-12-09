@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_notebooks">ノート</string>
-    <string name="nav_tasks">タスク</string>
-    <string name="nav_notes">ノート</string>
     <string name="notes_empty_title">まだメモはありません</string>
     <string name="notes_empty_body">ここには、notes/ 内の Markdown ファイルが表示されます。</string>
     <string name="note_properties">プロパティ</string>
@@ -91,8 +89,6 @@
     <string name="notes_search_hint">Markdown ノートの検索</string>
     <string name="notes_search_start">入力してメモを検索します</string>
     <string name="notes_search_failed">ノートを検索できませんでした</string>\n    <string name="notes_search_empty">一致するノートはありません</string>
-    <string name="search_tasks">タスクの検索</string>
-    <string name="search_notes">メモを検索する</string>
     <string name="settings_storage">ストレージ</string>
     <string name="settings_vault_folder">ボールトフォルダ</string>
     <string name="settings_vault_folder_desc">%1$s · タスク/ + メモ/ + チェックイン/ + 家計簿/</string>
@@ -165,8 +161,4 @@
     <string name="flareins_onboarding_choose">フォルダーを選択してください</string>
     <string name="flareins_onboarding_use_app_storage">アプリのストレージを使用する</string>
     <string name="flareins_onboarding_app_storage_desc">すべてを FlareIns 内に保管してください。これは後から「設定」で変更できます。</string>
-    <string name="nav_clocked_in">出勤中</string>
-    <string name="nav_clock_out">クロックアウト</string>
-    <string name="nav_clock_cancel">キャンセル</string>
-    <string name="nav_clock_file_since">%1$s · %2$s 以降</string>
 </resources>

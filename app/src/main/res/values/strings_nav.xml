@@ -4,8 +4,6 @@
     <!-- The list of .org files in the notes folder. -->
     <string name="nav_notebooks">Notebooks</string>
     <!-- FlareIns top-level modules: task agenda and the Markdown notes library. -->
-    <string name="nav_tasks">Tasks</string>
-    <string name="nav_notes">Notes</string>
     <string name="notes_empty_title">No notes yet</string>
     <string name="notes_empty_body">Markdown files in notes/ will appear here.</string>
     <string name="note_properties">Properties</string>
@@ -96,8 +94,6 @@
     <string name="notes_search_hint">Search Markdown notes</string>
     <string name="notes_search_start">Type to search notes</string>
     <string name="notes_search_failed">Could not search notes</string>\n    <string name="notes_search_empty">No notes match</string>
-    <string name="search_tasks">Search tasks</string>
-    <string name="search_notes">Search notes</string>
     <string name="settings_storage">Storage</string>
     <string name="settings_vault_folder">Vault folder</string>
     <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/ + checkins/ + account/</string>
@@ -187,12 +183,8 @@
 
     <!-- Drawer card for the running org clock: this label above the heading's title, with the time so far.
          Written in normal case; the app shows it in capitals. -->
-    <string name="nav_clocked_in">Clocked in</string>
     <!-- Button on the drawer's running-clock card: stop the clock and log the time. -->
-    <string name="nav_clock_out">Clock out</string>
     <!-- Button on the drawer's running-clock card: stop the clock without logging any time. -->
-    <string name="nav_clock_cancel">Cancel</string>
     <!-- Under the running clock's heading in the drawer card. %1$s is the file name ("tasks.org"),
          %2$s the time of day the clock started ("12:08" or "12:08 PM"). -->
-    <string name="nav_clock_file_since">%1$s · since %2$s</string>
 </resources>

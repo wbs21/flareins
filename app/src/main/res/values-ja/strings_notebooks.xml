@@ -6,9 +6,4 @@
         <item quantity="other">%1$d 個の同期の競合が見つかりました</item>
     </plurals>
     <string name="conflict_resolved">競合を解決しました</string>
-    <string name="notebooks_clock_file_started">%1$s · %2$s を開始しました</string>
-    <string name="notebooks_clock_out">クロックアウト</string>
-    <string name="notebooks_clock_cancel">キャンセル</string>
-    <string name="notebooks_clock_open">開く</string>
-    <string name="notebooks_clock_pill">クロック実行中</string>
 </resources>

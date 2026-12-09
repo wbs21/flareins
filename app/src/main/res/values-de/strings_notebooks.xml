@@ -7,9 +7,4 @@
         <item quantity="other">%1$d Synchronisierungskonflikte gefunden</item>
     </plurals>
     <string name="conflict_resolved">Konflikt gelöst</string>
-    <string name="notebooks_clock_file_started">%1$s · %2$s gestartet</string>
-    <string name="notebooks_clock_out">Ausstempeln</string>
-    <string name="notebooks_clock_cancel">Abbrechen</string>
-    <string name="notebooks_clock_open">Offen</string>
-    <string name="notebooks_clock_pill">Uhr läuft</string>
 </resources>

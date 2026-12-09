@@ -6,9 +6,4 @@
         <item quantity="other">发现 %1$d 个同步冲突</item>
     </plurals>
     <string name="conflict_resolved">冲突已解决</string>
-    <string name="notebooks_clock_file_started">%1$s · 始于 %2$s</string>
-    <string name="notebooks_clock_out">结束计时</string>
-    <string name="notebooks_clock_cancel">取消</string>
-    <string name="notebooks_clock_open">打开</string>
-    <string name="notebooks_clock_pill">计时中</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="settings_font_size_large">Grande</string>
+    <string name="settings_font_size_medium">Medio</string>
+    <string name="settings_font_size_small">pequeño</string>
+    <string name="settings_week_start_monday">lunes</string>
+    <string name="settings_week_start_sunday">domingo</string>
+    <string name="settings_week_start_system">Valor predeterminado del sistema</string>
+</resources>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="nav_account">Accounting</string>
     <string name="account_add">Add entry</string>
     <string name="account_stats">Statistics</string>
     <string name="account_stats_title">Statistics</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_checkins">打卡</string>
     <string name="checkins_empty">還沒有打卡項目</string>
     <string name="checkins_new_project">新增打卡項目</string>
     <string name="checkins_edit_project">編輯打卡項目</string>

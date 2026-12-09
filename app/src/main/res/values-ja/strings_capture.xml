@@ -99,10 +99,4 @@
     <string name="share_no_vault">%1$s に共有する前に同期フォルダーを設定します</string>
     <string name="share_saved_to">%1$s に保存されました</string>
     <string name="share_heading_not_found">見出し「%1$s」が見つかりません。 %2$s に保存されました</string>
-    <string name="filename_error_enter_filename">ファイル名を入力してください</string>
-    <string name="filename_error_enter_name">名前を入力してください</string>
-    <string name="filename_error_invalid_path">有効なパスではありません</string>
-    <string name="filename_error_illegal_chars">\\ : * ? を含めることはできません。 \" &lt; &gt; |</string>
-    <string name="filename_error_must_end_org">ファイル名は .org で終わる必要があります</string>
-    <string name="filename_error_rename_no_slash">名前に / を含めることはできません。フォルダーを変更するには、「移動」を使用します。</string>
 </resources>

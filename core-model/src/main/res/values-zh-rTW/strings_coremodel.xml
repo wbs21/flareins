@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="settings_font_size_large">大號</string>
+    <string name="settings_font_size_medium">中等</string>
+    <string name="settings_font_size_small">小號</string>
+    <string name="settings_week_start_monday">星期一</string>
+    <string name="settings_week_start_sunday">週日</string>
+    <string name="settings_week_start_system">系統預設</string>
+</resources>

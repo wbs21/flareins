@@ -103,10 +103,4 @@
     <string name="share_no_vault">Establece una carpeta de sincronización antes de compartirla con %1$s</string>
     <string name="share_saved_to">Guardado en %1$s</string>
     <string name="share_heading_not_found">Título \"%1$s\" no encontrado. Guardado en %2$s</string>
-    <string name="filename_error_enter_filename">Introduzca un nombre de archivo</string>
-    <string name="filename_error_enter_name">Introduce un nombre</string>
-    <string name="filename_error_invalid_path">No es un camino válido</string>
-    <string name="filename_error_illegal_chars">¿No puede contener \\ : * ? \" &lt; &gt; |</string>
-    <string name="filename_error_must_end_org">El nombre del archivo debe terminar en .org</string>
-    <string name="filename_error_rename_no_slash">Los nombres no pueden contener /. Utilice Mover para cambiar de carpeta.</string>
 </resources>

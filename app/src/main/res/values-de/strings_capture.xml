@@ -101,10 +101,4 @@
     <string name="share_no_vault">Legen Sie vor der Freigabe einen Synchronisierungsordner für %1$s fest</string>
     <string name="share_saved_to">Gespeichert unter %1$s</string>
     <string name="share_heading_not_found">Überschrift „%1$s“ nicht gefunden. Gespeichert auf %2$s</string>
-    <string name="filename_error_enter_filename">Geben Sie einen Dateinamen ein</string>
-    <string name="filename_error_enter_name">Geben Sie einen Namen ein</string>
-    <string name="filename_error_invalid_path">Kein gültiger Pfad</string>
-    <string name="filename_error_illegal_chars">Darf \\ : * nicht enthalten? \" &lt; &gt; |</string>
-    <string name="filename_error_must_end_org">Der Dateiname muss auf .org enden</string>
-    <string name="filename_error_rename_no_slash">Namen dürfen kein / enthalten. Verwenden Sie „Verschieben“, um Ordner zu ändern.</string>
 </resources>

@@ -99,10 +99,4 @@
     <string name="share_no_vault">分享到 %1$s 前，请先设置同步文件夹</string>
     <string name="share_saved_to">已保存到 %1$s</string>
     <string name="share_heading_not_found">找不到标题“%1$s”，已保存到 %2$s</string>
-    <string name="filename_error_enter_filename">请输入文件名</string>
-    <string name="filename_error_enter_name">请输入名称</string>
-    <string name="filename_error_invalid_path">路径无效</string>
-    <string name="filename_error_illegal_chars">不能包含 \\ : * ? \" &lt; &gt; |</string>
-    <string name="filename_error_must_end_org">文件名必须以 .org 结尾</string>
-    <string name="filename_error_rename_no_slash">名称不能包含 /。请使用“移至文件夹”来更改文件夹。</string>
 </resources>
