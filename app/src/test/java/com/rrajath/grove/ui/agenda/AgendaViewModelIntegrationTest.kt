@@ -1,6 +1,9 @@
 package com.rrajath.grove.ui.agenda
 
+import com.rrajath.grove.agendafeature.ui.agenda.*
+
 import com.rrajath.grove.coremodel.ui.util.UiText
+import com.rrajath.grove.clock.asAgendaClock
 import com.rrajath.grove.R
 import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.coreorg.org.runningClock
@@ -121,15 +124,15 @@ class AgendaViewModelIntegrationTest {
     private suspend fun agenda(): AgendaViewModel {
         settingsRepository.settings.first()
         return AgendaViewModel(
-            settingsRepository = settingsRepository,
+            settings = settingsRepository,
             keywordsFlow = keywords,
             database = db,
             vaultFlow = vaultFlow,
             sync = sync,
             dispatchers = mainDispatcherRule.appDispatchers,
-            clockService = TestClockService.create(
+            clock = TestClockService.create(
                 vaultFlow, db, store, settingsRepository, CoroutineScope(mainDispatcherRule.dispatcher),
-            ),
+            ).asAgendaClock(),
         )
     }
 
@@ -517,13 +520,13 @@ class AgendaViewModelIntegrationTest {
         val cold = TestClockService.create(vaultFlow, db, store, settingsRepository, coldScope)
         assertTrue("precondition: running still seeded empty", cold.running.value.isEmpty())
         val vm = AgendaViewModel(
-            settingsRepository = settingsRepository,
+            settings = settingsRepository,
             keywordsFlow = keywords,
             database = db,
             vaultFlow = vaultFlow,
             sync = sync,
             dispatchers = mainDispatcherRule.appDispatchers,
-            clockService = cold,
+            clock = cold.asAgendaClock(),
         )
 
         vm.toggleClock("agenda.org", headlineLine("agenda.org", "Renew the domain"), "Renew the domain")

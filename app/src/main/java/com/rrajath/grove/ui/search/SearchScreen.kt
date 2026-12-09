@@ -115,7 +115,7 @@ import com.rrajath.grove.coreui.ui.components.SwipeCommitRow
 import com.rrajath.grove.coreui.ui.components.annotateOrgInline
 import com.rrajath.grove.coreui.ui.components.ResultRowContent
 import com.rrajath.grove.coreui.ui.components.ScrollJumpButtons
-import com.rrajath.grove.ui.agenda.GroupHeader
+import com.rrajath.grove.agendafeature.ui.agenda.GroupHeader
 import com.rrajath.grove.coreui.ui.components.notebookIcon
 import com.rrajath.grove.coreui.ui.components.searchIcon
 import com.rrajath.grove.coreui.ui.screens.IconGlyph

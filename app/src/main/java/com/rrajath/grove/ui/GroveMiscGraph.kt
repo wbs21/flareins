@@ -1,7 +1,9 @@
 package com.rrajath.grove.ui
 
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
-import com.rrajath.grove.ui.agenda.AgendaScreen
+import com.rrajath.grove.agendafeature.ui.agenda.AgendaScreen
+import com.rrajath.grove.ui.agenda.AgendaViewModelFactory
 import com.rrajath.grove.attachui.ui.attach.AttachmentViewerScreen
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
@@ -59,6 +61,7 @@ internal fun NavGraphBuilder.groveMiscGraph(
                     onBack = { navController.popBackStack() },
                     onOpenNote = { ref -> navController.navigate(Routes.note(ref.encode())) },
                     onShowInNotebook = { ref -> navController.navigate(Routes.note(ref.encode())) },
+                    viewModel = viewModel(factory = AgendaViewModelFactory),
                 )
             }
 

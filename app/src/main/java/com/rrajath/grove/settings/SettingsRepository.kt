@@ -57,7 +57,8 @@ class SettingsRepository(
      * the shared store's write actor and hang every later edit in the JVM.
      */
     private val dataStore: DataStore<Preferences> = context.settingsDataStore,
-) : com.rrajath.grove.taskeditor.port.TaskEditorSettings, com.rrajath.grove.settings.backup.AutoBackupStatusSink {
+) : com.rrajath.grove.taskeditor.port.TaskEditorSettings, com.rrajath.grove.settings.backup.AutoBackupStatusSink,
+    com.rrajath.grove.agendafeature.host.AgendaSettings {
 
     private object Keys {
         /** Retired single-theme key: read only to migrate into [themeMode]/[lightTheme]/[darkTheme]. */
@@ -807,31 +808,31 @@ class SettingsRepository(
         editSettings { it[Keys.agendaSwipeRightAction] = action.storageKey }
     }
 
-    suspend fun setAgendaGroupingToday(grouping: AgendaGrouping) {
+    override suspend fun setAgendaGroupingToday(grouping: AgendaGrouping) {
         editSettings { it[Keys.agendaGroupingToday] = grouping.storageKey }
     }
 
-    suspend fun setAgendaGroupingUpcoming(grouping: AgendaGrouping) {
+    override suspend fun setAgendaGroupingUpcoming(grouping: AgendaGrouping) {
         editSettings { it[Keys.agendaGroupingUpcoming] = grouping.storageKey }
     }
 
-    suspend fun setAgendaStateFilterToday(filter: AgendaStateFilter) {
+    override suspend fun setAgendaStateFilterToday(filter: AgendaStateFilter) {
         editSettings { it[Keys.agendaStateFilterToday] = filter.storageKey }
     }
 
-    suspend fun setAgendaStateFilterUpcoming(filter: AgendaStateFilter) {
+    override suspend fun setAgendaStateFilterUpcoming(filter: AgendaStateFilter) {
         editSettings { it[Keys.agendaStateFilterUpcoming] = filter.storageKey }
     }
 
-    suspend fun setAgendaShowTags(show: Boolean) {
+    override suspend fun setAgendaShowTags(show: Boolean) {
         editSettings { it[Keys.agendaShowTags] = show }
     }
 
-    suspend fun setAgendaShowFile(show: Boolean) {
+    override suspend fun setAgendaShowFile(show: Boolean) {
         editSettings { it[Keys.agendaShowFile] = show }
     }
 
-    suspend fun setAgendaShowTimestamps(show: Boolean) {
+    override suspend fun setAgendaShowTimestamps(show: Boolean) {
         editSettings { it[Keys.agendaShowTimestamps] = show }
     }
 

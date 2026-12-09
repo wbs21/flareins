@@ -25,6 +25,7 @@ import com.rrajath.grove.capturefeature.capture.SharedPayload
 import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.clock.ClockSurfaces
 import com.rrajath.grove.clock.ClockService
+import com.rrajath.grove.clock.asAgendaClock
 import com.rrajath.grove.coremodel.clock.ClockStartSeconds
 import com.rrajath.grove.clock.toRunningClocks
 import com.rrajath.grove.data.FavoritesRepository
@@ -277,6 +278,16 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     /** App-owned services the `:feature-capture` module reads through its host port. */
     val captureHost: com.rrajath.grove.capturefeature.host.CaptureHost by lazy {
         com.rrajath.grove.ui.AppCaptureHost(this)
+    }
+
+    /** App-owned services the `:feature-agenda` module reads through its host port. */
+    val agendaHost: com.rrajath.grove.agendafeature.host.AgendaHost by lazy {
+        com.rrajath.grove.ui.agenda.AppAgendaHost(this)
+    }
+
+    /** The narrow clock port the agenda view model uses. */
+    val agendaClock: com.rrajath.grove.agendafeature.host.AgendaClock by lazy {
+        clockService.asAgendaClock()
     }
 
     val searchRepository: SearchRepository by lazy { SearchRepository(this) }

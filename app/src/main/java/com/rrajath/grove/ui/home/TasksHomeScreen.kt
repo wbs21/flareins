@@ -41,10 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rrajath.grove.R
-import com.rrajath.grove.ui.agenda.AgendaViewModel
-import com.rrajath.grove.ui.agenda.StatusTask
-import com.rrajath.grove.ui.agenda.TaskStatusState
-import com.rrajath.grove.ui.agenda.TaskStatusTab
+import com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel
+import com.rrajath.grove.agendafeature.ui.agenda.StatusTask
+import com.rrajath.grove.agendafeature.ui.agenda.TaskStatusState
+import com.rrajath.grove.agendafeature.ui.agenda.TaskStatusTab
 import com.rrajath.grove.coreui.ui.components.GroveUndoSnackbar
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans

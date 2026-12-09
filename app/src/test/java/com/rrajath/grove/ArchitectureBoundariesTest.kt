@@ -41,7 +41,7 @@ class ArchitectureBoundariesTest {
         val modules = listOf(
             "notes-engine", "notes-sync", "core-org", "core-model", "core-data",
             "core-ui", "attach", "org-editor-ui", "task-editor", "feature-capture",
-            "feature-notes",
+            "feature-notes", "feature-agenda",
         )
         val appOnlyUi = Regex(
             """^import com\.rrajath\.grove\.ui\.(agenda|capture|home|checkin|account|settings|widget|search|reminders)\..*""",
@@ -72,7 +72,8 @@ class ArchitectureBoundariesTest {
                 it.startsWith("import com.rrajath.grove.org.") ||
                     it.startsWith("import com.rrajath.grove.coreorg.org.") ||
                     it.startsWith("import com.rrajath.grove.orgeditorui.ui.") ||
-                    it.startsWith("import com.rrajath.grove.ui.agenda.")
+                    it.startsWith("import com.rrajath.grove.ui.agenda.") ||
+                    it.startsWith("import com.rrajath.grove.agendafeature.ui.agenda.")
             },
         )
         assertTrue("notes UI boundary violations:\n${violations.joinToString("\n")}", violations.isEmpty())

@@ -35,6 +35,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.rrajath.grove.clock.asAgendaClock
 import com.rrajath.grove.clock.asTaskEditorClock
 import kotlinx.coroutines.runBlocking
 
@@ -116,14 +117,14 @@ class ScreenTestEnv(
         templates = null,
     )
 
-    fun agendaViewModel() = com.rrajath.grove.ui.agenda.AgendaViewModel(
-        settingsRepository = settingsRepository,
+    fun agendaViewModel() = com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel(
+        settings = settingsRepository,
         keywordsFlow = keywords,
         database = database,
         vaultFlow = vaultFlow,
         sync = sync,
         dispatchers = dispatchers,
-        clockService = clockService,
+        clock = clockService.asAgendaClock(),
     )
 
     fun captureViewModel() = CaptureViewModel(

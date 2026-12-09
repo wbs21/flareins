@@ -1,6 +1,6 @@
-package com.rrajath.grove.ui.agenda
+package com.rrajath.grove.agendafeature.ui.agenda
 
-import com.rrajath.grove.testing.support.english
+import com.rrajath.grove.agendafeature.testing.english
 
 import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.coremodel.settings.AgendaGrouping

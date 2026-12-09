@@ -23,7 +23,8 @@ import com.rrajath.grove.testing.OrgFixtures
 import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
-import com.rrajath.grove.ui.agenda.AgendaViewModel
+import com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel
+import com.rrajath.grove.clock.asAgendaClock
 import com.rrajath.grove.capturefeature.ui.capture.CaptureViewModel
 import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.ui.search.SearchViewModel
@@ -118,13 +119,13 @@ class RobolectricScreenTestEnv(
     )
 
     fun agendaViewModel() = AgendaViewModel(
-        settingsRepository = settingsRepository,
+        settings = settingsRepository,
         keywordsFlow = keywords,
         database = database,
         vaultFlow = vaultFlow,
         sync = sync,
         dispatchers = dispatchers,
-        clockService = clockService,
+        clock = clockService.asAgendaClock(),
     )
 
     fun captureViewModel() = CaptureViewModel(

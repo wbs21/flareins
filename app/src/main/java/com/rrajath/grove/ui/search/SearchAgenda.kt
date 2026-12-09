@@ -6,7 +6,7 @@ import com.rrajath.grove.coreorg.org.occurrenceCovering
 import com.rrajath.grove.coreorg.org.repeats
 import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.search.QueryMatcher
-import com.rrajath.grove.ui.agenda.AgendaBuckets
+import com.rrajath.grove.agendafeature.ui.agenda.AgendaBuckets
 import java.time.LocalDate
 import java.time.LocalTime
 

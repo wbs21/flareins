@@ -4,7 +4,7 @@ import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.search.QuickStartOverrides
 import com.rrajath.grove.search.SavedSearch
 import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.ui.agenda.AgendaMetaTone
+import com.rrajath.grove.agendafeature.ui.agenda.AgendaMetaTone
 import com.rrajath.grove.ui.search.QuickStarts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

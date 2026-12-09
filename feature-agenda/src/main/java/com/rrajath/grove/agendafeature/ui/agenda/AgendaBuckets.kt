@@ -1,6 +1,6 @@
-package com.rrajath.grove.ui.agenda
+package com.rrajath.grove.agendafeature.ui.agenda
 
-import com.rrajath.grove.R
+import com.rrajath.grove.agendafeature.R
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.coreorg.org.OrgTimestamp
 import com.rrajath.grove.coreorg.org.PlanningKind
@@ -52,7 +52,7 @@ import kotlin.math.abs
  * planned for. A SCHEDULED delay cookie (`-2d`) hides the plan until N days
  * after its date ([delayed]).
  */
-internal object AgendaBuckets {
+object AgendaBuckets {
 
     /** One "Group by" section, still in [NoteMeta] terms. [key] is stable (list keys); [label] is shown. */
     data class Bucket(val key: String, val label: UiText, val notes: List<NoteMeta>)

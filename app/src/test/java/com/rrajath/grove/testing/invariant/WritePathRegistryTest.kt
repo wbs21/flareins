@@ -179,6 +179,7 @@ class WritePathRegistryTest {
             com.rrajath.grove.taskeditor.ui.editor.EditorViewModel::class.java,
             com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel::class.java,
             com.rrajath.grove.capturefeature.host.CaptureHost::class.java,
+            com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel::class.java,
             com.rrajath.grove.GroveApplication::class.java,
         ).map { it.protectionDomain.codeSource.location.toURI() }
             .map(::File)
@@ -241,7 +242,7 @@ class WritePathRegistryTest {
         /** Each library module's Kotlin package prefix, stripped to keep registry keys source-relative. */
         val MODULE_PREFIXES = setOf(
             "coreorg", "coremodel", "coredata", "coreui",
-            "attachlib", "attachui", "orgeditorui", "capturefeature",
+            "attachlib", "attachui", "orgeditorui", "capturefeature", "agendafeature",
         )
         const val VAULT = "com/rrajath/grove/coreorg/vault/Vault"
         const val FILE_STORE = "com/rrajath/grove/coreorg/vault/FileStore"

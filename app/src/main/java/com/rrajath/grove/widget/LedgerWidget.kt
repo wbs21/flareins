@@ -67,13 +67,13 @@ import com.rrajath.grove.coredata.data.toNoteMeta
 import com.rrajath.grove.icon.AppIconManager
 import com.rrajath.grove.coreorg.org.PlanningKind
 import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.ui.agenda.AgendaMeta
-import com.rrajath.grove.ui.agenda.AgendaMetaTone
-import com.rrajath.grove.ui.agenda.AgendaRow
-import com.rrajath.grove.ui.agenda.agendaPriorityColor
-import com.rrajath.grove.ui.agenda.hasDoneAffordance
-import com.rrajath.grove.ui.agenda.metaColor
-import com.rrajath.grove.ui.agenda.repeaterKind
+import com.rrajath.grove.agendafeature.ui.agenda.AgendaMeta
+import com.rrajath.grove.agendafeature.ui.agenda.AgendaMetaTone
+import com.rrajath.grove.agendafeature.ui.agenda.AgendaRow
+import com.rrajath.grove.agendafeature.ui.agenda.agendaPriorityColor
+import com.rrajath.grove.agendafeature.ui.agenda.hasDoneAffordance
+import com.rrajath.grove.agendafeature.ui.agenda.metaColor
+import com.rrajath.grove.agendafeature.ui.agenda.repeaterKind
 import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
@@ -651,8 +651,9 @@ private fun LedgerRow(context: Context, colors: GroveColors, row: AgendaRow, fon
         Spacer(modifier = GlanceModifier.width(9.dp))
         Column(modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity(openIntent))) {
             Row(verticalAlignment = Alignment.Top) {
-                if (row.keyword != null) {
-                    val (fg, bg) = stateChipColors(colors, row.keyword, row.isDone)
+                val keyword = row.keyword
+                if (keyword != null) {
+                    val (fg, bg) = stateChipColors(colors, keyword, row.isDone)
                     Box(modifier = GlanceModifier.padding(top = metrics.chipOffset.dp)) {
                         Box(
                             modifier = GlanceModifier.cornerRadius(4.dp).background(ColorProvider(bg))
@@ -664,7 +665,7 @@ private fun LedgerRow(context: Context, colors: GroveColors, row: AgendaRow, fon
                                 ),
                         ) {
                             Text(
-                                row.keyword,
+                                keyword,
                                 style = TextStyle(
                                     color = ColorProvider(fg),
                                     fontSize = sp(9.5f, fontScale),
@@ -699,7 +700,8 @@ private fun LedgerRow(context: Context, colors: GroveColors, row: AgendaRow, fon
                 }
             }
         }
-        if (row.priority != null) {
+        val priority = row.priority
+        if (priority != null) {
             Spacer(modifier = GlanceModifier.width(6.dp))
             Box(
                 modifier = GlanceModifier.padding(top = (metrics.centerY - 8f).coerceAtLeast(0f).dp)
@@ -707,9 +709,9 @@ private fun LedgerRow(context: Context, colors: GroveColors, row: AgendaRow, fon
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    row.priority,
+                    priority,
                     style = TextStyle(
-                        color = ColorProvider(colors.agendaPriorityColor(row.priority)),
+                        color = ColorProvider(colors.agendaPriorityColor(priority)),
                         fontSize = sp(9.5f, fontScale),
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
@@ -765,9 +767,9 @@ private val ACTIVE_DATE_KEY = ActionParameters.Key<String>("activeDate")
 
 /**
  * The widget's circle tap. For a keyword-less row ([AgendaRow.repeaterKind] set) this
- * is [com.rrajath.grove.ui.agenda.AgendaViewModel.advanceRepeater]'s clean path: just
+ * is [com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel.advanceRepeater]'s clean path: just
  * advance [PLANNING_KIND_KEY]/[ACTIVE_DATE_KEY]'s timestamp, no keyword/LOGBOOK/archive
- * involved. Otherwise it's [com.rrajath.grove.ui.agenda.AgendaViewModel.toggleDone]'s
+ * involved. Otherwise it's [com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel.toggleDone]'s
  * semantics (a repeating TODO advances its repeater instead of gaining a done keyword,
  * so it's never auto-archived; a non-recurring done item is auto-archived when Settings
  * has it enabled) but with no undo — the row simply drops out of the widget's next render.

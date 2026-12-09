@@ -1,4 +1,4 @@
-package com.rrajath.grove.ui.agenda
+package com.rrajath.grove.agendafeature.ui.agenda
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -77,8 +77,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.rrajath.grove.R
+import com.rrajath.grove.agendafeature.R
+import com.rrajath.grove.taskeditor.R as TaskEditorR
 import com.rrajath.grove.coredata.data.NoteKey
 import com.rrajath.grove.coreorg.org.OrgClock
 import com.rrajath.grove.coreorg.org.OrgTimestamp
@@ -149,7 +149,7 @@ fun AgendaScreen(
     onShowInNotebook: (NoteRef) -> Unit = {},
     /** False when hosted under FlareIns' top bar: the host provides navigation. */
     showBack: Boolean = true,
-    viewModel: AgendaViewModel = viewModel(factory = AgendaViewModel.Factory),
+    viewModel: AgendaViewModel,
 ) {
     val c = MaterialTheme.grove
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -743,7 +743,7 @@ private fun AgendaList(
 /** Uppercased bucket label, its mono count, and a hairline running to the right edge.
  *  Also heads the day sections of Search's `ad.N` view. */
 @Composable
-internal fun GroupHeader(label: String, count: Int) {
+fun GroupHeader(label: String, count: Int) {
     val c = MaterialTheme.grove
     Row(
         Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, bottom = 4.dp),
@@ -893,7 +893,7 @@ private fun AgendaRowContent(row: AgendaRow, onToggleDone: () -> Unit, clockStar
                     if (clockStart != null) {
                         LiveClockPill(
                             clockStart,
-                            description = stringResource(R.string.clock_clocked_in),
+                            description = stringResource(TaskEditorR.string.clock_clocked_in),
                             testTag = "agenda_clock_badge",
                         )
                     } else if (row.clockedMinutes > 0) {
@@ -1026,14 +1026,14 @@ private fun StateChip(keyword: String, isDone: Boolean, modifier: Modifier = Mod
  * shared `GroveColors.priorityColor`, which paints C green; that reads as
  * "done" next to this screen's green checkboxes.
  */
-internal fun GroveColors.agendaPriorityColor(priority: String): Color = when (priority.uppercase()) {
+fun GroveColors.agendaPriorityColor(priority: String): Color = when (priority.uppercase()) {
     "A" -> red
     "B" -> amber
     "C" -> blue
     else -> ink3
 }
 
-internal fun GroveColors.metaColor(tone: AgendaMetaTone): Color = when (tone) {
+fun GroveColors.metaColor(tone: AgendaMetaTone): Color = when (tone) {
     AgendaMetaTone.NORMAL -> ink2
     AgendaMetaTone.MUTED -> ink3
     AgendaMetaTone.DANGER -> red

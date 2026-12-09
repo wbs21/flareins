@@ -1,6 +1,7 @@
 package com.rrajath.grove.testing.support
 
 import com.rrajath.grove.R
+import com.rrajath.grove.agendafeature.R as FeatureAgendaR
 import com.rrajath.grove.attachlib.R as AttachR
 import com.rrajath.grove.capturefeature.R as CaptureFeatureR
 import com.rrajath.grove.coremodel.R as CoreModelR
@@ -62,6 +63,7 @@ private object EnglishStrings {
         modulePath("task-editor/src/main/res/values"),
         modulePath("feature-capture/src/main/res/values"),
         modulePath("feature-notes/src/main/res/values"),
+        modulePath("feature-agenda/src/main/res/values"),
     )
 
     private fun modulePath(path: String): File? =
@@ -95,10 +97,12 @@ private object EnglishStrings {
         CoreModelR.string::class.java, CoreUiR.string::class.java,
         OrgEditorUiR.string::class.java, TaskEditorR.string::class.java,
         CaptureFeatureR.string::class.java, NotesFeatureR.string::class.java,
+        FeatureAgendaR.string::class.java,
     )
     private val PLURAL_HOLDERS = listOf(
         R.plurals::class.java, AttachR.plurals::class.java,
         OrgEditorUiR.plurals::class.java, TaskEditorR.plurals::class.java,
         CaptureFeatureR.plurals::class.java, NotesFeatureR.plurals::class.java,
+        FeatureAgendaR.plurals::class.java,
     )
 }

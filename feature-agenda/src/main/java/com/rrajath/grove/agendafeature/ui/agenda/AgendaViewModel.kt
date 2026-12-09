@@ -1,10 +1,10 @@
-package com.rrajath.grove.ui.agenda
+package com.rrajath.grove.agendafeature.ui.agenda
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.R
+import com.rrajath.grove.agendafeature.R
 import com.rrajath.grove.attachlib.attach.AttachmentFollow
 import com.rrajath.grove.attachlib.attach.FileRewrite
 import com.rrajath.grove.attachlib.attach.FollowAction
@@ -12,7 +12,6 @@ import com.rrajath.grove.attachlib.attach.rewritesFor
 import com.rrajath.grove.coremodel.clock.ClockFix
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.ClockResult
-import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coredata.data.NoteKey
 import com.rrajath.grove.coredata.data.toNoteMeta
@@ -31,11 +30,12 @@ import com.rrajath.grove.coremodel.settings.AgendaGrouping
 import com.rrajath.grove.coremodel.settings.AgendaStateFilter
 import com.rrajath.grove.coremodel.settings.AgendaSwipeAction
 import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.coremodel.sync.SyncTrigger
+import com.rrajath.grove.agendafeature.host.AgendaClock
+import com.rrajath.grove.taskeditor.R as TaskEditorR
+import com.rrajath.grove.agendafeature.host.AgendaSettings
 import com.rrajath.grove.taskeditor.ui.clock.ClockAction
 import com.rrajath.grove.taskeditor.ui.clock.ClockActions
-import com.rrajath.grove.ui.factory
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.ui.util.markedDoneMessage
 import com.rrajath.grove.coreui.ui.vault.OutlineSnack
@@ -120,7 +120,7 @@ data class AgendaRow(
  * of its SCHEDULED/DEADLINE, or a deadline inside its prewarning window
  * (Today's "Due soon").
  */
-internal sealed interface RowPlacement {
+sealed interface RowPlacement {
     data class Repeat(val kind: PlanningKind, val ts: OrgTimestamp) : RowPlacement
     data object DueSoon : RowPlacement
 }
@@ -262,13 +262,13 @@ private data class AgendaPrefs(
  * planning date at once. All of them are undoable while the snackbar is up.
  */
 class AgendaViewModel(
-    private val settingsRepository: SettingsRepository,
+    private val settings: AgendaSettings,
     private val keywordsFlow: StateFlow<OrgKeywords>,
     private val database: GroveDatabase,
     private val vaultFlow: StateFlow<Vault?>,
     private val sync: SyncTrigger,
     private val dispatchers: AppDispatchers,
-    private val clockService: ClockService,
+    private val clock: AgendaClock,
     private val attachFollow: AttachmentFollow = AttachmentFollow.None,
 ) : ViewModel() {
 
@@ -279,7 +279,7 @@ class AgendaViewModel(
     val taskStatus: StateFlow<TaskStatusState> = _taskStatus
 
     /** Each open clock's start, by index key: the running row's ticking badge. */
-    val clockStarts: StateFlow<ImmutableMap<NoteKey, LocalDateTime>> = clockService.running
+    val clockStarts: StateFlow<ImmutableMap<NoteKey, LocalDateTime>> = clock.running
         .map { clocks -> clocks.associate { NoteKey(it.fileName, it.lineIndex) to it.start }.toImmutableMap() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), persistentMapOf())
 
@@ -333,7 +333,7 @@ class AgendaViewModel(
         // reason to hold one in memory.
         viewModelScope.launch(dispatchers.default) {
             combine(
-                settingsRepository.settings.distinctUntilChangedBy { AgendaPrefs(it) },
+                settings.settings.distinctUntilChangedBy { AgendaPrefs(it) },
                 keywordsFlow,
                 database.indexDao().plannedNotes().map { rows -> rows.map { it.toNoteMeta() } },
                 database.indexDao().undatedTasks().map { rows -> rows.map { it.toNoteMeta() } },
@@ -390,8 +390,8 @@ class AgendaViewModel(
 
     fun setShowTimestamps(show: Boolean) = persist { it.setAgendaShowTimestamps(show) }
 
-    private fun persist(block: suspend (com.rrajath.grove.settings.SettingsRepository) -> Unit) {
-        viewModelScope.launch { block(settingsRepository) }
+    private fun persist(block: suspend (AgendaSettings) -> Unit) {
+        viewModelScope.launch { block(settings) }
     }
 
     /** Grows the future-day window on scroll; overdue and today never repage. */
@@ -771,9 +771,9 @@ class AgendaViewModel(
                     return@launch
                 }
                 val doneKeyword = doc.keywords.done.firstOrNull() ?: return@launch
-                val settings = settingsRepository.settings.first()
+                val currentSettings = settings.settings.first()
                 when (
-                    val result = AutoArchive.apply(vault, settings, doc, fileName, headline, doneKeyword, LocalDateTime.now())
+                    val result = AutoArchive.apply(vault, currentSettings, doc, fileName, headline, doneKeyword, LocalDateTime.now())
                 ) {
                     is StateChangeResult.Plain -> {
                         undoSnapshot = listOf(UndoFile(fileName, doc.text, result.text))
@@ -805,7 +805,7 @@ class AgendaViewModel(
                                 FollowAction.Archived,
                             )
                         }
-                        showSnack(UiText.res(R.string.snack_marked_done_refiled, result.label))
+                        showSnack(UiText.res(TaskEditorR.string.snack_marked_done_refiled, result.label))
                     }
                 }
             }
@@ -861,11 +861,11 @@ class AgendaViewModel(
     ) {
         viewModelScope.launch {
             // Not running.value: on a cold start that is still the empty seed.
-            val open = clockService.openClocks().firstOrNull { it.fileName == fileName && it.lineIndex == lineIndex }
+            val open = clock.openClocks().firstOrNull { it.fileName == fileName && it.lineIndex == lineIndex }
             val result = if (open != null) {
-                clockService.clockOut(open)
+                clock.clockOut(open)
             } else {
-                clockService.clockIn(fileName, lineIndex, fixes = fixes, switchConfirmed = switchConfirmed)
+                clock.clockIn(fileName, lineIndex, fixes = fixes, switchConfirmed = switchConfirmed)
             }
             if (clockActions.offer(result, title) { f, confirmed -> toggleClock(fileName, lineIndex, title, f, confirmed) }) return@launch
             if (result is ClockResult.Done) {
@@ -919,7 +919,7 @@ class AgendaViewModel(
                 val rewrites = withContext(dispatchers.io) { vault.rewritesFor(snaps.map { it.fileName to it.before }) }
                 // Refused when a file changed since the action: restoring would drop that change.
                 if (!withContext(dispatchers.io) { vault.restoreUnchanged(snaps) }) {
-                    return@launch showSnack(UiText.res(R.string.undo_file_changed), undoable = false)
+                    return@launch showSnack(UiText.res(TaskEditorR.string.undo_file_changed), undoable = false)
                 }
                 snaps.forEach { sync.requestReindex(it.fileName, it.before, "agenda undo") }
                 attachFollow.filesRewritten(rewrites, FollowAction.Undone)
@@ -937,13 +937,6 @@ class AgendaViewModel(
     }
 
     companion object {
-        val Factory = factory {
-            AgendaViewModel(
-                it.settingsRepository, it.keywords, it.database, it.vault, it.syncManager, it.dispatchers, it.clockService,
-                attachFollow = it.attachmentFollow,
-            )
-        }
-
         /** Today's prewarned-deadline section, shown above the day's own rows. */
         const val DUE_SOON_KEY = "due-soon"
 
@@ -982,7 +975,7 @@ class AgendaViewModel(
         /** A deadline chip: the `⚑` flag before [text]. */
         private fun flagged(text: UiText): UiText = UiText.res(R.string.agenda_meta_flagged, text)
 
-        internal fun row(
+        fun row(
             m: NoteMeta,
             today: LocalDate,
             showDate: Boolean,

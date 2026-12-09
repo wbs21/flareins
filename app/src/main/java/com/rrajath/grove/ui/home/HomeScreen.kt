@@ -12,7 +12,7 @@ import com.flareins.engine.Engine
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.notesfeature.ui.home.NotesHomeScreen
-import com.rrajath.grove.ui.agenda.AgendaViewModel
+import com.rrajath.grove.ui.agenda.AgendaViewModelFactory
 import com.rrajath.grove.coreui.ui.theme.grove
 import com.rrajath.grove.account.AccountHomeScreen
 import com.rrajath.grove.checkin.CheckinsHomeScreen
@@ -46,7 +46,7 @@ fun HomeScreen(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
                 0 -> TasksHomeScreen(
-                    viewModel = viewModel(factory = AgendaViewModel.Factory),
+                    viewModel = viewModel(factory = AgendaViewModelFactory),
                     onOpenTask = onOpenTask,
                     onNewTask = onNewTask,
                 )

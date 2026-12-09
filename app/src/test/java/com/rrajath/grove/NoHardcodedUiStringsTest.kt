@@ -36,7 +36,7 @@ class NoHardcodedUiStringsTest {
     private val modules = listOf(
         "app", "core-org", "core-model", "core-data", "core-ui",
         "attach", "attach-ui", "org-editor-ui", "task-editor", "feature-capture",
-        "feature-notes",
+        "feature-notes", "feature-agenda",
     )
     private val repoRoot = appModuleDir.canonicalFile.parentFile
     private val baselineFile = File(appModuleDir, "src/test/resources/hardcoded-strings-baseline.txt")
