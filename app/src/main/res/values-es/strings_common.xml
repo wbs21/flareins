@@ -3,10 +3,6 @@
 
     <string name="action_rename">Cambiar nombre</string>
     <string name="action_delete">Eliminar</string>
-    <string name="action_move_up">Subir</string>
-    <string name="action_move_down">Bajar</string>
-    <string name="action_save">Guardar</string>
-    <string name="action_create">crear</string>
     <string name="action_ok">OK</string>
     <string name="snack_marked_done_refiled">Marcado hecho. Representado a %1$s</string>
     <string name="swipe_done">hecho</string>

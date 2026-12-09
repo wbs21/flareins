@@ -364,6 +364,8 @@ dependencies {
     implementation(project(":feature-capture"))
     implementation(project(":feature-notes"))
     implementation(project(":feature-agenda"))
+    implementation(project(":feature-checkin"))
+    implementation(project(":feature-account"))
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

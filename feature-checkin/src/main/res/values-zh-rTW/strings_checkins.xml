@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="checkins_empty">還沒有打卡項目</string>
+    <string name="checkins_new_project">新增打卡項目</string>
+    <string name="checkins_edit_project">編輯打卡項目</string>
+    <string name="checkins_name">名稱</string>
+    <string name="checkins_note">說明</string>
+    <string name="checkins_edit">編輯</string>
+    <string name="checkins_archive">封存</string>
+    <string name="checkins_unarchive">取消封存</string>
+    <string name="checkins_archived">已封存</string>
+    <string name="checkins_show_archived">顯示已封存</string>
+    <string name="checkins_hide_archived">隱藏已封存</string>
+    <string name="checkins_delete_project_title">刪除打卡項目？</string>
+    <string name="checkins_delete_project_body">%1$s 及其全部打卡記錄將被刪除。</string>
+    <string name="checkins_total_count">共 %1$d 次</string>
+    <string name="checkins_add">打卡</string>
+    <string name="checkins_delete_checkin_title">刪除打卡？</string>
+    <string name="checkins_delete_once">刪除一次</string>
+    <string name="checkins_delete_all">全部刪除（%1$d）</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">刪除</string>
+    <string name="action_save">儲存</string>
+    <string name="action_create">創建</string>
+    <string name="action_move_up">向上移動</string>
+    <string name="action_move_down">下移</string>
+</resources>

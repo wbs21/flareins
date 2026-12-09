@@ -14,8 +14,8 @@ import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.notesfeature.ui.home.NotesHomeScreen
 import com.rrajath.grove.ui.agenda.AgendaViewModelFactory
 import com.rrajath.grove.coreui.ui.theme.grove
-import com.rrajath.grove.account.AccountHomeScreen
-import com.rrajath.grove.checkin.CheckinsHomeScreen
+import com.rrajath.grove.accountfeature.account.AccountHomeScreen
+import com.rrajath.grove.checkinfeature.checkin.CheckinsHomeScreen
 import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import com.rrajath.grove.coreorg.vault.FileStore
 

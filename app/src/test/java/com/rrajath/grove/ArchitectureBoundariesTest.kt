@@ -41,7 +41,7 @@ class ArchitectureBoundariesTest {
         val modules = listOf(
             "notes-engine", "notes-sync", "core-org", "core-model", "core-data",
             "core-ui", "attach", "org-editor-ui", "task-editor", "feature-capture",
-            "feature-notes", "feature-agenda",
+            "feature-notes", "feature-agenda", "feature-checkin", "feature-account",
         )
         val appOnlyUi = Regex(
             """^import com\.rrajath\.grove\.ui\.(agenda|capture|home|checkin|account|settings|widget|search|reminders)\..*""",

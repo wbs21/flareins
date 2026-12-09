@@ -3,10 +3,6 @@
 
     <string name="action_rename">Umbenennen</string>
     <string name="action_delete">Löschen</string>
-    <string name="action_move_up">Bewegen Sie sich nach oben</string>
-    <string name="action_move_down">Bewegen Sie sich nach unten</string>
-    <string name="action_save">Speichern</string>
-    <string name="action_create">Erstellen</string>
     <string name="action_ok">Okay</string>
     <string name="snack_marked_done_refiled">Als erledigt markiert. Neu abgelegt auf %1$s</string>
     <string name="swipe_done">Fertig</string>

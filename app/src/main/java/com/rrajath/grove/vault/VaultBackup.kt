@@ -4,8 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.content.edit
 import com.flareins.engine.Engine
-import com.rrajath.grove.account.AccountOrg
-import com.rrajath.grove.checkin.CheckinOrg
+import com.rrajath.grove.accountfeature.account.AccountOrg
+import com.rrajath.grove.checkinfeature.checkin.CheckinOrg
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject

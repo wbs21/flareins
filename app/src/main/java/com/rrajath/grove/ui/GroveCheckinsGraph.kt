@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.checkin.CheckinDetailScreen
+import com.rrajath.grove.checkinfeature.checkin.CheckinDetailScreen
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
 import com.rrajath.grove.coreui.ui.theme.grove

@@ -2,6 +2,7 @@ package com.rrajath.grove.checkin
 
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
+import com.rrajath.grove.checkinfeature.checkin.CheckinRepository
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.vault.FakeDocumentsProvider
 import com.rrajath.grove.vault.SafFileStore

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="account_add">Add entry</string>
+    <string name="account_stats">Statistics</string>
+    <string name="account_stats_title">Statistics</string>
+    <string name="account_period_month">Month</string>
+    <string name="account_period_year">Year</string>
+    <string name="account_stats_total">Total %1$s CNY</string>
+    <string name="account_stats_empty">No entries in this period</string>
+    <string name="account_day_total">Total %1$s CNY</string>
+    <string name="account_no_records">No entries</string>
+    <string name="account_new_title">New entry</string>
+    <string name="account_edit_title">Edit entry</string>
+    <string name="account_amount">Amount</string>
+    <string name="account_amount_unit">CNY</string>
+    <string name="account_purpose">Purpose</string>
+    <string name="account_purpose_hint">Spaces and colons become -</string>
+    <string name="account_recent_purposes">Recent purposes</string>
+    <string name="account_tag_preview">Tag: %1$s</string>
+    <string name="account_invalid_amount">Enter an amount greater than 0, up to two decimals</string>
+    <string name="account_invalid_purpose">Enter a purpose</string>
+    <string name="account_delete_confirm_title">Delete entry?</string>
+    <string name="account_delete_confirm_message">Delete %1$s CNY for %2$s?</string>
+    <string name="account_amount_with_unit">%1$s CNY</string>
+    <string name="account_stats_count" tools:ignore="PluralsCandidate">%1$d entries total</string>
+    <string name="account_stats_entries" tools:ignore="PluralsCandidate">%1$d entries</string>
+    <string name="account_stats_previous">Previous period</string>
+    <string name="account_stats_next">Next period</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+</resources>

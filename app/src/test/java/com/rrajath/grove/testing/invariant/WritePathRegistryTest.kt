@@ -68,10 +68,16 @@ class WritePathRegistryTest {
     @Test
     fun `every registry entry names real coverage`() {
         val harnessNames = WritePaths.all.map { it.name }.toSet()
-        val testClasses = File(appModuleDir, "src/test/java").walkTopDown()
-            .filter { it.isFile && it.extension == "kt" }
-            .map { it.nameWithoutExtension }
-            .toSet()
+        val repoRoot = appModuleDir.canonicalFile.parentFile
+        val testClasses = listOf(
+            File(appModuleDir, "src/test/java"),
+            File(repoRoot, "feature-checkin/src/test/java"),
+            File(repoRoot, "feature-account/src/test/java"),
+        ).flatMap { dir ->
+            dir.walkTopDown().filter { it.isFile && it.extension == "kt" }
+                .map { it.nameWithoutExtension }
+                .toList()
+        }.toSet()
         val duplicates = WritePathRegistry.entries.groupBy { it.file }.filterValues { it.size > 1 }.keys
 
         val problems = buildList {
@@ -180,6 +186,8 @@ class WritePathRegistryTest {
             com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel::class.java,
             com.rrajath.grove.capturefeature.host.CaptureHost::class.java,
             com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel::class.java,
+            com.rrajath.grove.checkinfeature.checkin.CheckinRepository::class.java,
+            com.rrajath.grove.accountfeature.account.AccountRepository::class.java,
             com.rrajath.grove.GroveApplication::class.java,
         ).map { it.protectionDomain.codeSource.location.toURI() }
             .map(::File)
@@ -243,6 +251,7 @@ class WritePathRegistryTest {
         val MODULE_PREFIXES = setOf(
             "coreorg", "coremodel", "coredata", "coreui",
             "attachlib", "attachui", "orgeditorui", "capturefeature", "agendafeature",
+            "checkinfeature", "accountfeature",
         )
         const val VAULT = "com/rrajath/grove/coreorg/vault/Vault"
         const val FILE_STORE = "com/rrajath/grove/coreorg/vault/FileStore"

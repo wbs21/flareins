@@ -3,10 +3,6 @@
 
     <string name="action_rename">名前の変更</string>
     <string name="action_delete">削除</string>
-    <string name="action_move_up">上に移動</string>
-    <string name="action_move_down">下に移動</string>
-    <string name="action_save">保存</string>
-    <string name="action_create">作成</string>
     <string name="action_ok">OK</string>
     <string name="snack_marked_done_refiled">完了とマークされました。 %1$s に再ファイルされました</string>
     <string name="swipe_done">完了</string>
