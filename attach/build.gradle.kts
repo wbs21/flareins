@@ -36,7 +36,6 @@ dependencies {
     implementation(project(":core-org"))
     implementation(project(":core-model"))
     implementation(project(":core-data"))
-    implementation(project(":core-ui"))
 
     implementation(libs.androidx.core.ktx)
     implementation(platform(libs.androidx.compose.bom))

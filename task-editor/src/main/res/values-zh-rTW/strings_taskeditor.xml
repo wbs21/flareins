@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="action_cancel">取消</string>
-    <string name="action_create">創建</string>
     <string name="action_delete">刪除</string>
     <plurals name="count_headings">
         <item quantity="other">%d 個標題</item>
@@ -89,9 +88,6 @@
     <plurals name="outline_promoted_partial">
         <item quantity="other">升級了 %1$d 筆記，共 %2$d 筆記</item>
     </plurals>
-    <plurals name="outline_refile_title">
-        <item quantity="other">重新歸檔 %d 筆記</item>
-    </plurals>
     <string name="outline_selection_cleared">已清除选择：文件已在其他地方同步或更改</string>
     <string name="outline_undone">未完成</string>
     <string name="planning_toast_cleared">規劃已明確</string>
@@ -105,18 +101,8 @@
     <string name="read_intro_metadata_target">簡介上方的新標題</string>
     <string name="read_note_not_found">未找到註釋</string>
     <string name="read_share_link">分享連結</string>
-    <string name="refile_archive">存檔</string>
-    <string name="refile_choose_notebook">選擇目標筆記本</string>
-    <string name="refile_confirm">在此重新提交</string>
-    <string name="refile_crumb_top_level_or_pick">頂級·或選擇一個標題</string>
     <string name="refile_dest_heading_missing">找不到目的地標題</string>
     <string name="refile_into_own_subtree">無法重新歸檔到自己的子樹中</string>
-    <string name="refile_last_used">上次使用的位置</string>
-    <string name="refile_new_file_helper">使用斜線將其嵌套在資料夾中，例如工作/想法</string>
-    <string name="refile_new_file_placeholder">想法</string>
-    <string name="refile_new_file_row">新文件…</string>
-    <string name="refile_new_file_title">新文件</string>
-    <string name="refile_no_subheadings">這裡沒有副標題</string>
     <string name="refile_search_stale_heading">該標題已不存在</string>
     <plurals name="refile_snack_archived_n_to">
         <item quantity="other">已將 %1$d 筆筆記存檔至 %2$s</item>
@@ -130,7 +116,6 @@
     </plurals>
     <string name="refile_snack_refiled_to">已重新提交至%1$s</string>
     <string name="refile_snack_refiled_under">已重新提交至 %1$s › %2$s</string>
-    <string name="refile_top_level">頂層</string>
     <string name="snack_marked_done_refiled">標記為完成。已重新提交至%1$s</string>
     <string name="undo_file_changed">文件已更改，因此無法撤銷</string>
 </resources>

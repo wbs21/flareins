@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_create">Créer</string>
+    <plurals name="outline_refile_title">
+        <item quantity="one">Reclasser %d note</item>
+        <item quantity="other">Reclasser %d notes</item>
+        <item quantity="many">Reclasser %d notes</item>
+</plurals>
+    <string name="refile_archive">Archiver</string>
+    <string name="refile_choose_notebook">Choisir un carnet de destination</string>
+    <string name="refile_confirm">Re-archiver ici</string>
+    <string name="refile_crumb_top_level_or_pick">niveau supérieur · ou choisissez une rubrique</string>
+    <string name="refile_last_used">Dernier emplacement utilisé</string>
+    <string name="refile_new_file_helper">Utilisez une barre oblique pour l\'imbriquer dans des dossiers, par ex. travail/idées</string>
+    <string name="refile_new_file_placeholder">idées</string>
+    <string name="refile_new_file_row">Nouveau fichier…</string>
+    <string name="refile_new_file_title">Nouveau fichier</string>
+    <string name="refile_no_subheadings">Pas de sous-titres ici</string>
+    <string name="refile_top_level">niveau supérieur</string>
+</resources>

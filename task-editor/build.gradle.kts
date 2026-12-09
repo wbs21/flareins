@@ -37,6 +37,7 @@ dependencies {
     implementation(project(":core-data"))
     implementation(project(":core-ui"))
     implementation(project(":attach"))
+    implementation(project(":attach-ui"))
     implementation(project(":org-editor-ui"))
 
     implementation(libs.androidx.core.ktx)

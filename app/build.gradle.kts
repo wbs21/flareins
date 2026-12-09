@@ -358,6 +358,7 @@ dependencies {
     implementation(project(":core-data"))
     implementation(project(":core-ui"))
     implementation(project(":attach"))
+    implementation(project(":attach-ui"))
     implementation(project(":org-editor-ui"))
     implementation(project(":task-editor"))
     implementation(libs.androidx.lifecycle.runtime.ktx)

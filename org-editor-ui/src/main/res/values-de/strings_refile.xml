@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_create">Erstellen</string>
+    <plurals name="outline_refile_title">
+        <item quantity="one">Datei %d Notiz erneut</item>
+        <item quantity="other">Datei %d Notizen neu</item>
+    </plurals>
+    <string name="refile_archive">Archiv</string>
+    <string name="refile_choose_notebook">Wählen Sie ein Zielnotizbuch</string>
+    <string name="refile_confirm">Hier erneut einreichen</string>
+    <string name="refile_crumb_top_level_or_pick">oberste Ebene · oder wählen Sie eine Überschrift</string>
+    <string name="refile_last_used">Zuletzt genutzter Standort</string>
+    <string name="refile_new_file_helper">Verwenden Sie einen Schrägstrich, um es in Ordnern zu verschachteln, z. B. Arbeit/Ideen</string>
+    <string name="refile_new_file_placeholder">Ideen</string>
+    <string name="refile_new_file_row">Neue Datei…</string>
+    <string name="refile_new_file_title">Neue Datei</string>
+    <string name="refile_no_subheadings">Keine Unterüberschriften hier</string>
+    <string name="refile_top_level">oberstes Niveau</string>
+</resources>

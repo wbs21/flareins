@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_create">創建</string>
+    <plurals name="outline_refile_title">
+        <item quantity="other">重新歸檔 %d 筆記</item>
+    </plurals>
+    <string name="refile_archive">存檔</string>
+    <string name="refile_choose_notebook">選擇目標筆記本</string>
+    <string name="refile_confirm">在此重新提交</string>
+    <string name="refile_crumb_top_level_or_pick">頂級·或選擇一個標題</string>
+    <string name="refile_last_used">上次使用的位置</string>
+    <string name="refile_new_file_helper">使用斜線將其嵌套在資料夾中，例如工作/想法</string>
+    <string name="refile_new_file_placeholder">想法</string>
+    <string name="refile_new_file_row">新文件…</string>
+    <string name="refile_new_file_title">新文件</string>
+    <string name="refile_no_subheadings">這裡沒有副標題</string>
+    <string name="refile_top_level">頂層</string>
+</resources>

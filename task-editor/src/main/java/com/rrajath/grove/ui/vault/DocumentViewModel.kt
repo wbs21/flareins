@@ -7,6 +7,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rrajath.grove.AppDispatchers
+import com.rrajath.grove.orgeditorui.R as EditorUiR
 import com.rrajath.grove.taskeditor.R
 import com.rrajath.grove.attach.AttachmentBase
 import com.rrajath.grove.attach.AttachmentFiles
@@ -1951,7 +1952,7 @@ class DocumentViewModel(
 
     /** "Refiled to inbox › Projects" (one heading) or "Refiled 3 notes to …"; a null [title] is the top level. */
     private fun refiledUnder(count: Int, destLabel: String, title: String?): UiText {
-        val under = title ?: UiText.res(R.string.refile_top_level)
+        val under = title ?: UiText.res(EditorUiR.string.refile_top_level)
         return if (count == 1) UiText.res(R.string.refile_snack_refiled_under, destLabel, under)
         else UiText.plural(R.plurals.refile_snack_refiled_n_under, count, count, destLabel, under)
     }

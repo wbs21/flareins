@@ -2,14 +2,8 @@ package com.rrajath.grove.ui.vault
 
 import androidx.compose.runtime.Immutable
 import com.rrajath.grove.org.AdvancedPlanning
-import com.rrajath.grove.org.ArchiveTarget
 import com.rrajath.grove.org.OrgDocument
-import com.rrajath.grove.org.OrgMutations
-import com.rrajath.grove.ui.editor.LinkSearchItem
 import com.rrajath.grove.ui.util.UiText
-import com.rrajath.grove.vault.Vault
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 
 sealed class DocumentUiState {
     data object Loading : DocumentUiState()
@@ -44,28 +38,6 @@ sealed interface LinkResolution {
     /** Nothing matched; [label] is shown to the user. */
     data class NotFound(val label: String) : LinkResolution
 }
-
-data class RefileUiState(
-    /** Line index of the headline being refiled (in the current document). */
-    val sourceLine: Int,
-    /**
-     * Every headline being refiled, in document order: just [sourceLine], or a
-     * bulk selection's top-level headlines (see [OrgMutations.selectedRoots]).
-     */
-    val sourceLines: List<Int> = listOf(sourceLine),
-    /** Null while the notebook list is loading. */
-    val notebooks: ImmutableList<RefileNotebook>? = null,
-    val pickedFile: String? = null,
-    val pickedDoc: OrgDocument? = null,
-    /** Drill-down trail of headline lineIndexes inside [pickedDoc]; empty = top level. */
-    val path: ImmutableList<Int> = persistentListOf(),
-    /** Effective `ARCHIVE` target for the source headline (nearest-ancestor-wins), if any. */
-    val archiveTarget: ArchiveTarget? = null,
-    /** Destination of the most recent successful refile, if any. */
-    val lastUsedTarget: ArchiveTarget? = null,
-    /** Vault-wide file + heading index for the sheet's live search; null while loading (see [loadRefileSearchIndex]). */
-    val searchIndex: ImmutableList<LinkSearchItem>? = null,
-)
 
 /**
  * A note editor's unsaved buffer, handed to [DocumentViewModel] while read mode is

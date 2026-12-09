@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="action_cancel">キャンセル</string>
-    <string name="action_create">作成</string>
     <string name="action_delete">削除</string>
     <plurals name="count_headings">
         <item quantity="other">%d 個の見出し</item>
@@ -89,9 +88,6 @@
     <plurals name="outline_promoted_partial">
         <item quantity="other">%2$d 枚中 %1$d 枚のノートを昇格しました</item>
     </plurals>
-    <plurals name="outline_refile_title">
-        <item quantity="other">%d 個のメモを再ファイルする</item>
-    </plurals>
     <string name="outline_selection_cleared">選択がクリアされました: ファイルは他の場所で同期または変更されました</string>
     <string name="outline_undone">元に戻す</string>
     <string name="planning_toast_cleared">計画はクリアされました</string>
@@ -105,18 +101,8 @@
     <string name="read_intro_metadata_target">イントロの上の新しい見出し</string>
     <string name="read_note_not_found">メモが見つかりません</string>
     <string name="read_share_link">リンクを共有する</string>
-    <string name="refile_archive">アーカイブ</string>
-    <string name="refile_choose_notebook">宛先のノートブックを選択してください</string>
-    <string name="refile_confirm">ここに再ファイルします</string>
-    <string name="refile_crumb_top_level_or_pick">トップレベル · または見出しを選択します</string>
     <string name="refile_dest_heading_missing">目的地の見出しが見つかりませんでした</string>
     <string name="refile_into_own_subtree">独自のサブツリーに再ファイルできません</string>
-    <string name="refile_last_used">最後に使用した場所</string>
-    <string name="refile_new_file_helper">フォルダー内にネストするにはスラッシュを使用します。仕事/アイデア</string>
-    <string name="refile_new_file_placeholder">アイデア</string>
-    <string name="refile_new_file_row">新しいファイル…</string>
-    <string name="refile_new_file_title">新しいファイル</string>
-    <string name="refile_no_subheadings">ここには小見出しはありません</string>
     <string name="refile_search_stale_heading">その見出しはもう存在しません</string>
     <plurals name="refile_snack_archived_n_to">
         <item quantity="other">%1$d 件のメモを %2$s にアーカイブしました</item>
@@ -130,7 +116,6 @@
     </plurals>
     <string name="refile_snack_refiled_to">%1$s に再ファイルされました</string>
     <string name="refile_snack_refiled_under">%1$s › %2$s に再ファイルされました</string>
-    <string name="refile_top_level">トップレベル</string>
     <string name="snack_marked_done_refiled">完了とマークされました。 %1$s に再ファイルされました</string>
     <string name="undo_file_changed">ファイルが変更されたため、元に戻すことはできません</string>
 </resources>

@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_create">Create</string>
+    <plurals name="outline_refile_title">
+        <item quantity="one">Refile %d note</item>
+        <item quantity="other">Refile %d notes</item>
+    </plurals>
+    <string name="refile_archive">Archive</string>
+    <string name="refile_choose_notebook">Choose a destination notebook</string>
+    <string name="refile_confirm">Refile here</string>
+    <string name="refile_crumb_top_level_or_pick">top level · or pick a heading</string>
+    <string name="refile_last_used">Last used location</string>
+    <string name="refile_new_file_helper">Use a slash to nest it in folders, e.g. work/ideas</string>
+    <string name="refile_new_file_placeholder">ideas</string>
+    <string name="refile_new_file_row">New file…</string>
+    <string name="refile_new_file_title">New file</string>
+    <string name="refile_no_subheadings">No sub-headings here</string>
+    <string name="refile_top_level">top level</string>
+</resources>
