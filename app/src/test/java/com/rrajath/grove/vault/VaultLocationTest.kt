@@ -44,6 +44,7 @@ class VaultLocationTest {
         assertEquals("primary:Documents/FlareIns/checkins", stored.checkinsDocId)
         assertEquals("primary:Documents/FlareIns/account", stored.accountDocId)
         assertEquals("FlareIns", SafVault.displayName(root))
+        assertEquals("Documents/FlareIns", SafVault.displayPath(root))
 
         VaultLocation.saveCheckinsDocId(context, "primary:Documents/FlareIns/checkins2")
         VaultLocation.saveAccountDocId(context, "primary:Documents/FlareIns/account2")

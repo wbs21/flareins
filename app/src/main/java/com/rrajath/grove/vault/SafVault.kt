@@ -57,11 +57,14 @@ object SafVault {
             }.getOrNull()
         }
 
-    fun displayName(uri: Uri?): String {
+    fun displayName(uri: Uri?): String = displayPath(uri).substringAfterLast('/')
+
+    /** The document-tree path shown to the user, e.g. `Documents/FlareIns`. */
+    fun displayPath(uri: Uri?): String {
         if (uri == null) return ""
         val docId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull().orEmpty()
         val path = docId.substringAfter(':', docId).trim('/')
-        return path.substringAfterLast('/')
+        return path.ifBlank { docId }
     }
 
     private fun childDocId(

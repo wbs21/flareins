@@ -117,4 +117,8 @@
     <string name="flareins_onboarding_choose">選擇一個資料夾</string>
     <string name="flareins_onboarding_use_app_storage">使用應用程式存儲</string>
     <string name="flareins_onboarding_app_storage_desc">將所有內容保存在 FlareIns 內。您可以稍後在“設定”中更改此設定。</string>
+    <string name="settings_advanced">進階</string>
+    <string name="settings_vault_change_title">更換保管庫資料夾？</string>
+    <string name="settings_vault_change_message">目前位置：%1$s。更換後將使用新資料夾，並需要重新啟動 FlareIns。</string>
+    <string name="settings_vault_change_confirm">選擇資料夾</string>
 </resources>

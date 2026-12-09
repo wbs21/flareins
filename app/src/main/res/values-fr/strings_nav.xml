@@ -117,4 +117,8 @@
     <string name="flareins_onboarding_choose">Choisissez un dossier</string>
     <string name="flareins_onboarding_use_app_storage">Utiliser le stockage des applications</string>
     <string name="flareins_onboarding_app_storage_desc">Gardez tout dans FlareIns. Vous pourrez modifier cela ultérieurement dans Paramètres.</string>
+    <string name="settings_advanced">Avancé</string>
+    <string name="settings_vault_change_title">Changer le dossier du coffre-fort ?</string>
+    <string name="settings_vault_change_message">Emplacement actuel : %1$s. Le changement configurera le nouveau dossier. FlareIns devra être redémarré ensuite.</string>
+    <string name="settings_vault_change_confirm">Choisir un dossier</string>
 </resources>

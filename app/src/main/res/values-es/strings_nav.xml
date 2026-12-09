@@ -117,4 +117,8 @@
     <string name="flareins_onboarding_choose">Elige una carpeta</string>
     <string name="flareins_onboarding_use_app_storage">Usar almacenamiento de aplicaciones</string>
     <string name="flareins_onboarding_app_storage_desc">Mantén todo dentro de FlareIns. Puedes cambiar esto más tarde en Configuración.</string>
+    <string name="settings_advanced">Avanzado</string>
+    <string name="settings_vault_change_title">¿Cambiar la carpeta de la bóveda?</string>
+    <string name="settings_vault_change_message">Ubicación actual: %1$s. Al cambiarla se configurará la nueva carpeta. FlareIns deberá reiniciarse después.</string>
+    <string name="settings_vault_change_confirm">Elegir carpeta</string>
 </resources>

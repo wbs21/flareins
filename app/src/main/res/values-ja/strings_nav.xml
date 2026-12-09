@@ -117,4 +117,8 @@
     <string name="flareins_onboarding_choose">フォルダーを選択してください</string>
     <string name="flareins_onboarding_use_app_storage">アプリのストレージを使用する</string>
     <string name="flareins_onboarding_app_storage_desc">すべてを FlareIns 内に保管してください。これは後から「設定」で変更できます。</string>
+    <string name="settings_advanced">詳細設定</string>
+    <string name="settings_vault_change_title">保管庫フォルダを変更しますか？</string>
+    <string name="settings_vault_change_message">現在の場所: %1$s。変更すると新しいフォルダが設定されます。変更後、FlareIns を再起動する必要があります。</string>
+    <string name="settings_vault_change_confirm">フォルダを選択</string>
 </resources>

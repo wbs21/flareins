@@ -141,4 +141,8 @@
     <!-- Button on the drawer's running-clock card: stop the clock without logging any time. -->
     <!-- Under the running clock's heading in the drawer card. %1$s is the file name ("tasks.org"),
          %2$s the time of day the clock started ("12:08" or "12:08 PM"). -->
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_vault_change_title">Change vault folder?</string>
+    <string name="settings_vault_change_message">Current location: %1$s. Changing it will configure the new folder. FlareIns must close and reopen afterwards.</string>
+    <string name="settings_vault_change_confirm">Choose folder</string>
 </resources>

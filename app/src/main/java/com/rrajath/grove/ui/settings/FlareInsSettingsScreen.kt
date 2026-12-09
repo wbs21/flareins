@@ -77,6 +77,10 @@ fun FlareInsSettingsScreen(
     var vaultLocation by remember { mutableStateOf(VaultLocation.load(context)) }
     var vaultWorking by remember { mutableStateOf(false) }
     var restartRequired by remember { mutableStateOf(false) }
+    var confirmVaultChange by remember { mutableStateOf(false) }
+
+    val currentVaultLabel = (vaultLocation.root?.let(SafVault::displayPath) ?: "")
+        .ifBlank { stringResource(R.string.settings_vault_app_storage) }
 
     val folderPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree(),
@@ -154,73 +158,6 @@ fun FlareInsSettingsScreen(
             SectionLabel(stringResource(R.string.settings_storage))
             SettingsGroup {
                 SettingsRow(
-                    label = stringResource(R.string.settings_vault_folder),
-                    description = stringResource(
-                        R.string.settings_vault_folder_desc,
-                        SafVault.displayName(vaultLocation.root)
-                            .ifBlank { stringResource(R.string.settings_vault_app_storage) },
-                    ),
-                    onClick = if (vaultWorking) null else ({ folderPicker.launch(null) }),
-                    trailing = {
-                        if (vaultWorking) {
-                            CircularProgressIndicator(
-                                color = c.accent,
-                                strokeWidth = 2.dp,
-                                modifier = Modifier.padding(4.dp),
-                            )
-                        } else {
-                            Chevron()
-                        }
-                    },
-                )
-                if (vaultLocation.isCustom) {
-                    RowDivider()
-                    SettingsRow(
-                        label = stringResource(R.string.settings_vault_reset),
-                        onClick = if (vaultWorking) null else ({
-                            scope.launch {
-                                vaultWorking = true
-                                val current = vaultLocation
-                                val root = current.root
-                                val tasks = current.tasksDocId
-                                val notes = current.notesDocId
-                                val copied = if (root != null && tasks != null && notes != null) {
-                                    val checkins = current.checkinsDocId
-                                        ?: SafVault.ensureChild(context, root, "checkins")
-                                    val account = current.accountDocId
-                                        ?: SafVault.ensureChild(context, root, "account")
-                                    VaultMigration.safToPrivate(
-                                        context,
-                                        SafVaultRoots(root, tasks, notes, checkins, account),
-                                        app.tasksRoot,
-                                        app.notesRoot,
-                                        app.checkinsRoot,
-                                        app.accountRoot,
-                                    )
-                                } else {
-                                    true
-                                }
-                                if (!copied) {
-                                    vaultWorking = false
-                                    Toast.makeText(
-                                        context,
-                                        R.string.settings_vault_failed,
-                                        Toast.LENGTH_LONG,
-                                    ).show()
-                                    return@launch
-                                }
-                                VaultLocation.clear(context)
-                                app.settingsRepository.clearVaultTreeUri()
-                                vaultLocation = VaultLocation.load(context)
-                                vaultWorking = false
-                                restartRequired = true
-                            }
-                        }),
-                        trailing = {},
-                    )
-                }
-                RowDivider()
-                SettingsRow(
                     label = stringResource(R.string.settings_backup_row),
                     description = stringResource(R.string.settings_backup_row_desc),
                     onClick = onOpenBackup,
@@ -297,7 +234,109 @@ fun FlareInsSettingsScreen(
                     trailing = { Chevron() },
                 )
             }
+
+            // Rare, destructive storage change: keep it at the very bottom, and
+            // make the current location explicit before the user can open the
+            // system folder picker.
+            SectionLabel(stringResource(R.string.settings_advanced))
+            SettingsGroup {
+                SettingsRow(
+                    label = stringResource(R.string.settings_vault_folder),
+                    description = stringResource(
+                        R.string.settings_vault_folder_desc,
+                        currentVaultLabel,
+                    ),
+                    onClick = if (vaultWorking) null else ({ confirmVaultChange = true }),
+                    trailing = {
+                        if (vaultWorking) {
+                            CircularProgressIndicator(
+                                color = c.accent,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.padding(4.dp),
+                            )
+                        } else {
+                            Chevron()
+                        }
+                    },
+                )
+                if (vaultLocation.isCustom) {
+                    RowDivider()
+                    SettingsRow(
+                        label = stringResource(R.string.settings_vault_reset),
+                        onClick = if (vaultWorking) null else ({
+                            scope.launch {
+                                vaultWorking = true
+                                val current = vaultLocation
+                                val root = current.root
+                                val tasks = current.tasksDocId
+                                val notes = current.notesDocId
+                                val copied = if (root != null && tasks != null && notes != null) {
+                                    val checkins = current.checkinsDocId
+                                        ?: SafVault.ensureChild(context, root, "checkins")
+                                    val account = current.accountDocId
+                                        ?: SafVault.ensureChild(context, root, "account")
+                                    VaultMigration.safToPrivate(
+                                        context,
+                                        SafVaultRoots(root, tasks, notes, checkins, account),
+                                        app.tasksRoot,
+                                        app.notesRoot,
+                                        app.checkinsRoot,
+                                        app.accountRoot,
+                                    )
+                                } else {
+                                    true
+                                }
+                                if (!copied) {
+                                    vaultWorking = false
+                                    Toast.makeText(
+                                        context,
+                                        R.string.settings_vault_failed,
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                    return@launch
+                                }
+                                VaultLocation.clear(context)
+                                app.settingsRepository.clearVaultTreeUri()
+                                vaultLocation = VaultLocation.load(context)
+                                vaultWorking = false
+                                restartRequired = true
+                            }
+                        }),
+                        trailing = {},
+                    )
+                }
+            }
         }
+    }
+
+    if (confirmVaultChange) {
+        AlertDialog(
+            onDismissRequest = { confirmVaultChange = false },
+            title = { Text(stringResource(R.string.settings_vault_change_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.settings_vault_change_message,
+                        currentVaultLabel,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmVaultChange = false
+                        folderPicker.launch(null)
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_vault_change_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmVaultChange = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 
     if (restartRequired) {
