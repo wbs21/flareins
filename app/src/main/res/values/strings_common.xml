@@ -5,10 +5,7 @@
          sentence ("Refiled 3 notes to inbox.org") gets its own whole-sentence <plurals>. -->
     <!-- A note is an org heading together with its body. -->
     <!-- A heading is an org headline ("* Title"). -->
-    <plurals name="count_headings">
-        <item quantity="one">%d heading</item>
-        <item quantity="other">%d headings</item>
-    </plurals>
+    
     <!-- Files on disk, e.g. .org files inside a folder of the notes folder. -->
     <!-- Links from other notes pointing at this one. -->
     <!-- Places in other notes that mention this note. -->
@@ -41,9 +38,8 @@
     <string name="swipe_reveal">Reveal</string>
 
     <!-- More shared actions. -->
-    <string name="action_close">Close</string>
+    
     <!-- Remove a value, e.g. clear all dates or the reminder time. -->
-    <string name="action_clear">Clear</string>
     <!-- Close a picker after choosing. -->
     <!-- Undo action on the undo snackbar. Shown in capitals. -->
     <!-- Undo was tapped, but the file changed since the action (a sync or another edit), so nothing was undone. -->

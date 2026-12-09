@@ -75,65 +75,65 @@
     <!-- Link picker: snackbar when a search result\'s heading was deleted meanwhile. -->
     <string name="editor_link_heading_gone">That heading no longer exists</string>
     <!-- Link picker sheet title. -->
-    <string name="editor_link_title">Insert a link</string>
+    
     <!-- Link picker subtitle before a notebook is chosen. -->
-    <string name="editor_link_choose">Choose a notebook, or search files and headings</string>
+    
     <!-- Link picker subtitle at a notebook\'s top level. %1$s = notebook name without .org. -->
-    <string name="editor_link_top_level">%1$s › top level · or pick a heading</string>
-    <string name="editor_link_no_subheadings">No sub-headings here</string>
-    <string name="editor_link_to_file">Link to this file</string>
-    <string name="editor_link_to_heading">Link to this heading</string>
+    
+    
+    
+    
     <!-- Dialog when the link target has an org ID: link by ID, or by file path / heading name. -->
-    <string name="editor_link_id_heading_title">Use the heading\'s ID?</string>
-    <string name="editor_link_id_file_title">Use the file\'s ID?</string>
-    <string name="editor_link_id_heading_body">This heading has an ID. An ID link keeps working if it is later renamed or moved to another file.</string>
-    <string name="editor_link_id_file_body">This file has an ID. An ID link keeps working if it is later renamed or moved to another file.</string>
-    <string name="editor_link_use_id">Use ID</string>
-    <string name="editor_link_use_file_link">Use file link</string>
-    <string name="editor_link_use_heading_name">Use heading name</string>
+    
+    
+    
+    
+    
+    
+    
 
     <!-- Suggestion chips shown while typing. Org-tempo shorthand (<q, <e, <s) or a drawer name. -->
-    <string name="editor_block_insert_quote">Insert quote?</string>
-    <string name="editor_block_insert_example">Insert example?</string>
+    
+    
     <!-- "src" is the org source-code block, #+BEGIN_SRC. -->
-    <string name="editor_block_insert_src">Insert src?</string>
-    <string name="editor_block_insert_properties">Insert properties drawer?</string>
-    <string name="editor_block_insert_logbook">Insert logbook drawer?</string>
+    
+    
+    
     <!-- Roam suggestion strip, before the list of capture templates. -->
     <!-- Editor toolbar button, for screen readers: attach a file or photo. -->
-    <string name="editor_toolbar_attach">Attach</string>
+    
 
     <!-- Metadata sheet (a heading\'s state, priority, tags and dates). -->
-    <string name="metadata_untitled_heading">Untitled heading</string>
+    
     <!-- Section labels. -->
-    <string name="metadata_section_state">State</string>
-    <string name="metadata_section_priority">Priority</string>
-    <string name="metadata_section_tags">Tags</string>
-    <string name="metadata_section_dates">Dates</string>
+    
+    
+    
+    
     <!-- Chip for no TODO state / no priority. -->
-    <string name="metadata_none">none</string>
-    <string name="metadata_tag_search">Search or create tag</string>
+    
+    
     <!-- %1$s = the typed tag name. -->
-    <string name="metadata_tag_create">Create tag “%1$s”</string>
-    <string name="metadata_tag_remove_hint">tap an existing tag to remove it</string>
+    
+    
     <!-- Action tiles under the dates (short labels for a 3-column icon-above-label grid). -->
-    <string name="metadata_add_note">Add note</string>
-    <string name="metadata_refile">Refile</string>
+    
+    
     <!-- Org clocking strip above the action tiles (Emacs' org-clock-in / org-clock-out /
          org-clock-cancel): start or stop timing the heading. -->
     <!-- Short button label: clock out of the running clock. -->
     <!-- %1$s is the time of day the clock started, e.g. "12:08" or "12:08 PM". -->
     <!-- Screen reader label for the ✕ button: stops the clock without logging any time. -->
-    <string name="metadata_favorite">Favorite</string>
-    <string name="metadata_unfavorite">Favorited</string>
+    
+    
     <!-- org-id is the org-mode ID property; keep the term. -->
-    <string name="metadata_generate_id">Generate org-id</string>
-    <string name="metadata_copy_id">Copy ID</string>
+    
+    
     <string name="metadata_toast_org_id_copied">Org-ID copied</string>
     <!-- Placeholder when a heading has no dates. -->
-    <string name="metadata_set_date">set date…</string>
+    
     <!-- After SCHEDULED / DEADLINE when several headings are selected and their dates differ. -->
-    <string name="metadata_multiple">multiple</string>
+    
 
     <!-- Org clocking: messages after Clock in / Clock out / Cancel clock (Outline, Read mode, Agenda, editor, Capture). -->
     <string name="clock_snack_clocked_in">Clocked in</string>

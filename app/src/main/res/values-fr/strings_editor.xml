@@ -41,43 +41,43 @@
     <string name="editor_error_drawer_gone">Ce tiroir n\'est plus là</string>
     <string name="editor_error_block_gone">Ce bloc n\'est plus là</string>
     <string name="editor_link_heading_gone">Cette rubrique n\'existe plus</string>
-    <string name="editor_link_title">Insérer un lien</string>
-    <string name="editor_link_choose">Choisissez un bloc-notes ou recherchez des fichiers et des titres</string>
-    <string name="editor_link_top_level">%1$s › niveau supérieur · ou choisissez un titre</string>
-    <string name="editor_link_no_subheadings">Pas de sous-titres ici</string>
-    <string name="editor_link_to_file">Lien vers ce fichier</string>
-    <string name="editor_link_to_heading">Lien vers cette rubrique</string>
-    <string name="editor_link_id_heading_title">Utiliser l\'identifiant du titre ?</string>
-    <string name="editor_link_id_file_title">Utiliser l\'ID du fichier ?</string>
-    <string name="editor_link_id_heading_body">Cette rubrique a un identifiant. Un lien d\'identification continue de fonctionner s\'il est ultérieurement renommé ou déplacé vers un autre fichier.</string>
-    <string name="editor_link_id_file_body">Ce fichier a un identifiant. Un lien d\'identification continue de fonctionner s\'il est ultérieurement renommé ou déplacé vers un autre fichier.</string>
-    <string name="editor_link_use_id">Utiliser l\'identifiant</string>
-    <string name="editor_link_use_file_link">Utiliser le lien du fichier</string>
-    <string name="editor_link_use_heading_name">Utiliser le nom du titre</string>
-    <string name="editor_block_insert_quote">Insérer un devis ?</string>
-    <string name="editor_block_insert_example">Insérer un exemple ?</string>
-    <string name="editor_block_insert_src">Insérer src ?</string>
-    <string name="editor_block_insert_properties">Insérer le tiroir de propriétés ?</string>
-    <string name="editor_block_insert_logbook">Insérer le tiroir du journal de bord ?</string>
-    <string name="editor_toolbar_attach">Attacher</string>
-    <string name="metadata_untitled_heading">Rubrique sans titre</string>
-    <string name="metadata_section_state">État</string>
-    <string name="metadata_section_priority">Priorité</string>
-    <string name="metadata_section_tags">Balises</string>
-    <string name="metadata_section_dates">Dates</string>
-    <string name="metadata_none">aucun</string>
-    <string name="metadata_tag_search">Rechercher ou créer une balise</string>
-    <string name="metadata_tag_create">Créer la balise « %1$s »</string>
-    <string name="metadata_tag_remove_hint">appuyez sur une balise existante pour la supprimer</string>
-    <string name="metadata_add_note">Ajouter une note</string>
-    <string name="metadata_refile">Reclasser</string>
-    <string name="metadata_favorite">Favoris</string>
-    <string name="metadata_unfavorite">Favoris</string>
-    <string name="metadata_generate_id">Générer un identifiant d\'organisation</string>
-    <string name="metadata_copy_id">Copier l\'identifiant</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <string name="metadata_toast_org_id_copied">ID d\'organisation copié</string>
-    <string name="metadata_set_date">fixer la date…</string>
-    <string name="metadata_multiple">plusieurs</string>
+    
+    
     <string name="clock_snack_clocked_in">Pointé à l\'arrivée</string>
     <string name="clock_snack_clocked_out">Pointé à la sortie</string>
     <string name="clock_snack_clocked_out_after">Pointé après %1$s</string>

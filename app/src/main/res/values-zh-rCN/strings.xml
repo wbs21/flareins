@@ -43,14 +43,13 @@
     <string name="date_preset_overdue">已逾期</string>
     <string name="date_preset_no_date">无日期</string>
     <string name="action_cancel">取消</string>
-    <string name="action_set">设置</string>
     <string name="search_filter_notebook_hint">添加文件名</string>
     <string name="search_filter_tag_hint">添加标签</string>
-    <string name="picker_search_placeholder">搜索文件与标题</string>
-    <string name="picker_search_results_header">文件与标题</string>
-    <string name="picker_search_no_matches">没有匹配结果</string>
-    <string name="picker_search_file_crumb">文件</string>
-    <string name="picker_search_heading_meta">标题</string>
+    
+    
+    
+    
+    
     <string name="picker_search_headings_placeholder">搜索标题</string>
     <string name="picker_search_headings_header">标题</string>
     <string name="heading_id_tag">ID</string>
@@ -59,5 +58,5 @@
     <string name="quick_start_today">今天</string>
     <string name="quick_start_open_tasks">未完成任务</string>
     <string name="quick_start_unscheduled">未设日期</string>
-    <string name="attach_empty_file_no_id">还没有附件。%1$s 会在你第一次附加文件时为此文件加上 :ID:。</string>
+    
 </resources>

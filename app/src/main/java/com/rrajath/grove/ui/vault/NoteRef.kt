@@ -37,9 +37,6 @@ data class NoteRef(val fileName: String, val lineIndex: Int, val customId: Strin
     }
 }
 
-fun OrgDocument.headlineAtLine(lineIndex: Int): OrgHeadline? =
-    headlines.firstOrNull { it.lineIndex == lineIndex }
-
 /**
  * The heading a row read from the index at [lineIndex] with [title] means, in
  * this freshly read document. The index can lag the file (a sync or another

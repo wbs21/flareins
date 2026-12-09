@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Strings the shared editor toolkit owns. -->
+<string name="action_close">Close</string>
+<plurals name="count_headings">
+        <item quantity="one">%d heading</item>
+        <item quantity="other">%d headings</item>
+    </plurals>
+</resources>

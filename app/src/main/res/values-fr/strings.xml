@@ -49,14 +49,13 @@
     <string name="date_preset_overdue">En retard</string>
     <string name="date_preset_no_date">Pas de date</string>
     <string name="action_cancel">Annuler</string>
-    <string name="action_set">Ensemble</string>
     <string name="search_filter_notebook_hint">Ajouter des noms de fichiers</string>
     <string name="search_filter_tag_hint">Ajouter des balises</string>
-    <string name="picker_search_placeholder">Rechercher des fichiers et des titres</string>
-    <string name="picker_search_results_header">FICHIERS ET RUBRIQUES</string>
-    <string name="picker_search_no_matches">Aucune correspondance</string>
-    <string name="picker_search_file_crumb">fichier</string>
-    <string name="picker_search_heading_meta">titre</string>
+    
+    
+    
+    
+    
     <string name="picker_search_headings_placeholder">Rubriques de recherche</string>
     <string name="picker_search_headings_header">TITRES</string>
     <string name="heading_id_tag">pièce d\'identité</string>
@@ -65,5 +64,5 @@
     <string name="quick_start_today">Aujourd\'hui</string>
     <string name="quick_start_open_tasks">Tâches ouvertes</string>
     <string name="quick_start_unscheduled">Non programmé</string>
-    <string name="attach_empty_file_no_id">Aucune pièce jointe pour l\'instant. %1$s ajoute un :ID: à ce fichier la première fois que vous le joignez.</string>
+    
 </resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Metadata sheet (ui/editor/MetadataSheet.kt). -->
+<string name="metadata_untitled_heading">無標題標題</string>
+<string name="metadata_section_state">狀態</string>
+<string name="metadata_section_priority">優先權</string>
+<string name="metadata_section_tags">標籤</string>
+<string name="metadata_section_dates">棗子</string>
+<string name="metadata_none">無</string>
+<string name="metadata_tag_search">搜尋或建立標籤</string>
+<string name="metadata_tag_create">建立標籤“%1$s”</string>
+<string name="metadata_tag_remove_hint">點擊現有標籤將其刪除</string>
+<string name="metadata_add_note">新增備註</string>
+<string name="metadata_refile">重新歸檔</string>
+<string name="metadata_favorite">最愛</string>
+<string name="metadata_unfavorite">已收藏</string>
+<string name="metadata_generate_id">產生組織 ID</string>
+<string name="metadata_copy_id">複製身分證件</string>
+<string name="metadata_set_date">設定日期…</string>
+<string name="metadata_multiple">多個</string>
+</resources>

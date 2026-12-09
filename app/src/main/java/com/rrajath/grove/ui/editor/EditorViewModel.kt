@@ -164,22 +164,6 @@ data class EditorUiState(
         }
 }
 
-/**
- * State for the toolbar's "insert a link" bottom sheet: a notebook drill-down
- * (browse mode) plus a vault-wide live search over [searchIndex].
- */
-data class LinkPickerUiState(
-    /** Null while the notebook list / search index is still loading. */
-    val notebooks: ImmutableList<RefileNotebook>? = null,
-    val pickedFile: String? = null,
-    val pickedDoc: OrgDocument? = null,
-    /** Drill-down trail of headline lineIndexes inside [pickedDoc]; empty = top level. */
-    val path: ImmutableList<Int> = persistentListOf(),
-    val query: String = "",
-    /** Vault-wide flat index for [query] to filter; null while still loading. */
-    val searchIndex: ImmutableList<LinkSearchItem>? = null,
-)
-
 // The clock service and ProcessLifecycleOwner are app-scoped singletons, not
 // Activity/View contexts, so holding them in this ViewModel is safe.
 @SuppressLint("StaticFieldLeak") // i18n: lint suppression id, not UI text

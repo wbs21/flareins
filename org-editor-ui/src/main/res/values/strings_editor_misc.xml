@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolkit: picker search, attachments, empty states. -->
+<string name="attach_empty_file_no_id">No attachments yet. %1$s adds an :ID: to this file the first time you attach.</string>
+<string name="picker_search_placeholder">Search files and headings</string>
+<string name="picker_search_results_header">FILES &amp; HEADINGS</string>
+<string name="picker_search_no_matches">No matches</string>
+<string name="picker_search_file_crumb">file</string>
+<string name="picker_search_heading_meta">heading</string>
+</resources>

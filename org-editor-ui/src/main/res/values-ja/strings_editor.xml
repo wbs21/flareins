@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolbar, link picker, and block-template suggestions. -->
+<string name="editor_toolbar_attach">添付する</string>
+<string name="editor_block_insert_example">例を挿入しますか?</string>
+<string name="editor_block_insert_logbook">ログブックドロワーを挿入しますか?</string>
+<string name="editor_block_insert_properties">プロパティドロワーを挿入しますか?</string>
+<string name="editor_block_insert_quote">引用を挿入しますか?</string>
+<string name="editor_block_insert_src">ソースを挿入しますか?</string>
+<string name="editor_link_choose">ノートブックを選択するか、ファイルと見出しを検索します</string>
+<string name="editor_link_no_subheadings">ここには小見出しはありません</string>
+<string name="editor_link_title">リンクを挿入する</string>
+<string name="editor_link_to_file">このファイルへのリンク</string>
+<string name="editor_link_to_heading">この見出しへのリンク</string>
+<string name="editor_link_top_level">%1$s › トップレベル · または見出しを選択してください</string>
+<string name="editor_link_id_file_body">このファイルにはIDがあります。 ID リンクは、後で名前を変更したり、別のファイルに移動したりしても機能し続けます。</string>
+<string name="editor_link_id_file_title">ファイルのIDを使用しますか?</string>
+<string name="editor_link_id_heading_body">この見出しには ID があります。 ID リンクは、後で名前を変更したり、別のファイルに移動したりしても機能し続けます。</string>
+<string name="editor_link_id_heading_title">見出しの ID を使用しますか?</string>
+<string name="editor_link_use_file_link">ファイルリンクを使用する</string>
+<string name="editor_link_use_heading_name">見出し名を使用する</string>
+<string name="editor_link_use_id">利用ID</string>
+</resources>

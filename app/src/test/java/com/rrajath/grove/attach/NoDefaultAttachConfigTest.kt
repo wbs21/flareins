@@ -25,7 +25,7 @@ class NoDefaultAttachConfigTest {
     private val allowed = mapOf(
         "attach/AttachConfig.kt" to "defines it",
         "attach/AttachConfigSource.kt" to "the stand-in before settings load",
-        "ui/editor/AttachController.kt" to "fallback with no app (previews), where no store resolves anything",
+        "ui/editor/AttachControllerApp.kt" to "fallback with no app (previews), where no store resolves anything",
     )
 
     @Test

@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.R
+import com.rrajath.grove.orgeditorui.R as EditorUiR
 import com.rrajath.grove.capture.FilenameValidation
 import com.rrajath.grove.org.ArchiveTarget
 import com.rrajath.grove.org.OrgDocument
@@ -219,7 +220,7 @@ fun RefileSheet(
                         RefileRow(
                             icon = notebookIcon(),
                             label = nb.fileName.removeSuffix(".org"),
-                            sub = countLabel(R.plurals.count_headings, nb.noteCount),
+                            sub = countLabel(EditorUiR.plurals.count_headings, nb.noteCount),
                             onClick = { onPickNotebook(nb.fileName) },
                         )
                     }
@@ -315,7 +316,7 @@ private const val NEW_FILE_ROW_KEY = "new-file"
 @Composable
 private fun headingCountLabel(doc: OrgDocument, h: OrgHeadline): String? {
     val n = doc.directChildren(h).size
-    return if (n == 0) null else countLabel(R.plurals.count_headings, n)
+    return if (n == 0) null else countLabel(EditorUiR.plurals.count_headings, n)
 }
 
 /** [topLevel] is the translated "top level" shown when the target has no heading path. */

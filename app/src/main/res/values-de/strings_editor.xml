@@ -41,43 +41,43 @@
     <string name="editor_error_drawer_gone">Diese Schublade ist nicht mehr hier</string>
     <string name="editor_error_block_gone">Dieser Block ist nicht mehr hier</string>
     <string name="editor_link_heading_gone">Diese Überschrift existiert nicht mehr</string>
-    <string name="editor_link_title">Fügen Sie einen Link ein</string>
-    <string name="editor_link_choose">Wählen Sie ein Notizbuch oder durchsuchen Sie Dateien und Überschriften</string>
-    <string name="editor_link_top_level">%1$s › oberste Ebene · oder wählen Sie eine Überschrift aus</string>
-    <string name="editor_link_no_subheadings">Keine Unterüberschriften hier</string>
-    <string name="editor_link_to_file">Link zu dieser Datei</string>
-    <string name="editor_link_to_heading">Link zu dieser Überschrift</string>
-    <string name="editor_link_id_heading_title">Die ID der Überschrift verwenden?</string>
-    <string name="editor_link_id_file_title">Die ID der Datei verwenden?</string>
-    <string name="editor_link_id_heading_body">Diese Überschrift hat eine ID. Ein ID-Link funktioniert weiterhin, wenn er später umbenannt oder in eine andere Datei verschoben wird.</string>
-    <string name="editor_link_id_file_body">Diese Datei hat eine ID. Ein ID-Link funktioniert weiterhin, wenn er später umbenannt oder in eine andere Datei verschoben wird.</string>
-    <string name="editor_link_use_id">Ausweis verwenden</string>
-    <string name="editor_link_use_file_link">Dateilink verwenden</string>
-    <string name="editor_link_use_heading_name">Überschriftennamen verwenden</string>
-    <string name="editor_block_insert_quote">Zitat einfügen?</string>
-    <string name="editor_block_insert_example">Beispiel einfügen?</string>
-    <string name="editor_block_insert_src">Src einfügen?</string>
-    <string name="editor_block_insert_properties">Eigenschaftenleiste einfügen?</string>
-    <string name="editor_block_insert_logbook">Fahrtenbuchschublade einsetzen?</string>
-    <string name="editor_toolbar_attach">Anhängen</string>
-    <string name="metadata_untitled_heading">Überschrift ohne Titel</string>
-    <string name="metadata_section_state">Staat</string>
-    <string name="metadata_section_priority">Priorität</string>
-    <string name="metadata_section_tags">Schlagworte</string>
-    <string name="metadata_section_dates">Termine</string>
-    <string name="metadata_none">keine</string>
-    <string name="metadata_tag_search">Tag suchen oder erstellen</string>
-    <string name="metadata_tag_create">Tag „%1$s“ erstellen</string>
-    <string name="metadata_tag_remove_hint">Tippen Sie auf ein vorhandenes Tag, um es zu entfernen</string>
-    <string name="metadata_add_note">Notiz hinzufügen</string>
-    <string name="metadata_refile">Neu einreichen</string>
-    <string name="metadata_favorite">Favorit</string>
-    <string name="metadata_unfavorite">Favorit</string>
-    <string name="metadata_generate_id">Org-ID generieren</string>
-    <string name="metadata_copy_id">Ausweis kopieren</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <string name="metadata_toast_org_id_copied">Org-ID kopiert</string>
-    <string name="metadata_set_date">Datum festlegen…</string>
-    <string name="metadata_multiple">mehrfach</string>
+    
+    
     <string name="clock_snack_clocked_in">Eingestempelt</string>
     <string name="clock_snack_clocked_out">Ausgestempelt</string>
     <string name="clock_snack_clocked_out_after">Ausgestempelt nach %1$s</string>

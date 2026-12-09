@@ -41,43 +41,43 @@
     <string name="editor_error_drawer_gone">此抽屉已不存在</string>
     <string name="editor_error_block_gone">此区块已不存在</string>
     <string name="editor_link_heading_gone">该标题已不存在</string>
-    <string name="editor_link_title">插入链接</string>
-    <string name="editor_link_choose">选择笔记本，或搜索文件与标题</string>
-    <string name="editor_link_top_level">%1$s › 顶层 · 或选择一个标题</string>
-    <string name="editor_link_no_subheadings">此处没有子标题</string>
-    <string name="editor_link_to_file">链接到此文件</string>
-    <string name="editor_link_to_heading">链接到此标题</string>
-    <string name="editor_link_id_heading_title">使用标题的 ID？</string>
-    <string name="editor_link_id_file_title">使用文件的 ID？</string>
-    <string name="editor_link_id_heading_body">此标题已有 ID。即使日后重命名或移至其他文件，ID 链接依然有效。</string>
-    <string name="editor_link_id_file_body">此文件已有 ID。即使日后重命名或移至其他位置，ID 链接依然有效。</string>
-    <string name="editor_link_use_id">使用 ID</string>
-    <string name="editor_link_use_file_link">使用文件链接</string>
-    <string name="editor_link_use_heading_name">使用标题名称</string>
-    <string name="editor_block_insert_quote">插入引用区块？</string>
-    <string name="editor_block_insert_example">插入示例区块？</string>
-    <string name="editor_block_insert_src">插入源码区块？</string>
-    <string name="editor_block_insert_properties">插入属性抽屉？</string>
-    <string name="editor_block_insert_logbook">插入日志抽屉？</string>
-    <string name="editor_toolbar_attach">添加附件</string>
-    <string name="metadata_untitled_heading">无标题</string>
-    <string name="metadata_section_state">状态</string>
-    <string name="metadata_section_priority">优先级</string>
-    <string name="metadata_section_tags">标签</string>
-    <string name="metadata_section_dates">日期</string>
-    <string name="metadata_none">无</string>
-    <string name="metadata_tag_search">搜索或创建标签</string>
-    <string name="metadata_tag_create">创建标签“%1$s”</string>
-    <string name="metadata_tag_remove_hint">点按已有标签即可移除</string>
-    <string name="metadata_add_note">添加日志</string>
-    <string name="metadata_refile">移至</string>
-    <string name="metadata_favorite">收藏</string>
-    <string name="metadata_unfavorite">已收藏</string>
-    <string name="metadata_generate_id">生成 org-id</string>
-    <string name="metadata_copy_id">复制 ID</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <string name="metadata_toast_org_id_copied">已复制 org-id</string>
-    <string name="metadata_set_date">设置日期…</string>
-    <string name="metadata_multiple">多项不同</string>
+    
+    
     <string name="clock_snack_clocked_in">已开始计时</string>
     <string name="clock_snack_clocked_out">已结束计时</string>
     <string name="clock_snack_clocked_out_after">已结束计时，耗时 %1$s</string>

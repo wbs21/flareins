@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolbar, link picker, and block-template suggestions. -->
+<string name="editor_toolbar_attach">Attach</string>
+<string name="editor_block_insert_example">Insert example?</string>
+<string name="editor_block_insert_logbook">Insert logbook drawer?</string>
+<string name="editor_block_insert_properties">Insert properties drawer?</string>
+<string name="editor_block_insert_quote">Insert quote?</string>
+<string name="editor_block_insert_src">Insert src?</string>
+<string name="editor_link_choose">Choose a notebook, or search files and headings</string>
+<string name="editor_link_no_subheadings">No sub-headings here</string>
+<string name="editor_link_title">Insert a link</string>
+<string name="editor_link_to_file">Link to this file</string>
+<string name="editor_link_to_heading">Link to this heading</string>
+<string name="editor_link_top_level">%1$s › top level · or pick a heading</string>
+<string name="editor_link_id_file_body">This file has an ID. An ID link keeps working if it is later renamed or moved to another file.</string>
+<string name="editor_link_id_file_title">Use the file\'s ID?</string>
+<string name="editor_link_id_heading_body">This heading has an ID. An ID link keeps working if it is later renamed or moved to another file.</string>
+<string name="editor_link_id_heading_title">Use the heading\'s ID?</string>
+<string name="editor_link_use_file_link">Use file link</string>
+<string name="editor_link_use_heading_name">Use heading name</string>
+<string name="editor_link_use_id">Use ID</string>
+</resources>

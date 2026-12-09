@@ -55,6 +55,7 @@ import java.util.Date
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.rrajath.grove.R
+import com.rrajath.grove.orgeditorui.R as EditorUiR
 import com.rrajath.grove.notes.NotesSyncScheduler
 import com.rrajath.grove.ui.notes.CompactCaptureActivity
 import com.rrajath.grove.ui.components.Pill
@@ -565,7 +566,7 @@ fun NotesSyncSettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { previewRecord = null }) {
-                    Text(stringResource(R.string.action_close))
+                    Text(stringResource(EditorUiR.string.action_close))
                 }
             },
         )

@@ -32,4 +32,5 @@ include(":core-model")
 include(":core-data")
 include(":core-ui")
 include(":attach")
+include(":org-editor-ui")
  

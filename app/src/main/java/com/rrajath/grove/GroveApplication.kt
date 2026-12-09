@@ -1,5 +1,6 @@
 package com.rrajath.grove
 
+import java.time.LocalDate
 import com.rrajath.grove.attachlib.R as AttachR
 import android.app.Application
 import android.content.ComponentCallbacks2
@@ -80,6 +81,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -108,7 +110,8 @@ import kotlinx.coroutines.sync.Mutex
 private const val LEGACY_IGNORE_FILE_NAME = ".orgzlyignore"
 
 open class GroveApplication : Application(), SingletonImageLoader.Factory,
-    com.rrajath.grove.attach.AttachmentHost {
+    com.rrajath.grove.attach.AttachmentHost,
+    com.rrajath.grove.ui.components.PlanningDatesHost {
 
     /** Coil's singleton loader, built lazily on the first image request (attachments). */
     override fun newImageLoader(context: PlatformContext): ImageLoader = AttachmentImageLoader.build(context)
@@ -302,6 +305,34 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     val pendingShare = kotlinx.coroutines.flow.MutableStateFlow<SharedPayload?>(null)
 
     val database: GroveDatabase by lazy { GroveDatabase.build(this) }
+
+    /**
+     * Days other notes already mention, for the shared planning-date picker in
+     * `:org-editor-ui` (see [com.rrajath.grove.ui.components.PlanningDatesHost]).
+     * `distinctUntilChanged` on each Room source skips re-parsing every planned/
+     * active timestamp when an unrelated column changed but these queries didn't.
+     */
+    override fun plannedDates(): Flow<Set<LocalDate>> = combine(
+        database.indexDao().plannedTimestamps().distinctUntilChanged(),
+        database.indexDao().plannedActiveTimestamps().distinctUntilChanged(),
+    ) { planned, activeRows ->
+        val days = planned.mapNotNullTo(mutableSetOf()) { com.rrajath.grove.org.OrgTimestamp.parse(it)?.date }
+        activeRows.forEach { row ->
+            com.rrajath.grove.org.OrgTimestamp.parseAll(row).forEach { ts ->
+                var d = ts.date
+                val end = ts.rangeEnd ?: ts.date
+                while (!d.isAfter(end)) {
+                    days.add(d)
+                    d = d.plusDays(1)
+                }
+            }
+        }
+        days
+    }.flowOn(Dispatchers.Default)
+
+    /** Settings § Agenda "Start of week", for the shared date pickers. */
+    override fun weekStart(): Flow<com.rrajath.grove.settings.WeekStart> =
+        settingsRepository.settings.map { it.weekStart }.distinctUntilChanged()
 
     /** Every `:ID:` Grove writes comes from here: checked against the index for vault uniqueness. */
     val orgIdAllocator: com.rrajath.grove.org.OrgIdAllocator by lazy {

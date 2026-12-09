@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolkit: picker search, attachments, empty states. -->
+<string name="attach_empty_file_no_id">Aún no hay archivos adjuntos. %1$s agrega un :ID: a este archivo la primera vez que lo adjunta.</string>
+<string name="picker_search_placeholder">Buscar archivos y encabezados</string>
+<string name="picker_search_results_header">ARCHIVOS Y ENCABEZADOS</string>
+<string name="picker_search_no_matches">No hay coincidencias</string>
+<string name="picker_search_file_crumb">archivo</string>
+<string name="picker_search_heading_meta">encabezado</string>
+</resources>

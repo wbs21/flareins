@@ -41,43 +41,43 @@
     <string name="editor_error_drawer_gone">この引き出しはもうここにはありません</string>
     <string name="editor_error_block_gone">このブロックはもうここにはありません</string>
     <string name="editor_link_heading_gone">その見出しはもう存在しません</string>
-    <string name="editor_link_title">リンクを挿入する</string>
-    <string name="editor_link_choose">ノートブックを選択するか、ファイルと見出しを検索します</string>
-    <string name="editor_link_top_level">%1$s › トップレベル · または見出しを選択してください</string>
-    <string name="editor_link_no_subheadings">ここには小見出しはありません</string>
-    <string name="editor_link_to_file">このファイルへのリンク</string>
-    <string name="editor_link_to_heading">この見出しへのリンク</string>
-    <string name="editor_link_id_heading_title">見出しの ID を使用しますか?</string>
-    <string name="editor_link_id_file_title">ファイルのIDを使用しますか?</string>
-    <string name="editor_link_id_heading_body">この見出しには ID があります。 ID リンクは、後で名前を変更したり、別のファイルに移動したりしても機能し続けます。</string>
-    <string name="editor_link_id_file_body">このファイルにはIDがあります。 ID リンクは、後で名前を変更したり、別のファイルに移動したりしても機能し続けます。</string>
-    <string name="editor_link_use_id">利用ID</string>
-    <string name="editor_link_use_file_link">ファイルリンクを使用する</string>
-    <string name="editor_link_use_heading_name">見出し名を使用する</string>
-    <string name="editor_block_insert_quote">引用を挿入しますか?</string>
-    <string name="editor_block_insert_example">例を挿入しますか?</string>
-    <string name="editor_block_insert_src">ソースを挿入しますか?</string>
-    <string name="editor_block_insert_properties">プロパティドロワーを挿入しますか?</string>
-    <string name="editor_block_insert_logbook">ログブックドロワーを挿入しますか?</string>
-    <string name="editor_toolbar_attach">添付する</string>
-    <string name="metadata_untitled_heading">無題の見出し</string>
-    <string name="metadata_section_state">州</string>
-    <string name="metadata_section_priority">優先順位</string>
-    <string name="metadata_section_tags">タグ</string>
-    <string name="metadata_section_dates">日付</string>
-    <string name="metadata_none">なし</string>
-    <string name="metadata_tag_search">タグの検索または作成</string>
-    <string name="metadata_tag_create">タグ「%1$s」を作成します</string>
-    <string name="metadata_tag_remove_hint">既存のタグをタップして削除します</string>
-    <string name="metadata_add_note">メモを追加</string>
-    <string name="metadata_refile">リファイル</string>
-    <string name="metadata_favorite">お気に入り</string>
-    <string name="metadata_unfavorite">お気に入りに追加しました</string>
-    <string name="metadata_generate_id">組織 ID を生成する</string>
-    <string name="metadata_copy_id">IDをコピーする</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <string name="metadata_toast_org_id_copied">組織 ID がコピーされました</string>
-    <string name="metadata_set_date">日付を設定…</string>
-    <string name="metadata_multiple">複数の</string>
+    
+    
     <string name="clock_snack_clocked_in">出勤中</string>
     <string name="clock_snack_clocked_out">退出した</string>
     <string name="clock_snack_clocked_out_after">%1$s後にクロックアウトされました</string>

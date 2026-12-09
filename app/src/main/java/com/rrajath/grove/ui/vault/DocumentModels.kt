@@ -45,10 +45,6 @@ sealed interface LinkResolution {
     data class NotFound(val label: String) : LinkResolution
 }
 
-/** One step of refile-picker drill-down state (design spec Gestures screen). */
-@Immutable
-data class RefileNotebook(val fileName: String, val noteCount: Int)
-
 data class RefileUiState(
     /** Line index of the headline being refiled (in the current document). */
     val sourceLine: Int,

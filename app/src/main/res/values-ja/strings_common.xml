@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="count_headings">
-        <item quantity="other">%d 個の見出し</item>
-    </plurals>
+    
     <string name="action_rename">名前の変更</string>
     <string name="action_delete">削除</string>
     <string name="action_move_up">上に移動</string>
@@ -15,8 +13,6 @@
     <string name="snack_marked_done_refiled">完了とマークされました。 %1$s に再ファイルされました</string>
     <string name="swipe_done">完了</string>
     <string name="swipe_reveal">明らかにする</string>
-    <string name="action_close">閉じる</string>
-    <string name="action_clear">クリア</string>
     <string name="undo_file_changed">ファイルが変更されたため、元に戻すことはできません</string>
     <string name="snack_marked_done">完了マークを付けました</string>
     <string name="row_changed_not_applied">そのメモはファイル内で変更されたため、何も適用されませんでした。もう一度やり直してください</string>

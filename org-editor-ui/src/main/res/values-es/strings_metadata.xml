@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Metadata sheet (ui/editor/MetadataSheet.kt). -->
+<string name="metadata_untitled_heading">Título sin título</string>
+<string name="metadata_section_state">Estado</string>
+<string name="metadata_section_priority">Prioridad</string>
+<string name="metadata_section_tags">Etiquetas</string>
+<string name="metadata_section_dates">Fechas</string>
+<string name="metadata_none">ninguno</string>
+<string name="metadata_tag_search">Buscar o crear etiqueta</string>
+<string name="metadata_tag_create">Crear etiqueta “%1$s”</string>
+<string name="metadata_tag_remove_hint">toca una etiqueta existente para eliminarla</string>
+<string name="metadata_add_note">Agregar nota</string>
+<string name="metadata_refile">Rearchivar</string>
+<string name="metadata_favorite">Favorito</string>
+<string name="metadata_unfavorite">Favorito</string>
+<string name="metadata_generate_id">Generar ID de organización</string>
+<string name="metadata_copy_id">Copiar identificación</string>
+<string name="metadata_set_date">fijar fecha…</string>
+<string name="metadata_multiple">múltiple</string>
+</resources>

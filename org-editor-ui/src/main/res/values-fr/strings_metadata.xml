@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Metadata sheet (ui/editor/MetadataSheet.kt). -->
+<string name="metadata_untitled_heading">Rubrique sans titre</string>
+<string name="metadata_section_state">État</string>
+<string name="metadata_section_priority">Priorité</string>
+<string name="metadata_section_tags">Balises</string>
+<string name="metadata_section_dates">Dates</string>
+<string name="metadata_none">aucun</string>
+<string name="metadata_tag_search">Rechercher ou créer une balise</string>
+<string name="metadata_tag_create">Créer la balise « %1$s »</string>
+<string name="metadata_tag_remove_hint">appuyez sur une balise existante pour la supprimer</string>
+<string name="metadata_add_note">Ajouter une note</string>
+<string name="metadata_refile">Reclasser</string>
+<string name="metadata_favorite">Favoris</string>
+<string name="metadata_unfavorite">Favoris</string>
+<string name="metadata_generate_id">Générer un identifiant d\'organisation</string>
+<string name="metadata_copy_id">Copier l\'identifiant</string>
+<string name="metadata_set_date">fixer la date…</string>
+<string name="metadata_multiple">plusieurs</string>
+</resources>
