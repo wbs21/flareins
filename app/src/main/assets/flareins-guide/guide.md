@@ -8,7 +8,7 @@ tags: [flareins, obsidian, sync, guide]
 
 FlareIns 现在把「笔记」作为首页。手机里的 Markdown 笔记可以通过局域网与 Obsidian 双向同步，不经过任何云服务。
 
-FlareIns Companion 已提交 Obsidian 社区插件审核。审核通过后可以直接在 Obsidian 的社区插件里搜索安装；审核期间也可以用文末的手动安装方式。
+FlareIns Companion 已上架 Obsidian 社区插件市场，可以直接在 Obsidian 的社区插件里搜索安装。
 
 ![[attachments/flareins-guide/01-overview.png]]
 
@@ -32,15 +32,7 @@ FlareIns Companion 已提交 Obsidian 社区插件审核。审核通过后可以
 
 ![[attachments/flareins-guide/02-install-plugin.png]]
 
-如果暂时还搜不到插件，可以手动安装：
-
-1. 关闭 Obsidian。
-2. 在你的 vault 根目录创建：
-   ```text
-   <vault>/.obsidian/plugins/flareins-companion/
-   ```
-3. 把 `main.js`、`manifest.json`、`versions.json` 复制进去。
-4. 重新打开 Obsidian，进入 **设置 → 第三方插件**，启用 **FlareIns Companion**。
+插件已上架社区插件市场，不需要手动复制文件。若暂时搜不到，请先确认 Obsidian 已更新到 1.5 或更高版本，再刷新社区插件列表。
 
 ## 2. 让手机和电脑在同一 Wi-Fi
 
@@ -117,7 +109,7 @@ FlareIns 不会静默覆盖冲突内容。
 
 ### 搜不到 FlareIns Companion
 
-插件仍在社区审核中，或者你的 Obsidian 还没有刷新社区插件列表。可以先用上面的“手动安装”方式。
+插件已上架社区插件市场。请先确认 Obsidian 版本不低于 1.5，并在 **第三方插件 → 浏览** 中刷新列表；仍搜不到时重启 Obsidian。
 
 ### 二维码过期
 
