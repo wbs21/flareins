@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.settings
 
+import android.provider.DocumentsContract
 import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,13 +36,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rrajath.grove.GroveApplication
+import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.R
 import com.rrajath.grove.coreui.ui.components.Pill
+import com.rrajath.grove.coreui.ui.components.DropdownPicker
 import com.rrajath.grove.coreui.ui.screens.IconGlyph
+import com.rrajath.grove.ui.screens.settings.RowDivider
 import com.rrajath.grove.ui.screens.settings.SectionLabel
 import com.rrajath.grove.ui.screens.settings.SettingsGroup
 import com.rrajath.grove.ui.screens.settings.SettingsRow
+import com.rrajath.grove.ui.screens.settings.ToggleRow
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
 import com.rrajath.grove.coreui.ui.theme.grove
@@ -71,6 +78,60 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     var pendingNotesRestore by remember { mutableStateOf<Uri?>(null) }
     var restoreDetail by remember { mutableStateOf<VaultBackup.NotesRestoreResult?>(null) }
     var conflictBatch by remember { mutableStateOf(VaultBackup.lastConflictBatch(context)) }
+    val settings by app.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = GroveSettings())
+    val scope = rememberCoroutineScope()
+    var pendingAutoBackupEnable by remember { mutableStateOf(false) }
+
+    val autoBackupFolderPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri == null) {
+            pendingAutoBackupEnable = false
+            return@rememberLauncherForActivityResult
+        }
+        val persisted = runCatching {
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        }.isSuccess
+        if (!persisted) {
+            pendingAutoBackupEnable = false
+            Toast.makeText(context, R.string.settings_vault_failed, Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            app.settingsRepository.setAutoBackupTreeUri(uri.toString())
+            val enableNow = pendingAutoBackupEnable
+            if (enableNow) {
+                pendingAutoBackupEnable = false
+                app.settingsRepository.setAutoBackupEnabled(true)
+            }
+            if (enableNow || settings.autoBackupEnabled) {
+                app.autoBackupManager.flush(force = true)
+                Toast.makeText(context, R.string.settings_backup_auto_saved, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val autoBackupFolderLabel = settings.autoBackupTreeUri?.let { raw ->
+        runCatching {
+            DocumentsContract.getTreeDocumentId(Uri.parse(raw)).substringAfterLast(':')
+        }.getOrNull()?.ifBlank { null }
+            ?: Uri.parse(raw).lastPathSegment
+            ?: raw
+    } ?: stringResource(R.string.settings_backup_auto_folder_none)
+    val autoBackupIntervals = listOf(1, 3, 7, 14, 28)
+    val autoBackupIntervalLabels = listOf(
+        stringResource(R.string.settings_backup_auto_day_1),
+        stringResource(R.string.settings_backup_auto_day_3),
+        stringResource(R.string.settings_backup_auto_week_1),
+        stringResource(R.string.settings_backup_auto_week_2),
+        stringResource(R.string.settings_backup_auto_week_4),
+    )
+    val selectedAutoBackupInterval = autoBackupIntervals.indexOf(settings.autoBackupIntervalDays)
+        .takeIf { it >= 0 } ?: 2
 
     suspend fun currentTasks() = withTimeoutOrNull(5_000) { app.fileStore.filterNotNull().first() }
 
@@ -258,6 +319,92 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp),
         ) {
+            SectionLabel(stringResource(R.string.settings_backup_auto_section))
+            SettingsGroup {
+                ToggleRow(
+                    label = stringResource(R.string.settings_backup_auto_toggle),
+                    description = stringResource(R.string.settings_backup_auto_toggle_desc),
+                    checked = settings.autoBackupEnabled,
+                    onToggle = { enabled ->
+                        if (enabled && settings.autoBackupTreeUri == null) {
+                            pendingAutoBackupEnable = true
+                            autoBackupFolderPicker.launch(null)
+                        } else {
+                            scope.launch {
+                                app.settingsRepository.setAutoBackupEnabled(enabled)
+                                if (enabled) app.autoBackupManager.flush(force = true)
+                            }
+                        }
+                    },
+                )
+                if (settings.autoBackupEnabled) {
+                    RowDivider()
+                    SettingsRow(
+                        label = stringResource(R.string.settings_backup_auto_folder),
+                        description = autoBackupFolderLabel,
+                        onClick = {
+                            pendingAutoBackupEnable = false
+                            autoBackupFolderPicker.launch(null)
+                        },
+                        trailing = {
+                            Text(
+                                stringResource(R.string.settings_backup_auto_choose),
+                                color = c.accent,
+                                fontFamily = PlexSans,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(end = 4.dp),
+                            )
+                        },
+                    )
+                    RowDivider()
+                    Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
+                        Text(
+                            stringResource(R.string.settings_backup_auto_interval),
+                            fontFamily = PlexSans,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.5.sp,
+                            color = c.ink,
+                        )
+                        Text(
+                            stringResource(R.string.settings_backup_auto_interval_desc),
+                            fontFamily = PlexSans,
+                            fontSize = 12.sp,
+                            color = c.ink2,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                        DropdownPicker(
+                            options = autoBackupIntervalLabels,
+                            selectedIndex = selectedAutoBackupInterval,
+                            onSelect = { index ->
+                                scope.launch {
+                                    app.settingsRepository.setAutoBackupIntervalDays(autoBackupIntervals[index])
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                        )
+                    }
+                    RowDivider()
+                    val last = settings.autoBackupLastSuccessAt
+                    SettingsRow(
+                        label = stringResource(R.string.settings_backup_auto_last),
+                        description = last?.let {
+                            DateUtils.getRelativeTimeSpanString(
+                                it,
+                                System.currentTimeMillis(),
+                                DateUtils.MINUTE_IN_MILLIS,
+                            ).toString()
+                        } ?: stringResource(R.string.settings_backup_auto_never),
+                        trailing = {
+                            if (last != null) {
+                                Pill(stringResource(R.string.settings_backup_done), c.green, c.greenSoft)
+                            }
+                        },
+                    )
+                }
+            }
+
             SectionLabel(stringResource(R.string.settings_backup_tasks_section))
             SettingsGroup {
                 SettingsRow(

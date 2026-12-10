@@ -46,31 +46,6 @@ enum class NewNoteCursor(val storageKey: String) {
     }
 }
 
-enum class NotebookDisplayNameMode(val storageKey: String) {
-    FILENAME("filename"),
-    TITLE("title");
-
-    companion object {
-        fun fromStorage(value: String?): NotebookDisplayNameMode =
-            entries.firstOrNull { it.storageKey == value } ?: FILENAME
-    }
-}
-
-/**
- * Settings § Notebooks: what the notebooks list is sorted by. Pinned notebooks
- * and folders always keep their pin order and are unaffected. A folder sorts by
- * its most recently modified descendant file when [LAST_MODIFIED] is picked.
- */
-enum class NotebookSortKey(val storageKey: String, @StringRes val labelRes: Int) {
-    ALPHABETICAL("alphabetical", R.string.settings_notebooks_sort_alphabetical),
-    LAST_MODIFIED("last_modified", R.string.settings_notebooks_sort_last_modified);
-
-    companion object {
-        fun fromStorage(value: String?): NotebookSortKey =
-            entries.firstOrNull { it.storageKey == value } ?: ALPHABETICAL
-    }
-}
-
 /**
  * Settings § Reminders: how far ahead of a SCHEDULED/DEADLINE's own time-of-day
  * the "due" notification actually fires. Only applies to timestamps that carry

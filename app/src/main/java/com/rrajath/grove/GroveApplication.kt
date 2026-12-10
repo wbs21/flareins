@@ -1203,6 +1203,8 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
                 appScope.launch {
                     syncManager.onAppForeground(settingsRepository.settings.first().syncMode)
                 }
+                // The app may have been closed across the backup interval.
+                appScope.launch { autoBackupManager.backupIfDue() }
                 // Back from system Settings (or anywhere) with exact-alarm access
                 // changed: re-arm so existing alarms switch exact/inexact.
                 appScope.launch { exactAlarmAccessWatcher.check() }
@@ -1220,8 +1222,8 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
                 appScope.launch {
                     syncManager.onAppBackground(settingsRepository.settings.first().syncMode)
                 }
-                // A change still inside the 2 s debounce would be lost if the process dies now.
-                appScope.launch { autoBackupManager.flush() }
+                // Catch a due interval before the process may be killed.
+                appScope.launch { autoBackupManager.backupIfDue() }
             }
         })
     }

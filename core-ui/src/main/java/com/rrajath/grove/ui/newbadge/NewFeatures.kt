@@ -31,10 +31,7 @@ data class NewFeature(
 object NewAnchors {
     const val DRAWER_SETTINGS = "drawer.settings"
 
-    const val SETTINGS_TIPS = "settings.tips"
-
     /** The search field at the top of the Settings hub. */
-    const val SETTINGS_SEARCH = "settings.search"
 
     /** The Settings hub row leading to the Look and Feel page. */
     const val SETTINGS_APPEARANCE = "settings.appearance"
@@ -49,25 +46,18 @@ object NewAnchors {
     const val SETTINGS_APPEARANCE_DATE_LANGUAGE = "settings.appearance.dateLanguage"
 
     /** The Settings hub row leading to the Notes page. */
-    const val SETTINGS_NOTES = "settings.notes"
 
     /** The "Timestamp date language" dropdown inside Settings § Notes. */
-    const val SETTINGS_NOTES_DATE_LANGUAGE = "settings.notes.dateLanguage"
 
     /** The "New note cursor" row inside Settings § Notes. */
-    const val SETTINGS_NOTES_NEW_NOTE_CURSOR = "settings.notes.newNoteCursor"
 
     /** The "Auto-save notes" toggle inside Settings § Notes. */
-    const val SETTINGS_NOTES_AUTO_SAVE = "settings.notes.autoSave"
 
     /** The "Auto-capitalize headings" toggle inside Settings § Notes. */
-    const val SETTINGS_NOTES_CAPITALIZE_HEADINGS = "settings.notes.capitalizeHeadings"
 
     /** The "Highlight current line" toggle inside Settings § Notes. */
-    const val SETTINGS_NOTES_HIGHLIGHT_LINE = "settings.notes.highlightLine"
 
     /** The "Show line numbers" toggle inside Settings § Notes. */
-    const val SETTINGS_NOTES_LINE_NUMBERS = "settings.notes.lineNumbers"
 
     /** The Settings hub row leading to the Backup page. */
     const val SETTINGS_BACKUP = "settings.backup"
@@ -76,17 +66,12 @@ object NewAnchors {
     const val SETTINGS_BACKUP_AUTO = "settings.backup.auto"
 
     /** The Settings hub row leading to the Agenda page. */
-    const val SETTINGS_AGENDA = "settings.agenda"
 
     /** The Settings hub row leading to the Clocking page, and that page itself. */
-    const val SETTINGS_CLOCKING = "settings.clocking"
-    const val SETTINGS_CLOCKING_PAGE = "settings.clocking.page"
 
     /** The "Deadline warning" row inside Settings § Agenda. */
-    const val SETTINGS_AGENDA_DEADLINE_WARNING = "settings.agenda.deadlineWarning"
 
     /** The "Start of week" row inside Settings § Agenda. */
-    const val SETTINGS_AGENDA_WEEK_START = "settings.agenda.weekStart"
 
     /** The Settings hub row leading to the Reminders page. */
     const val SETTINGS_REMINDERS = "settings.reminders"
@@ -95,13 +80,10 @@ object NewAnchors {
     const val SETTINGS_REMINDERS_UNTIMED = "settings.reminders.untimed"
 
     /** The Settings hub row leading to the Widget page. */
-    const val SETTINGS_WIDGET = "settings.widget"
 
     /** The Widget settings page itself (home-screen Agenda ledger widget). */
-    const val SETTINGS_WIDGET_PAGE = "settings.widget.page"
 
     /** The "Quick add target" row inside Settings § Widget. */
-    const val SETTINGS_WIDGET_QUICK_ADD_TARGET = "settings.widget.quickAddTarget"
 
     /** The note editor's metadata FAB (the "☰" button, bottom-right of the Read
      *  and Edit note screens). A feature reached through it lists this so the
@@ -115,31 +97,22 @@ object NewAnchors {
     const val PLANNING_DATES_COOKIE = "planningDates.cookie"
 
     /** The Outline's `⋮` overflow menu glyph. */
-    const val OUTLINE_MENU = "outline.menu"
 
     /** The Outline overflow menu's "View file" item; retired on reaching the whole-file view. */
-    const val OUTLINE_VIEW_FILE = "outline.viewFile"
 
     /** The Settings hub row leading to the Roam Features page. */
-    const val SETTINGS_ROAM = "settings.roam"
 
     /** The "Open small files as one note" toggle inside Settings § Roam Features. */
-    const val SETTINGS_ROAM_WHOLE_FILE = "settings.roam.wholeFile"
 
     /** The Settings hub row leading to the Notebooks page. */
-    const val SETTINGS_NOTEBOOKS = "settings.notebooks"
 
     /** The "Ignore list" block inside Settings § Notebooks. */
-    const val SETTINGS_NOTEBOOKS_IGNORE_LIST = "settings.notebooks.ignoreList"
 
     /** The Settings hub row leading to the Attachments page. */
-    const val SETTINGS_ATTACHMENTS = "settings.attachments"
 
     /** The Attachments settings page itself (photo size, default image width). */
-    const val SETTINGS_ATTACHMENTS_PAGE = "settings.attachments.page"
 
     /** The "Attachment tag" row inside Settings § Attachments. */
-    const val SETTINGS_ATTACHMENTS_AUTO_TAG = "settings.attachments.autoTag"
 
     /** The editor toolbar's paperclip button. */
     const val EDITOR_ATTACH = "editor.attach"
@@ -147,11 +120,6 @@ object NewAnchors {
     /** The attach sheet the paperclip opens; retires the paperclip's dot. */
     const val EDITOR_ATTACH_SHEET = "editor.attach.sheet"
 
-    /** A Tips & Tricks section, keyed by its [TipGroup] id. */
-    fun tipsGroup(id: String) = "tips.group.$id"
-
-    /** A single Tips & Tricks row, keyed by its [TipGroup] id and the tip's own id. */
-    fun tipsItem(groupId: String, tipId: String) = "tips.item.$groupId.$tipId"
 
     /** The Search button in the Notebooks screen's bottom dock. */
     const val DOCK_SEARCH = "dock.search"
@@ -170,34 +138,6 @@ object NewAnchors {
 // fresh 1.0.0 install. New features after the baseline get a higher versionCode.
 val NEW_FEATURES: List<NewFeature> = listOf(
     NewFeature(
-        // The "Links" group is new to Tips & Tricks; point updating users at it.
-        // `since` is the versionCode of the release that ships this framework —
-        // bump it to match `gradle.properties` versionName when cutting the release.
-        id = "tips-links-group",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("links"),
-        ),
-        destination = NewAnchors.tipsGroup("links"),
-    ),
-    NewFeature(
-        // Settings § Notes gained a "New note cursor" lever (heading vs body).
-        // `since` is the versionCode of the release that ships it — bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "notes-new-note-cursor",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_NOTES,
-            NewAnchors.SETTINGS_NOTES_NEW_NOTE_CURSOR,
-        ),
-        destination = NewAnchors.SETTINGS_NOTES_NEW_NOTE_CURSOR,
-    ),
-    NewFeature(
         // Settings § Look and Feel gained an app-wide "Text size" lever
         // (Small/Medium/Large) that scales every text in the app.
         // `since` is the versionCode of the release that ships it — bump it to
@@ -211,53 +151,6 @@ val NEW_FEATURES: List<NewFeature> = listOf(
             NewAnchors.SETTINGS_APPEARANCE_TEXT_SIZE,
         ),
         destination = NewAnchors.SETTINGS_APPEARANCE_TEXT_SIZE,
-    ),
-    NewFeature(
-        // Settings § Notes gained an "Auto-save notes" switch. Off means an editor
-        // never writes on its own: no 5s idle save, and switching to Read no longer
-        // saves either (Read renders the unsaved buffer instead).
-        // `since` is the versionCode of the release that ships it — bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "notes-auto-save",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_NOTES,
-            NewAnchors.SETTINGS_NOTES_AUTO_SAVE,
-        ),
-        destination = NewAnchors.SETTINGS_NOTES_AUTO_SAVE,
-    ),
-    NewFeature(
-        // Read-mode checkboxes now toggle done on tap and in-progress on
-        // long-press (the "Checklist states" setting is gone). Point updating
-        // users at the Tips & Tricks entry that spells the gestures out.
-        // `since` is the versionCode of the release that ships it.
-        id = "checklist-gestures",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("checklists"),
-        ),
-        destination = NewAnchors.tipsGroup("checklists"),
-    ),
-    NewFeature(
-        // Settings gained a dedicated Widget page: Filename/Tags/Priority toggles,
-        // a Font size lever, and a live preview for the home-screen Agenda ledger
-        // widget.
-        // `since` is the versionCode of the release that ships it — bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "agenda-widget-settings",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_WIDGET,
-            NewAnchors.SETTINGS_WIDGET_PAGE,
-        ),
-        destination = NewAnchors.SETTINGS_WIDGET_PAGE,
     ),
     NewFeature(
         // Bare active timestamps: a heading can now carry plain `<date>` event
@@ -292,115 +185,6 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         destination = NewAnchors.SETTINGS_REMINDERS_UNTIMED,
     ),
     NewFeature(
-        // Long-pressing the toolbar's clock button now opens the full date/time
-        // picker (prefilled with right now) instead of just adding a time to
-        // today's date.
-        // `since` is the versionCode of the release that ships it — bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "timestamp-longpress-picker",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("writing"),
-            NewAnchors.tipsItem("writing", "date"),
-        ),
-        destination = NewAnchors.tipsItem("writing", "date"),
-    ),
-    NewFeature(
-        // Long-pressing the toolbar's link button now opens a full-height picker
-        // with live search across the whole vault (files + headings), instead of
-        // the old drill-down-only browser starting from the current file.
-        // `since` is the versionCode of the release that ships it — bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "link-picker-live-search",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("links"),
-            NewAnchors.tipsItem("links", "link-picker"),
-        ),
-        destination = NewAnchors.tipsItem("links", "link-picker"),
-    ),
-    NewFeature(
-        // The Outline overflow menu gained "View file": the whole file (preface,
-        // intro, every heading) as one Read/Edit note, for files under the line limit.
-        // `since` is the versionCode of the release that ships it — bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "outline-view-file",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.OUTLINE_MENU,
-            NewAnchors.OUTLINE_VIEW_FILE,
-        ),
-        destination = NewAnchors.OUTLINE_VIEW_FILE,
-    ),
-    NewFeature(
-        // Settings § Notebooks gained an Ignore list: files, folders and patterns
-        // to skip entirely, never scanned or indexed.
-        // `since` is the versionCode of the release that ships it — bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "notebooks-ignore-list",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_NOTEBOOKS,
-            NewAnchors.SETTINGS_NOTEBOOKS_IGNORE_LIST,
-        ),
-        destination = NewAnchors.SETTINGS_NOTEBOOKS_IGNORE_LIST,
-    ),
-    NewFeature(
-        // Editors offer a chip for `<q` / `<e` / `<s` (any case) that swaps the
-        // shorthand for a quote/example/src block. Points at its Tips & Tricks entry.
-        // `since` is the versionCode of the release that ships it: bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "block-shorthand-chips",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("writing"),
-            NewAnchors.tipsItem("writing", "block-shorthand"),
-        ),
-        destination = NewAnchors.tipsItem("writing", "block-shorthand"),
-    ),
-    NewFeature(
-        // Editors offer a chip for `:PRO` / `:LOG` (any case) that swaps the
-        // shorthand for a :PROPERTIES: / :LOGBOOK: drawer. Points at its Tips & Tricks entry.
-        // `since` is the versionCode of the release that ships it: bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "drawer-shorthand-chips",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("writing"),
-            NewAnchors.tipsItem("writing", "drawer-shorthand"),
-        ),
-        destination = NewAnchors.tipsItem("writing", "drawer-shorthand"),
-    ),
-    NewFeature(
-        // Settings § Widget gained a "Quick add target" row: the widget's + now
-        // saves to its own file or heading instead of the share target.
-        // `since` is the versionCode of the release that ships it: bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "widget-quick-add-target",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_WIDGET,
-            NewAnchors.SETTINGS_WIDGET_QUICK_ADD_TARGET,
-        ),
-        destination = NewAnchors.SETTINGS_WIDGET_QUICK_ADD_TARGET,
-    ),
-    NewFeature(
         // Settings § Look and Feel's theme picker gained Bloom Light and Bloom Dark.
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
@@ -430,36 +214,6 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         destination = NewAnchors.SETTINGS_APPEARANCE_THEME,
     ),
     NewFeature(
-        // Settings § Agenda gained a "Deadline warning" row: how many days ahead
-        // a deadline shows under Today's Due soon. `since` is the versionCode of
-        // the release that ships it: bump it to match `gradle.properties`
-        // versionName when cutting the release.
-        id = "agenda-deadline-warning",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_AGENDA,
-            NewAnchors.SETTINGS_AGENDA_DEADLINE_WARNING,
-        ),
-        destination = NewAnchors.SETTINGS_AGENDA_DEADLINE_WARNING,
-    ),
-    NewFeature(
-        // Attachments left the debug-only gate: Settings gained an Attachments
-        // page (photo size, default image width). `since` is the versionCode of
-        // the release that ships it: bump it to match `gradle.properties`
-        // versionName when cutting the release.
-        id = "attachments-settings",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_ATTACHMENTS,
-            NewAnchors.SETTINGS_ATTACHMENTS_PAGE,
-        ),
-        destination = NewAnchors.SETTINGS_ATTACHMENTS_PAGE,
-    ),
-    NewFeature(
         // The editor toolbar gained a paperclip that opens the attach sheet:
         // add photos and files to the note, or insert existing attachments.
         // `since` is the versionCode of the release that ships it: bump it to
@@ -468,128 +222,6 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         since = 10000,
         anchors = setOf(NewAnchors.EDITOR_ATTACH, NewAnchors.EDITOR_ATTACH_SHEET),
         destination = NewAnchors.EDITOR_ATTACH_SHEET,
-    ),
-    NewFeature(
-        // Double-tapping the blank space under the Outline's last row opens the
-        // whole-file view. Points at the Tips & Tricks entry that explains it.
-        // `since` is the versionCode of the release that ships it: bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "outline-double-tap-view-file",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("outline"),
-            NewAnchors.tipsItem("outline", "outline-view-file"),
-        ),
-        destination = NewAnchors.tipsItem("outline", "outline-view-file"),
-    ),
-    NewFeature(
-        // Settings § Notes gained an "Auto-capitalize headings" switch (on by
-        // default): off leaves a heading's first letter to the keyboard.
-        // `since` is the versionCode of the release that ships it: bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "notes-capitalize-headings",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_NOTES,
-            NewAnchors.SETTINGS_NOTES_CAPITALIZE_HEADINGS,
-        ),
-        destination = NewAnchors.SETTINGS_NOTES_CAPITALIZE_HEADINGS,
-    ),
-    NewFeature(
-        // Settings § Attachments gained an "Attachment tag" row: the tag
-        // (org-attach-auto-tag, ATTACH by default) a heading gets when files are
-        // attached to it; empty adds none. `since` is the versionCode of the
-        // release that ships it: bump it to match `gradle.properties` versionName
-        // when cutting the release.
-        id = "attachments-auto-tag",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_ATTACHMENTS,
-            NewAnchors.SETTINGS_ATTACHMENTS_AUTO_TAG,
-        ),
-        destination = NewAnchors.SETTINGS_ATTACHMENTS_AUTO_TAG,
-    ),
-    NewFeature(
-        // Settings § Notes gained a "Highlight current line" switch (on by
-        // default): every editor shades the logical line holding the caret.
-        // `since` is the versionCode of the release that ships it: bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "notes-highlight-current-line",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_NOTES,
-            NewAnchors.SETTINGS_NOTES_HIGHLIGHT_LINE,
-        ),
-        destination = NewAnchors.SETTINGS_NOTES_HIGHLIGHT_LINE,
-    ),
-    NewFeature(
-        // Settings § Agenda gained a "Start of week" row (System default,
-        // Sunday or Monday) for every month calendar. `since` is the versionCode
-        // of the release that ships it: bump it to match `gradle.properties`
-        // versionName when cutting the release.
-        id = "agenda-week-start",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_AGENDA,
-            NewAnchors.SETTINGS_AGENDA_WEEK_START,
-        ),
-        destination = NewAnchors.SETTINGS_AGENDA_WEEK_START,
-    ),
-    NewFeature(
-        // Typing `:` inside a :PROPERTIES: drawer offers the vault's property
-        // keys as chips. Points at its Tips & Tricks entry. `since` is the
-        // versionCode of the release that ships it: bump it to match
-        // `gradle.properties` versionName when cutting the release.
-        id = "property-key-suggestions",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("writing"),
-            NewAnchors.tipsItem("writing", "property-keys"),
-        ),
-        destination = NewAnchors.tipsItem("writing", "property-keys"),
-    ),
-    NewFeature(
-        // Settings § Notes gained a "Show line numbers" switch (off by default):
-        // the file-backed editors show the buffer's real file line numbers in a
-        // gutter. `since` is the versionCode of the release that ships it: bump it
-        // to match `gradle.properties` versionName when cutting the release.
-        id = "notes-line-numbers",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_NOTES,
-            NewAnchors.SETTINGS_NOTES_LINE_NUMBERS,
-        ),
-        destination = NewAnchors.SETTINGS_NOTES_LINE_NUMBERS,
-    ),
-    NewFeature(
-        // A search field at the top of the Settings hub finds any setting and
-        // changes toggles and segmented controls in place. Reaching the hub
-        // retires it. `since` is the versionCode of the release that ships it:
-        // bump it to match `gradle.properties` versionName when cutting the release.
-        id = "settings-search",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_SEARCH,
-        ),
-        destination = NewAnchors.SETTINGS_SEARCH,
     ),
     NewFeature(
         // Settings § Backup gained an Automatic backup group: a settings JSON
@@ -605,20 +237,6 @@ val NEW_FEATURES: List<NewFeature> = listOf(
             NewAnchors.SETTINGS_BACKUP_AUTO,
         ),
         destination = NewAnchors.SETTINGS_BACKUP_AUTO,
-    ),
-    NewFeature(
-        // Org clocking: Settings gained a Clocking page. Visiting it retires the
-        // dot. `since` is the versionCode of the release that ships it: bump it
-        // to match `gradle.properties` versionName when cutting the release.
-        id = "org-clocking",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_CLOCKING,
-            NewAnchors.SETTINGS_CLOCKING_PAGE,
-        ),
-        destination = NewAnchors.SETTINGS_CLOCKING_PAGE,
     ),
     NewFeature(
         // Search scopes: Headings / Filenames pills under the search field.
@@ -660,36 +278,5 @@ val NEW_FEATURES: List<NewFeature> = listOf(
             NewAnchors.SETTINGS_APPEARANCE_DATE_LANGUAGE,
         ),
         destination = NewAnchors.SETTINGS_APPEARANCE_DATE_LANGUAGE,
-    ),
-    NewFeature(
-        // Settings § Notes gained a "Timestamp date language" dropdown (Phone's
-        // locale or English) for dates written into .org files. `since` is the
-        // versionCode of the release that ships it: bump it to match
-        // `gradle.properties` versionName when cutting the release.
-        id = "notes-date-language",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_NOTES,
-            NewAnchors.SETTINGS_NOTES_DATE_LANGUAGE,
-        ),
-        destination = NewAnchors.SETTINGS_NOTES_DATE_LANGUAGE,
-    ),
-    NewFeature(
-        // Tips & Tricks gained a Writing entry explaining how to tap or drag the
-        // editor's line numbers to select a line or a range of lines. `since` is
-        // the versionCode of the release that ships it: bump it to match
-        // `gradle.properties` versionName when cutting the release.
-        id = "line-number-select-tip",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("writing"),
-            NewAnchors.tipsItem("writing", "line-number-select"),
-        ),
-        destination = NewAnchors.tipsItem("writing", "line-number-select"),
     ),
 )

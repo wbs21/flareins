@@ -7,19 +7,11 @@ import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.settings.SettingsSerialization
 import com.rrajath.grove.coremodel.settings.SettingsSource
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -27,18 +19,16 @@ import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 
 /**
- * Keeps `<app name>-settings.json` in the user's chosen folder in step with settings,
- * favorites and saved searches.
+ * Keeps `<app name>-settings.json` in the user's chosen folder on a user-set
+ * cadence measured in days/weeks.
  *
- * Change-driven, never polled: each emission of the three sources is serialized
- * exactly as the manual Export writes it; identical JSON stops at
- * [distinctUntilChanged] (so writes of device-local fields, including this
- * manager's own status, never loop back), and a real change is written
- * [DEBOUNCE_MS] after the last one. The persisted SHA-256 of the last write
- * skips content already on disk, which covers a cold start. [flush] writes at
- * once for app-background and folder pick.
+ * This is a backup, not editor auto-save: a change to settings does not trigger
+ * a write. [start] checks once at process start and then hourly while the app is
+ * alive; [backupIfDue] is also called when the app returns to the foreground.
+ * A write is skipped when the serialized content is unchanged, and a successful
+ * no-op check still advances [GroveSettings.autoBackupLastSuccessAt] so the next
+ * interval is measured from it.
  */
-@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class AutoBackupManager(
     private val scope: CoroutineScope,
     private val settings: SettingsSource,
@@ -52,45 +42,48 @@ class AutoBackupManager(
     /** What would be written, and where. */
     private data class Snapshot(val treeUri: String, val text: String)
 
-    /** Serializes writes so a [flush] and a debounced write never interleave. */
+    /** Serializes writes so a due check and a manual flush never interleave. */
     private val writeMutex = Mutex()
 
     fun start(): Job = scope.launch {
-        launch { repairIfMissing() }
-        settings.settings
-            .map { it.autoBackupEnabled && it.autoBackupTreeUri != null }
-            .distinctUntilChanged()
-            // Off subscribes to nothing but settings: favorites and searches are only
-            // watched while a backup is being kept.
-            .flatMapLatest { on ->
-                if (on) combine(settings.settings, favorites, savedSearches, ::snapshotOf) else flowOf(null)
-            }
-            .flowOn(dispatchers.default)
-            .distinctUntilChanged()
-            // Off (null) passes straight through, replacing and so cancelling a pending write.
-            .debounce { if (it == null) 0L else DEBOUNCE_MS }
-            .filterNotNull()
-            .collect { writeIfChanged(it) }
+        repairIfMissing()
+        while (isActive) {
+            backupIfDue()
+            delay(CHECK_INTERVAL_MS)
+        }
     }
 
     /**
-     * Write the current state now if it differs from the last write ([force]: regardless,
-     * e.g. replacing a file another device wrote). No-op while off or without a folder.
+     * Write now only when the configured interval has elapsed since the last
+     * successful check. No-op while disabled or without a folder.
+     */
+    suspend fun backupIfDue() {
+        val s = settings.current()
+        if (!s.autoBackupEnabled) return
+        val intervalMs = s.autoBackupIntervalDays.coerceAtLeast(1) * DAY_MS
+        val last = s.autoBackupLastSuccessAt
+        if (last != null && clock() - last < intervalMs) return
+        writeIfChanged(force = false)
+    }
+
+    /**
+     * Write the current state now if it differs from the last write ([force]:
+     * regardless, e.g. replacing a file another device wrote). Used by the
+     * Settings action after enabling or changing the folder.
      */
     suspend fun flush(force: Boolean = false) {
-        writeIfChanged(currentSnapshot() ?: return, force)
+        writeIfChanged(force)
     }
 
     /**
      * The last write is on record but the file is gone (deleted in a file manager):
-     * write it again. The hash skip would otherwise hold off until the next change.
-     * Runs at start and when Settings > Backup finds the file missing.
+     * write it again. The hash skip would otherwise hold off until the next interval.
      */
     suspend fun repairIfMissing() {
         val s = settings.current()
         val treeUri = s.autoBackupTreeUri?.takeIf { s.autoBackupEnabled && s.autoBackupLastHash != null } ?: return
         val exists = withContext(dispatchers.io) { runCatching { writer.exists(treeUri) }.getOrDefault(true) }
-        if (!exists) writeIfChanged(currentSnapshot() ?: return, force = true)
+        if (!exists) writeIfChanged(force = true)
     }
 
     private suspend fun currentSnapshot(): Snapshot? = withContext(dispatchers.default) {
@@ -106,12 +99,16 @@ class AutoBackupManager(
         return Snapshot(treeUri, SettingsSerialization.export(s, favorites, searches))
     }
 
-    private suspend fun writeIfChanged(snapshot: Snapshot, force: Boolean = false) = writeMutex.withLock {
-        // Re-read from storage: the toggle, folder or last hash may have moved while this waited.
+    private suspend fun writeIfChanged(force: Boolean) = writeMutex.withLock {
+        val snapshot = currentSnapshot() ?: return@withLock
         val current = settings.current()
         if (!current.autoBackupEnabled || current.autoBackupTreeUri != snapshot.treeUri) return@withLock
         val hash = sha256(snapshot.text)
-        if (!force && hash == current.autoBackupLastHash) return@withLock
+        if (!force && hash == current.autoBackupLastHash) {
+            // A successful no-op check still starts the next interval.
+            status.recordAutoBackupSuccess(snapshot.treeUri, clock(), hash)
+            return@withLock
+        }
         val result = withContext(dispatchers.io) {
             runCatching { writer.write(snapshot.treeUri, snapshot.text).getOrThrow() }
         }
@@ -120,7 +117,9 @@ class AutoBackupManager(
     }
 
     companion object {
-        const val DEBOUNCE_MS = 2_000L
+        private const val DAY_MS = 24L * 60L * 60L * 1000L
+        /** How often the app re-checks whether the interval elapsed. */
+        private const val CHECK_INTERVAL_MS = 60L * 60L * 1000L
 
         fun sha256(text: String): String =
             MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))

@@ -35,11 +35,7 @@ import com.rrajath.grove.coremodel.settings.FontSizePreference
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.coremodel.settings.NewNoteCursor
 import com.rrajath.grove.coremodel.settings.NoteOpenMode
-import com.rrajath.grove.coremodel.settings.NotebookDisplayNameMode
-import com.rrajath.grove.coremodel.settings.NotebookSortKey
 import com.rrajath.grove.coremodel.settings.OutlineToggle
-import com.rrajath.grove.coremodel.settings.PinKind
-import com.rrajath.grove.coremodel.settings.PinnedItem
 import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import com.rrajath.grove.coremodel.settings.SyncMode
 import com.rrajath.grove.coremodel.settings.ThemeSelection
@@ -90,6 +86,7 @@ class SettingsRepository(
         val providerBannerDismissedUri = stringPreferencesKey("provider_banner_dismissed_uri")
         val vaultTreeUri = stringPreferencesKey("vault_tree_uri")
         val autoBackupEnabled = booleanPreferencesKey("auto_backup_enabled")
+        val autoBackupIntervalDays = intPreferencesKey("auto_backup_interval_days")
         val autoBackupTreeUri = stringPreferencesKey("auto_backup_tree_uri")
         val autoBackupLastSuccessAt = longPreferencesKey("auto_backup_last_success_at")
         val autoBackupLastError = booleanPreferencesKey("auto_backup_last_error")
@@ -116,27 +113,11 @@ class SettingsRepository(
          * notebook-style writes can purge any value a pre-monogram install left behind.
          */
         val notebookIcons = stringPreferencesKey("notebook_icons")
-        val notebookColors = stringPreferencesKey("notebook_colors")
-        val folderColors = stringPreferencesKey("folder_colors")
         val showTagsInOutline = booleanPreferencesKey("show_tags_in_outline")
         val showTimestampsInOutline = booleanPreferencesKey("show_timestamps_in_outline")
         val showKeywordsInOutline = booleanPreferencesKey("show_keywords_in_outline")
-        /** Unified ordered pin list; `;`-joined `<tag><path>` tokens (see [PinnedItem]). */
-        val pinnedItems = stringPreferencesKey("pinned_items")
-
-        /**
-         * Retired: the two separate per-type pin lists. Read only for the one-time
-         * migration into [pinnedItems]; every write purges them.
-         */
-        val pinnedNotebooks = stringPreferencesKey("pinned_notebooks")
-        val pinnedFolders = stringPreferencesKey("pinned_folders")
         val showPreface = booleanPreferencesKey("show_preface")
         val showPropertyDrawers = booleanPreferencesKey("show_property_drawers")
-        val notebookDisplayNameMode = stringPreferencesKey("notebook_display_name_mode")
-        val showNotebookFileIcons = booleanPreferencesKey("show_notebook_file_icons")
-        val flattenNotebookFolders = booleanPreferencesKey("flatten_notebook_folders")
-        val notebookSortKey = stringPreferencesKey("notebook_sort_key")
-        val notebookSortAscending = booleanPreferencesKey("notebook_sort_ascending")
         val lastRefileFile = stringPreferencesKey("last_refile_file")
         val lastRefileHeadingPath = stringPreferencesKey("last_refile_heading_path")
         val autoArchiveDoneItems = booleanPreferencesKey("auto_archive_done_items")
@@ -176,8 +157,6 @@ class SettingsRepository(
         val agendaWidgetFontSize = stringPreferencesKey("agenda_widget_font_size")
         val quickAddTargetFile = stringPreferencesKey("quick_add_target_file")
         val quickAddHeadingPath = stringPreferencesKey("quick_add_heading_path")
-        val expandedFolders = stringPreferencesKey("expanded_folders")
-        val notebooksTreeDefaultsApplied = booleanPreferencesKey("notebooks_tree_defaults_applied")
         val attachPhotoSize = stringPreferencesKey("attach_photo_size")
         val attachImageWidth = stringPreferencesKey("attach_image_width")
         val attachImageWidthPx = intPreferencesKey("attach_image_width_px")
@@ -237,6 +216,7 @@ class SettingsRepository(
             providerBannerDismissedUri = prefs[Keys.providerBannerDismissedUri],
             vaultTreeUri = prefs[Keys.vaultTreeUri],
             autoBackupEnabled = prefs[Keys.autoBackupEnabled] ?: false,
+            autoBackupIntervalDays = prefs[Keys.autoBackupIntervalDays] ?: 7,
             autoBackupTreeUri = prefs[Keys.autoBackupTreeUri],
             autoBackupLastSuccessAt = prefs[Keys.autoBackupLastSuccessAt],
             autoBackupLastError = prefs[Keys.autoBackupLastError] ?: false,
@@ -257,19 +237,11 @@ class SettingsRepository(
             highlightCurrentLine = prefs[Keys.highlightCurrentLine] ?: true,
             showLineNumbers = prefs[Keys.showLineNumbers] ?: false,
             notebookModes = decodeModes(prefs[Keys.notebookModes]),
-            notebookColors = decodeModes(prefs[Keys.notebookColors]),
-            folderColors = decodeModes(prefs[Keys.folderColors]),
             showTagsInOutline = prefs[Keys.showTagsInOutline] ?: true,
             showTimestampsInOutline = prefs[Keys.showTimestampsInOutline] ?: true,
             showKeywordsInOutline = prefs[Keys.showKeywordsInOutline] ?: true,
-            pinnedItems = readPinnedItems(prefs),
             showPreface = prefs[Keys.showPreface] ?: true,
             showPropertyDrawers = prefs[Keys.showPropertyDrawers] ?: true,
-            notebookDisplayNameMode = NotebookDisplayNameMode.fromStorage(prefs[Keys.notebookDisplayNameMode]),
-            showNotebookFileIcons = prefs[Keys.showNotebookFileIcons] ?: true,
-            flattenNotebookFolders = prefs[Keys.flattenNotebookFolders] ?: false,
-            notebookSortKey = NotebookSortKey.fromStorage(prefs[Keys.notebookSortKey]),
-            notebookSortAscending = prefs[Keys.notebookSortAscending] ?: true,
             lastRefileFile = prefs[Keys.lastRefileFile],
             lastRefileHeadingPath = prefs[Keys.lastRefileHeadingPath] ?: "",
             autoArchiveDoneItems = prefs[Keys.autoArchiveDoneItems] ?: false,
@@ -312,8 +284,6 @@ class SettingsRepository(
             agendaWidgetFontSize = FontSizePreference.fromStorage(prefs[Keys.agendaWidgetFontSize]),
             quickAddTargetFile = prefs[Keys.quickAddTargetFile],
             quickAddHeadingPath = prefs[Keys.quickAddHeadingPath] ?: "",
-            expandedFolders = decodeFolderSet(prefs[Keys.expandedFolders]),
-            notebooksTreeDefaultsApplied = prefs[Keys.notebooksTreeDefaultsApplied] ?: false,
             attachPhotoSize = AttachPhotoSize.fromStorage(prefs[Keys.attachPhotoSize]),
             attachImageWidth = AttachImageWidth.fromStorage(prefs[Keys.attachImageWidth]),
             attachImageWidthPx = AttachImageWidth.clampPx(prefs[Keys.attachImageWidthPx] ?: AttachImageWidth.DEFAULT_PX),
@@ -334,36 +304,6 @@ class SettingsRepository(
 
     private fun encodeTime(time: LocalTime): String = time.toString()
 
-    /** Legacy per-type pin list decode; used only by [readPinnedItems]'s migration path. */
-    private fun decodePinnedList(raw: String?): List<String> =
-        raw?.split(';')?.filter { it.isNotEmpty() } ?: emptyList()
-
-    private fun decodePinnedItems(raw: String?): List<PinnedItem> =
-        raw?.split(';')?.mapNotNull { if (it.isEmpty()) null else PinnedItem.decode(it) } ?: emptyList()
-
-    private fun encodePinnedItems(items: List<PinnedItem>): String =
-        items.joinToString(";") { it.encode() }
-
-    /**
-     * The unified pin list, migrating the two legacy keys on the fly: if
-     * [Keys.pinnedItems] has never been written, fold [Keys.pinnedNotebooks] +
-     * [Keys.pinnedFolders] into one (folders first, matching the old strip order).
-     */
-    private fun readPinnedItems(prefs: Preferences): List<PinnedItem> {
-        prefs[Keys.pinnedItems]?.let { return decodePinnedItems(it) }
-        return PinnedItem.fromLegacy(
-            decodePinnedList(prefs[Keys.pinnedNotebooks]),
-            decodePinnedList(prefs[Keys.pinnedFolders]),
-        )
-    }
-
-    /** Persist [items] as the sole pin list, purging the retired per-type keys. */
-    private fun writePinnedItems(prefs: MutablePreferences, items: List<PinnedItem>) {
-        prefs[Keys.pinnedItems] = encodePinnedItems(items)
-        prefs.remove(Keys.pinnedNotebooks)
-        prefs.remove(Keys.pinnedFolders)
-    }
-
     private fun decodeModes(raw: String?): Map<String, String> =
         raw?.split(';')
             ?.mapNotNull { entry ->
@@ -378,9 +318,8 @@ class SettingsRepository(
 
     /**
      * Bulk-write an imported settings document in one transaction. Leaves the
-     * device-specific vault URI, onboarding flag, and Notebooks tree view state
-     * ([expandedFolders] / [notebooksTreeDefaultsApplied]) alone: those don't
-     * travel with an export (see [SettingsSerialization]).
+     * device-specific vault URI and onboarding flag alone: those don't travel
+     * with an export (see [SettingsSerialization]).
      */
     suspend fun applyImported(s: GroveSettings) {
         editSettings { p ->
@@ -405,18 +344,12 @@ class SettingsRepository(
             p[Keys.highlightCurrentLine] = s.highlightCurrentLine
             p[Keys.showLineNumbers] = s.showLineNumbers
             p[Keys.notebookModes] = encodeModes(s.notebookModes)
-            p[Keys.notebookColors] = encodeModes(s.notebookColors)
-            p[Keys.folderColors] = encodeModes(s.folderColors)
             p.remove(Keys.notebookIcons)
             p[Keys.showTagsInOutline] = s.showTagsInOutline
             p[Keys.showTimestampsInOutline] = s.showTimestampsInOutline
             p[Keys.showKeywordsInOutline] = s.showKeywordsInOutline
-            writePinnedItems(p, s.pinnedItems)
             p[Keys.showPreface] = s.showPreface
             p[Keys.showPropertyDrawers] = s.showPropertyDrawers
-            p[Keys.notebookDisplayNameMode] = s.notebookDisplayNameMode.storageKey
-            p[Keys.showNotebookFileIcons] = s.showNotebookFileIcons
-            p[Keys.flattenNotebookFolders] = s.flattenNotebookFolders
             p[Keys.remindersEnabled] = s.remindersEnabled
             p[Keys.morningBriefEnabled] = s.morningBriefEnabled
             p[Keys.notifyUntimedTasks] = s.notifyUntimedTasks
@@ -499,36 +432,8 @@ class SettingsRepository(
         editSettings { it[Keys.appFontSize] = fontSize.storageKey }
     }
 
-    suspend fun setReadModeFontSize(fontSize: FontSizePreference) {
-        editSettings { it[Keys.readModeFontSize] = fontSize.storageKey }
-    }
-
-    suspend fun setEditModeFontSize(fontSize: FontSizePreference) {
-        editSettings { it[Keys.editModeFontSize] = fontSize.storageKey }
-    }
-
     suspend fun setDefaultNoteOpenMode(mode: NoteOpenMode) {
         editSettings { it[Keys.noteOpenMode] = mode.storageKey }
-    }
-
-    suspend fun setNewNoteCursor(cursor: NewNoteCursor) {
-        editSettings { it[Keys.newNoteCursor] = cursor.storageKey }
-    }
-
-    suspend fun setAutoSaveNotes(enabled: Boolean) {
-        editSettings { it[Keys.autoSaveNotes] = enabled }
-    }
-
-    suspend fun setCapitalizeHeadings(enabled: Boolean) {
-        editSettings { it[Keys.capitalizeHeadings] = enabled }
-    }
-
-    suspend fun setHighlightCurrentLine(enabled: Boolean) {
-        editSettings { it[Keys.highlightCurrentLine] = enabled }
-    }
-
-    suspend fun setShowLineNumbers(enabled: Boolean) {
-        editSettings { it[Keys.showLineNumbers] = enabled }
     }
 
     /**
@@ -613,6 +518,10 @@ class SettingsRepository(
         editSettings { it[Keys.autoBackupEnabled] = enabled }
     }
 
+    suspend fun setAutoBackupIntervalDays(days: Int) {
+        editSettings { it[Keys.autoBackupIntervalDays] = days.coerceIn(1, 90) }
+    }
+
     /**
      * Point the automatic backup at [uri]. A different folder has never been written,
      * so the status and last-write hash reset: the next write is never skipped as unchanged.
@@ -652,14 +561,6 @@ class SettingsRepository(
 
     suspend fun dismissProviderBanner(uri: String) {
         editSettings { it[Keys.providerBannerDismissedUri] = uri }
-    }
-
-    suspend fun setSyncMode(mode: SyncMode) {
-        editSettings { it[Keys.syncMode] = mode.storageKey }
-    }
-
-    suspend fun setPeriodicSyncMinutes(minutes: Int) {
-        editSettings { it[Keys.periodicSyncMinutes] = minutes }
     }
 
     suspend fun setTodoKeywords(config: String) {
@@ -715,26 +616,6 @@ class SettingsRepository(
 
     suspend fun setShowPropertyDrawers(enabled: Boolean) {
         editSettings { it[Keys.showPropertyDrawers] = enabled }
-    }
-
-    suspend fun setNotebookDisplayNameMode(mode: NotebookDisplayNameMode) {
-        editSettings { it[Keys.notebookDisplayNameMode] = mode.storageKey }
-    }
-
-    suspend fun setShowNotebookFileIcons(enabled: Boolean) {
-        editSettings { it[Keys.showNotebookFileIcons] = enabled }
-    }
-
-    suspend fun setFlattenNotebookFolders(enabled: Boolean) {
-        editSettings { it[Keys.flattenNotebookFolders] = enabled }
-    }
-
-    suspend fun setNotebookSortKey(key: NotebookSortKey) {
-        editSettings { it[Keys.notebookSortKey] = key.storageKey }
-    }
-
-    suspend fun setNotebookSortAscending(ascending: Boolean) {
-        editSettings { it[Keys.notebookSortAscending] = ascending }
     }
 
     suspend fun setRemindersEnabled(enabled: Boolean) {
@@ -813,47 +694,10 @@ class SettingsRepository(
         editSettings { it[Keys.uiDateLocale] = locale.storageKey }
     }
 
-    suspend fun setAgendaWidgetTransparency(transparency: Float) {
-        editSettings { it[Keys.agendaWidgetTransparency] = transparency.coerceIn(0f, 1f) }
-    }
-
-    suspend fun setAgendaWidgetDaysAhead(days: Int) {
-        editSettings { it[Keys.agendaWidgetDaysAhead] = days.coerceAtLeast(2) }
-    }
-
-    suspend fun setAgendaWidgetShowFileName(show: Boolean) {
-        editSettings { it[Keys.agendaWidgetShowFileName] = show }
-    }
-
-    suspend fun setAgendaWidgetShowTags(show: Boolean) {
-        editSettings { it[Keys.agendaWidgetShowTags] = show }
-    }
-
-    suspend fun setAgendaWidgetShowPriority(show: Boolean) {
-        editSettings { it[Keys.agendaWidgetShowPriority] = show }
-    }
-
-    suspend fun setAgendaWidgetFontSize(fontSize: FontSizePreference) {
-        editSettings { it[Keys.agendaWidgetFontSize] = fontSize.storageKey }
-    }
-
     suspend fun setQuickAddTarget(fileName: String, headingPath: List<String>) {
         editSettings { prefs ->
             prefs[Keys.quickAddTargetFile] = fileName
             prefs[Keys.quickAddHeadingPath] = headingPath.joinToString("/")
-        }
-    }
-
-    /** Replace the whole expanded-folder set (expand-all / collapse-all). */
-    suspend fun setExpandedFolders(dirs: Set<String>) {
-        editSettings { it[Keys.expandedFolders] = dirs.joinToString(";") }
-    }
-
-    /** First-open heuristic result: seed the expanded set and mark the pass done, in one write. */
-    suspend fun applyNotebooksTreeDefaults(expanded: Set<String>) {
-        editSettings {
-            it[Keys.expandedFolders] = expanded.joinToString(";")
-            it[Keys.notebooksTreeDefaultsApplied] = true
         }
     }
 
@@ -888,171 +732,5 @@ class SettingsRepository(
         dataStore.edit { it[Keys.attachAutoTag] = normalized }
     }
 
-    suspend fun setAutoArchiveDoneItems(enabled: Boolean) {
-        editSettings { it[Keys.autoArchiveDoneItems] = enabled }
-    }
 
-    suspend fun setClockOutWhenDone(enabled: Boolean) {
-        editSettings { it[Keys.clockOutWhenDone] = enabled }
-    }
-
-    suspend fun setDiscardZeroClocks(enabled: Boolean) {
-        editSettings { it[Keys.discardZeroClocks] = enabled }
-    }
-
-    suspend fun setClockNotification(enabled: Boolean) {
-        editSettings { it[Keys.clockNotification] = enabled }
-    }
-
-    suspend fun setClockInState(keyword: String?) {
-        editSettings { if (keyword == null) it.remove(Keys.clockInState) else it[Keys.clockInState] = keyword }
-    }
-
-    suspend fun setClockOutState(keyword: String?) {
-        editSettings { if (keyword == null) it.remove(Keys.clockOutState) else it[Keys.clockOutState] = keyword }
-    }
-
-    suspend fun setClockCardPlacement(placement: ClockCardPlacement) {
-        editSettings {
-            it[Keys.clockCardPlacement] = placement.storageKey
-            it.remove(Keys.showClockOnNotebooks)
-        }
-    }
-
-    suspend fun setAutoArchiveLocation(fileName: String, headingPath: List<String>) {
-        editSettings { prefs ->
-            prefs[Keys.autoArchiveFile] = fileName
-            prefs[Keys.autoArchiveHeadingPath] = headingPath.joinToString("/")
-        }
-    }
-
-    suspend fun setNotebookColor(fileName: String, colorKey: String) {
-        editSettings { prefs ->
-            val current = decodeModes(prefs[Keys.notebookColors]).toMutableMap()
-            current[fileName] = colorKey
-            prefs[Keys.notebookColors] = encodeModes(current)
-            // Monogram icons replaced the glyph picker; drop any leftover glyph pick.
-            prefs.remove(Keys.notebookIcons)
-        }
-    }
-
-    private suspend fun editPinnedItems(mutate: (MutableList<PinnedItem>) -> Boolean) {
-        editSettings { prefs ->
-            val current = readPinnedItems(prefs).toMutableList()
-            if (mutate(current)) writePinnedItems(prefs, current)
-        }
-    }
-
-    suspend fun pinNotebook(fileName: String) = editPinnedItems { items ->
-        val entry = PinnedItem(PinKind.FILE, fileName)
-        if (entry in items) false else items.add(entry)
-    }
-
-    suspend fun unpinNotebook(fileName: String) = editPinnedItems { items ->
-        items.remove(PinnedItem(PinKind.FILE, fileName))
-    }
-
-    /**
-     * Swap two pins' positions in the strip order. Callers pass visible neighbours,
-     * so stale pins (to a file or folder that no longer exists) keep their slots
-     * and never absorb a Move up/down. No-op if either isn't pinned.
-     */
-    suspend fun swapPinnedItems(a: PinnedItem, b: PinnedItem) = editPinnedItems { items ->
-        val i = items.indexOf(a)
-        val j = items.indexOf(b)
-        if (i < 0 || j < 0 || i == j) false
-        else { items[i] = b; items[j] = a; true }
-    }
-
-    /** Keep the chosen monogram color and pin position attached to a notebook across renames. */
-    suspend fun moveNotebookStyle(oldFileName: String, newFileName: String) {
-        editSettings { prefs ->
-            val colors = decodeModes(prefs[Keys.notebookColors]).toMutableMap()
-            colors.remove(oldFileName)?.let { value ->
-                colors[newFileName] = value
-                prefs[Keys.notebookColors] = encodeModes(colors)
-            }
-            // Monogram icons replaced the glyph picker; drop any leftover glyph pick.
-            prefs.remove(Keys.notebookIcons)
-            val pinned = readPinnedItems(prefs).toMutableList()
-            val pinIdx = pinned.indexOf(PinnedItem(PinKind.FILE, oldFileName))
-            if (pinIdx >= 0) {
-                pinned[pinIdx] = PinnedItem(PinKind.FILE, newFileName)
-                writePinnedItems(prefs, pinned)
-            }
-        }
-    }
-
-    suspend fun setFolderColor(dir: String, colorKey: String) {
-        editSettings { prefs ->
-            val current = decodeModes(prefs[Keys.folderColors]).toMutableMap()
-            current[dir] = colorKey
-            prefs[Keys.folderColors] = encodeModes(current)
-        }
-    }
-
-    suspend fun pinFolder(dir: String) = editPinnedItems { items ->
-        val entry = PinnedItem(PinKind.FOLDER, dir)
-        if (entry in items) false else items.add(entry)
-    }
-
-    suspend fun unpinFolder(dir: String) = editPinnedItems { items ->
-        items.remove(PinnedItem(PinKind.FOLDER, dir))
-    }
-
-    /**
-     * Move the icon colour and pin state of a folder (and every descendant file
-     * and sub-folder) from [oldDir] to [newDir] when the folder is renamed. Keys
-     * are re-based by prefix: `oldDir` itself and anything under `oldDir/`.
-     */
-    suspend fun renameFolderStyle(oldDir: String, newDir: String) {
-        if (oldDir == newDir) return
-        editSettings { prefs ->
-            val oldPrefix = "$oldDir/"
-            fun rebase(key: String): String? = when {
-                key == oldDir -> newDir
-                key.startsWith(oldPrefix) -> newDir + "/" + key.removePrefix(oldPrefix)
-                else -> null
-            }
-
-            val folderColors = decodeModes(prefs[Keys.folderColors]).toMutableMap()
-            reKeyByPrefix(folderColors, ::rebase)
-            prefs[Keys.folderColors] = encodeModes(folderColors)
-
-            val notebookColors = decodeModes(prefs[Keys.notebookColors]).toMutableMap()
-            reKeyByPrefix(notebookColors, ::rebase)
-            prefs[Keys.notebookColors] = encodeModes(notebookColors)
-
-            // One unified list: re-base every pinned entry (file or folder) whose
-            // path is oldDir or sits under it, keeping list order untouched.
-            writePinnedItems(
-                prefs,
-                readPinnedItems(prefs).map { item ->
-                    rebase(item.path)?.let { item.copy(path = it) } ?: item
-                },
-            )
-        }
-    }
-
-    /** Drop the icon colour and pin state of [dir] and every descendant when the folder is deleted. */
-    suspend fun deleteFolderStyle(dir: String) {
-        editSettings { prefs ->
-            val prefix = "$dir/"
-            fun own(key: String) = key == dir || key.startsWith(prefix)
-
-            val folderColors = decodeModes(prefs[Keys.folderColors]).filterKeys { !own(it) }
-            prefs[Keys.folderColors] = encodeModes(folderColors)
-
-            val notebookColors = decodeModes(prefs[Keys.notebookColors]).filterKeys { !own(it) }
-            prefs[Keys.notebookColors] = encodeModes(notebookColors)
-
-            writePinnedItems(prefs, readPinnedItems(prefs).filterNot { own(it.path) })
-        }
-    }
-
-    /** Re-key a map in place: for every key [rebase] resolves, remove the old entry and re-add under the new key. */
-    private fun reKeyByPrefix(map: MutableMap<String, String>, rebase: (String) -> String?) {
-        val moves = map.keys.mapNotNull { old -> rebase(old)?.let { old to it } }
-        moves.forEach { (old, new) -> map.remove(old)?.let { map[new] = it } }
-    }
 }

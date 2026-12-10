@@ -7,7 +7,6 @@ import org.junit.Test
 import com.rrajath.grove.coremodel.settings.FontSizePreference
 import com.rrajath.grove.coremodel.settings.NewNoteCursor
 import com.rrajath.grove.coremodel.settings.NoteOpenMode
-import com.rrajath.grove.coremodel.settings.NotebookSortKey
 import com.rrajath.grove.coremodel.settings.ThemeMode
 import com.rrajath.grove.coremodel.settings.ThemePreference
 import com.rrajath.grove.coremodel.settings.ThemeSelection
@@ -116,15 +115,6 @@ class PreferencesTest {
     fun `font size scales are ordered`() {
         assert(FontSizePreference.SMALL.scale < FontSizePreference.MEDIUM.scale)
         assert(FontSizePreference.MEDIUM.scale < FontSizePreference.LARGE.scale)
-    }
-
-    @Test
-    fun `notebook sort key round-trips and defaults to alphabetical`() {
-        for (pref in NotebookSortKey.entries) {
-            assertEquals(pref, NotebookSortKey.fromStorage(pref.storageKey))
-        }
-        assertEquals(NotebookSortKey.ALPHABETICAL, NotebookSortKey.fromStorage(null))
-        assertEquals(NotebookSortKey.ALPHABETICAL, NotebookSortKey.fromStorage("size"))
     }
 
     @Test

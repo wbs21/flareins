@@ -67,23 +67,36 @@ class AutoBackupManagerTest {
     private fun search(n: Int) = SavedSearch(id = "s$n", name = "search $n", query = "tag:$n")
 
     @Test
-    fun `five changes within two seconds produce one write`() = runTest(dispatcher) {
+    fun `a change before the interval does not write`() = runTest(dispatcher) {
         manager()
         settle()
         writer.writes.clear()
 
-        repeat(5) { i ->
-            searches.value = (0..i).map(::search)
-            advanceTimeBy(300)
-        }
-        // The loop already waited 300 ms past the last change: 1 ms short of the debounce.
-        advanceTimeBy(1_699)
-        runCurrent()
+        searches.value = listOf(search(1))
+        settle()
         assertEquals(0, writer.writes.size)
+    }
 
+    @Test
+    fun `a due interval writes the latest content`() = runTest(dispatcher) {
+        val m = manager()
+        settle()
+        writer.writes.clear()
+
+        searches.value = listOf(search(1))
+        now += 7L * 24L * 60L * 60L * 1000L
+        m.backupIfDue()
         settle()
         assertEquals(1, writer.writes.size)
-        assertTrue(writer.writes.single().second.contains("search 4"))
+        assertTrue(writer.writes.single().second.contains("search 1"))
+    }
+
+    @Test
+    fun `a one-day interval is not due after an hour`() = runTest(dispatcher) {
+        settings.value = enabled.copy(autoBackupIntervalDays = 1, autoBackupLastSuccessAt = 1_000L)
+        manager()
+        settle()
+        assertEquals(0, writer.writes.size)
     }
 
     @Test
@@ -179,16 +192,13 @@ class AutoBackupManagerTest {
     @Test
     fun `writer failure sets the error flag and the next success clears it`() = runTest(dispatcher) {
         writer.fail = true
-        manager()
+        val m = manager()
         settle()
         assertTrue(settings.value.autoBackupLastError)
-
-        // No retry loop: the failure's own settings emission is not a change.
         assertEquals(1, writer.attempts)
 
         writer.fail = false
-        searches.value = listOf(search(1))
-        settle()
+        m.flush(force = true)
         assertFalse(settings.value.autoBackupLastError)
         assertEquals(1, writer.writes.size)
     }
@@ -205,17 +215,15 @@ class AutoBackupManagerTest {
     }
 
     @Test
-    fun `while off only settings is watched`() = runTest(dispatcher) {
-        settings.value = enabled.copy(autoBackupEnabled = false)
-        manager()
+    fun `disabled ignores a due interval`() = runTest(dispatcher) {
+        settings.value = enabled.copy(autoBackupEnabled = false, autoBackupLastSuccessAt = 1_000L)
+        val m = manager()
         settle()
-        assertEquals(0, favorites.subscriptionCount.value)
-        assertEquals(0, searches.subscriptionCount.value)
-
-        settings.update { it.copy(autoBackupEnabled = true) }
+        searches.value = listOf(search(1))
+        now += 30L * 24L * 60L * 60L * 1000L
+        m.backupIfDue()
         settle()
-        assertEquals(1, searches.subscriptionCount.value)
-        assertEquals(1, writer.writes.size)
+        assertEquals(0, writer.writes.size)
     }
 
     @Test

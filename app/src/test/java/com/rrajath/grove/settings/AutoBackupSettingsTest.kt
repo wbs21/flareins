@@ -50,10 +50,23 @@ class AutoBackupSettingsTest {
     fun `defaults are off with no folder, status or hash`() {
         val s = current()
         assertFalse(s.autoBackupEnabled)
+        assertEquals(7, s.autoBackupIntervalDays)
         assertNull(s.autoBackupTreeUri)
         assertNull(s.autoBackupLastSuccessAt)
         assertFalse(s.autoBackupLastError)
         assertNull(s.autoBackupLastHash)
+    }
+
+    @Test
+    fun `interval persists and is clamped to one to ninety days`() = runBlocking {
+        repo.setAutoBackupIntervalDays(14)
+        assertEquals(14, after { it.autoBackupIntervalDays == 14 }.autoBackupIntervalDays)
+
+        repo.setAutoBackupIntervalDays(0)
+        assertEquals(1, after { it.autoBackupIntervalDays == 1 }.autoBackupIntervalDays)
+
+        repo.setAutoBackupIntervalDays(365)
+        assertEquals(90, after { it.autoBackupIntervalDays == 90 }.autoBackupIntervalDays)
     }
 
     @Test
