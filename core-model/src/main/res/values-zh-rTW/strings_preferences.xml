@@ -35,8 +35,6 @@
     <string name="settings_clock_card_placement_sidebar">側邊欄</string>
     <string name="settings_date_locale_english">英語</string>
     <string name="settings_date_locale_system">電話的區域設置</string>
-    <string name="settings_notebooks_sort_alphabetical">按字母順序</string>
-    <string name="settings_notebooks_sort_last_modified">最後修改時間</string>
     <string name="settings_sync_mode_continuous">連續</string>
     <string name="settings_sync_mode_manual">僅手動</string>
     <string name="settings_sync_mode_on_open_close">開啟/關閉時</string>

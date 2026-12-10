@@ -4,7 +4,6 @@
     <!-- Sync when the app is opened and when it's closed. -->
     <!-- Sync every few minutes in the background. -->
     <!-- Sync as soon as a file changes, with a foreground service. -->
-    <!-- Settings > Notebooks, sort order options (NotebookSortKey). Short: two share one segmented control. -->
     <!-- Settings > Attachments, photo size options (AttachPhotoSize). Short: four share one segmented control. -->
     <!-- Helper under the photo size control when Original is picked. HEIC and JPEG are image formats. -->
     <!-- Helper under the photo size control. %1$d = pixels on the image's longer side, e.g. 1920. -->

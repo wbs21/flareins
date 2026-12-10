@@ -3,38 +3,6 @@ package com.rrajath.grove.coremodel.settings
 import com.rrajath.grove.coreorg.org.ClockOutPolicy
 import java.time.LocalTime
 
-/** Whether a [PinnedItem] pins a notebook file or a folder. */
-enum class PinKind(val tag: Char) { FILE('f'), FOLDER('d') }
-
-/**
- * One entry in the unified, chronologically-ordered pin list ([GroveSettings.pinnedItems]).
- *
- * Persisted as a single token `<tag><path>` with no separator: the first char is
- * [PinKind.tag] (`f`/`d`), the rest is the raw vault-relative path. A path can
- * contain `:` but never `;` (the list separator), so a fixed 1-char prefix is
- * unambiguous where a `d:`-style prefix would not be.
- */
-data class PinnedItem(val kind: PinKind, val path: String) {
-    fun encode(): String = "${kind.tag}$path"
-
-    companion object {
-        fun decode(token: String): PinnedItem? {
-            if (token.length < 2) return null
-            val kind = PinKind.entries.firstOrNull { it.tag == token[0] } ?: return null
-            return PinnedItem(kind, token.substring(1))
-        }
-
-        /**
-         * Fold the two legacy per-type pin lists into one unified list. The old
-         * lists carry no cross-order, so this reproduces what the strip showed
-         * before: folders first, then files.
-         */
-        fun fromLegacy(pinnedNotebooks: List<String>, pinnedFolders: List<String>): List<PinnedItem> =
-            pinnedFolders.map { PinnedItem(PinKind.FOLDER, it) } +
-                pinnedNotebooks.map { PinnedItem(PinKind.FILE, it) }
-    }
-}
-
 data class GroveSettings(
     /** Light/Dark/System mode plus the chosen light and dark themes; resolve it for the screen. */
     val themeSelection: ThemeSelection = ThemeSelection(),
@@ -112,6 +80,8 @@ data class GroveSettings(
     val vaultTreeUri: String? = null,
     /** Settings > Backup: keep `<app name>-settings.json` up to date in [autoBackupTreeUri]. Device-specific: not exported. */
     val autoBackupEnabled: Boolean = false,
+    /** Backup cadence in days; the UI offers day/week presets. Device-specific: not exported. */
+    val autoBackupIntervalDays: Int = 7,
     /** Persisted SAF tree URI of the automatic-backup folder; kept when the toggle goes off. Device-specific: not exported. */
     val autoBackupTreeUri: String? = null,
     /** Epoch millis of the last successful automatic-backup write; drives the status line. Device-specific: not exported. */
@@ -182,38 +152,14 @@ data class GroveSettings(
     val showLineNumbers: Boolean = false,
     /** Per-notebook last-used note mode overrides: "file.org" → "read"/"edit". */
     val notebookModes: Map<String, String> = emptyMap(),
-    /** Per-notebook monogram color overrides: "file.org" → palette key ("green"…). */
-    val notebookColors: Map<String, String> = emptyMap(),
-    /** Per-folder icon color overrides, keyed by vault-relative dir: "projects/clients" → palette key. */
-    val folderColors: Map<String, String> = emptyMap(),
     // Outline display toggles (PRD §5.3)
     val showTagsInOutline: Boolean = true,
     val showTimestampsInOutline: Boolean = true,
     val showKeywordsInOutline: Boolean = true,
-    /**
-     * Single chronologically-ordered pin list across both notebooks and folders;
-     * first = topmost. Order in this list is the display order of the Pinned
-     * strip (append on pin, remove on unpin).
-     */
-    val pinnedItems: List<PinnedItem> = emptyList(),
     /** Read mode: show a collapsible section for file-level `#+` keyword lines. */
     val showPreface: Boolean = true,
     /** Read mode: show collapsible sections for `:PROPERTIES:` drawers. */
     val showPropertyDrawers: Boolean = true,
-    /** Notebook list label: raw file name, or the `#+TITLE:` cached in the index. */
-    val notebookDisplayNameMode: NotebookDisplayNameMode = NotebookDisplayNameMode.FILENAME,
-    /** Notebook list: show the per-file icon tile at the start of each row. */
-    val showNotebookFileIcons: Boolean = true,
-    /**
-     * Notebook list: collapse the folder tree to a flat file list. Every `.org`
-     * file shows as its own row with its folder path as a subtitle; folder rows,
-     * the drill-down view, and expand/collapse all are hidden.
-     */
-    val flattenNotebookFolders: Boolean = false,
-    /** Notebook list sort key; pinned notebooks/folders keep their pin order regardless. */
-    val notebookSortKey: NotebookSortKey = NotebookSortKey.ALPHABETICAL,
-    /** Notebook list sort direction (pairs with [notebookSortKey]); true = A→Z / oldest→newest. */
-    val notebookSortAscending: Boolean = true,
     /** Destination file of the most recent successful refile; null until one has happened. */
     val lastRefileFile: String? = null,
     /** '/'-separated heading path within [lastRefileFile]; empty = top level. */
@@ -298,15 +244,6 @@ data class GroveSettings(
     val quickAddTargetFile: String? = null,
     /** '/'-separated heading path within [quickAddTargetFile]; empty = bottom of the file. */
     val quickAddHeadingPath: String = "",
-    /**
-     * Notebooks screen: directory paths whose folder rows are expanded in the
-     * inline tree. Device-specific view state, like [onboardingDone] — deliberately
-     * left out of [com.rrajath.grove.settings.SettingsSerialization] and
-     * [applyImported].
-     */
-    val expandedFolders: Set<String> = emptySet(),
-    /** True once the first-open folder-expansion heuristic has run for this vault. */
-    val notebooksTreeDefaultsApplied: Boolean = false,
     /** Settings § Attachments (experimental): resize target for Camera and Photos images. */
     val attachPhotoSize: AttachPhotoSize = AttachPhotoSize.ORIGINAL,
     /** Settings § Attachments: default read-mode image width mode. */
@@ -318,14 +255,6 @@ data class GroveSettings(
     /** Settings § Attachments: tag added to headings files are attached to, no colons; empty for none ([AttachAutoTag]). */
     val attachAutoTag: String = AttachAutoTag.DEFAULT,
 ) {
-    /** Pinned notebook file names in pin order — derived view of [pinnedItems]. */
-    val pinnedNotebooks: List<String>
-        get() = pinnedItems.filter { it.kind == PinKind.FILE }.map { it.path }
-
-    /** Pinned folder paths (vault-relative dirs) in pin order — derived view of [pinnedItems]. */
-    val pinnedFolders: List<String>
-        get() = pinnedItems.filter { it.kind == PinKind.FOLDER }.map { it.path }
-
     /** What closing a clock does, from [clockOutWhenDone] and [discardZeroClocks]. */
     val clockOutPolicy: ClockOutPolicy
         get() = ClockOutPolicy(whenDone = clockOutWhenDone, removeZero = discardZeroClocks)

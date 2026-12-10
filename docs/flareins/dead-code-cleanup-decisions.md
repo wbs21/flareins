@@ -1,68 +1,66 @@
 # FlareIns 死代码清理决策记录
 
-> 原则：只记录“代码还在、但没有正常入口”的功能。已在本轮删除的项单独列出。
-> 状态：`已删除` / `确定删除` / `建议删除` / `待定` / `保留`
+> 原则：只记录“代码还在、但没有正常入口”的功能。状态：`已删除` / `已实现` / `待定` / `保留`
 
-## 已删除（本轮）
+## 已删除
+
+### Capture 功能链
 
 | 单元 | 删除内容 |
 |---|---|
-| 附件全屏查看器 | `AttachmentViewerScreen`、`Routes.ATTACHMENT_VIEWER`、`Routes.attachmentViewer()`、路由注册、相关测试 |
+| 整个 Capture 模块 | `feature-capture`、Capture 模板、Capture 编辑器/选择器、模板校验、分享入库、占位符 |
+| Capture 入口 | `bloom://capture`、`capture/{templateId}`、Capture Templates 设置页 |
+| Capture 系统入口 | 速记通知、速记桌面组件、动态快捷方式、Capture 模板编辑器 |
+| Capture 备份字段 | `captureTemplates`、Capture 通知、分享目标等字段 |
+| 分享到 Inbox | 旧 `ShareIntake` 和 `inbox.org` 目标 |
+
+分享现在由 `ShareReceiverActivity` 直接新建 Notes Markdown 笔记。
+
+### 无入口死代码
+
+| 单元 | 删除内容 |
+|---|---|
+| 附件全屏查看器 | `AttachmentViewerScreen`、`Routes.ATTACHMENT_VIEWER`、`Routes.attachmentViewer()`、路由注册、测试 |
 | 快速添加带标题任务 | `AppViewModel.quickAddTask()` 及测试 |
-| Settings 搜索 / reveal | `SettingSpecs`、`SettingsReveal`、`settingsPagePattern`、`highlight` 路由参数、相关测试 |
-| `NotebookFileField` | 组件及 Robolectric 测试 |
+| Settings 搜索 / reveal | `SettingSpecs`、`SettingsReveal`、`settingsPagePattern`、`highlight` 路由参数、测试 |
+| `NotebookFileField` | 组件及测试 |
 | `resetNewBadges` | `AppViewModel` 和 `SettingsRepository` 中的方法 |
+| Clocking setter | `setClockNotification`、`setClockOutWhenDone`、`setDiscardZeroClocks`、`setClockCardPlacement`、`setClockInState`、`setClockOutState` |
+| Notes / 编辑器 setter | `setAutoSaveNotes`、`setCapitalizeHeadings`、`setHighlightCurrentLine`、`setShowLineNumbers`、`setNewNoteCursor`、`setReadModeFontSize`、`setEditModeFontSize` |
+| 自动归档 setter | `setAutoArchiveDoneItems`、`setAutoArchiveLocation` |
+| Agenda Widget setter | 6 个 `setAgendaWidget*` |
+| 任务同步 setter | `setSyncMode`、`setPeriodicSyncMinutes` |
+| Notebook 管理 | 固定/取消固定、颜色、排序、显示名模式、扁平化、文件夹展开、备份字段、`NotebookSortKey`、`NotebookDisplayNameMode` |
+| Notebook 树组件 | `NotebookTree.kt`、`NotebookModels.kt`、`FolderDrillThreshold`、相关测试；保留 `NotebookItem`/`allFolderDirs` |
+| Help / Tips / Bug / What's New 遗留 | 7 个空的 `strings_settings_help.xml`、无页面 `NewFeatures` 条目和死锚点 |
 
-## 待讨论
+保留下来的 setter 字段、DataStore、备份序列化和运行时逻辑不受影响；删掉的只是没有 UI 调用方的死 setter。
 
-| 编号 | 单元 | 当前状态 | 删除影响 | 初判 |
-|---|---|---|---|---|
-| 1 | 自动备份 | `AutoBackupManager` 完整存在，默认关闭，但没有任何 UI 能打开 | 保留自动备份子系统；在 Settings → Backup 增加入口：开关、目标文件夹、备份周期（天/周）。这是备份周期，不是编辑器自动保存，也不是秒级防抖 | **保留，补设置入口** |
-| 2 | 自动归档 | `autoArchive*` 设置和完成/提醒里的归档逻辑存在，默认关闭，没有 UI | 只删死 setter；`autoArchive*` 字段、备份和 `AutoArchive` 运行时逻辑保留 | **确定删除死 setter** |
-| 2b | 自动归档全量移除 | `AutoArchive.apply/applyToEach` 仍被完成路径调用，且有大量测试；手动 Refile 也复用 `AutoArchive` | 全量删除会改任务完成路径、备份字段和测试；保留手动 Refile 函数 | 待定：仅在产品确认永远不做自动归档时执行 |
-| 3 | Widget 快速添加目标 | `quickAddTargetFile`、`quickAddHeadingPath`、`setQuickAddTarget` 都没有 UI；Widget 实际固定用 `tasks.org` | 删除目标设置，Widget 快速添加永远写 `tasks.org` | 建议删除 |
-| 4 | Agenda Widget 外观设置 | `agendaWidget*` 字段和 setter 存在，但 Settings 里没有 Widget 页面 | 只删 6 个死 setter；`agendaWidget*` 字段、DataStore、备份和 `LedgerWidget` 运行时读取保留 | **确定删除死 setter** |
-| 5 | Clocking 设置 | `clockNotification`、`clockOutWhenDone`、`discardZeroClocks`、`clockCardPlacement` 等无 UI | 只删 `AppViewModel` 和 `SettingsRepository` 中 6 个死 setter；`GroveSettings` 字段、DataStore、备份和 Clock 运行时逻辑保留 | **确定删除死 setter** |
-| 6 | Attachments 设置 | `attachPhotoSize`、`attachImageWidth`、`attachFolder`、`attachAutoTag` 等无 UI | 删除后附件仍可用，但只能使用默认尺寸、目录和标签规则 | 待定：删配置或补 Advanced 页 |
-| 7 | Notes / 编辑器设置 | 自动保存、标题大写、当前行高亮、行号、新笔记光标、读写字号等 setter 无 UI | 只删 `AppViewModel` 和 `SettingsRepository` 中 7 个死 setter；字段、DataStore、备份和编辑器运行时读取保留 | **确定删除死 setter** |
-| 8 | Notebook 管理 | 固定笔记本/文件夹、颜色、排序、显示名模式、扁平化、文件夹树模型和测试存在，但没有 Notebooks 页面 | 删除固定/颜色/排序/树模型及备份字段；`NotebookItem`/`allFolderDirs` 仍被 AppViewModel 使用，保留；`SearchViewModel.pinNotebook()` 是搜索限定，不是本项 | **确定删除** |
-| 9 | 全屏 Agenda | `AgendaScreen` 和 `Routes.AGENDA` 存在，但 App 内没有导航入口；只能从 Ledger Widget 标题和 Morning Brief 通知进入 | 若删除：Widget/通知改为打开任务首页；若保留：建议在顶栏或任务页补一个入口 | 待定：保留并补入口，或删除 |
-| 10 | 新功能红点 / Help / Tips / Bug / What's New 遗留 | `NewFeatures` 大量 `destination` 指向不存在的 Settings/Outline/Tips 页面；`strings_settings_help.xml` 只剩注释 | 删除死锚点、死条目和空资源；保留仍在使用的新功能红点锚点 | **确定删除** |
-| 11 | 旧任务同步设置 | `syncMode`、`periodicSyncMinutes` 运行时仍使用，默认 `ON_OPEN_CLOSE`，但没有 UI 可改 | 只删 2 个死 setter；`syncMode`/`periodicSyncMinutes` 字段、DataStore、备份和同步运行时保留 | **确定删除死 setter** |
+## 已实现
 
-## 保留（有正常入口或属于系统入口）
+| 单元 | 内容 |
+|---|---|
+| 自动备份入口 | `Settings → Backup` 新增自动备份区：开关、备份文件夹、备份周期 |
+| 备份周期 | 以天/周为单位：1 天、3 天、1 周、2 周、4 周 |
+| 调度 | 启动时检查一次，App 回到前台/退到后台时再次检查，运行中每小时检查；到期才写 |
+| 去重 | 内容 hash 未变化时不重复写，但会更新“上次备份”时间 |
+| 手动备份 | 原有手动导出/导入保持不变 |
 
-- Ledger / Clock / Quick Add Widget：桌面小组件入口，保留
-- ShareReceiverActivity：系统分享面板入口，保留
-- RescheduleActivity：提醒通知入口，保留
-- ReminderResolveScreen：提醒通知深链，保留
-- CompactCaptureActivity：Notes Sync 扫码入口，保留
-- Settings / Backup / Notes Sync / Appearance / Reminders：都有 App 内入口，保留
-- Onboarding：首次启动且有 `onboardingDone == false` 时进入，承担 vault 选择，属于正常一次性入口，保留
-- ReminderResolveScreen：提醒通知正文点击的深链入口，负责把 headingPath/level 解析成当前行号后打开 NOTE；标题可能移动，不能直接用固定行号，保留
-- ShareReceiverActivity：系统分享面板入口；分享文本/链接直接新建 Notes Markdown 笔记，不写 tasks，保留
-- Ledger / Clock Widget：系统桌面小组件入口；`WidgetQuickAddActivity` 由 Ledger “+” 打开，`WidgetViewPickerActivity` 由 Ledger 标题打开，均保留
-- 组件相关死 setter 另行处理：Agenda Widget 外观 setter 已确认删除（第 4 项）；Widget 快速添加目标 setter 仍待讨论（第 3 项）
-- 自动备份：保留，并在 Settings → Backup 补入口（开关、目标文件夹、备份周期，以天/周为单位）；当前实现是“变更后防抖 2 秒写入”，需要改为按到期时间检查的周期备份，而不是自动保存
+## 保留
 
-## 已确认待删除
+- Ledger / Clock / Quick Add / View Picker 组件：系统桌面组件入口，保留
+- `ShareReceiverActivity`：系统分享面板入口，保留
+- `RescheduleActivity`：提醒通知入口，保留
+- `ReminderResolveScreen`：提醒通知深链，保留
+- `CompactCaptureActivity`：Notes Sync 扫码入口，保留
+- Onboarding：首次启动入口，承担 vault 选择，保留
+- 自动备份：保留并补齐 Settings 入口
 
-| 编号 | 单元 | 备注 |
+## 待定
+
+| 编号 | 单元 | 说明 |
 |---|---|---|
-| 5 | Clocking setter | 删 `AppViewModel` 和 `SettingsRepository` 的 `setClockNotification`、`setClockOutWhenDone`、`setDiscardZeroClocks`、`setClockCardPlacement`、`setClockInState`、`setClockOutState`；保留字段、DataStore、备份序列化和运行时逻辑 |
-| 2 | 自动归档 setter | 删 `setAutoArchiveDoneItems`、`setAutoArchiveLocation` 等死 setter；保留 `autoArchive*` 字段、备份和 `AutoArchive` 运行时逻辑 |
-| 7 | Notes / 编辑器 setter | 删 `AppViewModel` 和 `SettingsRepository` 的 `setAutoSaveNotes`、`setCapitalizeHeadings`、`setHighlightCurrentLine`、`setShowLineNumbers`、`setNewNoteCursor`、`setReadModeFontSize`、`setEditModeFontSize`；保留字段、DataStore、备份和运行时逻辑 |
-| 4 | Agenda Widget setter | 删 `AppViewModel` 和 `SettingsRepository` 的 6 个 `setAgendaWidget*`；保留 `agendaWidget*` 字段、DataStore、备份和 LedgerWidget 运行时 |
-| 11 | 任务同步 setter | 删 `AppViewModel` 和 `SettingsRepository` 的 `setSyncMode`、`setPeriodicSyncMinutes`；保留 `syncMode`/`periodicSyncMinutes` 字段和同步运行时 |
-| 8 | Notebook 管理 | 删管理模型、固定/颜色/排序/显示设置和备份字段；保留 `NotebookItem`、`allFolderDirs` 和搜索里的 `pinNotebook()` |
-| 8a | Notebook 树组件 | `NotebookFileField` 已删除；`NotebookTree.kt`、`NotebookModels.kt` 待删，但保留 `NotebookItem` 和 `allFolderDirs`（AppViewModel 仍用），其余 `FolderNode`/`NotebookTreeRow`/`NotebooksUiState`/`NotebookEditEvent` 一并删除 |
-| 10 | 新功能红点 / Help / Tips / Bug / What's New 遗留 | 删 7 个空的 `strings_settings_help.xml`、指向不存在页面的 `NewFeatures` 条目和死锚点；保留仍被真实页面使用的红点锚点：Appearance 三项、Reminders 未定时、Search scopes、Editor attach 两项、Planning dates 两项、Topbar menu |
-
-## 下一步
-
-按编号逐项确认。回复格式可以是：
-
-- `删 1 2 3 8 10`
-- `4 保留`
-- `9 补入口`
-- `7 待定`
+| 3 | Widget 快速添加目标 | 目前 `tasks.org` 固定；是否删除目标设置字段，还是补 Widget 设置页 |
+| 6 | Attachments 设置 | 尺寸、目录、自动标签目前只有默认值；补 Advanced 页或删配置 |
+| 9 | 全屏 Agenda | 目前只有 Ledger 组件和 Morning Brief 通知入口；补 App 内入口或删除 |
+| 2b | 自动归档全量移除 | 运行时逻辑和大量测试仍在；只有确认永远不做自动归档时才全量删 |

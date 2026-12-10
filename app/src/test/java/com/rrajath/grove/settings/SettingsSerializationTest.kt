@@ -18,9 +18,6 @@ import com.rrajath.grove.coremodel.settings.FontSizePreference
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.coremodel.settings.NewNoteCursor
 import com.rrajath.grove.coremodel.settings.NoteOpenMode
-import com.rrajath.grove.coremodel.settings.NotebookSortKey
-import com.rrajath.grove.coremodel.settings.PinKind
-import com.rrajath.grove.coremodel.settings.PinnedItem
 import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import com.rrajath.grove.coremodel.settings.SyncMode
 import com.rrajath.grove.coremodel.settings.ThemeMode
@@ -50,25 +47,11 @@ class SettingsSerializationTest {
         showLineNumbers = true,
         // Nested vault paths are valid keys now the vault is a tree.
         notebookModes = mapOf("work.org" to "edit", "projects/clients/acme.org" to "read"),
-        notebookColors = mapOf("work.org" to "green", "projects/clients/acme.org" to "amber"),
-        folderColors = mapOf("projects" to "cobalt", "projects/clients" to "rose"),
         showTagsInOutline = false,
         showTimestampsInOutline = false,
         showKeywordsInOutline = true,
-        // Interleaved file/folder pins to prove chronological order round-trips.
-        pinnedItems = listOf(
-            PinnedItem(PinKind.FILE, "pinned-first.org"),
-            PinnedItem(PinKind.FOLDER, "projects"),
-            PinnedItem(PinKind.FILE, "pinned-second.org"),
-            PinnedItem(PinKind.FOLDER, "projects/clients"),
-            PinnedItem(PinKind.FILE, "area/sub/deep.org"),
-        ),
         showPreface = false,
         showPropertyDrawers = false,
-        showNotebookFileIcons = false,
-        flattenNotebookFolders = true,
-        notebookSortKey = NotebookSortKey.LAST_MODIFIED,
-        notebookSortAscending = false,
         remindersEnabled = false,
         morningBriefEnabled = false,
         notifyUntimedTasks = true,
@@ -134,20 +117,11 @@ class SettingsSerializationTest {
         assertEquals(sample.highlightCurrentLine, restored.highlightCurrentLine)
         assertEquals(sample.showLineNumbers, restored.showLineNumbers)
         assertEquals(sample.notebookModes, restored.notebookModes)
-        assertEquals(sample.notebookColors, restored.notebookColors)
-        assertEquals(sample.folderColors, restored.folderColors)
         assertEquals(sample.showTagsInOutline, restored.showTagsInOutline)
         assertEquals(sample.showTimestampsInOutline, restored.showTimestampsInOutline)
         assertEquals(sample.showKeywordsInOutline, restored.showKeywordsInOutline)
-        assertEquals(sample.pinnedItems, restored.pinnedItems)
-        assertEquals(sample.pinnedNotebooks, restored.pinnedNotebooks)
-        assertEquals(sample.pinnedFolders, restored.pinnedFolders)
         assertEquals(sample.showPreface, restored.showPreface)
         assertEquals(sample.showPropertyDrawers, restored.showPropertyDrawers)
-        assertEquals(sample.showNotebookFileIcons, restored.showNotebookFileIcons)
-        assertEquals(sample.flattenNotebookFolders, restored.flattenNotebookFolders)
-        assertEquals(sample.notebookSortKey, restored.notebookSortKey)
-        assertEquals(sample.notebookSortAscending, restored.notebookSortAscending)
         assertEquals(sample.remindersEnabled, restored.remindersEnabled)
         assertEquals(sample.morningBriefEnabled, restored.morningBriefEnabled)
         assertEquals(sample.notifyUntimedTasks, restored.notifyUntimedTasks)
@@ -281,43 +255,9 @@ class SettingsSerializationTest {
     }
 
     @Test
-    fun `an old-format export with only pinnedNotebooks and pinnedFolders imports into the unified list`() {
-        // A pre-unification export: no "pinnedItems" key, just the two legacy arrays.
-        val json = """
-            {
-              "pinnedNotebooks": ["inbox.org", "area/sub/deep.org"],
-              "pinnedFolders": ["projects", "projects/clients"]
-            }
-        """.trimIndent()
-        val restored = SettingsSerialization.import(json, GroveSettings())
-
-        // Legacy lists carry no cross-order, so folders come first then files.
-        assertEquals(
-            listOf(
-                PinnedItem(PinKind.FOLDER, "projects"),
-                PinnedItem(PinKind.FOLDER, "projects/clients"),
-                PinnedItem(PinKind.FILE, "inbox.org"),
-                PinnedItem(PinKind.FILE, "area/sub/deep.org"),
-            ),
-            restored.pinnedItems,
-        )
-        assertEquals(listOf("inbox.org", "area/sub/deep.org"), restored.pinnedNotebooks)
-        assertEquals(listOf("projects", "projects/clients"), restored.pinnedFolders)
-    }
-
-    @Test
     fun `a v17 export without weekStart, or an unknown one, imports as system default`() {
         assertEquals(WeekStart.SYSTEM, SettingsSerialization.import("{}", GroveSettings(weekStart = WeekStart.SUNDAY)).weekStart)
         assertEquals(WeekStart.SYSTEM, SettingsSerialization.import("""{"weekStart":"friday"}""", GroveSettings()).weekStart)
-    }
-
-    @Test
-    fun `a pinned path containing a colon survives the round trip`() {
-        val weird = GroveSettings(
-            pinnedItems = listOf(PinnedItem(PinKind.FILE, "odd:name.org"), PinnedItem(PinKind.FOLDER, "a:b")),
-        )
-        val restored = SettingsSerialization.import(SettingsSerialization.export(weird), GroveSettings())
-        assertEquals(weird.pinnedItems, restored.pinnedItems)
     }
 
     @Test

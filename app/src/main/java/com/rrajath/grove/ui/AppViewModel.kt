@@ -33,7 +33,6 @@ import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.coremodel.settings.DateLocalePreference
 import com.rrajath.grove.coremodel.settings.WeekStart
 import com.rrajath.grove.coremodel.settings.NoteOpenMode
-import com.rrajath.grove.coremodel.settings.NotebookDisplayNameMode
 import com.rrajath.grove.coremodel.settings.OutlineToggle
 import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import com.rrajath.grove.settings.SettingsRepository
@@ -182,24 +181,6 @@ class AppViewModel(
         }
     }
 
-    fun setClockOutWhenDone(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setClockOutWhenDone(enabled) }
-
-    fun setDiscardZeroClocks(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setDiscardZeroClocks(enabled) }
-
-    fun setClockNotification(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setClockNotification(enabled) }
-
-    fun setClockInState(keyword: String?) =
-        viewModelScope.launch { settingsRepository.setClockInState(keyword) }
-
-    fun setClockOutState(keyword: String?) =
-        viewModelScope.launch { settingsRepository.setClockOutState(keyword) }
-
-    fun setClockCardPlacement(placement: ClockCardPlacement) =
-        viewModelScope.launch { settingsRepository.setClockCardPlacement(placement) }
-
     /** Null until the DataStore emits, so the UI can gate on first load. */
     val settings: StateFlow<GroveSettings?> = settingsRepository.settings
         .map { it as GroveSettings? }
@@ -207,7 +188,7 @@ class AppViewModel(
 
     /** Existing vault directories, for the Dailies location field. */
     val directories: StateFlow<List<String>> = database.indexDao().notebooksFlow()
-        .map { list -> allFolderDirs(list.map { NotebookItem(it.fileName, 0, 0, false) }).sorted() }
+        .map { list -> allFolderDirs(list.map { NotebookItem(it.fileName) }).sorted() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val savedSearches: StateFlow<List<SavedSearch>> = searchRepository.savedSearches
@@ -315,41 +296,8 @@ class AppViewModel(
     fun setAppFontSize(fontSize: FontSizePreference) =
         viewModelScope.launch { settingsRepository.setAppFontSize(fontSize) }
 
-    fun setReadModeFontSize(fontSize: FontSizePreference) =
-        viewModelScope.launch { settingsRepository.setReadModeFontSize(fontSize) }
-
-    fun setEditModeFontSize(fontSize: FontSizePreference) =
-        viewModelScope.launch { settingsRepository.setEditModeFontSize(fontSize) }
-
     fun setDefaultNoteOpenMode(mode: NoteOpenMode) =
         viewModelScope.launch { settingsRepository.setDefaultNoteOpenMode(mode) }
-
-    fun setNewNoteCursor(cursor: com.rrajath.grove.coremodel.settings.NewNoteCursor) =
-        viewModelScope.launch { settingsRepository.setNewNoteCursor(cursor) }
-
-    fun setAutoSaveNotes(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setAutoSaveNotes(enabled) }
-
-    fun setCapitalizeHeadings(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setCapitalizeHeadings(enabled) }
-
-    fun setHighlightCurrentLine(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setHighlightCurrentLine(enabled) }
-
-    fun setShowLineNumbers(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setShowLineNumbers(enabled) }
-
-    fun setShowNotebookFileIcons(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setShowNotebookFileIcons(enabled) }
-
-    fun setFlattenNotebookFolders(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setFlattenNotebookFolders(enabled) }
-
-    fun setNotebookSortKey(key: com.rrajath.grove.coremodel.settings.NotebookSortKey) =
-        viewModelScope.launch { settingsRepository.setNotebookSortKey(key) }
-
-    fun setNotebookSortAscending(ascending: Boolean) =
-        viewModelScope.launch { settingsRepository.setNotebookSortAscending(ascending) }
 
     /**
      * Tasks tab "+": append an empty TODO heading and let the host open it in the
@@ -440,12 +388,6 @@ class AppViewModel(
     fun ackProviderWarning(uri: String) =
         viewModelScope.launch { settingsRepository.ackProviderWarning(uri) }
 
-    fun setSyncMode(mode: SyncMode) =
-        viewModelScope.launch { settingsRepository.setSyncMode(mode) }
-
-    fun setPeriodicSyncMinutes(minutes: Int) =
-        viewModelScope.launch { settingsRepository.setPeriodicSyncMinutes(minutes) }
-
     /**
      * Also the target of Settings > Notes' always-visible "Apply (re-indexes all
      * notebooks)" action, so it forces a rebuild even when [config] is unchanged
@@ -493,12 +435,6 @@ class AppViewModel(
 
     fun setShowPropertyDrawers(enabled: Boolean) =
         viewModelScope.launch { settingsRepository.setShowPropertyDrawers(enabled) }
-
-    fun setNotebookDisplayNameMode(mode: NotebookDisplayNameMode) =
-        viewModelScope.launch { settingsRepository.setNotebookDisplayNameMode(mode) }
-
-    fun setAutoArchiveDoneItems(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setAutoArchiveDoneItems(enabled) }
 
     fun setAttachPhotoSize(size: com.rrajath.grove.coremodel.settings.AttachPhotoSize) =
         viewModelScope.launch { settingsRepository.setAttachPhotoSize(size) }
@@ -603,9 +539,6 @@ class AppViewModel(
     fun setAgendaSwipeRightAction(action: AgendaSwipeAction) =
         viewModelScope.launch { settingsRepository.setAgendaSwipeRightAction(action) }
 
-    fun setAgendaWidgetTransparency(transparency: Float) =
-        viewModelScope.launch { settingsRepository.setAgendaWidgetTransparency(transparency) }
-
     fun setAgendaDeadlineWarningDays(days: Int) =
         viewModelScope.launch { settingsRepository.setAgendaDeadlineWarningDays(days) }
 
@@ -617,21 +550,6 @@ class AppViewModel(
 
     fun setUiDateLocale(locale: DateLocalePreference) =
         viewModelScope.launch { settingsRepository.setUiDateLocale(locale) }
-
-    fun setAgendaWidgetDaysAhead(days: Int) =
-        viewModelScope.launch { settingsRepository.setAgendaWidgetDaysAhead(days) }
-
-    fun setAgendaWidgetShowFileName(show: Boolean) =
-        viewModelScope.launch { settingsRepository.setAgendaWidgetShowFileName(show) }
-
-    fun setAgendaWidgetShowTags(show: Boolean) =
-        viewModelScope.launch { settingsRepository.setAgendaWidgetShowTags(show) }
-
-    fun setAgendaWidgetShowPriority(show: Boolean) =
-        viewModelScope.launch { settingsRepository.setAgendaWidgetShowPriority(show) }
-
-    fun setAgendaWidgetFontSize(fontSize: FontSizePreference) =
-        viewModelScope.launch { settingsRepository.setAgendaWidgetFontSize(fontSize) }
 
     companion object {
         val Factory = object : ViewModelProvider.Factory {

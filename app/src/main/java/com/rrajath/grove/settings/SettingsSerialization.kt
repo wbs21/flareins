@@ -19,9 +19,6 @@ import com.rrajath.grove.coremodel.settings.FontSizePreference
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.coremodel.settings.NewNoteCursor
 import com.rrajath.grove.coremodel.settings.NoteOpenMode
-import com.rrajath.grove.coremodel.settings.NotebookDisplayNameMode
-import com.rrajath.grove.coremodel.settings.NotebookSortKey
-import com.rrajath.grove.coremodel.settings.PinnedItem
 import com.rrajath.grove.coremodel.settings.ReminderLeadTime
 import com.rrajath.grove.coremodel.settings.SyncMode
 import com.rrajath.grove.coremodel.settings.ThemeMode
@@ -139,27 +136,11 @@ data class SettingsExport(
     val highlightCurrentLine: Boolean = true,
     val showLineNumbers: Boolean = false,
     val notebookModes: Map<String, String> = emptyMap(),
-    val notebookColors: Map<String, String> = emptyMap(),
-    val folderColors: Map<String, String> = emptyMap(),
     val showTagsInOutline: Boolean = true,
     val showTimestampsInOutline: Boolean = true,
     val showKeywordsInOutline: Boolean = true,
-    /**
-     * Unified ordered pin list: `<tag><path>` tokens (`f`/`d` prefix, see
-     * [PinnedItem]). [pinnedNotebooks] / [pinnedFolders] are kept alongside it,
-     * written for older builds to read and read back when an older export (which
-     * has no [pinnedItems]) is imported.
-     */
-    val pinnedItems: List<String> = emptyList(),
-    val pinnedNotebooks: List<String> = emptyList(),
-    val pinnedFolders: List<String> = emptyList(),
     val showPreface: Boolean = true,
     val showPropertyDrawers: Boolean = true,
-    val notebookDisplayNameMode: String = NotebookDisplayNameMode.FILENAME.storageKey,
-    val showNotebookFileIcons: Boolean = true,
-    val flattenNotebookFolders: Boolean = false,
-    val notebookSortKey: String = NotebookSortKey.ALPHABETICAL.storageKey,
-    val notebookSortAscending: Boolean = true,
     val remindersEnabled: Boolean = true,
     val morningBriefEnabled: Boolean = true,
     val notifyUntimedTasks: Boolean = false,
@@ -236,23 +217,11 @@ data class SettingsExport(
         highlightCurrentLine = highlightCurrentLine,
         showLineNumbers = showLineNumbers,
         notebookModes = notebookModes,
-        notebookColors = notebookColors,
-        folderColors = folderColors,
         showTagsInOutline = showTagsInOutline,
         showTimestampsInOutline = showTimestampsInOutline,
         showKeywordsInOutline = showKeywordsInOutline,
-        pinnedItems = if (pinnedItems.isNotEmpty()) {
-            pinnedItems.mapNotNull { PinnedItem.decode(it) }
-        } else {
-            PinnedItem.fromLegacy(pinnedNotebooks, pinnedFolders)
-        },
         showPreface = showPreface,
         showPropertyDrawers = showPropertyDrawers,
-        notebookDisplayNameMode = NotebookDisplayNameMode.fromStorage(notebookDisplayNameMode),
-        showNotebookFileIcons = showNotebookFileIcons,
-        flattenNotebookFolders = flattenNotebookFolders,
-        notebookSortKey = NotebookSortKey.fromStorage(notebookSortKey),
-        notebookSortAscending = notebookSortAscending,
         remindersEnabled = remindersEnabled,
         morningBriefEnabled = morningBriefEnabled,
         notifyUntimedTasks = notifyUntimedTasks,
@@ -367,21 +336,11 @@ data class SettingsExport(
             highlightCurrentLine = s.highlightCurrentLine,
             showLineNumbers = s.showLineNumbers,
             notebookModes = s.notebookModes,
-            notebookColors = s.notebookColors,
-            folderColors = s.folderColors,
             showTagsInOutline = s.showTagsInOutline,
             showTimestampsInOutline = s.showTimestampsInOutline,
             showKeywordsInOutline = s.showKeywordsInOutline,
-            pinnedItems = s.pinnedItems.map { it.encode() },
-            pinnedNotebooks = s.pinnedNotebooks,
-            pinnedFolders = s.pinnedFolders,
             showPreface = s.showPreface,
             showPropertyDrawers = s.showPropertyDrawers,
-            notebookDisplayNameMode = s.notebookDisplayNameMode.storageKey,
-            showNotebookFileIcons = s.showNotebookFileIcons,
-            flattenNotebookFolders = s.flattenNotebookFolders,
-            notebookSortKey = s.notebookSortKey.storageKey,
-            notebookSortAscending = s.notebookSortAscending,
             remindersEnabled = s.remindersEnabled,
             morningBriefEnabled = s.morningBriefEnabled,
             notifyUntimedTasks = s.notifyUntimedTasks,

@@ -35,8 +35,6 @@
     <string name="settings_clock_card_placement_sidebar">Barra lateral</string>
     <string name="settings_date_locale_english">ingles</string>
     <string name="settings_date_locale_system">Ubicación del teléfono</string>
-    <string name="settings_notebooks_sort_alphabetical">Alfabéticamente</string>
-    <string name="settings_notebooks_sort_last_modified">Última modificación</string>
     <string name="settings_sync_mode_continuous">Continuo</string>
     <string name="settings_sync_mode_manual">Sólo manual</string>
     <string name="settings_sync_mode_on_open_close">Al abrir/cerrar</string>
