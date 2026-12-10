@@ -1,7 +1,6 @@
 package com.flareins.engine
 
 import java.io.File
-import java.nio.file.Files
 import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
@@ -56,7 +55,7 @@ data class ExportManifest(
         val actual = mutableMapOf<String, ExportFileRecord>()
         directory.walkTopDown().forEach { file ->
             if (!file.isFile) return@forEach
-            if (Files.isSymbolicLink(file.toPath())) {
+            if (Symlinks.isSymbolicLink(directory, file)) {
                 throw EngineError(EngineError.Code.IO_FAILED, "export contains a symbolic link")
             }
             val relative = file.toRelativeString(directory).replace(File.separatorChar, '/')

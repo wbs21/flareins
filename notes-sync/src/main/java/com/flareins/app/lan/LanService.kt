@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkRequest
 import android.os.Build
 import com.flareins.app.data.NotesSyncSettings
 import com.flareins.app.data.SyncAuditStore
@@ -90,15 +91,25 @@ class LanService(
         LanLog.init(appContext)
         LanLog.i("LanService", "service created device=$localDeviceName")
         val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        if (connectivity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+        if (connectivity != null) {
+            val callback = object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
                     if (!settings.autoConnectEnabled ||
                         (!settings.hasPairedKey && settings.syncCode.isBlank())) return
                     if (!state.tryAcquireAutoSync()) return
                     autoConnectScope.launch { runCatching { resumeLastSession() } }
                 }
-            })
+            }
+            // registerDefaultNetworkCallback is API 24+; on 23 watch the default
+            // internet network through the API 21 overload instead.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                connectivity.registerDefaultNetworkCallback(callback)
+            } else {
+                val request = NetworkRequest.Builder()
+                    .addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .build()
+                connectivity.registerNetworkCallback(request, callback)
+            }
         }
     }
 
