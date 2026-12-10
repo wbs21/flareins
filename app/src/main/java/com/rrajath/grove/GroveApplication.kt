@@ -48,6 +48,7 @@ import com.rrajath.grove.search.SearchRepository
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.coremodel.settings.ThemePreference
+import com.rrajath.grove.notes.BuiltInNotes
 import com.rrajath.grove.notesfeature.ui.home.clearNoteThumbnailCache
 import com.rrajath.grove.notesfeature.ui.notes.clearReaderImageCache
 import com.rrajath.grove.coreui.ui.theme.isNightMode
@@ -169,7 +170,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     /**
      * Markdown note engine. The index lives outside the vault, as in FlareIns:
      * it is a rebuildable cache, never the source of truth. Created lazily on
-     * first use so app startup stays on the task/agenda path.
+     * first use; the shipped Obsidian guide is seeded once in the background.
      */
     val notesEngine: Engine by lazy {
         val location = vaultLocation
@@ -189,7 +190,9 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             } else {
                 null
             },
-        )
+        ).also { engine ->
+            appScope.launch { BuiltInNotes.ensureGuide(this@GroveApplication, engine) }
+        }
     }
 
     /** Notes-only LAN sync state; deliberately separate from Bloom's task settings. */

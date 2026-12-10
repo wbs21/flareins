@@ -86,7 +86,7 @@ internal fun GroveNavigation(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     // The module switch lives above the NavHost so it survives every route.
-    var moduleTab by rememberSaveable { mutableIntStateOf(0) }
+    var moduleTab by rememberSaveable { mutableIntStateOf(1) }
     val backController = remember { FlareInsBackController() }
     val notesRoute = currentRoute == Routes.MD_NOTE || currentRoute == Routes.NOTES_SEARCH
     val checkinRoute = currentRoute == Routes.CHECKIN
