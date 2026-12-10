@@ -69,4 +69,34 @@ class AccountStatsScreenRobolectricTest {
         composeRule.onNodeWithContentDescription("上一期").performClick()
         composeRule.onNodeWithText(YearMonth.now().minusMonths(1).toString()).assertIsDisplayed()
     }
+
+    @Test
+    fun `stats group by category and ignore notes`() {
+        val store = JvmFileStore(tmp.root, skipAttachShards = true)
+        val today = LocalDate.now()
+        kotlinx.coroutines.runBlocking {
+            store.write(
+                AccountOrg.FILE_NAME,
+                AccountOrg.render(
+                    listOf(
+                        AccountRecord("a1b2c3d4", today, 314, "早餐", "豆浆"),
+                        AccountRecord("e5f6g7h8", today, 500, "早餐", "油条"),
+                    ),
+                ),
+            )
+        }
+
+        composeRule.setContent {
+            GroveTheme {
+                AccountStatsScreen(store)
+            }
+        }
+
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("共 2 笔").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("总计 8.14 元").assertIsDisplayed()
+        composeRule.onNodeWithText("8.14 元").assertIsDisplayed()
+        composeRule.onNodeWithText("早餐").assertIsDisplayed()
+    }
 }

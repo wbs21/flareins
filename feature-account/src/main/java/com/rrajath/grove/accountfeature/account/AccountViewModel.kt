@@ -17,10 +17,10 @@ data class AccountState(
     val records: List<AccountRecord> = emptyList(),
     val loading: Boolean = true,
 ) {
-    /** Distinct purposes, most recently used first. */
-    val purposes: List<String>
+    /** Distinct categories, most recently used first. */
+    val categories: List<String>
         get() = records.sortedByDescending { it.date }
-            .map { it.purpose }
+            .map { it.category }
             .distinct()
 }
 
@@ -33,12 +33,18 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
         viewModelScope.launch { reload() }
     }
 
-    fun add(date: LocalDate, amountCents: Long, purpose: String) = mutate {
-        repository.add(date, amountCents, purpose)
+    fun add(date: LocalDate, amountCents: Long, category: String, note: String = "") = mutate {
+        repository.add(date, amountCents, category, note)
     }
 
-    fun update(record: AccountRecord, date: LocalDate, amountCents: Long, purpose: String) = mutate {
-        repository.update(record, date, amountCents, purpose)
+    fun update(
+        record: AccountRecord,
+        date: LocalDate,
+        amountCents: Long,
+        category: String,
+        note: String = "",
+    ) = mutate {
+        repository.update(record, date, amountCents, category, note)
     }
 
     fun delete(record: AccountRecord) = mutate {

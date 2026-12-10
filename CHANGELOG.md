@@ -15,6 +15,9 @@ lives in the Bloom source tree, not here.
 
 ## [Unreleased]
 
+### Changed
+- Accounting entries now use a Category instead of Purpose, support an optional Note, and statistics group only by Category.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added

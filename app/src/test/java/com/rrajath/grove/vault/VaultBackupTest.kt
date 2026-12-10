@@ -60,7 +60,7 @@ class VaultBackupTest {
                             id = "a1b2c3d4",
                             date = LocalDate.of(2026, 12, 8),
                             amountCents = 1250,
-                            purpose = "早餐",
+                            category = "早餐",
                         ),
                     ),
                 ),

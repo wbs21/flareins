@@ -13,12 +13,13 @@
     <string name="account_edit_title">Edit entry</string>
     <string name="account_amount">Amount</string>
     <string name="account_amount_unit">CNY</string>
-    <string name="account_purpose">Purpose</string>
-    <string name="account_purpose_hint">Spaces and colons become -</string>
-    <string name="account_recent_purposes">Recent purposes</string>
+    <string name="account_category">Category</string>
+    <string name="account_category_hint">Spaces and colons become -</string>
+    <string name="account_recent_categories">Recent categories</string>
     <string name="account_tag_preview">Tag: %1$s</string>
     <string name="account_invalid_amount">Enter an amount greater than 0, up to two decimals</string>
-    <string name="account_invalid_purpose">Enter a purpose</string>
+    <string name="account_note">Note</string>
+    <string name="account_invalid_category">Enter a category</string>
     <string name="account_delete_confirm_title">Delete entry?</string>
     <string name="account_delete_confirm_message">Delete %1$s CNY for %2$s?</string>
     <string name="account_amount_with_unit">%1$s CNY</string>

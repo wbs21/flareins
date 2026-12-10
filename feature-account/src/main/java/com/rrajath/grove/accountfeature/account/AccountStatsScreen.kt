@@ -70,7 +70,7 @@ fun AccountStatsScreen(store: FileStore) {
     }
     val total = filtered.sumOf { it.amountCents }
     val categories = remember(filtered) {
-        filtered.groupBy { it.purpose }
+        filtered.groupBy { it.category }
             .mapValues { (_, values) ->
                 values.sumOf { it.amountCents } to values.size
             }
@@ -188,13 +188,13 @@ fun AccountStatsScreen(store: FileStore) {
                         )
                     }
                 } else {
-                    items(categories, key = { it.first }) { (purpose, values) ->
+                    items(categories, key = { it.first }) { (category, values) ->
                         val (amountCents, count) = values
                         Row(
                             Modifier.fillMaxWidth().padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            AccountTagChip(purpose)
+                            AccountTagChip(category)
                             Spacer(Modifier.weight(1f))
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(

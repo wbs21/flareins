@@ -13,12 +13,13 @@
     <string name="account_edit_title">修改記帳</string>
     <string name="account_amount">金額</string>
     <string name="account_amount_unit">元</string>
-    <string name="account_purpose">用途</string>
-    <string name="account_purpose_hint">空格和冒號會自動變成 -</string>
-    <string name="account_recent_purposes">最近用途</string>
+    <string name="account_category">分類</string>
+    <string name="account_category_hint">空格和冒號會自動變成 -</string>
+    <string name="account_recent_categories">最近分類</string>
     <string name="account_tag_preview">標籤：%1$s</string>
     <string name="account_invalid_amount">請輸入大於 0 的金額，最多兩位小數</string>
-    <string name="account_invalid_purpose">請輸入用途</string>
+    <string name="account_note">備註</string>
+    <string name="account_invalid_category">請輸入分類</string>
     <string name="account_delete_confirm_title">刪除這筆記帳？</string>
     <string name="account_delete_confirm_message">刪除 %1$s 元的「%2$s」記錄？</string>
     <string name="account_amount_with_unit">%1$s 元</string>

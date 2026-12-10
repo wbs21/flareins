@@ -21,6 +21,7 @@ class AccountOrgTest {
             ** [a1b2c3d4] 2026-12-08 :早餐:
             :PROPERTIES:
             :AMOUNT: 12.50
+            :NOTE: 豆浆油条
             :END:
             ** [e5f6g7h8] 2026-12-09 :午餐-同事:
             :PROPERTIES:
@@ -34,8 +35,10 @@ class AccountOrgTest {
         assertEquals("a1b2c3d4", records[0].id)
         assertEquals(day, records[0].date)
         assertEquals(1250L, records[0].amountCents)
-        assertEquals("早餐", records[0].purpose)
-        assertEquals("午餐-同事", records[1].purpose)
+        assertEquals("早餐", records[0].category)
+        assertEquals("豆浆油条", records[0].note)
+        assertEquals("午餐-同事", records[1].category)
+        assertEquals("", records[1].note)
 
         val rendered = AccountOrg.render(records)
         assertEquals(
@@ -45,14 +48,14 @@ class AccountOrgTest {
     }
 
     @Test
-    fun `normalize purpose removes edges and converts only internal separators`() {
-        assertEquals("午餐-同事", AccountOrg.normalizePurpose(" 午餐：同事 "))
-        assertEquals("a-b-c", AccountOrg.normalizePurpose("a : b   c"))
-        assertEquals("早餐", AccountOrg.normalizePurpose(":早餐:"))
-        assertEquals("早餐-午餐", AccountOrg.normalizePurpose("早餐::午餐"))
-        assertEquals("早餐-午餐", AccountOrg.normalizePurpose("早餐 ： 午餐"))
-        assertEquals("-早餐-", AccountOrg.normalizePurpose(" : -早餐- : "))
-        assertEquals("", AccountOrg.normalizePurpose(" :  "))
+    fun `normalize category removes edges and converts only internal separators`() {
+        assertEquals("午餐-同事", AccountOrg.normalizeCategory(" 午餐：同事 "))
+        assertEquals("a-b-c", AccountOrg.normalizeCategory("a : b   c"))
+        assertEquals("早餐", AccountOrg.normalizeCategory(":早餐:"))
+        assertEquals("早餐-午餐", AccountOrg.normalizeCategory("早餐::午餐"))
+        assertEquals("早餐-午餐", AccountOrg.normalizeCategory("早餐 ： 午餐"))
+        assertEquals("-早餐-", AccountOrg.normalizeCategory(" : -早餐- : "))
+        assertEquals("", AccountOrg.normalizeCategory(" :  "))
     }
 
     @Test
