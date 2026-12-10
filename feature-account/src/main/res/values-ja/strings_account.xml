@@ -13,12 +13,13 @@
     <string name="account_edit_title">記録を編集</string>
     <string name="account_amount">金額</string>
     <string name="account_amount_unit">元</string>
-    <string name="account_purpose">用途</string>
-    <string name="account_purpose_hint">スペースとコロンは - に変換されます</string>
-    <string name="account_recent_purposes">最近の用途</string>
+    <string name="account_category">カテゴリ</string>
+    <string name="account_category_hint">スペースとコロンは - に変換されます</string>
+    <string name="account_recent_categories">最近のカテゴリ</string>
     <string name="account_tag_preview">タグ：%1$s</string>
     <string name="account_invalid_amount">0 より大きい金額を、小数点以下 2 桁まで入力してください</string>
-    <string name="account_invalid_purpose">用途を入力してください</string>
+    <string name="account_note">メモ</string>
+    <string name="account_invalid_category">カテゴリを入力してください</string>
     <string name="account_delete_confirm_title">記録を削除しますか？</string>
     <string name="account_delete_confirm_message">%1$s 元の「%2$s」を削除しますか？</string>
     <string name="account_amount_with_unit">%1$s 元</string>

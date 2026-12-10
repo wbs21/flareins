@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -237,13 +238,13 @@ fun AccountHomeScreen(
     entry?.let { target ->
         AccountEntryDialog(
             target = target,
-            purposes = state.purposes,
+            categories = state.categories,
             onDismiss = { entry = null },
-            onSave = { date, amountCents, purpose ->
+            onSave = { date, amountCents, category, note ->
                 if (target.record == null) {
-                    viewModel.add(date, amountCents, purpose)
+                    viewModel.add(date, amountCents, category, note)
                 } else {
-                    viewModel.update(target.record, date, amountCents, purpose)
+                    viewModel.update(target.record, date, amountCents, category, note)
                 }
                 month = YearMonth.from(date)
                 entry = null
@@ -299,8 +300,21 @@ private fun AccountDayDialog(
                                     .padding(vertical = 9.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                AccountTagChip(record.purpose)
-                                Spacer(Modifier.weight(1f))
+                                Column(Modifier.weight(1f)) {
+                                    AccountTagChip(record.category)
+                                    if (record.note.isNotBlank()) {
+                                        Text(
+                                            record.note,
+                                            fontFamily = PlexSans,
+                                            fontSize = 12.sp,
+                                            color = c.ink3,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(top = 4.dp),
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.width(12.dp))
                                 Text(
                                     stringResource(
                                         R.string.account_amount_with_unit,
@@ -338,9 +352,9 @@ private fun AccountDayDialog(
 @Composable
 private fun AccountEntryDialog(
     target: AccountEntryTarget,
-    purposes: List<String>,
+    categories: List<String>,
     onDismiss: () -> Unit,
-    onSave: (LocalDate, Long, String) -> Unit,
+    onSave: (LocalDate, Long, String, String) -> Unit,
     onDelete: (AccountRecord) -> Unit,
 ) {
     val c = MaterialTheme.grove
@@ -352,17 +366,20 @@ private fun AccountEntryDialog(
     var amount by remember(target) {
         mutableStateOf(target.record?.let { AccountOrg.formatAmount(it.amountCents) }.orEmpty())
     }
-    var purpose by remember(target) {
-        mutableStateOf(target.record?.purpose.orEmpty())
+    var category by remember(target) {
+        mutableStateOf(target.record?.category.orEmpty())
+    }
+    var note by remember(target) {
+        mutableStateOf(target.record?.note.orEmpty())
     }
     var confirmDelete by remember { mutableStateOf(false) }
 
     val amountCents = AccountOrg.parseAmountToCents(amount)
-    val normalizedPurpose = AccountOrg.normalizePurpose(purpose)
+    val normalizedCategory = AccountOrg.normalizeCategory(category)
     val amountError = amount.isNotBlank() && amountCents == null
-    val purposeError = purpose.isNotBlank() && normalizedPurpose.isEmpty()
+    val categoryError = category.isNotBlank() && normalizedCategory.isEmpty()
     val valid = amountCents != null &&
-        normalizedPurpose.isNotEmpty() &&
+        normalizedCategory.isNotEmpty() &&
         !date.isAfter(today)
 
     AlertDialog(
@@ -406,36 +423,43 @@ private fun AccountEntryDialog(
                 )
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
-                    value = purpose,
-                    onValueChange = { purpose = it },
-                    label = { Text(stringResource(R.string.account_purpose)) },
+                    value = category,
+                    onValueChange = { category = it },
+                    label = { Text(stringResource(R.string.account_category)) },
                     singleLine = true,
-                    isError = purposeError,
+                    isError = categoryError,
                     supportingText = {
                         Text(
-                            if (purposeError) {
-                                stringResource(R.string.account_invalid_purpose)
+                            if (categoryError) {
+                                stringResource(R.string.account_invalid_category)
                             } else {
-                                stringResource(R.string.account_purpose_hint)
+                                stringResource(R.string.account_category_hint)
                             },
                         )
                     },
                 )
-                if (normalizedPurpose.isNotEmpty() &&
-                    normalizedPurpose != purpose.trim()
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = AccountOrg.normalizeNote(it) },
+                    label = { Text(stringResource(R.string.account_note)) },
+                    singleLine = true,
+                )
+                if (normalizedCategory.isNotEmpty() &&
+                    normalizedCategory != category.trim()
                 ) {
                     Text(
-                        stringResource(R.string.account_tag_preview, normalizedPurpose),
+                        stringResource(R.string.account_tag_preview, normalizedCategory),
                         fontFamily = PlexMono,
                         fontSize = 11.sp,
                         color = c.ink3,
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
-                if (purposes.isNotEmpty()) {
+                if (categories.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        stringResource(R.string.account_recent_purposes),
+                        stringResource(R.string.account_recent_categories),
                         fontFamily = PlexSans,
                         fontSize = 12.sp,
                         color = c.ink3,
@@ -447,8 +471,8 @@ private fun AccountEntryDialog(
                             .padding(top = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        purposes.forEach { value ->
-                            AccountTagChip(value, onClick = { purpose = value })
+                        categories.forEach { value ->
+                            AccountTagChip(value, onClick = { category = value })
                         }
                     }
                 }
@@ -457,7 +481,7 @@ private fun AccountEntryDialog(
         confirmButton = {
             TextButton(
                 enabled = valid,
-                onClick = { onSave(date, amountCents ?: return@TextButton, normalizedPurpose) },
+                onClick = { onSave(date, amountCents ?: return@TextButton, normalizedCategory, AccountOrg.normalizeNote(note)) },
             ) {
                 Text(stringResource(R.string.action_save), color = c.accent)
             }
@@ -486,7 +510,7 @@ private fun AccountEntryDialog(
                     stringResource(
                         R.string.account_delete_confirm_message,
                         AccountOrg.formatAmount(record.amountCents),
-                        record.purpose,
+                        record.category,
                     ),
                 )
             },

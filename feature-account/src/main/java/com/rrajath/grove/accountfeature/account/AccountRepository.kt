@@ -10,34 +10,45 @@ class AccountRepository(private val store: FileStore) {
 
     suspend fun load(): List<AccountRecord> = mutex.withLock { loadUnlocked() }
 
-    suspend fun add(date: LocalDate, amountCents: Long, purpose: String): AccountRecord =
-        mutex.withLock {
-            require(amountCents > 0) { "Amount must be positive" }
-            val normalized = AccountOrg.normalizePurpose(purpose)
-            require(normalized.isNotEmpty()) { "Purpose must not be empty" }
-            val records = loadUnlocked()
-            val record = AccountRecord(
-                id = AccountOrg.newId(records.mapTo(mutableSetOf()) { it.id }),
-                date = date,
-                amountCents = amountCents,
-                purpose = normalized,
-            )
-            write(records + record)
-            record
-        }
+    suspend fun add(
+        date: LocalDate,
+        amountCents: Long,
+        category: String,
+        note: String = "",
+    ): AccountRecord = mutex.withLock {
+        require(amountCents > 0) { "Amount must be positive" }
+        val normalized = AccountOrg.normalizeCategory(category)
+        require(normalized.isNotEmpty()) { "Category must not be empty" }
+        val records = loadUnlocked()
+        val record = AccountRecord(
+            id = AccountOrg.newId(records.mapTo(mutableSetOf()) { it.id }),
+            date = date,
+            amountCents = amountCents,
+            category = normalized,
+            note = AccountOrg.normalizeNote(note),
+        )
+        write(records + record)
+        record
+    }
 
     suspend fun update(
         record: AccountRecord,
         date: LocalDate,
         amountCents: Long,
-        purpose: String,
+        category: String,
+        note: String = "",
     ) = mutex.withLock {
         require(amountCents > 0) { "Amount must be positive" }
-        val normalized = AccountOrg.normalizePurpose(purpose)
-        require(normalized.isNotEmpty()) { "Purpose must not be empty" }
+        val normalized = AccountOrg.normalizeCategory(category)
+        require(normalized.isNotEmpty()) { "Category must not be empty" }
         val records = loadUnlocked().map {
             if (it.id == record.id) {
-                it.copy(date = date, amountCents = amountCents, purpose = normalized)
+                it.copy(
+                    date = date,
+                    amountCents = amountCents,
+                    category = normalized,
+                    note = AccountOrg.normalizeNote(note),
+                )
             } else {
                 it
             }

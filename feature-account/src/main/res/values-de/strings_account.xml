@@ -13,12 +13,13 @@
     <string name="account_edit_title">Ausgabe bearbeiten</string>
     <string name="account_amount">Betrag</string>
     <string name="account_amount_unit">CNY</string>
-    <string name="account_purpose">Zweck</string>
-    <string name="account_purpose_hint">Leerzeichen und Doppelpunkte werden zu -</string>
-    <string name="account_recent_purposes">Letzte Zwecke</string>
+    <string name="account_category">Kategorie</string>
+    <string name="account_category_hint">Leerzeichen und Doppelpunkte werden zu -</string>
+    <string name="account_recent_categories">Letzte Kategorien</string>
     <string name="account_tag_preview">Tag: %1$s</string>
     <string name="account_invalid_amount">Geben Sie einen Betrag größer als 0 mit höchstens zwei Nachkommastellen ein</string>
-    <string name="account_invalid_purpose">Geben Sie einen Zweck ein</string>
+    <string name="account_note">Notiz</string>
+    <string name="account_invalid_category">Geben Sie eine Kategorie ein</string>
     <string name="account_delete_confirm_title">Ausgabe löschen?</string>
     <string name="account_delete_confirm_message">%1$s CNY für %2$s löschen?</string>
     <string name="account_amount_with_unit">%1$s CNY</string>

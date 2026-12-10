@@ -12,49 +12,57 @@ data class AccountRecord(
     val id: String,
     val date: LocalDate,
     val amountCents: Long,
-    val purpose: String,
+    val category: String,
+    val note: String = "",
 )
 
 /**
  * Parser/writer for the single `account.org` file.
  *
  * Each record is an Org heading with a stable short id, the date, and the
- * purpose as a real Org tag. The amount lives in a property drawer:
+ * category as a real Org tag. The amount and optional note live in a property
+ * drawer:
  *
  * ```
  * ** [a1b2c3d4] 2026-12-08 :早餐:
  * :PROPERTIES:
  * :AMOUNT: 12.50
+ * :NOTE: 豆浆油条
  * :END:
  * ```
  */
 object AccountOrg {
     const val FILE_NAME = "account.org"
-    const val MAX_PURPOSE_LENGTH = 24
+    const val MAX_CATEGORY_LENGTH = 24
+    const val MAX_NOTE_LENGTH = 200
 
     private val HEADING = Regex("""^\*+\s+\[([a-z0-9]{8})]\s+(\d{4}-\d{2}-\d{2})(?:\s+(.*))?$""")
     private val TAGS = Regex("""(?:^|\s):([^:\s]+(?::[^:\s]+)*):\s*$""")
     private val AMOUNT = Regex("""^\s*:AMOUNT:\s*(.+?)\s*$""")
+    private val NOTE = Regex("""^\s*:NOTE:\s*(.*?)\s*$""")
     private val SPACE_OR_COLON = Regex("""[\s\u00a0\u2007\u202f\u3000:：]+""")
     private val DASH_RUN = Regex("""-+""")
+    private val LINE_BREAK = Regex("""[\r\n]+""")
 
     fun parse(text: String): List<AccountRecord> {
         val records = mutableListOf<AccountRecord>()
         var id: String? = null
         var date: LocalDate? = null
-        var purpose: String? = null
+        var category: String? = null
         var amount: Long? = null
+        var note = ""
 
         fun flush() {
             val currentId = id ?: return
             val currentDate = date ?: return
-            val currentPurpose = purpose ?: return
+            val currentCategory = category ?: return
             val currentAmount = amount ?: return
-            records += AccountRecord(currentId, currentDate, currentAmount, currentPurpose)
+            records += AccountRecord(currentId, currentDate, currentAmount, currentCategory, note)
             id = null
             date = null
-            purpose = null
+            category = null
             amount = null
+            note = ""
         }
 
         for (raw in text.lineSequence()) {
@@ -66,14 +74,18 @@ object AccountOrg {
                 date = runCatching { LocalDate.parse(heading.groupValues[2]) }.getOrNull()
                 val tagGroup = TAGS.find(heading.groupValues[3])?.groupValues?.get(1)
                 // i18n: fallback tag for manually edited files; normal records always carry a tag
-                purpose = normalizePurpose(tagGroup?.substringBefore(':').orEmpty())
+                category = normalizeCategory(tagGroup?.substringBefore(':').orEmpty())
                     .ifEmpty { "uncategorized" }
                 amount = null
+                note = ""
                 continue
             }
             if (id != null) {
                 AMOUNT.matchEntire(line)?.let { match ->
                     amount = parseAmountToCents(match.groupValues[1])
+                }
+                NOTE.matchEntire(line)?.let { match ->
+                    note = normalizeNote(match.groupValues[1])
                 }
             }
         }
@@ -95,9 +107,12 @@ object AccountOrg {
             for ((date, dayRecords) in byDate) {
                 for (record in dayRecords) {
                     append("** [").append(record.id).append("] ")
-                        .append(date).append(" :").append(record.purpose).append(":\n")
+                        .append(date).append(" :").append(record.category).append(":\n")
                     append(":PROPERTIES:\n")
                     append(":AMOUNT: ").append(formatAmount(record.amountCents)).append('\n')
+                    if (record.note.isNotEmpty()) {
+                        append(":NOTE: ").append(record.note).append('\n')
+                    }
                     append(":END:\n")
                 }
             }
@@ -119,13 +134,17 @@ object AccountOrg {
      * Removes leading/trailing spaces and colons, converts only the internal
      * ones to `-`, collapses runs, and length-limits the tag.
      */
-    fun normalizePurpose(raw: String): String =
-        raw.trim { it.isPurposeEdge() }
+    fun normalizeCategory(raw: String): String =
+        raw.trim { it.isCategoryEdge() }
             .replace(SPACE_OR_COLON, "-")
             .replace(DASH_RUN, "-")
-            .take(MAX_PURPOSE_LENGTH)
+            .take(MAX_CATEGORY_LENGTH)
 
-    private fun Char.isPurposeEdge(): Boolean =
+    /** Trimmed, single-line, length-limited note. */
+    fun normalizeNote(raw: String): String =
+        raw.replace(LINE_BREAK, " ").trim().take(MAX_NOTE_LENGTH)
+
+    private fun Char.isCategoryEdge(): Boolean =
         isWhitespace() || this == '\u00a0' || this == '\u2007' ||
             this == '\u202f' || this == '\u3000' || this == ':' || this == '：'
 

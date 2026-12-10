@@ -13,12 +13,13 @@
     <string name="account_edit_title">Editar gasto</string>
     <string name="account_amount">Importe</string>
     <string name="account_amount_unit">CNY</string>
-    <string name="account_purpose">Motivo</string>
-    <string name="account_purpose_hint">Los espacios y los dos puntos se convierten en -</string>
-    <string name="account_recent_purposes">Motivos recientes</string>
+    <string name="account_category">Categoría</string>
+    <string name="account_category_hint">Los espacios y los dos puntos se convierten en -</string>
+    <string name="account_recent_categories">Categorías recientes</string>
     <string name="account_tag_preview">Etiqueta: %1$s</string>
     <string name="account_invalid_amount">Introduce un importe mayor que 0, con un máximo de dos decimales</string>
-    <string name="account_invalid_purpose">Introduce un motivo</string>
+    <string name="account_note">Nota</string>
+    <string name="account_invalid_category">Introduce una categoría</string>
     <string name="account_delete_confirm_title">¿Eliminar el gasto?</string>
     <string name="account_delete_confirm_message">¿Eliminar %1$s CNY de %2$s?</string>
     <string name="account_amount_with_unit">%1$s CNY</string>
