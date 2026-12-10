@@ -12,8 +12,6 @@
 <string name="metadata_tag_remove_hint">既存のタグをタップして削除します</string>
 <string name="metadata_add_note">メモを追加</string>
 <string name="metadata_refile">リファイル</string>
-<string name="metadata_favorite">お気に入り</string>
-<string name="metadata_unfavorite">お気に入りに追加しました</string>
 <string name="metadata_generate_id">組織 ID を生成する</string>
 <string name="metadata_copy_id">IDをコピーする</string>
 <string name="metadata_set_date">日付を設定…</string>

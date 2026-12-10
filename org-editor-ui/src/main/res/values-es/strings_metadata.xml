@@ -12,8 +12,6 @@
 <string name="metadata_tag_remove_hint">toca una etiqueta existente para eliminarla</string>
 <string name="metadata_add_note">Agregar nota</string>
 <string name="metadata_refile">Rearchivar</string>
-<string name="metadata_favorite">Favorito</string>
-<string name="metadata_unfavorite">Favorito</string>
 <string name="metadata_generate_id">Generar ID de organización</string>
 <string name="metadata_copy_id">Copiar identificación</string>
 <string name="metadata_set_date">fijar fecha…</string>

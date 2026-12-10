@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import com.flareins.engine.Engine
 import com.rrajath.grove.accountfeature.account.AccountOrg
 import com.rrajath.grove.checkinfeature.checkin.CheckinOrg
+import com.rrajath.grove.coreorg.org.TaskRecordMerge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -211,10 +212,12 @@ object VaultBackup {
 
     /**
      * Merges `tasks/`, `checkins/` and `account/` entries from a full or
-     * task-only backup. Existing tasks not present in the backup stay;
-     * same-name tasks are overwritten by the backup. Check-ins keep the larger
-     * count per day; accounting records merge by id with the current version
-     * winning. Notes are never touched. A safety copy of the current tasks,
+     * task-only backup. Task files merge record by record: a matching top-level
+     * heading keeps the version whose latest date is later, and records present
+     * on only one side stay. Check-in projects keep the whole project file with
+     * more check-ins; accounting merges into its single file with the current
+     * record winning, backup-only records added, and duplicates removed. Notes
+     * are never touched. A safety copy of the current tasks,
      * check-ins and account book is always written first.
      */
     suspend fun restoreTasks(
@@ -235,17 +238,7 @@ object VaultBackup {
             file.outputStream().use { writeTasksZip(it, tasks, checkins, account) }
         }
         pruneSafetyBackups(directory, "tasks-checkins-account-before-restore-")
-        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-        val conflictRoot = File(context.filesDir, "flareins/merge-conflicts/$stamp")
-        val result = input.use { restoreTasksZip(it, tasks, safety, conflictRoot, checkins, account) }
-        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (result.conflicts > 0 && conflictRoot.isDirectory) {
-            prefs.edit { putString(KEY_CONFLICT_BATCH, conflictRoot.path) }
-        } else {
-            conflictRoot.deleteRecursively()
-            prefs.edit { remove(KEY_CONFLICT_BATCH) }
-        }
-        result
+        input.use { restoreTasksZip(it, tasks, safety, checkins, account) }
     }
 
     /** Testable core used by [restoreTasks]. */
@@ -253,7 +246,6 @@ object VaultBackup {
         input: InputStream,
         tasks: FileStore,
         safetyBackup: File? = null,
-        conflictRoot: File? = null,
         checkins: FileStore? = null,
         account: FileStore? = null,
     ): RestoreResult {
@@ -269,18 +261,20 @@ object VaultBackup {
         }
 
         var restored = 0
-        var conflicts = 0
-        for ((relative, bytes) in entries.tasks) {
-            if (conflictRoot != null && tasks.exists(relative)) {
-                val current = readFile(tasks, relative)
-                if (!current.contentEquals(bytes)) {
-                    val conflict = File(conflictRoot, "tasks/$relative")
-                    conflict.parentFile?.mkdirs()
-                    conflict.writeBytes(current)
-                    conflicts++
-                }
+        for ((relative, backupBytes) in entries.tasks) {
+            val existing = if (relative.endsWith(".org", ignoreCase = true) && tasks.exists(relative)) {
+                readFile(tasks, relative).toString(Charsets.UTF_8)
+            } else {
+                null
             }
-            writeFile(tasks, relative, bytes)
+            val mergedBytes = if (existing != null) {
+                TaskRecordMerge.merge(existing, backupBytes.toString(Charsets.UTF_8))
+                    .text
+                    .toByteArray(Charsets.UTF_8)
+            } else {
+                backupBytes
+            }
+            writeFile(tasks, relative, mergedBytes)
             restored++
         }
         tasks.dropRawSnapshots()
@@ -295,7 +289,7 @@ object VaultBackup {
                 val merged = if (existing.isBlank()) {
                     backupText
                 } else {
-                    CheckinOrg.mergeMax(backupText, existing, relative)
+                    CheckinOrg.mergeByTotal(backupText, existing, relative)
                 }
                 writeFile(checkins, relative, merged.toByteArray(Charsets.UTF_8))
                 checkinsRestored++
@@ -323,8 +317,6 @@ object VaultBackup {
             checkins = checkinsRestored,
             account = accountRecords,
             safetyBackup = safetyBackup,
-            conflicts = conflicts,
-            conflictBatch = conflictRoot,
         )
     }
 
@@ -333,6 +325,7 @@ object VaultBackup {
         val checkins: Int = 0,
         val account: Int = 0,
         val safetyBackup: File?,
+        /** Kept for old merge batches created before record-level task merging. */
         val conflicts: Int = 0,
         val conflictBatch: File? = null,
     )

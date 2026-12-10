@@ -29,11 +29,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -115,11 +113,6 @@ fun MetadataSheet(
     onDismiss: () -> Unit,
     /** Hidden for an unsaved capture draft: nothing exists on disk yet to refile. */
     showRefile: Boolean = true,
-    /** Read mode only: offer a Favorite toggle that pins this note to the nav drawer. */
-    showFavorite: Boolean = false,
-    /** Whether the note shown is already a favorite; flips the action's label to "Favorited". */
-    isFavorite: Boolean = false,
-    onToggleFavorite: () -> Unit = {},
     /** Several headings with differing keywords: no state chip is current. */
     stateMixed: Boolean = false,
     /** Several headings with differing priorities: no priority chip is current. */
@@ -404,17 +397,6 @@ fun MetadataSheet(
                         ),
                     )
                 }
-                if (showFavorite) {
-                    add(
-                        MetadataAction(
-                            icon = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                            label = stringResource(if (isFavorite) R.string.metadata_unfavorite else R.string.metadata_favorite),
-                            tone = if (isFavorite) ActionTileTone.FAVORITE else ActionTileTone.DEFAULT,
-                            testTag = "metadata_action_favorite",
-                            onClick = onToggleFavorite,
-                        ),
-                    )
-                }
                 if (existingId != null) {
                     add(
                         MetadataAction(
@@ -658,7 +640,7 @@ private fun MultipleLine(label: String, color: Color) {
     )
 }
 
-private enum class ActionTileTone { DEFAULT, FAVORITE, DESTRUCTIVE }
+private enum class ActionTileTone { DEFAULT, DESTRUCTIVE }
 
 private class MetadataAction(
     val icon: ImageVector,
@@ -677,17 +659,14 @@ private fun MetadataActionTile(
     val c = MaterialTheme.grove
     val bg = when (action.tone) {
         ActionTileTone.DEFAULT -> c.surface2
-        ActionTileTone.FAVORITE -> c.amberSoft
         ActionTileTone.DESTRUCTIVE -> c.redSoft
     }
     val iconTint = when (action.tone) {
         ActionTileTone.DEFAULT -> c.accent
-        ActionTileTone.FAVORITE -> c.amber
         ActionTileTone.DESTRUCTIVE -> c.red
     }
     val labelColor = when (action.tone) {
         ActionTileTone.DEFAULT -> c.ink
-        ActionTileTone.FAVORITE -> c.amber
         ActionTileTone.DESTRUCTIVE -> c.red
     }
     Column(

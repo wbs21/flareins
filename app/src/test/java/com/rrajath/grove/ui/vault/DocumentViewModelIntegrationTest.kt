@@ -8,7 +8,6 @@ import com.rrajath.grove.testing.support.english
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.OrgHeadline
@@ -69,8 +68,8 @@ import com.rrajath.grove.taskeditor.ui.vault.PendingEdit
  * resolution across every target form, the structural outline mutations
  * (move / promote / demote / delete) and their single-step undo, note creation,
  * the metadata edits (state / priority / tags / planning / logbook), the
- * heading-less-intro promote, favorites (with the `:ID:` it forces), the
- * open-editor pending-buffer splice, and cross-file refile.
+ * heading-less-intro promote, the open-editor pending-buffer splice, and
+ * cross-file refile.
  *
  * The 27 link forms also have Maestro end-to-end coverage (flow 05); this pins
  * the resolution at the VM level against the Room index + vault.
@@ -104,7 +103,6 @@ class DocumentViewModelIntegrationTest {
     private val repoScope = CoroutineScope(mainDispatcherRule.dispatcher)
     private val settingsStore = IsolatedPreferencesDataStore()
     private val settingsRepository = SettingsRepository(app, repoScope, settingsStore.store)
-    private val favoritesRepository = FavoritesRepository(app)
 
     private val clockService = TestClockService.create(vaultFlow, db, store, settingsRepository, repoScope)
     private val fileIndexed = MutableSharedFlow<String>(extraBufferCapacity = 8)
@@ -125,7 +123,6 @@ class DocumentViewModelIntegrationTest {
             sync = sync,
             database = db,
             settings = settingsRepository,
-            favorites = favoritesRepository,
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,
             clock = clocks.asTaskEditorClock(),
@@ -797,47 +794,6 @@ class DocumentViewModelIntegrationTest {
         val proseLine = text.lineSequence().indexOfFirst { it.contains("Heading-less prose that lives before any heading.") }
         assertTrue("the prose is now under the new heading", headingLine in 0 until proseLine)
         assertTrue(sync.reindexCalls.any { it.reason == "intro promoted to heading" })
-    }
-
-    // --- favorites (and the ID they force) ----------------------------
-
-    @Test
-    fun `ensureStableId writes an ID onto a heading that has none`() = runTest {
-        val vm = loaded("projects.org")
-        var resolved: String? = null
-
-        vm.ensureStableId(headline(vm, "Backlog")) { resolved = it }
-        advanceUntilIdle()
-
-        assertNotNull(resolved)
-        val text = store.read("projects.org")
-        assertTrue(text.contains(":ID: $resolved"))
-        assertFalse(text.contains(":CUSTOM_ID:"))
-    }
-
-    @Test
-    fun `toggleFavorite adds the heading to favorites with a stable id`() = runTest {
-        val vm = loaded("projects.org")
-
-        vm.toggleFavorite(headline(vm, "Backlog"))
-        settleUntil { favoritesRepository.favorites.first().any { it.title == "Backlog" } }
-
-        val fav = favoritesRepository.favorites.first().first { it.title == "Backlog" }
-        assertEquals("projects.org", fav.fileName)
-        assertNotNull("favorite should carry the ID it forced", fav.customId)
-    }
-
-    @Test
-    fun `toggleIntroFavorite favorites the heading-less intro without adding a heading`() = runTest {
-        val vm = loaded("intro.org")
-        val before = store.read("intro.org")
-
-        vm.toggleIntroFavorite()
-        settleUntil { favoritesRepository.favorites.first().any { it.fileName == "intro.org" } }
-
-        assertEquals("the file must be untouched", before, store.read("intro.org"))
-        val fav = favoritesRepository.favorites.first().first { it.fileName == "intro.org" }
-        assertEquals(com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX, fav.lineIndex)
     }
 
     // --- open-editor pending-buffer splice --------------------------

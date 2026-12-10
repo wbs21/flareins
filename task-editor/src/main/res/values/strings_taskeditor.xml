@@ -74,8 +74,6 @@
     </plurals>
     <string name="outline_edit_file_gone">This notebook was deleted or moved elsewhere, so that edit wasn\'t applied</string>
     <string name="outline_edit_stale">The file changed, so that edit wasn\'t applied. Try again</string>
-    <string name="outline_favorite_added">★ Added to favorites</string>
-    <string name="outline_favorite_removed">Removed favorite</string>
     <string name="outline_intro_heading_added">Added a blank heading for this content</string>
     <string name="outline_move_blocked">Can\'t move further</string>
     <string name="outline_moved_down">Moved down</string>

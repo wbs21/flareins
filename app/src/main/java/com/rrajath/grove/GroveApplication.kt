@@ -30,7 +30,6 @@ import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.clock.asAgendaClock
 import com.rrajath.grove.coremodel.clock.ClockStartSeconds
 import com.rrajath.grove.clock.toRunningClocks
-import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coredata.data.RoomNoteIndex
 import com.rrajath.grove.coredata.data.RunningClockRow
@@ -328,9 +327,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
 
     val searchRepository: SearchRepository by lazy { SearchRepository(this) }
 
-    val favoritesRepository: FavoritesRepository by lazy { FavoritesRepository(this) }
-
-    /** Writes `<app name>-settings.json` (`bloom-settings.json`) into the backup folder (Restore reads it back through [find][com.rrajath.grove.settings.backup.SafBackupWriter.find]). */
+    /** Writes `<app name>-backup.zip` (`bloom-backup.zip`) into the backup folder. */
     val autoBackupWriter: com.rrajath.grove.settings.backup.SafBackupWriter by lazy {
         com.rrajath.grove.settings.backup.SafBackupWriter(
             com.rrajath.grove.settings.backup.SafBackupDocuments(contentResolver),
@@ -338,13 +335,22 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         )
     }
 
-    /** Settings > Backup > Automatic backup: change-driven, started in [onCreate], flushed on app background. */
+    /** The full-vault zip written by the automatic backup (same contents as the manual "Everything" export). */
+    private val autoBackupContent: com.rrajath.grove.settings.backup.AutoBackupContent by lazy {
+        com.rrajath.grove.settings.backup.VaultAutoBackupContent(
+            tasks = fileStore,
+            checkins = checkinsStore,
+            account = accountStore,
+            notes = { notesEngine },
+        )
+    }
+
+    /** Settings > Backup > Automatic backup: due-based, started in [onCreate] and checked on foreground/background. */
     val autoBackupManager: com.rrajath.grove.settings.backup.AutoBackupManager by lazy {
         com.rrajath.grove.settings.backup.AutoBackupManager(
             scope = appScope,
             settings = settingsRepository,
-            favorites = favoritesRepository.favorites,
-            savedSearches = searchRepository.savedSearches,
+            content = autoBackupContent,
             writer = autoBackupWriter,
             status = settingsRepository,
             dispatchers = dispatchers,

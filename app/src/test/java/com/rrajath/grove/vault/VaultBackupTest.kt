@@ -93,24 +93,61 @@ class VaultBackupTest {
             assertTrue(entries.containsKey("backup-manifest.json"))
 
             // Merge into a tasks store that has since gained an extra file and
-            // changed the same task. The old version must be preserved.
+            // changed the same undated task. The current version wins, and the
+            // file-level conflict mechanism is no longer used.
             File(tasksRoot, "later.org").writeText("* TODO later\n")
-            File(tasksRoot, "inbox.org").writeText("* TODO changed\n")
-            val conflicts = File(root, "conflicts")
+            File(tasksRoot, "inbox.org").writeText("* TODO buy milk\nchanged body\n")
             val restoreStream = ByteArrayInputStream(output.toByteArray())
             val restored = VaultBackup.restoreTasksZip(
                 restoreStream,
                 JvmFileStore(tasksRoot),
-                conflictRoot = conflicts,
                 checkins = checkins,
                 account = account,
             )
             assertEquals(1, restored.tasks)
-            assertEquals(1, restored.conflicts)
-            assertEquals("* TODO changed\n", File(conflicts, "tasks/inbox.org").readText())
-            assertEquals("* TODO buy milk\n", File(tasksRoot, "inbox.org").readText())
+            assertEquals(0, restored.conflicts)
+            assertEquals("* TODO buy milk\nchanged body\n", File(tasksRoot, "inbox.org").readText())
             assertTrue(File(tasksRoot, "later.org").exists())
             engine.close()
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `task restore keeps the record with the later date`() = runBlocking {
+        val root = File(System.getProperty("java.io.tmpdir"), "flareins-task-merge-${System.nanoTime()}")
+            .apply { mkdirs() }
+        try {
+            val tasksRoot = File(root, "tasks").apply { mkdirs() }
+            val current = """
+                * TODO Buy milk
+                DEADLINE: <2026-01-10 Sat>
+                current body
+            """.trimIndent() + "\n"
+            val backup = """
+                * TODO Buy milk
+                DEADLINE: <2026-02-10 Tue>
+                backup body
+            """.trimIndent() + "\n"
+            File(tasksRoot, "tasks.org").writeText(current)
+            val zip = ByteArrayOutputStream()
+            ZipOutputStream(zip).use { output ->
+                output.putNextEntry(ZipEntry("tasks/tasks.org"))
+                output.write(backup.toByteArray(Charsets.UTF_8))
+                output.closeEntry()
+            }
+
+            val restored = VaultBackup.restoreTasksZip(
+                ByteArrayInputStream(zip.toByteArray()),
+                JvmFileStore(tasksRoot),
+            )
+
+            assertEquals(1, restored.tasks)
+            val merged = File(tasksRoot, "tasks.org").readText()
+            assertTrue(merged.contains("<2026-02-10 Tue>"))
+            assertTrue(merged.contains("backup body"))
+            assertTrue("the earlier record must not return", !merged.contains("current body"))
         } finally {
             root.deleteRecursively()
         }

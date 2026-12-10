@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.search.SearchRepository
@@ -52,7 +51,6 @@ class RobolectricScreenTestEnv(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val settingsStore = IsolatedPreferencesDataStore()
-    private val favoritesStore = IsolatedPreferencesDataStore()
 
     val store = FakeFileStore(vaultFiles)
     val vaultFlow = MutableStateFlow<Vault?>(Vault(store))
@@ -63,7 +61,6 @@ class RobolectricScreenTestEnv(
 
     val settingsRepository = SettingsRepository(app, scope, settingsStore.store)
     val searchRepository = SearchRepository(app)
-    val favoritesRepository = FavoritesRepository(favoritesStore.store)
 
     private val dispatchers = AppDispatchers()
 
@@ -77,7 +74,6 @@ class RobolectricScreenTestEnv(
         database.close()
         scope.cancel()
         settingsStore.close()
-        favoritesStore.close()
     }
 
     fun searchViewModel() = SearchViewModel(
@@ -96,7 +92,6 @@ class RobolectricScreenTestEnv(
         sync = sync,
         database = database,
         settings = settingsRepository,
-        favorites = favoritesRepository,
         dispatchers = dispatchers,
         app = app,
         clock = clockService.asTaskEditorClock(),

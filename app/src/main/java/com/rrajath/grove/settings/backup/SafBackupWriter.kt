@@ -16,7 +16,7 @@ import java.io.OutputStream
 interface BackupDocuments {
     /**
      * The backup document directly inside [treeUri]: [name] itself or a copy the provider
-     * renamed on create (`name (1).json`), whichever was modified last (see
+     * renamed on create (`name (1).zip`), whichever was modified last (see
      * [SafBackupWriter.bestMatch]). Null when there's none.
      */
     suspend fun find(treeUri: String, name: String): String?
@@ -35,14 +35,14 @@ interface BackupDocuments {
  * Writes [fileName] (see [fileNameFor]) into the automatic-backup folder, overwriting it in place.
  *
  * Always opens with "wt" (write + truncate): on Android 10+ some providers don't
- * truncate on bare "w", which would leave a stale tail and corrupt the JSON. A
+ * truncate on bare "w", which would leave a stale tail and corrupt the zip. A
  * provider that rejects "wt" gets the file removed and recreated, then a bare
  * "w" on the fresh, empty document; one that can't remove (Seafile) fails into
  * the error status instead of risking a corrupt file.
  */
 class SafBackupWriter(
     private val docs: BackupDocuments,
-    /** `<app name>-settings.json`, from [fileNameFor]. */
+    /** `<app name>-backup.zip`, from [fileNameFor]. */
     val fileName: String,
 ) : BackupWriter {
 
@@ -55,8 +55,7 @@ class SafBackupWriter(
 
     override suspend fun exists(treeUri: String): Boolean = find(treeUri) != null
 
-    override suspend fun write(treeUri: String, text: String): Result<Unit> {
-        val bytes = text.toByteArray(Charsets.UTF_8)
+    override suspend fun write(treeUri: String, bytes: ByteArray): Result<Unit> {
         cached?.takeIf { it.first == treeUri }?.second?.let { doc ->
             if (tryWrite(doc, "wt", bytes)) return Result.success(Unit)
             // Gone or moved: resolve once more below.
@@ -99,21 +98,22 @@ class SafBackupWriter(
 
         /**
          * The backup among [entries]: [fileName] or a provider-renamed copy of it
-         * ("bloom-settings (1).json", made when a create raced a stale listing), the most
+         * ("bloom-backup (1).zip", made when a create raced a stale listing), the most
          * recently modified first, an exact name winning a tie. Writes go to whichever doc
          * was resolved, so the newest one holds the latest backup.
          */
         fun bestMatch(fileName: String, entries: List<Entry>): Entry? {
-            val stem = fileName.removeSuffix(".json")
-            val renamed = Regex("^" + Regex.escape(stem) + """ \(\d+\)\.json$""")
+            val stem = fileName.substringBeforeLast('.', fileName)
+            val extension = fileName.substringAfterLast('.', "")
+            val renamed = Regex("^" + Regex.escape(stem) + """ \(\d+\)\.""" + Regex.escape(extension) + "$")
             return entries
                 .filter { it.name == fileName || renamed.matches(it.name) }
                 .maxWithOrNull(compareBy<Entry>({ it.lastModified }, { it.name == fileName }))
         }
 
-        /** "Bloom" -> "bloom-settings.json", "Bloom Debug" -> "bloom-debug-settings.json". */
+        /** "Bloom" -> "bloom-backup.zip", "Bloom Debug" -> "bloom-debug-backup.zip". */
         fun fileNameFor(appName: String): String =
-            appName.lowercase(java.util.Locale.ROOT).replace(' ', '-') + "-settings.json" // i18n: file name suffix
+            appName.lowercase(java.util.Locale.ROOT).replace(' ', '-') + "-backup.zip" // i18n: file name suffix
         private const val TAG = "AutoBackup" // i18n: log tag
     }
 }
@@ -155,7 +155,7 @@ class SafBackupDocuments(private val resolver: ContentResolver) : BackupDocument
     override suspend fun create(treeUri: String, name: String): String? {
         val tree = treeUri.toUri()
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val doc = DocumentsContract.createDocument(resolver, parent, "application/json", name) ?: return null
+        val doc = DocumentsContract.createDocument(resolver, parent, "application/zip", name) ?: return null
         Log.i(TAG, "created backup file $doc")
         return doc.toString()
     }

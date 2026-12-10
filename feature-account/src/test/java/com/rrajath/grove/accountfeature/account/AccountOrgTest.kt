@@ -97,4 +97,53 @@ class AccountOrgTest {
         assertEquals(1250L, merged.first { it.id == "a1b2c3d4" }.amountCents)
         assertEquals(800L, merged.first { it.id == "e5f6g7h8" }.amountCents)
     }
+
+    @Test
+    fun `merge drops an equivalent backup record with a different id`() {
+        val current = """
+            * 2026-12
+            ** [a1b2c3d4] 2026-12-08 :早餐:
+            :PROPERTIES:
+            :AMOUNT: 12.50
+            :NOTE: 豆浆油条
+            :END:
+        """.trimIndent()
+        val backup = """
+            * 2026-12
+            ** [e5f6g7h8] 2026-12-08 :早餐:
+            :PROPERTIES:
+            :AMOUNT: 12.50
+            :NOTE: 豆浆油条
+            :END:
+        """.trimIndent()
+
+        val merged = AccountOrg.merge(backup, current)
+
+        assertEquals(1, merged.size)
+        assertEquals("a1b2c3d4", merged.single().id)
+    }
+
+    @Test
+    fun `merge removes duplicate records already present in the current file`() {
+        val current = """
+            * 2026-12
+            ** [a1b2c3d4] 2026-12-08 :早餐:
+            :PROPERTIES:
+            :AMOUNT: 12.50
+            :END:
+            ** [a1b2c3d4] 2026-12-08 :早餐:
+            :PROPERTIES:
+            :AMOUNT: 12.50
+            :END:
+            ** [e5f6g7h8] 2026-12-08 :早餐:
+            :PROPERTIES:
+            :AMOUNT: 12.50
+            :END:
+        """.trimIndent()
+
+        val merged = AccountOrg.merge("", current)
+
+        assertEquals(1, merged.size)
+        assertEquals("a1b2c3d4", merged.single().id)
+    }
 }

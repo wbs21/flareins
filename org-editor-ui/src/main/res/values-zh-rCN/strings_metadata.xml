@@ -12,8 +12,6 @@
 <string name="metadata_tag_remove_hint">点按已有标签即可移除</string>
 <string name="metadata_add_note">添加日志</string>
 <string name="metadata_refile">移至</string>
-<string name="metadata_favorite">收藏</string>
-<string name="metadata_unfavorite">已收藏</string>
 <string name="metadata_generate_id">生成 org-id</string>
 <string name="metadata_copy_id">复制 ID</string>
 <string name="metadata_set_date">设置日期…</string>

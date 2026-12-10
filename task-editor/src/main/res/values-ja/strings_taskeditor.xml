@@ -61,8 +61,6 @@
     </plurals>
     <string name="outline_edit_file_gone">このノートブックは削除または別の場所に移動されたため、編集は適用されませんでした</string>
     <string name="outline_edit_stale">ファイルが変更されたため、その編集は適用されませんでした。もう一度試してください</string>
-    <string name="outline_favorite_added">★お気に入りに追加しました</string>
-    <string name="outline_favorite_removed">お気に入りを削除しました</string>
     <string name="outline_intro_heading_added">このコンテンツに空白の見出しを追加しました</string>
     <string name="outline_move_blocked">これ以上先に進むことはできません</string>
     <string name="outline_moved_down">下に移動しました</string>

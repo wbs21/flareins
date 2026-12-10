@@ -8,8 +8,8 @@ import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import com.rrajath.grove.taskeditor.ui.vault.headlineFor
 
 /**
- * Regression coverage for the "favorites become inaccessible after an external edit"
- * bug: [NoteRef] round-tripping its optional customId, and [headlineFor] resolving by
+ * Regression coverage for note refs breaking after an external edit: [NoteRef]
+ * round-tripping its optional customId, and [headlineFor] resolving by
  * that id instead of a raw line number that can drift once a `.org` file is edited
  * outside the app (Grove's primary edit path).
  */
@@ -63,7 +63,7 @@ class NoteRefTest {
     @Test
     fun `resolves by customId even when lineIndex has drifted`() {
         // Simulates an external edit that inserted lines above "Second", moving it off
-        // the lineIndex a stale favorite/NoteRef would have recorded.
+        // the lineIndex a stale NoteRef would have recorded.
         val staleRef = NoteRef("notes.org", lineIndex = 999, customId = "second-id")
         val resolved = doc.headlineFor(staleRef)
         assertEquals("Second", resolved?.title)

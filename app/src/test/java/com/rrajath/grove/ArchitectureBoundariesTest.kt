@@ -50,7 +50,6 @@ class ArchitectureBoundariesTest {
                     it.startsWith("import com.rrajath.grove.MainActivity") ||
                     it.startsWith("import com.rrajath.grove.settings.SettingsRepository") ||
                     it.startsWith("import com.rrajath.grove.clock.ClockService") ||
-                    it.startsWith("import com.rrajath.grove.data.FavoritesRepository") ||
                     // No library module may reach into :app's `com.rrajath.grove.ui` tree.
                     // Shared UI lives in module-prefixed packages (coreui/attachui/orgeditorui).
                     it.startsWith("import com.rrajath.grove.ui.")

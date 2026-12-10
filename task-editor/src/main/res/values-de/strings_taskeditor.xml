@@ -74,8 +74,6 @@
     </plurals>
     <string name="outline_edit_file_gone">Dieses Notizbuch wurde gelöscht oder an einen anderen Ort verschoben, sodass die Bearbeitung nicht übernommen wurde</string>
     <string name="outline_edit_stale">Die Datei wurde geändert, sodass die Änderung nicht angewendet wurde. Versuchen Sie es erneut</string>
-    <string name="outline_favorite_added">★ Zu den Favoriten hinzugefügt</string>
-    <string name="outline_favorite_removed">Favorit entfernt</string>
     <string name="outline_intro_heading_added">Für diesen Inhalt wurde eine leere Überschrift hinzugefügt</string>
     <string name="outline_move_blocked">Ich kann mich nicht weiter bewegen</string>
     <string name="outline_moved_down">Nach unten verschoben</string>

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -97,14 +96,6 @@ fun Pill(
     }
 }
 
-/** The outline star icon (design/icons/star.svg) used for favorites, tinted per call site. */
-@Composable
-fun favoriteIcon(): ImageVector = ImageVector.vectorResource(id = R.drawable.ic_star)
-
-/** Solid variant of [favoriteIcon], used where the star must read as filled rather than outlined. */
-@Composable
-fun favoriteIconFilled(): ImageVector = ImageVector.vectorResource(id = R.drawable.ic_star_filled)
-
 /** The magnifier icon (design/icons/search_48px.xml), tinted per call site. */
 @Composable
 fun searchIcon(): ImageVector = ImageVector.vectorResource(id = R.drawable.ic_search)
@@ -128,24 +119,6 @@ fun notebookIcon(): ImageVector = ImageVector.vectorResource(id = R.drawable.ic_
 /** The Dailies icon (design/icons/note_stack_add, weight 200), tinted per call site. */
 @Composable
 fun dailiesIcon(): ImageVector = ImageVector.vectorResource(id = R.drawable.ic_note_stack_add)
-
-/**
- * Amber filled star marking a favorited heading (outline rows, read-mode headings).
- *
- * The star glyph sits centered in its icon box with ~28.75% empty margin on each
- * side (it doesn't touch the box's own edges), so a plain end-aligned icon reads as
- * short of a flush right edge (e.g. the property drawer below it); nudge right by
- * that margin to compensate.
- */
-@Composable
-fun FavoriteStar(modifier: Modifier = Modifier, size: Dp = 24.dp) {
-    Icon(
-        favoriteIconFilled(),
-        contentDescription = null,
-        tint = MaterialTheme.grove.amber,
-        modifier = modifier.size(size).offset(x = size * 0.2875f),
-    )
-}
 
 /**
  * Segmented control per design spec (surface-2 container, accent active pill).

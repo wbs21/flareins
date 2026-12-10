@@ -87,8 +87,6 @@
 </plurals>
     <string name="outline_edit_file_gone">Ce bloc-notes a été supprimé ou déplacé ailleurs, de sorte que la modification n\'a pas été appliquée</string>
     <string name="outline_edit_stale">Le fichier a changé, de sorte que la modification n\'a pas été appliquée. Réessayez</string>
-    <string name="outline_favorite_added">★ Ajouté aux favoris</string>
-    <string name="outline_favorite_removed">Favoris supprimé</string>
     <string name="outline_intro_heading_added">Ajout d\'un titre vide pour ce contenu</string>
     <string name="outline_move_blocked">Je ne peux pas aller plus loin</string>
     <string name="outline_moved_down">Déplacé vers le bas</string>

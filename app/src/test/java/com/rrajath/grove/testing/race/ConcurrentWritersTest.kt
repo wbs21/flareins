@@ -6,7 +6,6 @@ import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.taskeditor.R as TaskEditorR
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.ClockResult
-import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coredata.data.ReminderEntity
 import com.rrajath.grove.coreorg.org.OrgKeywords
@@ -125,7 +124,6 @@ class ConcurrentWritersTest {
             sync = sync,
             database = db,
             settings = settingsRepository,
-            favorites = FavoritesRepository(app),
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,
             clock = clockService.asTaskEditorClock(),

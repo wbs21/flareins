@@ -26,13 +26,10 @@ import com.rrajath.grove.taskeditor.ui.clock.ClockActions
 import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.RunningClock
-import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coredata.data.NoteKey
-import com.rrajath.grove.coredata.data.matches
 import com.rrajath.grove.coreorg.org.ArchiveLocation
 import com.rrajath.grove.coreorg.org.ArchiveTarget
-import com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX
 import com.rrajath.grove.coreorg.org.LineDiff
 import com.rrajath.grove.coreorg.org.LocalDates
 import com.rrajath.grove.coreorg.org.OrgDocument
@@ -53,7 +50,6 @@ import com.rrajath.grove.coremodel.sync.SyncTrigger
 import com.rrajath.grove.orgeditorui.ui.editor.LinkSearchItem
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.ui.util.markedDoneMessage
-import com.rrajath.grove.taskeditor.port.FavoritesSource
 import com.rrajath.grove.taskeditor.port.TaskEditorAppPort
 import com.rrajath.grove.taskeditor.port.TaskEditorClock
 import com.rrajath.grove.taskeditor.port.TaskEditorSettings
@@ -101,7 +97,6 @@ class DocumentViewModel(
     private val sync: SyncTrigger,
     private val database: GroveDatabase,
     private val settings: TaskEditorSettings,
-    private val favorites: FavoritesSource,
     private val dispatchers: AppDispatchers,
     private val app: TaskEditorAppPort,
     /** [count] fresh vault-unique IDs ([com.rrajath.grove.coreorg.org.OrgIdAllocator] in the app). */
@@ -772,91 +767,6 @@ class DocumentViewModel(
     }
 
     /**
-     * Favoriting needs a stable `:ID:`/`:CUSTOM_ID:` on [headline] so the favorite survives
-     * line drift from later edits; writes an `:ID:` only when it has neither already (never
-     * overwrites an intentionally-set one). Grove used to write a UUID `:CUSTOM_ID:` here;
-     * those are still honored when present. Goes through this class's own [_state] (like
-     * every other mutation here) instead of a standalone vault read/write, so the id becomes
-     * part of the same in-memory document lineage subsequent edits build from. Otherwise the
-     * very next outline edit in this session would rebuild its saved text from a
-     * pre-favorite snapshot and silently drop the id (the bug this was written to fix).
-     * [onResolved] receives the heading's existing or newly-written id.
-     */
-    fun ensureStableId(headline: OrgHeadline, onResolved: (String?) -> Unit) {
-        val existing = headline.id ?: headline.customId
-        if (existing != null) {
-            onResolved(existing)
-            return
-        }
-        if (_state.value !is DocumentUiState.Loaded) return onResolved(null)
-        vaultFlow.value ?: return onResolved(null)
-        mutate {
-            val h = this.headline(headline) ?: return@mutate onResolved(null)
-            (h.id ?: h.customId)?.let { return@mutate onResolved(it) }
-            val newId = orgIds(1).single()
-            val newText = withContext(dispatchers.default) {
-                OrgMutations.upsertProperty(loaded.document, h, "ID", newId)
-            }
-            val newDoc = withContext(dispatchers.default) {
-                OrgParser.parse(newText, loaded.document.keywords)
-            }
-            publish(loaded.fileName, loaded.document, newDoc)
-            saveDoc(loaded.fileName, newText, "favorite added id", newDoc)
-            onResolved(newId)
-        }
-    }
-
-    /**
-     * Read-mode metadata sheet: pin/unpin [headline] to the nav drawer's Favorites.
-     * Adds resolve a stable `:ID:` first (via [ensureStableId]) so the favorite
-     * survives external edits that shift line numbers.
-     */
-    fun toggleFavorite(headline: OrgHeadline) {
-        val loaded = _state.value as? DocumentUiState.Loaded ?: return
-        val fileName = loaded.fileName
-        viewModelScope.launch {
-            val existing = favorites.favorites.first().firstOrNull { it.matches(headline) }
-            if (existing != null) {
-                favorites.removeFavorite(existing.fileName, existing.lineIndex, existing.customId)
-                showToast(UiText.res(R.string.outline_favorite_removed))
-            } else {
-                ensureStableId(headline) { customId ->
-                    viewModelScope.launch {
-                        favorites.addFavorite(
-                            FavoriteNote(fileName, headline.lineIndex, headline.title, customId),
-                        )
-                    }
-                    showToast(UiText.res(R.string.outline_favorite_added))
-                }
-            }
-        }
-    }
-
-    /**
-     * Favorite toggle for a file's heading-less intro. The favorite is keyed at
-     * [INTRO_LINE_INDEX] (no `:CUSTOM_ID:`, since there's no heading to write one on),
-     * so favoriting the intro never forces a blank heading onto the file.
-     */
-    fun toggleIntroFavorite() {
-        val loaded = _state.value as? DocumentUiState.Loaded ?: return
-        val doc = loaded.document
-        val fileName = loaded.fileName
-        if (!doc.hasIntro) return
-        viewModelScope.launch {
-            val existing = favorites.favorites.first()
-                .firstOrNull { it.fileName == fileName && it.lineIndex == INTRO_LINE_INDEX }
-            if (existing != null) {
-                favorites.removeFavorite(fileName, INTRO_LINE_INDEX, null)
-                showToast(UiText.res(R.string.outline_favorite_removed))
-            } else {
-                val title = doc.introTitle.ifBlank { fileName.removeSuffix(".org") }
-                favorites.addFavorite(FavoriteNote(fileName, INTRO_LINE_INDEX, title, null))
-                showToast(UiText.res(R.string.outline_favorite_added))
-            }
-        }
-    }
-
-    /**
      * A metadata action was invoked on a file's intro, the heading-less content
      * before its first heading, which has
      * no headline to hang metadata on. In one atomic edit: insert a blank
@@ -908,12 +818,6 @@ class DocumentViewModel(
             if (result == null) {
                 text.blocked?.let(::showToast)
                 return@mutate
-            }
-            if (op == OrgMutations.StructureOp.DELETE) {
-                val doc = loaded.document
-                lines.mapNotNull(doc::headlineAtLine).forEach { h ->
-                    dropFavoritesInRange(doc, loaded.fileName, h.lineIndex until doc.subtreeEndLine(h))
-                }
             }
             // Not viewModelScope: leaving the screen before the window ends
             // doesn't cancel what the user confirmed; only UNDO does.
@@ -1029,34 +933,6 @@ class DocumentViewModel(
         return withContext(dispatchers.io) {
             runCatching { lifecycle.inventoryForSubtrees(loaded.fileName, loaded.document, lines) }
                 .getOrDefault(AttachmentInventory.Empty)
-        }
-    }
-
-    /**
-     * Same-session cleanup for an in-app delete/refile: a favorite whose *current* position
-     * falls in the removed subtree's range is dropped. [document] is the pre-edit document
-     * (the mutation hasn't been applied to [_state] yet at the call sites below), so a
-     * favorite's stable customId still resolves against it even though the subtree is about to
-     * be deleted/moved out of the file. Resolving by customId here — instead of trusting the
-     * favorite's stored lineIndex directly — matters because that stored value is only a
-     * snapshot from whenever the favorite was added: any unrelated edit elsewhere in the file
-     * since then (adding/removing lines above it) shifts the note's true line without ever
-     * updating the stored one, so a stale lineIndex can coincidentally land inside a range being
-     * removed even though the favorited note itself isn't part of it. Favorites with no
-     * customId (pre-id favorites) fall back to the raw stored lineIndex, same as elsewhere.
-     */
-    private fun dropFavoritesInRange(document: OrgDocument, fileName: String, range: IntRange) {
-        viewModelScope.launch {
-            favorites.favorites.first()
-                .filter { it.fileName == fileName }
-                .filter { fav ->
-                    val currentLine = fav.customId
-                        ?.let { document.findByCustomId(it) ?: document.findById(it) }
-                        ?.lineIndex
-                        ?: fav.lineIndex
-                    currentLine in range
-                }
-                .forEach { favorites.removeFavorite(it.fileName, it.lineIndex, it.customId) }
         }
     }
 
@@ -1756,13 +1632,11 @@ class DocumentViewModel(
         _refile.value = null
         mutate {
             val source = this.headline(source) ?: return@mutate
-            val sourceEnd = loaded.document.subtreeEndLine(source)
             refileToResolvedTarget(
                 loaded, vault, source, target,
                 archive = true, syncReason = "archive", createFileIfMissing = true,
                 archivedAt = LocalDateTime.now(),
             )
-            dropFavoritesInRange(loaded.document, loaded.fileName, source.lineIndex until sourceEnd)
         }
     }
 
@@ -1784,12 +1658,10 @@ class DocumentViewModel(
         _refile.value = null
         mutate {
             val source = this.headline(source) ?: return@mutate
-            val sourceEnd = loaded.document.subtreeEndLine(source)
             refileToResolvedTarget(
                 loaded, vault, source, target,
                 archive = false, syncReason = "refile", createFileIfMissing = false,
             )
-            dropFavoritesInRange(loaded.document, loaded.fileName, source.lineIndex until sourceEnd)
         }
     }
 
@@ -1952,10 +1824,6 @@ class DocumentViewModel(
             attachAction,
         )
         showSnack(message)
-        val doc = loaded.document
-        lines.mapNotNull(doc::headlineAtLine).forEach { h ->
-            dropFavoritesInRange(doc, loaded.fileName, h.lineIndex until doc.subtreeEndLine(h))
-        }
     }
 
     /** "Refiled to inbox › Projects" (one heading) or "Refiled 3 notes to …"; a null [title] is the top level. */
@@ -1975,7 +1843,6 @@ class DocumentViewModel(
         val vault = vaultFlow.value ?: return
         mutate {
             val source = this.headline(source) ?: return@mutate
-            val sourceEnd = loaded.document.subtreeEndLine(source)
             val destLabel = destFile.removeSuffix(".org")
             if (destFile == loaded.fileName) {
                 val targetLine = targetLine?.let { line(it) ?: return@mutate showToast(UiText.res(R.string.refile_dest_heading_missing)) }
@@ -2030,7 +1897,6 @@ class DocumentViewModel(
                 showSnack(refiledUnder(1, destLabel, target?.title))
                 rememberRefileTarget(destFile, headingPath)
             }
-            dropFavoritesInRange(loaded.document, loaded.fileName, source.lineIndex until sourceEnd)
         }
     }
 

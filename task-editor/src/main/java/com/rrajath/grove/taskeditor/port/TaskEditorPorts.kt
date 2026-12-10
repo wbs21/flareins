@@ -12,7 +12,6 @@ import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.coremodel.clock.FileWrite
 import com.rrajath.grove.coremodel.clock.RunningClock
-import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coremodel.settings.SettingsSource
 import com.rrajath.grove.coreorg.vault.FileStore
@@ -51,13 +50,6 @@ interface TaskEditorClock {
     suspend fun clockOutBuffer(buffer: OrgDocument, lineIndex: Int): String?
 
     fun cancelBuffer(buffer: OrgDocument, lineIndex: Int): String?
-}
-
-/** The favorites operations the document view model uses. */
-interface FavoritesSource {
-    val favorites: Flow<List<FavoriteNote>>
-    suspend fun addFavorite(note: FavoriteNote)
-    suspend fun removeFavorite(fileName: String, lineIndex: Int, customId: String? = null)
 }
 
 /** Settings the document view model reads and the one value (last refile target) it writes. */

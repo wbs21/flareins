@@ -78,19 +78,18 @@ object CheckinOrg {
         }
     }
 
-    /** Restore merge: keep the larger count for each date, never sum. */
-    fun mergeMax(
+    /**
+     * Restore merge for one project file: keep the whole version with more
+     * check-ins. A tie keeps the current version, so the merge never replaces a
+     * project with an equally sized backup.
+     */
+    fun mergeByTotal(
         backupText: String,
         currentText: String,
         fileName: String = "current.org",
     ): String {
         val backup = parse("backup.org", backupText)
         val current = parse(fileName, currentText)
-        val counts = current.dates.groupingBy { it }.eachCount().toMutableMap()
-        backup.dates.groupingBy { it }.eachCount().forEach { (date, count) ->
-            counts[date] = maxOf(counts[date] ?: 0, count)
-        }
-        val merged = counts.flatMap { (date, count) -> List(count) { date } }
-        return render(current.copy(dates = merged.sortedDescending()))
+        return if (backup.totalCount > current.totalCount) backupText else currentText
     }
 }

@@ -1,6 +1,5 @@
 package com.rrajath.grove.settings
 
-import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.search.SavedSearch
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -34,9 +33,9 @@ import com.rrajath.grove.coremodel.settings.WeekStart
  * deliberately left out: a folder grant can't travel to another device, so an
  * import keeps whatever folder the current install already points at.
  *
- * Since v17 the file also carries favorites and saved searches (Quick Start
- * overrides included). Each is optional: an older file leaves that section out,
- * and import then leaves the device's list alone.
+ * Since v17 the file also carries saved searches (Quick Start overrides
+ * included). That section is optional: an older file leaves it out, and import
+ * then leaves the device's list alone.
  */
 object SettingsSerialization {
 
@@ -48,14 +47,10 @@ object SettingsSerialization {
 
     fun export(
         settings: GroveSettings,
-        favorites: List<FavoriteNote>? = null,
         savedSearches: List<SavedSearch>? = null,
     ): String = json.encodeToString(
         SettingsExport.serializer(),
-        SettingsExport.fromSettings(settings).copy(
-            favorites = favorites,
-            savedSearches = savedSearches,
-        ),
+        SettingsExport.fromSettings(settings).copy(savedSearches = savedSearches),
     )
 
     /**
@@ -67,7 +62,6 @@ object SettingsSerialization {
         val export = json.decodeFromString(SettingsExport.serializer(), text)
         return Backup(
             settings = export.applyTo(base),
-            favorites = export.favorites,
             savedSearches = export.savedSearches,
         )
     }
@@ -84,17 +78,15 @@ object SettingsSerialization {
 /** A parsed backup file; a null list means the file has no such section. */
 data class Backup(
     val settings: GroveSettings,
-    val favorites: List<FavoriteNote>?,
     val savedSearches: List<SavedSearch>?,
 )
 
 /** One checkbox in the import dialog: a part of a [Backup] that can be applied on its own. */
-enum class BackupSection { SETTINGS, FAVORITES, SAVED_SEARCHES }
+enum class BackupSection { SETTINGS, SAVED_SEARCHES }
 
 /** The sections this backup can apply, in dialog order. Settings are always present. */
 fun Backup.sections(): List<BackupSection> = buildList {
     add(BackupSection.SETTINGS)
-    if (favorites != null) add(BackupSection.FAVORITES)
     if (savedSearches != null) add(BackupSection.SAVED_SEARCHES)
 }
 
@@ -187,8 +179,7 @@ data class SettingsExport(
     val attachImageWidthPx: Int = AttachImageWidth.DEFAULT_PX,
     val attachFolder: String = AttachFolder.DEFAULT,
     val attachAutoTag: String = AttachAutoTag.DEFAULT,
-    // v17 list sections, null when absent (older files).
-    val favorites: List<FavoriteNote>? = null,
+    // v17 list section, null when absent (older files).
     val savedSearches: List<SavedSearch>? = null,
 ) {
     private fun themeSelection(): ThemeSelection =
@@ -297,9 +288,10 @@ data class SettingsExport(
         // and an empty one stays empty (no tag).
         // v16: added highlightCurrentLine. Additive: older exports omit it and
         // import as on, the default.
-        // v17: added the favorites and savedSearches sections (Quick Start card
-        // overrides live in savedSearches). Additive: older exports omit them and
-        // import leaves those lists untouched; present ones replace the device's.
+        // v17: added the savedSearches section (Quick Start card overrides live in
+        // savedSearches). Additive: older exports omit it and import leaves the
+        // list untouched; a present one replaces the device's. The v17 favorites
+        // section was retired with the favorites feature and is ignored on import.
         // v18: added weekStart (Settings § Agenda). Additive: older exports omit
         // it and import as System default; an unknown value also imports as that.
         // v19: added showLineNumbers (Settings § Notes). Additive: older exports omit

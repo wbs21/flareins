@@ -1,6 +1,5 @@
 package com.rrajath.grove.taskeditor.ui.vault
 
-import com.rrajath.grove.coredata.data.matches
 import com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.OrgHeadline
@@ -9,7 +8,7 @@ import com.rrajath.grove.orgeditorui.ui.vault.headlineAtLine
 
 /**
  * Note identity: "fileName@headlineLineIndex[#customId]". [lineIndex] is a snapshot from
- * whenever this ref was created (e.g. a favorite added earlier, or an outline row tapped just
+ * whenever this ref was created (e.g. a link followed earlier, or an outline row tapped just
  * now); it can go stale if the file was edited externally (this app's primary edit path) or
  * elsewhere in-app between then and when the ref is resolved. [customId] — the heading's
  * `:CUSTOM_ID:`/`:ID:`, when known — is the stable identity to resolve against; see
@@ -53,8 +52,8 @@ fun OrgDocument.relocateHeadline(lineIndex: Int, title: String): OrgHeadline? =
 /**
  * Resolves a [NoteRef] to its headline. Tries [NoteRef.customId] first (via `:CUSTOM_ID:` then
  * `:ID:`), which stays correct even when [NoteRef.lineIndex] has drifted from an external edit;
- * falls back to a raw line lookup when there's no id (older favorites, refs created directly
- * from a just-loaded doc, or an id search that came up empty).
+ * falls back to a raw line lookup when there's no id (refs created directly from a
+ * just-loaded doc, or an id search that came up empty).
  */
 fun OrgDocument.headlineFor(ref: NoteRef): OrgHeadline? {
     val byId = ref.customId?.let { findByCustomId(it) ?: findById(it) }

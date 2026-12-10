@@ -101,11 +101,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.coredata.data.FavoriteNote
-import com.rrajath.grove.coredata.data.containsIdOf
-import com.rrajath.grove.coredata.data.matches
 import com.rrajath.grove.coreorg.org.BlockParser
-import com.rrajath.grove.coreorg.org.INTRO_LINE_INDEX
 import com.rrajath.grove.coreorg.org.OrgBlock
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.OrgHeadline
@@ -121,7 +117,6 @@ import com.rrajath.grove.coreui.ui.components.CollapsibleBlockSection
 import com.rrajath.grove.coreui.ui.components.CollapsibleKvSection
 import com.rrajath.grove.coreui.ui.components.CollapsibleLogSection
 import com.rrajath.grove.coreui.ui.components.blockWordWraps
-import com.rrajath.grove.coreui.ui.components.FavoriteStar
 import com.rrajath.grove.coreui.ui.components.GroveToast
 import com.rrajath.grove.coreui.ui.components.ProvideSheetToast
 import com.rrajath.grove.attachlib.attach.AttachmentInventory
@@ -218,8 +213,6 @@ fun ReadNoteScreen(
     showPropertyDrawers: Boolean = true,
     /** Settings § Notes: font-size lever for the rendered note. App chrome is unaffected. */
     readModeFontSize: FontSizePreference = FontSizePreference.MEDIUM,
-    /** Favorited headlines in this file, matched per-heading by customId, marked with a ★. */
-    favorites: List<FavoriteNote> = emptyList(),
     /**
      * The intro (heading-less content) was just given a blank heading because a
      * metadata action needed one; the arg is that heading's line. The host re-opens
@@ -483,7 +476,6 @@ fun ReadNoteScreen(
                                 else viewModel.toggleChecklistDone(line)
                             },
                             showPropertyDrawers = showPropertyDrawers,
-                            favorites = favorites,
                             repeatAdvance = repeatAdvance,
                             onRepeatAdvanceShown = viewModel::clearRepeatAdvanced,
                             onClockIn = { viewModel.clockIn(headline) },
@@ -593,9 +585,6 @@ fun ReadNoteScreen(
                 },
                 onRefile = {},
                 showRefile = false,
-                showFavorite = true,
-                isFavorite = favorites.any { it.lineIndex == INTRO_LINE_INDEX },
-                onToggleFavorite = { viewModel.toggleIntroFavorite() },
                 targetLabel = stringResource(R.string.read_intro_metadata_target),
                 onDismiss = { metadataOpen = false },
             )
@@ -611,9 +600,6 @@ fun ReadNoteScreen(
                 onAddNote = { note -> viewModel.addNote(headline, note) },
                 onGenerateId = { viewModel.generateId(headline) },
                 onRefile = { metadataOpen = false; viewModel.startRefile(headline) },
-                showFavorite = true,
-                isFavorite = favorites.any { it.matches(headline) },
-                onToggleFavorite = { viewModel.toggleFavorite(headline) },
                 onIdCopied = { viewModel.showToast(resources.getString(R.string.metadata_toast_org_id_copied)) },
                 onDelete = {
                     metadataOpen = false
@@ -836,7 +822,6 @@ private fun NoteContent(
     listState: LazyListState,
     modifier: Modifier = Modifier,
     showPropertyDrawers: Boolean = true,
-    favorites: List<FavoriteNote> = emptyList(),
     /** Pending "a repeater just advanced" event; see [DocumentViewModel.repeatAdvanced]. */
     repeatAdvance: RepeatAdvance? = null,
     /** [repeatAdvance] has been flashed; the arg is its id. */
@@ -903,16 +888,6 @@ private fun NoteContent(
     val ownBody = remember(doc, headline) { doc.bodyWithoutDedicatedTimestamp(headline) }
     val ownBodyStart = remember(doc, headline) { doc.bodyStartWithoutDedicatedTimestamp(headline) }
     val subtree = remember(doc, headline) { doc.subtree(headline) }
-    // O(1) favorite lookup per row instead of an O(favorites) `.any` scan per row per
-    // recomposition; split by whether the favorite matches on customId or raw lineIndex
-    // (see FavoriteNote.matches).
-    val favoriteCustomIds = remember(favorites) { favorites.mapNotNull { it.customId }.toSet() }
-    val favoriteLineIndices = remember(favorites) {
-        favorites.filter { it.customId == null }.map { it.lineIndex }.toSet()
-    }
-    fun isFavorite(h: OrgHeadline): Boolean {
-        return favoriteCustomIds.containsIdOf(h) || h.lineIndex in favoriteLineIndices
-    }
 
     // A heading whose subtree is huge or very deep (e.g. a 2000-heading "note")
     // used to render every descendant heading + body eagerly in one scrolling
@@ -987,10 +962,6 @@ private fun NoteContent(
                                 ),
                                 modifier = Modifier.weight(1f).testTag("read_note_title"),
                             )
-                            if (remember(headline, favoriteCustomIds, favoriteLineIndices) { isFavorite(headline) }) {
-                                Spacer(Modifier.width(8.dp))
-                                FavoriteStar(modifier = Modifier.padding(top = 6.dp), size = 24.dp)
-                            }
                         }
                         }
 
@@ -1123,7 +1094,6 @@ private fun NoteContent(
                     fileName = fileName,
                     relLevel = (child.level - headline.level).coerceAtLeast(1),
                     isCollapsed = childCollapsed,
-                    isFavorite = remember(child, favoriteCustomIds, favoriteLineIndices) { isFavorite(child) },
                     onToggleFold = {
                         collapsed = if (childCollapsed) collapsed - child.lineIndex
                         else collapsed + child.lineIndex
@@ -1174,7 +1144,6 @@ fun ReadHeadingRow(
     fileName: String,
     relLevel: Int,
     isCollapsed: Boolean,
-    isFavorite: Boolean,
     onToggleFold: () -> Unit,
     /** Expanded state of this row's `:PROPERTIES:` / `:LOGBOOK:` sections, keyed per heading. */
     collapsibleExpanded: SnapshotStateMap<String, Boolean>,
@@ -1277,10 +1246,6 @@ fun ReadHeadingRow(
                             modifier = Modifier.padding(top = 2.dp),
                             contentDescription = clockedIn,
                         )
-                    }
-                    if (isFavorite) {
-                        Spacer(Modifier.width(8.dp))
-                        FavoriteStar(modifier = Modifier.padding(top = 2.dp))
                     }
                 }
                 }

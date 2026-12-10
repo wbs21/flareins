@@ -1,16 +1,10 @@
 package com.rrajath.grove.settings.backup
 
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.coredata.data.FavoriteNote
-import com.rrajath.grove.search.SavedSearch
-import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.settings.SettingsSerialization
 import com.rrajath.grove.coremodel.settings.SettingsSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -19,28 +13,28 @@ import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 
 /**
- * Keeps `<app name>-settings.json` in the user's chosen folder on a user-set
- * cadence measured in days/weeks.
+ * Keeps `<app name>-backup.zip` in the user's chosen folder on a user-set
+ * cadence measured in days/weeks. The zip is the same full backup the manual
+ * "Everything" action writes: tasks, check-ins, accounting and notes.
  *
- * This is a backup, not editor auto-save: a change to settings does not trigger
- * a write. [start] checks once at process start and then hourly while the app is
- * alive; [backupIfDue] is also called when the app returns to the foreground.
- * A write is skipped when the serialized content is unchanged, and a successful
- * no-op check still advances [GroveSettings.autoBackupLastSuccessAt] so the next
- * interval is measured from it.
+ * This is a backup, not editor auto-save: a change does not trigger a write.
+ * [start] checks once at process start and then hourly while the app is alive;
+ * [backupIfDue] is also called when the app returns to the foreground. A write
+ * is skipped when the zip bytes are unchanged, and a successful no-op check
+ * still advances [com.rrajath.grove.coremodel.settings.GroveSettings.autoBackupLastSuccessAt]
+ * so the next interval is measured from it.
  */
 class AutoBackupManager(
     private val scope: CoroutineScope,
     private val settings: SettingsSource,
-    private val favorites: Flow<List<FavoriteNote>>,
-    private val savedSearches: Flow<List<SavedSearch>>,
+    private val content: AutoBackupContent,
     private val writer: BackupWriter,
     private val status: AutoBackupStatusSink,
     private val dispatchers: AppDispatchers,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     /** What would be written, and where. */
-    private data class Snapshot(val treeUri: String, val text: String)
+    private data class Snapshot(val treeUri: String, val bytes: ByteArray)
 
     /** Serializes writes so a due check and a manual flush never interleave. */
     private val writeMutex = Mutex()
@@ -86,31 +80,25 @@ class AutoBackupManager(
         if (!exists) writeIfChanged(force = true)
     }
 
-    private suspend fun currentSnapshot(): Snapshot? = withContext(dispatchers.default) {
-        snapshotOf(settings.current(), favorites.first(), savedSearches.first())
-    }
-
-    private fun snapshotOf(
-        s: GroveSettings,
-        favorites: List<FavoriteNote>,
-        searches: List<SavedSearch>,
-    ): Snapshot? {
+    private suspend fun currentSnapshot(): Snapshot? {
+        val s = settings.current()
         val treeUri = s.autoBackupTreeUri?.takeIf { s.autoBackupEnabled } ?: return null
-        return Snapshot(treeUri, SettingsSerialization.export(s, favorites, searches))
+        val bytes = content.encode() ?: return null
+        return Snapshot(treeUri, bytes)
     }
 
     private suspend fun writeIfChanged(force: Boolean) = writeMutex.withLock {
         val snapshot = currentSnapshot() ?: return@withLock
         val current = settings.current()
         if (!current.autoBackupEnabled || current.autoBackupTreeUri != snapshot.treeUri) return@withLock
-        val hash = sha256(snapshot.text)
+        val hash = sha256(snapshot.bytes)
         if (!force && hash == current.autoBackupLastHash) {
             // A successful no-op check still starts the next interval.
             status.recordAutoBackupSuccess(snapshot.treeUri, clock(), hash)
             return@withLock
         }
         val result = withContext(dispatchers.io) {
-            runCatching { writer.write(snapshot.treeUri, snapshot.text).getOrThrow() }
+            runCatching { writer.write(snapshot.treeUri, snapshot.bytes).getOrThrow() }
         }
         if (result.isSuccess) status.recordAutoBackupSuccess(snapshot.treeUri, clock(), hash)
         else status.recordAutoBackupFailure(snapshot.treeUri)
@@ -121,8 +109,8 @@ class AutoBackupManager(
         /** How often the app re-checks whether the interval elapsed. */
         private const val CHECK_INTERVAL_MS = 60L * 60L * 1000L
 
-        fun sha256(text: String): String =
-            MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+        fun sha256(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes)
                 .joinToString("") { "%02x".format(it) }
     }
 }

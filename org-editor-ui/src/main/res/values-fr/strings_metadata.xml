@@ -12,8 +12,6 @@
 <string name="metadata_tag_remove_hint">appuyez sur une balise existante pour la supprimer</string>
 <string name="metadata_add_note">Ajouter une note</string>
 <string name="metadata_refile">Reclasser</string>
-<string name="metadata_favorite">Favoris</string>
-<string name="metadata_unfavorite">Favoris</string>
 <string name="metadata_generate_id">Générer un identifiant d\'organisation</string>
 <string name="metadata_copy_id">Copier l\'identifiant</string>
 <string name="metadata_set_date">fixer la date…</string>

@@ -58,7 +58,7 @@
     <string name="settings_vault_failed">無法使用該資料夾。選擇此裝置上的可寫入資料夾。</string>
     <string name="settings_backup_auto_section">自動備份</string>
     <string name="settings_backup_auto_toggle">自動備份</string>
-    <string name="settings_backup_auto_toggle_desc">按週期把設定與清單儲存到所選資料夾。</string>
+    <string name="settings_backup_auto_toggle_desc">按週期把任務、打卡、記帳和筆記儲存到所選資料夾。</string>
     <string name="settings_backup_auto_folder">備份資料夾</string>
     <string name="settings_backup_auto_folder_none">未選擇</string>
     <string name="settings_backup_auto_choose">選擇資料夾</string>
@@ -76,7 +76,7 @@
     <string name="settings_backup_tasks_export">備份任務、打卡與記帳</string>
     <string name="settings_backup_tasks_export_desc">將 tasks/、checkins/ 和 account/ 儲存為 zip。不包含筆記。</string>
     <string name="settings_backup_tasks_restore">合併任務、打卡與記帳</string>
-    <string name="settings_backup_tasks_restore_desc">從備份 zip 合併任務、打卡與記帳。現有項目保留；同名項目會更新；打卡依日期保留較大的次數；記帳依記錄 ID 合併。</string>
+    <string name="settings_backup_tasks_restore_desc">從備份 zip 合併任務、打卡與記帳。任務記錄以日期較新的版本為準，僅存在於一側的記錄會保留；打卡以次數較多的項目版本為準；記帳以目前版本為準，補入備份獨有記錄並移除重複記錄。</string>
     <string name="settings_backup_all_section">一切</string>
     <string name="settings_backup_notes_restore">從備份還原筆記</string>
     <string name="settings_backup_notes_restore_desc">從完整備份中加入筆記與附件。現有檔案保留；不同版本會另存為副本。</string>
@@ -89,7 +89,7 @@
     <string name="settings_backup_all_export_desc">將 tasks/、checkins/、account/ 和 notes/ 儲存到一個 zip。</string>
     <string name="settings_backup_restore_action">合併</string>
     <string name="settings_backup_restore_confirm_title">合併任務、打卡與記帳？</string>
-    <string name="settings_backup_restore_confirm_message">備份中的任務將更新同名任務；打卡依日期保留較大的次數；記帳保留目前版本，並補入備份中獨有的記錄。其他項目保留。首先儲存安全副本；筆記不受影響。</string>
+    <string name="settings_backup_restore_confirm_message">任務按記錄合併：相符的記錄以日期較新的版本為準，僅存在於一側的任務會保留。每個打卡項目以次數較多的版本為準；記帳以目前版本為準，補入備份獨有記錄並移除重複記錄。會先儲存一份安全副本；筆記不受影響。</string>
     <string name="settings_backup_conflicts_section">合併衝突</string>
     <string name="settings_backup_conflicts_restore">恢復合併前的版本</string>
     <string name="settings_backup_conflicts_desc">%1$d 個任務在合併期間發生了變更。恢復以前的版本？</string>
@@ -110,7 +110,7 @@
     <string name="settings_backup_done">已儲存</string>
     <string name="settings_backup_exported_count">備份已匯出：%1$d 個文件</string>
     <string name="settings_backup_failed">無法匯出備份</string>
-    <string name="settings_backup_note">zip 包含 tasks/、checkins/、account/、notes/ 和清單檔案。任務恢復會合併到目前任務；打卡依日期保留較大的次數；記帳依記錄 ID 合併；筆記始終不會被修改。</string>
+    <string name="settings_backup_note">zip 包含 tasks/、checkins/、account/、notes/ 和清單檔案。任務恢復依每條記錄的最新日期合併；打卡以次數較多的項目版本為準；記帳合併到單一檔案，補入備份獨有記錄並移除重複記錄；筆記始終不會被修改。</string>
     <string name="settings_backup_row">備份與匯出</string>
     <string name="settings_backup_row_desc">將任務、打卡、記帳和筆記儲存為 zip</string>
     <string name="settings_notes_sync">筆記同步</string>

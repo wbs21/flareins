@@ -3,7 +3,6 @@ package com.rrajath.grove.ui
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.search.SearchRepository
 import com.rrajath.grove.settings.SettingsRepository
@@ -63,7 +62,6 @@ class AttachFolderMoveViewModelTest {
         return AppViewModel(
             settingsRepository = settingsRepository,
             searchRepository = SearchRepository(app),
-            favoritesRepository = FavoritesRepository(app),
             database = db,
             sync = sync,
             vaultFlow = vaultFlow,

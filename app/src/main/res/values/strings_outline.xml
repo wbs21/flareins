@@ -2,7 +2,6 @@
 <resources>
     <!-- Outline: a notebook's list of headings (ui/screens/OutlineScreen.kt). -->
 
-    <!-- Toasts after tapping the star / Fav swipe action on a heading. -->
     <!-- Top bar while the outline is narrowed to one heading's subtree: tap to show the whole notebook again. -->
     <!-- Subtitle under the notebook name while narrowed. %1$s = heading title. -->
     <!-- Screen reader labels for the top-bar buttons. -->
@@ -13,7 +12,6 @@
     <!-- Swipe a heading to reveal these actions. Keep them very short (about 6 characters); they sit under an icon in a narrow button. -->
     <!-- Change the heading's TODO state. -->
     <!-- Add a short logbook note to the heading. -->
-    <!-- Add to / remove from favorites. -->
     <!-- Show only this heading and its subtree. -->
     <!-- Insert a new heading above / below this one, or as its child (sub-heading). -->
     <!-- Move the heading to another notebook or under another heading. -->

@@ -481,27 +481,33 @@ class SettingsSerializationTest {
 
     @Test
     fun `backup lists round-trip and absent sections parse as null`() {
-        val favorites = listOf(com.rrajath.grove.coredata.data.FavoriteNote("work.org", 4, "Plan", "abc"))
         val searches = listOf(
             com.rrajath.grove.search.SavedSearch("s1", "Todo", "i.todo"),
             com.rrajath.grove.search.SavedSearch(com.rrajath.grove.search.QuickStartOverrides.TODAY_ID, "Today", "s.eq.today"),
         )
-        val text = SettingsSerialization.export(GroveSettings(), favorites, searches)
+        val text = SettingsSerialization.export(GroveSettings(), searches)
         val backup = SettingsSerialization.parse(text)
-        assertEquals(favorites, backup.favorites)
         assertEquals(searches, backup.savedSearches)
         assertEquals(BackupSection.entries, backup.sections())
 
         val old = SettingsSerialization.parse(SettingsSerialization.export(GroveSettings()))
-        assertEquals(null, old.favorites)
         assertEquals(null, old.savedSearches)
         assertEquals(listOf(BackupSection.SETTINGS), old.sections())
     }
 
     @Test
+    fun `an old favorites section is ignored`() {
+        val backup = SettingsSerialization.parse(
+            """{"version": 17, "favorites": [{"fileName": "work.org", "lineIndex": 4, "title": "Plan"}]}""",
+        )
+        assertEquals(null, backup.savedSearches)
+        assertEquals(listOf(BackupSection.SETTINGS), backup.sections())
+    }
+
+    @Test
     fun `a malformed backup list is rejected`() {
         assertThrows(Exception::class.java) {
-            SettingsSerialization.parse("""{"favorites": [{"nope": 1}]}""")
+            SettingsSerialization.parse("""{"savedSearches": [{"nope": 1}]}""")
         }
     }
 

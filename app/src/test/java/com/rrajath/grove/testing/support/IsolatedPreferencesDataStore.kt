@@ -12,8 +12,7 @@ import java.nio.file.Files
 
 /**
  * A preferences [DataStore] owned by one test, for repositories that take one
- * (`SettingsRepository(context, scope, store)`, `TemplatesRepository(store)`,
- * `FavoritesRepository(store)`).
+ * (`SettingsRepository(context, scope, store)`, `TemplatesRepository(store)`).
  *
  * The production `preferencesDataStore` delegates are process-wide singletons, so
  * every Robolectric test in a JVM fork shares them. DataStore runs each `edit`

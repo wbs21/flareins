@@ -87,8 +87,6 @@
 </plurals>
     <string name="outline_edit_file_gone">Esta libreta se eliminó o se movió a otro lugar, por lo que no se aplicó la edición</string>
     <string name="outline_edit_stale">El archivo cambió, por lo que no se aplicó la edición. Inténtalo de nuevo</string>
-    <string name="outline_favorite_added">★ Agregado a favoritos</string>
-    <string name="outline_favorite_removed">Favorito eliminado</string>
     <string name="outline_intro_heading_added">Se agregó un encabezado en blanco para este contenido.</string>
     <string name="outline_move_blocked">No puedo avanzar más</string>
     <string name="outline_moved_down">movido hacia abajo</string>

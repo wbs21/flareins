@@ -18,9 +18,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-        // Index columns carry java.time-derived strings, and FavoriteNote is
-        // serialized with kotlinx.serialization; keep desugaring consistent with
-        // the app module that consumes this library.
+        // Index columns carry java.time-derived strings; keep desugaring
+        // consistent with the app module that consumes this library.
         isCoreLibraryDesugaringEnabled = true
     }
 
@@ -32,7 +31,7 @@ android {
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
-    // Public API exposes OrgHeadline (FavoriteNote.matches) and NoteMeta/NoteIndex.
+    // Public API exposes NoteMeta/NoteIndex.
     api(project(":core-org"))
     api(project(":core-model"))
 

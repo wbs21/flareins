@@ -12,8 +12,6 @@
 <string name="metadata_tag_remove_hint">Tippen Sie auf ein vorhandenes Tag, um es zu entfernen</string>
 <string name="metadata_add_note">Notiz hinzufügen</string>
 <string name="metadata_refile">Neu einreichen</string>
-<string name="metadata_favorite">Favorit</string>
-<string name="metadata_unfavorite">Favorit</string>
 <string name="metadata_generate_id">Org-ID generieren</string>
 <string name="metadata_copy_id">Ausweis kopieren</string>
 <string name="metadata_set_date">Datum festlegen…</string>

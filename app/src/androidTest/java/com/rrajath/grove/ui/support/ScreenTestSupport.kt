@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.search.SearchRepository
@@ -41,8 +40,8 @@ import kotlinx.coroutines.runBlocking
  *
  * Screens are hosted directly (not the nav graph) with a ViewModel built from
  * the shared `testFixtures` fakes. What has no JVM-free fake — the Context-backed
- * `SearchRepository` / `FavoritesRepository` / `SettingsRepository` and the real
- * `GroveApplication` — is taken from the instrumented app; on a clean emulator
+ * `SearchRepository` / `SettingsRepository` and the real `GroveApplication` — is
+ * taken from the instrumented app; on a clean emulator
  * those start at their defaults and the render/interaction assertions here don't
  * write to them.
  *
@@ -66,7 +65,6 @@ class ScreenTestEnv(
     /** Real, Context-backed collaborators with no fake (DataStore-backed). */
     val settingsRepository = SettingsRepository(app, scope)
     val searchRepository = SearchRepository(app)
-    val favoritesRepository = FavoritesRepository(app)
 
     private val dispatchers = AppDispatchers()
 
@@ -97,7 +95,6 @@ class ScreenTestEnv(
         sync = sync,
         database = database,
         settings = settingsRepository,
-        favorites = favoritesRepository,
         dispatchers = dispatchers,
         app = app,
         clock = clockService.asTaskEditorClock(),

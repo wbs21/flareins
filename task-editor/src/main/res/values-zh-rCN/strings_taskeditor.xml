@@ -61,8 +61,6 @@
     </plurals>
     <string name="outline_edit_file_gone">此笔记本已被删除或移动到别处，未应用修改</string>
     <string name="outline_edit_stale">文件已更改，未能应用此编辑，请重试</string>
-    <string name="outline_favorite_added">★ 已添加到收藏</string>
-    <string name="outline_favorite_removed">已取消收藏</string>
     <string name="outline_intro_heading_added">已为此内容添加空白标题</string>
     <string name="outline_move_blocked">无法继续移动</string>
     <string name="outline_moved_down">已下移</string>

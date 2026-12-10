@@ -61,7 +61,7 @@
     <string name="settings_vault_failed">Could not use that folder. Choose a writable folder on this device.</string>
     <string name="settings_backup_auto_section">Automatic backup</string>
     <string name="settings_backup_auto_toggle">Back up automatically</string>
-    <string name="settings_backup_auto_toggle_desc">Save settings and lists to the chosen folder on a schedule.</string>
+    <string name="settings_backup_auto_toggle_desc">Save tasks, check-ins, accounting and notes to the chosen folder on a schedule.</string>
     <string name="settings_backup_auto_folder">Backup folder</string>
     <string name="settings_backup_auto_folder_none">Not chosen</string>
     <string name="settings_backup_auto_choose">Choose folder</string>
@@ -79,7 +79,7 @@
     <string name="settings_backup_tasks_export">Back up tasks, check-ins and accounting</string>
     <string name="settings_backup_tasks_export_desc">Save tasks/, checkins/ and account/ as a zip. Notes are not included.</string>
     <string name="settings_backup_tasks_restore">Merge tasks, check-ins and accounting</string>
-    <string name="settings_backup_tasks_restore_desc">Merge tasks, check-ins and accounting from a backup zip. Existing entries stay; same-name entries are updated; check-ins keep the larger count per day; accounting merges by record ID.</string>
+    <string name="settings_backup_tasks_restore_desc">Merge tasks, check-ins and accounting from a backup zip. Task records keep the version with the later date and records present on only one side stay; check-in projects keep the version with more check-ins; accounting keeps current records, adds backup-only records and removes duplicates.</string>
     <string name="settings_backup_all_section">Everything</string>
     <string name="settings_backup_notes_restore">Restore notes from backup</string>
     <string name="settings_backup_notes_restore_desc">Adds notes and attachments from a full backup. Existing files stay; different versions are saved as copies.</string>
@@ -92,7 +92,7 @@
     <string name="settings_backup_all_export_desc">Save tasks/, checkins/, account/ and notes/ in one zip.</string>
     <string name="settings_backup_restore_action">Merge</string>
     <string name="settings_backup_restore_confirm_title">Merge tasks, check-ins and accounting?</string>
-    <string name="settings_backup_restore_confirm_message">Tasks in the backup will update same-name tasks; check-ins keep the larger count per day; accounting keeps the current version of each record and adds backup-only records. Other entries stay. A safety copy is saved first; notes are untouched.</string>
+    <string name="settings_backup_restore_confirm_message">Tasks merge record by record: a matching task keeps the version with the later date, and tasks present on only one side stay. Each check-in project keeps the version with more check-ins; accounting keeps the current version of each record, adds backup-only records and removes duplicates. A safety copy is saved first; notes are untouched.</string>
     <string name="settings_backup_conflicts_section">Merge conflicts</string>
     <string name="settings_backup_conflicts_restore">Restore pre-merge versions</string>
     <string name="settings_backup_conflicts_desc" tools:ignore="PluralsCandidate">%1$d tasks changed during the merge. Restore their previous versions?</string>
@@ -113,7 +113,7 @@
     <string name="settings_backup_done">Saved</string>
     <string name="settings_backup_exported_count" tools:ignore="PluralsCandidate">Backup exported: %1$d files</string>
     <string name="settings_backup_failed">Could not export the backup</string>
-    <string name="settings_backup_note">The zip contains tasks/, checkins/, account/, notes/ and a manifest. Task restore merges into the current tasks; check-ins keep the larger count per day; accounting merges by record ID; notes are never touched.</string>
+    <string name="settings_backup_note">The zip contains tasks/, checkins/, account/, notes/ and a manifest. Task restore merges records by their latest date; check-in projects keep the version with more check-ins; accounting merges into its single file, adds backup-only records and removes duplicates; notes are never touched.</string>
     <string name="settings_backup_row">Backup &amp; export</string>
     <string name="settings_backup_row_desc">Save tasks, check-ins, accounting and notes as a zip</string>
     <string name="settings_notes_sync">Notes sync</string>
@@ -130,8 +130,8 @@
     <string name="settings_about">About</string>
     <string name="nav_settings">Settings</string>
     <!-- One note per day (org-roam dailies). -->
-    <!-- Drawer section headers for saved searches and favorite notes. Written in normal case;
-         the app shows them in capitals. -->
+    <!-- Drawer section header for saved searches. Written in normal case; the app
+         shows it in capitals. -->
     <!-- Placeholder in the rename dialog's text field. -->
     <!-- Drawer header, under the app name, in place of the notes folder path. -->
     <!-- Drawer header: the notes folder is the top level of a storage volume. -->

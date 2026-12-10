@@ -35,7 +35,6 @@ internal fun documentViewModelFactory(): ViewModelProvider.Factory = factory { a
         sync = app.syncManager,
         database = app.database,
         settings = app.settingsRepository,
-        favorites = app.favoritesRepository,
         dispatchers = app.dispatchers,
         app = app,
         orgIds = app.orgIdAllocator::allocate,

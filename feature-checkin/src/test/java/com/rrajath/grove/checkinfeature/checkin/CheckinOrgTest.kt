@@ -68,7 +68,7 @@ class CheckinOrgTest {
 
         val merged = CheckinOrg.parse(
             "reading.org",
-            CheckinOrg.mergeMax(backup, current, "reading.org"),
+            CheckinOrg.mergeByTotal(backup, current, "reading.org"),
         )
 
         assertEquals("reading", merged.title)
@@ -76,25 +76,62 @@ class CheckinOrgTest {
     }
 
     @Test
-    fun `merge keeps the larger count per day`() {
-        val current = "current.org" to """
+    fun `merge keeps the project with more total check-ins`() {
+        val current = """
             * 2026-12
             - [2026-12-08]
             - [2026-12-08]
             - [2026-12-08]
             - [2026-12-07]
         """.trimIndent()
-        val backup = "backup.org" to """
+        val backup = """
             * 2026-12
             - [2026-12-08]
             - [2026-12-08]
             - [2026-12-06]
         """.trimIndent()
 
-        val merged = CheckinOrg.parse("merged.org", CheckinOrg.mergeMax(backup.second, current.second))
+        val merged = CheckinOrg.mergeByTotal(backup, current, "reading.org")
 
-        assertEquals(3, merged.countsByDay()[day1])
-        assertEquals(1, merged.countsByDay()[day2])
-        assertEquals(1, merged.countsByDay()[LocalDate.of(2026, 12, 6)])
+        assertEquals(current, merged)
+    }
+
+    @Test
+    fun `merge takes the backup when it has more total check-ins`() {
+        val current = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-08]
+            - [2026-12-07]
+        """.trimIndent()
+        val backup = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-08]
+            - [2026-12-08]
+            - [2026-12-06]
+        """.trimIndent()
+
+        val merged = CheckinOrg.mergeByTotal(backup, current, "reading.org")
+
+        assertEquals(backup, merged)
+    }
+
+    @Test
+    fun `merge keeps the current project on a tie`() {
+        val current = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-07]
+        """.trimIndent()
+        val backup = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-06]
+        """.trimIndent()
+
+        val merged = CheckinOrg.mergeByTotal(backup, current, "reading.org")
+
+        assertEquals(current, merged)
     }
 }

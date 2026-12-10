@@ -119,16 +119,39 @@ object AccountOrg {
         }
     }
 
-    /** Restore merge: current records win by id; backup-only records are added. */
+    /**
+     * Restore merge: current records win by id, backup-only records are added,
+     * and duplicate records are removed. Two records count as duplicates when
+     * they share an id, or when their date, amount, category and note are all
+     * equal (the backup may have re-created an equivalent record under a new
+     * id). The first current occurrence wins; backup duplicates are skipped.
+     */
     fun merge(backupText: String, currentText: String): List<AccountRecord> {
-        val current = parse(currentText)
-        val ids = current.mapTo(mutableSetOf()) { it.id }
-        val merged = current.toMutableList()
-        for (record in parse(backupText)) {
-            if (ids.add(record.id)) merged += record
+        val merged = mutableListOf<AccountRecord>()
+        val ids = mutableSetOf<String>()
+        val content = mutableSetOf<RecordContent>()
+
+        fun add(record: AccountRecord): Boolean {
+            if (!ids.add(record.id)) return false
+            if (!content.add(record.content())) return false
+            merged += record
+            return true
         }
+
+        parse(currentText).forEach { add(it) }
+        parse(backupText).forEach { add(it) }
         return merged
     }
+
+    private data class RecordContent(
+        val date: LocalDate,
+        val amountCents: Long,
+        val category: String,
+        val note: String,
+    )
+
+    private fun AccountRecord.content(): RecordContent =
+        RecordContent(date, amountCents, category, note)
 
     /**
      * Removes leading/trailing spaces and colons, converts only the internal

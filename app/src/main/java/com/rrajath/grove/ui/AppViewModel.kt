@@ -18,8 +18,6 @@ import com.rrajath.grove.taskeditor.ui.clock.ClockActions
 import com.rrajath.grove.coreui.ui.components.clock.LiveClock
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.coreui.ui.vault.OutlineSnack
-import com.rrajath.grove.coredata.data.FavoriteNote
-import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.reminders.AlarmScheduler
@@ -81,7 +79,6 @@ data class CreatedTask(
 class AppViewModel(
     private val settingsRepository: SettingsRepository,
     private val searchRepository: SearchRepository,
-    private val favoritesRepository: FavoritesRepository,
     private val database: GroveDatabase,
     private val sync: SyncTrigger,
     private val vaultFlow: StateFlow<Vault?>,
@@ -200,36 +197,6 @@ class AppViewModel(
     fun renameSavedSearch(id: String, name: String) =
         viewModelScope.launch { searchRepository.renameSearch(id, name) }
 
-    val favorites: StateFlow<List<FavoriteNote>> = favoritesRepository.favorites
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    init {
-        // In-app renames/moves re-key favorites directly (NotebooksViewModel). This catches the
-        // rest: a file renamed or moved outside the app (Emacs, then Syncthing) only shows up as
-        // an index change, so whenever the indexed file set changes, re-point any favorite whose
-        // file is gone at wherever its heading's stable id now lives. Also re-run when the
-        // favorites themselves change: a backup import can bring favorites whose paths
-        // come from another device's vault. Terminates: relocateMissing writes only when it
-        // heals something, and a second pass over healed favorites changes nothing.
-        viewModelScope.launch {
-            combine(
-                database.indexDao().notebooksFlow()
-                    .map { list -> list.mapTo(HashSet()) { it.fileName } }
-                    .distinctUntilChanged(),
-                favoritesRepository.favorites.distinctUntilChanged(),
-            ) { files, _ -> files }
-                .collect { files ->
-                    if (files.isEmpty()) return@collect
-                    val dao = database.indexDao()
-                    runCatching {
-                        favoritesRepository.relocateMissing(files) { id ->
-                            dao.noteLocationByOrgId(id) ?: dao.noteLocationByCustomId(id)
-                        }
-                    }
-                }
-        }
-    }
-
     /**
      * Set right after the quick-add composer writes a task, so the host can open
      * that heading's editor. Consumed once by the navigation layer.
@@ -257,27 +224,6 @@ class AppViewModel(
     fun dismissClockNotificationsOff() {
         _clockNotificationsOff.value = false
     }
-
-    /**
-     * @param customId the heading's existing or newly-written stable id — see
-     *   [com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel.ensureStableId], which the caller
-     *   (the currently-open [com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel]) must resolve
-     *   first so this favorite can be found again by id instead of by raw line number
-     *   (line numbers drift under external edits, which is this app's primary edit path).
-     */
-    fun addFavorite(fileName: String, lineIndex: Int, title: String, customId: String?) =
-        viewModelScope.launch {
-            favoritesRepository.addFavorite(FavoriteNote(fileName, lineIndex, title, customId))
-        }
-
-    fun removeFavorite(fileName: String, lineIndex: Int, customId: String? = null) =
-        viewModelScope.launch { favoritesRepository.removeFavorite(fileName, lineIndex, customId) }
-
-    fun renameFavorite(fileName: String, lineIndex: Int, title: String, customId: String? = null) =
-        viewModelScope.launch { favoritesRepository.renameFavorite(fileName, lineIndex, title, customId) }
-
-    fun moveFavorite(fileName: String, lineIndex: Int, delta: Int, customId: String? = null) =
-        viewModelScope.launch { favoritesRepository.moveFavorite(fileName, lineIndex, delta, customId) }
 
     fun setThemeMode(mode: ThemeMode) =
         viewModelScope.launch { settingsRepository.updateThemeSelection { it.copy(mode = mode) } }
@@ -560,7 +506,6 @@ class AppViewModel(
                 return AppViewModel(
                     app.settingsRepository,
                     app.searchRepository,
-                    app.favoritesRepository,
                     app.database,
                     app.syncManager,
                     app.vault,

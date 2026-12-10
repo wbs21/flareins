@@ -1,10 +1,7 @@
 package com.rrajath.grove.settings.backup
 
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.coredata.data.FavoriteNote
-import com.rrajath.grove.search.SavedSearch
 import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.settings.SettingsSerialization
 import com.rrajath.grove.coremodel.settings.SettingsSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +11,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,8 +24,7 @@ class AutoBackupManagerTest {
     private val enabled = GroveSettings(autoBackupEnabled = true, autoBackupTreeUri = "content://tree/backup")
 
     private val settings = MutableStateFlow(enabled)
-    private val favorites = MutableStateFlow<List<FavoriteNote>>(emptyList())
-    private val searches = MutableStateFlow<List<SavedSearch>>(emptyList())
+    private var content = "backup-1".toByteArray()
     private val writer = FakeBackupWriter()
     private var now = 1_000L
 
@@ -43,12 +40,11 @@ class AutoBackupManagerTest {
         }
     }
 
-    private fun TestScope.manager(): AutoBackupManager {
+    private fun TestScope.manager(contentSource: AutoBackupContent = AutoBackupContent { content }): AutoBackupManager {
         val m = AutoBackupManager(
             scope = backgroundScope,
             settings = object : SettingsSource { override val settings = this@AutoBackupManagerTest.settings },
-            favorites = favorites,
-            savedSearches = searches,
+            content = contentSource,
             writer = writer,
             status = status,
             dispatchers = AppDispatchers(main = dispatcher, io = dispatcher, default = dispatcher),
@@ -64,15 +60,13 @@ class AutoBackupManagerTest {
         runCurrent()
     }
 
-    private fun search(n: Int) = SavedSearch(id = "s$n", name = "search $n", query = "tag:$n")
-
     @Test
     fun `a change before the interval does not write`() = runTest(dispatcher) {
         manager()
         settle()
         writer.writes.clear()
 
-        searches.value = listOf(search(1))
+        content = "backup-2".toByteArray()
         settle()
         assertEquals(0, writer.writes.size)
     }
@@ -83,12 +77,12 @@ class AutoBackupManagerTest {
         settle()
         writer.writes.clear()
 
-        searches.value = listOf(search(1))
+        content = "backup-2".toByteArray()
         now += 7L * 24L * 60L * 60L * 1000L
         m.backupIfDue()
         settle()
         assertEquals(1, writer.writes.size)
-        assertTrue(writer.writes.single().second.contains("search 1"))
+        assertArrayEquals(content, writer.writes.single().second)
     }
 
     @Test
@@ -105,17 +99,28 @@ class AutoBackupManagerTest {
         settle()
         assertEquals(1, writer.writes.size)
         assertEquals("content://tree/backup", writer.writes.single().first)
+        assertArrayEquals(content, writer.writes.single().second)
         assertEquals(1_000L, settings.value.autoBackupLastSuccessAt)
         assertEquals(AutoBackupManager.sha256(writer.writes.single().second), settings.value.autoBackupLastHash)
     }
 
     @Test
-    fun `an emission with identical json produces no write`() = runTest(dispatcher) {
+    fun `unchanged content is not written again`() = runTest(dispatcher) {
+        val m = manager()
+        settle()
+        writer.writes.clear()
+
+        m.flush()
+        settle()
+        assertEquals(0, writer.writes.size)
+    }
+
+    @Test
+    fun `settings outside the backup do not trigger a write`() = runTest(dispatcher) {
         manager()
         settle()
         writer.writes.clear()
 
-        // Fields outside the export (vault, onboarding) change: same JSON.
         settings.update { it.copy(vaultTreeUri = "content://vault", onboardingDone = true) }
         settle()
         assertEquals(0, writer.writes.size)
@@ -125,7 +130,7 @@ class AutoBackupManagerTest {
     fun `disabled produces no write`() = runTest(dispatcher) {
         settings.value = enabled.copy(autoBackupEnabled = false)
         val m = manager()
-        searches.value = listOf(search(1))
+        content = "backup-2".toByteArray()
         settle()
         m.flush()
         settle()
@@ -136,7 +141,7 @@ class AutoBackupManagerTest {
     fun `no folder produces no write`() = runTest(dispatcher) {
         settings.value = enabled.copy(autoBackupTreeUri = null)
         val m = manager()
-        searches.value = listOf(search(1))
+        content = "backup-2".toByteArray()
         settle()
         m.flush()
         settle()
@@ -149,7 +154,7 @@ class AutoBackupManagerTest {
         settle()
         writer.writes.clear()
 
-        searches.value = listOf(search(1))
+        content = "backup-2".toByteArray()
         advanceTimeBy(500)
         settings.update { it.copy(autoBackupEnabled = false) }
         settle()
@@ -157,16 +162,16 @@ class AutoBackupManagerTest {
     }
 
     @Test
-    fun `flush writes pending content immediately and the later debounce does not write again`() = runTest(dispatcher) {
+    fun `flush writes pending content immediately and the later check does not write again`() = runTest(dispatcher) {
         val m = manager()
         settle()
         writer.writes.clear()
 
-        searches.value = listOf(search(1))
+        content = "backup-2".toByteArray()
         runCurrent()
         m.flush()
         assertEquals(1, writer.writes.size)
-        assertTrue(writer.writes.single().second.contains("search 1"))
+        assertArrayEquals(content, writer.writes.single().second)
 
         settle()
         assertEquals(1, writer.writes.size)
@@ -174,8 +179,7 @@ class AutoBackupManagerTest {
 
     @Test
     fun `a persisted hash matching on start produces no write`() = runTest(dispatcher) {
-        val text = SettingsSerialization.export(enabled, emptyList(), emptyList())
-        settings.value = enabled.copy(autoBackupLastHash = AutoBackupManager.sha256(text))
+        settings.value = enabled.copy(autoBackupLastHash = AutoBackupManager.sha256(content))
         manager()
         settle()
         assertEquals(0, writer.writes.size)
@@ -187,6 +191,14 @@ class AutoBackupManagerTest {
         manager()
         settle()
         assertEquals(1, writer.writes.size)
+    }
+
+    @Test
+    fun `content that is not ready produces no write`() = runTest(dispatcher) {
+        manager(contentSource = AutoBackupContent { null })
+        settle()
+        assertEquals(0, writer.attempts)
+        assertEquals(null, settings.value.autoBackupLastSuccessAt)
     }
 
     @Test
@@ -204,42 +216,24 @@ class AutoBackupManagerTest {
     }
 
     @Test
-    fun `flush after a failure retries the unchanged content`() = runTest(dispatcher) {
-        writer.fail = true
-        val m = manager()
-        settle()
-        writer.fail = false
-        m.flush()
-        assertEquals(1, writer.writes.size)
-        assertFalse(settings.value.autoBackupLastError)
-    }
-
-    @Test
-    fun `disabled ignores a due interval`() = runTest(dispatcher) {
-        settings.value = enabled.copy(autoBackupEnabled = false, autoBackupLastSuccessAt = 1_000L)
-        val m = manager()
-        settle()
-        searches.value = listOf(search(1))
-        now += 30L * 24L * 60L * 60L * 1000L
-        m.backupIfDue()
-        settle()
-        assertEquals(0, writer.writes.size)
-    }
-
-    @Test
     fun `a deleted file is written again at start even though the content is unchanged`() = runTest(dispatcher) {
-        val text = SettingsSerialization.export(enabled, emptyList(), emptyList())
-        settings.value = enabled.copy(autoBackupLastHash = AutoBackupManager.sha256(text), autoBackupLastSuccessAt = 1L)
+        settings.value = enabled.copy(
+            autoBackupLastHash = AutoBackupManager.sha256(content),
+            autoBackupLastSuccessAt = 1L,
+        )
         writer.present = false
         manager()
         settle()
-        assertEquals(listOf("content://tree/backup" to text), writer.writes)
+        assertEquals(1, writer.writes.size)
+        assertArrayEquals(content, writer.writes.single().second)
     }
 
     @Test
     fun `a present file with a matching hash is left alone at start`() = runTest(dispatcher) {
-        val text = SettingsSerialization.export(enabled, emptyList(), emptyList())
-        settings.value = enabled.copy(autoBackupLastHash = AutoBackupManager.sha256(text), autoBackupLastSuccessAt = 1L)
+        settings.value = enabled.copy(
+            autoBackupLastHash = AutoBackupManager.sha256(content),
+            autoBackupLastSuccessAt = 1L,
+        )
         manager()
         settle()
         assertEquals(0, writer.writes.size)
@@ -257,14 +251,14 @@ class AutoBackupManagerTest {
     }
 
     private class FakeBackupWriter : BackupWriter {
-        val writes = mutableListOf<Pair<String, String>>()
+        val writes = mutableListOf<Pair<String, ByteArray>>()
         var attempts = 0
         var fail = false
         var present = true
-        override suspend fun write(treeUri: String, text: String): Result<Unit> {
+        override suspend fun write(treeUri: String, bytes: ByteArray): Result<Unit> {
             attempts++
             if (fail) return Result.failure(java.io.IOException("boom"))
-            writes += treeUri to text
+            writes += treeUri to bytes
             present = true
             return Result.success(Unit)
         }

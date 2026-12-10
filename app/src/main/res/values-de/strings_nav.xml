@@ -58,7 +58,7 @@
     <string name="settings_vault_failed">Dieser Ordner konnte nicht verwendet werden. Wählen Sie einen beschreibbaren Ordner auf diesem Gerät.</string>
     <string name="settings_backup_auto_section">Automatische Sicherung</string>
     <string name="settings_backup_auto_toggle">Automatisch sichern</string>
-    <string name="settings_backup_auto_toggle_desc">Einstellungen und Listen regelmäßig im gewählten Ordner speichern.</string>
+    <string name="settings_backup_auto_toggle_desc">Aufgaben, Check-ins, Buchhaltung und Notizen regelmäßig im gewählten Ordner speichern.</string>
     <string name="settings_backup_auto_folder">Sicherungsordner</string>
     <string name="settings_backup_auto_folder_none">Nicht ausgewählt</string>
     <string name="settings_backup_auto_choose">Ordner wählen</string>
@@ -76,7 +76,7 @@
     <string name="settings_backup_tasks_export">Aufgaben, Check-ins und Buchhaltung sichern</string>
     <string name="settings_backup_tasks_export_desc">Speichern Sie tasks/, checkins/ und account/ als Zip. Notizen sind nicht enthalten.</string>
     <string name="settings_backup_tasks_restore">Aufgaben, Check-ins und Buchhaltung zusammenführen</string>
-    <string name="settings_backup_tasks_restore_desc">Führen Sie Aufgaben, Check-ins und Buchhaltung aus einer Backup-ZIP-Datei zusammen. Bestehende Einträge bleiben; gleichnamige Einträge werden aktualisiert; Check-ins behalten die größere Anzahl pro Tag; die Buchhaltung wird nach Datensatz-ID zusammengeführt.</string>
+    <string name="settings_backup_tasks_restore_desc">Aufgaben, Check-ins und Buchhaltung aus einem Backup-Zip zusammenführen. Aufgabenrecords behalten die Version mit dem späteren Datum; nur einseitig vorhandene Records bleiben. Check-in-Projekte behalten die Version mit mehr Check-ins; Buchhaltung übernimmt aktuelle Datensätze, ergänzt nur im Backup vorhandene und entfernt Duplikate.</string>
     <string name="settings_backup_all_section">Alles</string>
     <string name="settings_backup_notes_restore">Notizen aus Backup wiederherstellen</string>
     <string name="settings_backup_notes_restore_desc">Fügt Notizen und Anhänge aus einem vollständigen Backup hinzu. Bestehende Dateien bleiben; abweichende Versionen werden als Kopien gespeichert.</string>
@@ -89,7 +89,7 @@
     <string name="settings_backup_all_export_desc">Speichern Sie tasks/, checkins/, account/ und notes/ in einer Zip-Datei.</string>
     <string name="settings_backup_restore_action">Zusammenführen</string>
     <string name="settings_backup_restore_confirm_title">Aufgaben, Check-ins und Buchhaltung zusammenführen?</string>
-    <string name="settings_backup_restore_confirm_message">Aufgaben in der Sicherung aktualisieren gleichnamige Aufgaben; Check-ins behalten die größere Anzahl pro Tag; die Buchhaltung behält die aktuelle Version jedes Datensatzes und fügt nur in der Sicherung vorhandene Datensätze hinzu. Andere Einträge bleiben bestehen. Zunächst wird eine Sicherheitskopie gespeichert; Notizen sind unberührt.</string>
+    <string name="settings_backup_restore_confirm_message">Aufgaben werden Record für Record zusammengeführt: Bei einer Übereinstimmung gewinnt die Version mit dem späteren Datum; nur einseitig vorhandene Aufgaben bleiben. Jedes Check-in-Projekt behält die Version mit mehr Check-ins; Buchhaltung übernimmt die aktuelle Version jedes Datensatzes, ergänzt nur im Backup vorhandene Datensätze und entfernt Duplikate. Zuvor wird ein Sicherheitsbackup erstellt; Notizen bleiben unberührt.</string>
     <string name="settings_backup_conflicts_section">Konflikte zusammenführen</string>
     <string name="settings_backup_conflicts_restore">Stellen Sie Versionen vor dem Zusammenführen wieder her</string>
     <string name="settings_backup_conflicts_desc">%1$d Aufgaben wurden während der Zusammenführung geändert. Ihre vorherigen Versionen wiederherstellen?</string>
@@ -110,7 +110,7 @@
     <string name="settings_backup_done">Gespeichert</string>
     <string name="settings_backup_exported_count">Backup exportiert: %1$d Dateien</string>
     <string name="settings_backup_failed">Das Backup konnte nicht exportiert werden</string>
-    <string name="settings_backup_note">Die ZIP-Datei enthält tasks/, checkins/, account/, notes/ und ein Manifest. Die Aufgabenwiederherstellung wird in die aktuellen Aufgaben integriert; Check-ins behalten die größere Anzahl pro Tag; die Buchhaltung wird nach Datensatz-ID zusammengeführt; Notizen werden niemals berührt.</string>
+    <string name="settings_backup_note">Das Zip enthält tasks/, checkins/, account/, notes/ und ein Manifest. Die Aufgabenwiederherstellung führt Records nach ihrem neuesten Datum zusammen; Check-in-Projekte behalten die Version mit mehr Check-ins; die Buchhaltung wird in ihre einzige Datei zusammengeführt, ergänzt nur im Backup vorhandene Datensätze und entfernt Duplikate; Notizen werden nie berührt.</string>
     <string name="settings_backup_row">Sichern und exportieren</string>
     <string name="settings_backup_row_desc">Aufgaben, Check-ins, Buchhaltung und Notizen als Zip speichern</string>
     <string name="settings_notes_sync">Notizen synchronisieren</string>

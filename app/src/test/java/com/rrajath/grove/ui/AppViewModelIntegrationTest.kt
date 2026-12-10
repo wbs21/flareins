@@ -8,8 +8,6 @@ import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.RunningClock
 import com.rrajath.grove.coremodel.ui.util.UiText
 import java.time.LocalDateTime
-import com.rrajath.grove.data.FavoritesRepository
-import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.coredata.data.NoteEntity
 import com.rrajath.grove.coredata.data.NotebookEntity
 import com.rrajath.grove.coredata.data.GroveDatabase
@@ -72,7 +70,6 @@ class AppViewModelIntegrationTest {
     private val settingsStore = IsolatedPreferencesDataStore()
     private val settingsRepository = SettingsRepository(app, repoScope, settingsStore.store)
     private val searchRepository = SearchRepository(app)
-    private val favoritesRepository = FavoritesRepository(app)
     private val store = FakeFileStore(OrgFixtures.all)
     private val vaultFlow = MutableStateFlow<Vault?>(Vault(store))
 
@@ -91,7 +88,6 @@ class AppViewModelIntegrationTest {
         return AppViewModel(
             settingsRepository = settingsRepository,
             searchRepository = searchRepository,
-            favoritesRepository = favoritesRepository,
             database = db,
             sync = sync,
             vaultFlow = vaultFlow,
@@ -104,8 +100,8 @@ class AppViewModelIntegrationTest {
     @After
     fun tearDown() {
         // An uncancelled viewModelScope leaves eager collectors parked on a dead
-        // test scheduler; the VM still touches process-wide stores (favorites,
-        // saved searches), so cancel it before the next test class runs.
+        // test scheduler; the VM still touches process-wide stores (saved
+        // searches), so cancel it before the next test class runs.
         liveVms.forEach { it.viewModelScope.cancel() }
         repoScope.cancel()
         db.close()
@@ -186,47 +182,6 @@ class AppViewModelIntegrationTest {
         settleUntil { vm.savedSearches.value.none { it.id == id } }
 
         assertTrue(vm.savedSearches.value.none { it.id == id })
-    }
-
-    @Test
-    fun `addFavorite then removeFavorite round-trips through the favorites flow`() = runTest {
-        val vm = appVm()
-        keepHot(vm.favorites)
-        advanceUntilIdle()
-
-        vm.addFavorite("projects.org", lineIndex = 2, title = "Ship v2 release", customId = null)
-        settleUntil { vm.favorites.value.any { it.title == "Ship v2 release" } }
-        assertTrue(vm.favorites.value.any { it.title == "Ship v2 release" })
-
-        vm.removeFavorite("projects.org", lineIndex = 2, customId = null)
-        settleUntil { vm.favorites.value.none { it.title == "Ship v2 release" } }
-        assertTrue(vm.favorites.value.none { it.title == "Ship v2 release" })
-    }
-
-    @Test
-    fun `favorites replaced by an import are re-pointed by heading id`() = runTest {
-        val dao = db.indexDao()
-        dao.insertNotebook(NotebookEntity("new/home.org", "r1", 1, 0L, null))
-        dao.insertNotes(
-            listOf(
-                NoteEntity(
-                    fileName = "new/home.org", lineIndex = 7, level = 1, title = "Plan",
-                    keyword = null, priority = null, tags = "", inheritedTags = "",
-                    scheduled = null, deadline = null, closed = null, activeTimestamps = null,
-                    orgId = "fav-id", customId = null, createdAt = null, body = "",
-                    isDone = false, lastModified = 0L,
-                ),
-            ),
-        )
-        val vm = appVm()
-        keepHot(vm.favorites)
-        advanceUntilIdle()
-
-        // What confirmImport does for a favorites section: the file set is unchanged, only
-        // the favorites flow emits, and its path comes from another device's vault.
-        favoritesRepository.replaceAll(listOf(FavoriteNote("old/home.org", 3, "Plan", "fav-id")))
-        settleUntil { vm.favorites.value.singleOrNull()?.fileName == "new/home.org" }
-        assertEquals(7, vm.favorites.value.single().lineIndex)
     }
 
     private val clockText = "* TODO Write\n:LOGBOOK:\nCLOCK: [2026-10-30 Fri 10:00]\n:END:\n"
