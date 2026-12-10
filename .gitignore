@@ -35,3 +35,9 @@ internal-docs/
 
 # Working docs for the android-dev-workflow skill (plans, audits, learnings).
 internal/
+
+# Local signing material / secrets
+*.jks
+*.p12
+*.keystore
+release-signing.env

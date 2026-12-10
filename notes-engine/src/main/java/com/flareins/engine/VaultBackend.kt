@@ -2,8 +2,6 @@ package com.flareins.engine
 
 import java.io.File
 import java.io.InputStream
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -151,7 +149,7 @@ class LocalVaultBackend(
                 val destination = File(to, relative)
                 destination.parentFile?.mkdirs()
                 if (destination.exists()) destination.delete()
-                Files.copy(source.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                source.copyTo(destination, overwrite = true)
                 val sourceHash = sha256(source)
                 val copiedHash = sha256(destination)
                 if (source.length() != destination.length() || sourceHash != copiedHash) {
@@ -174,24 +172,18 @@ class LocalVaultBackend(
     }
 
     private fun moveAtomic(source: File, target: File) {
-        try {
-            Files.move(
-                source.toPath(),
-                target.toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE,
-            )
-        } catch (_: Exception) {
-            val backup = File(target.parentFile, ".${target.name}.${UUID.randomUUID()}.bak")
-            if (target.exists() && !target.renameTo(backup)) {
-                throw EngineError(EngineError.Code.IO_FAILED, "cannot replace ${target.name}")
-            }
-            if (!source.renameTo(target)) {
-                runCatching { if (backup.exists()) backup.renameTo(target) }
-                throw EngineError(EngineError.Code.IO_FAILED, "cannot move ${source.name}")
-            }
-            backup.delete()
+        // java.nio.file is API 26+; File.renameTo maps to rename(2) on Android,
+        // which atomically replaces an existing target on the same filesystem.
+        if (source.renameTo(target)) return
+        val backup = File(target.parentFile, ".${target.name}.${UUID.randomUUID()}.bak")
+        if (target.exists() && !target.renameTo(backup)) {
+            throw EngineError(EngineError.Code.IO_FAILED, "cannot replace ${target.name}")
         }
+        if (!source.renameTo(target)) {
+            runCatching { if (backup.exists()) backup.renameTo(target) }
+            throw EngineError(EngineError.Code.IO_FAILED, "cannot move ${source.name}")
+        }
+        backup.delete()
     }
 
     private fun assertOutsideVault(target: File) {

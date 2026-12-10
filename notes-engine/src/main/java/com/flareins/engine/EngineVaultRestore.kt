@@ -1,8 +1,6 @@
 package com.flareins.engine
 
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 /** Whole-vault and recovery replacement operations with rollback. */
@@ -30,7 +28,7 @@ internal class EngineVaultRestore(private val engine: Engine) {
                     val relative = file.toRelativeString(source).replace(File.separatorChar, '/')
                     val target = vault.resolver.resolve(relative)
                     target.parentFile?.mkdirs()
-                    Files.copy(file.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    file.copyTo(target, overwrite = true)
                 }
                 engine.rebuild(Scope.FULL)
                 previous.deleteRecursively()
@@ -65,18 +63,11 @@ internal class EngineVaultRestore(private val engine: Engine) {
     }
 
     private fun moveDirectory(source: File, target: File) {
-        try {
-            Files.move(
-                source.toPath(),
-                target.toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE,
-            )
-        } catch (_: Exception) {
-            if (target.exists()) target.deleteRecursively()
-            if (!source.renameTo(target)) {
-                throw EngineError(EngineError.Code.IO_FAILED, "cannot move vault for restore")
-            }
+        // java.nio.file is API 26+; File.renameTo maps to rename(2) on Android,
+        // which atomically replaces an existing target on the same filesystem.
+        if (target.exists()) target.deleteRecursively()
+        if (!source.renameTo(target)) {
+            throw EngineError(EngineError.Code.IO_FAILED, "cannot move vault for restore")
         }
     }
 }

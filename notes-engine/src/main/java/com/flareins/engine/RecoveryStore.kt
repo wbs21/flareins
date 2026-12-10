@@ -1,8 +1,6 @@
 package com.flareins.engine
 
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.Date
 import java.util.UUID
@@ -219,17 +217,11 @@ class RecoveryStore(
     }
 
     private fun moveAtomic(source: File, target: File) {
-        try {
-            Files.move(
-                source.toPath(),
-                target.toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE,
-            )
-        } catch (_: Exception) {
-            if (target.exists()) target.delete()
-            if (!source.renameTo(target)) throw EngineError(EngineError.Code.IO_FAILED, "cannot move recovery snapshot")
-        }
+        // java.nio.file is API 26+; File.renameTo maps to rename(2) on Android,
+        // which atomically replaces an existing target on the same filesystem.
+        if (source.renameTo(target)) return
+        if (target.exists()) target.delete()
+        if (!source.renameTo(target)) throw EngineError(EngineError.Code.IO_FAILED, "cannot move recovery snapshot")
     }
 
     companion object {

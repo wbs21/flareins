@@ -8,13 +8,13 @@ import com.flareins.app.lan.LanSyncState
 import com.flareins.app.lan.SyncConflictRecord
 import com.flareins.app.lan.resolutionMeta
 import com.flareins.engine.Engine
+import com.flareins.engine.Symlinks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
-import java.nio.file.Files
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -119,7 +119,7 @@ class RecoveryManager(
                     .forEach { source ->
                         val relative = source.toRelativeString(set.directory)
                             .replace(File.separatorChar, '/')
-                        if (Files.isSymbolicLink(source.toPath())) {
+                        if (Symlinks.isSymbolicLink(set.directory, source)) {
                             skipped++
                             failedPaths += relative
                             return@forEach
