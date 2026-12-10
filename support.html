@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support — FlareIns</title>
+  <meta name="description" content="Help for FlareIns: vaults, backups, LAN sync, widgets, Share Extension, capture drafts, clocking, and contact information.">
+  <meta name="theme-color" content="#f3ede1">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://wbs21.github.io/flareins/support.html">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="FlareIns home">
+        <img src="flareins-icon.png" alt="" width="30" height="30">
+        <span>FlareIns</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="page-hero container">
+      <p class="eyebrow">Support</p>
+      <h1>How can we help?</h1>
+      <p class="page-lede">Find answers about the vault, backups, local sync, widgets, sharing, and clocking. If you are still stuck, email us with a few details about what happened.</p>
+    </header>
+
+    <div class="container">
+      <section class="support-grid" id="contact" aria-labelledby="contact-title">
+        <div class="support-card dark">
+          <p class="eyebrow">Contact</p>
+          <h2 id="contact-title">Email support</h2>
+          <p>Include your device model, iOS version, and the shortest steps that led to the issue. We usually reply within two business days.</p>
+          <a class="support-email" href="mailto:13911100061@163.com">13911100061@163.com</a>
+          <ul class="contact-details">
+            <li>What you expected to happen</li>
+            <li>What happened instead</li>
+            <li>Whether a screenshot is available</li>
+          </ul>
+        </div>
+        <div class="support-card">
+          <p class="eyebrow">Start here</p>
+          <h2>Back up before uninstalling</h2>
+          <p>Your vault is stored locally. Before deleting the app, changing devices, or resetting your phone, create a full backup and verify that the ZIP opens from Files.</p>
+          <p>On-device safety snapshots are a recovery aid, not a replacement for an exported backup.</p>
+          <a class="button secondary" href="privacy.html">Read the privacy policy</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="help-title">
+        <div class="section-head" style="padding-top: 64px;">
+          <p class="eyebrow">Quick help</p>
+          <h2 id="help-title">Common questions</h2>
+        </div>
+        <div class="help-grid">
+          <article>
+            <h3>Where is my vault?</h3>
+            <p>By default the vault lives in the app's App Group container so the app, widgets, and Share Extension can share it. Settings → Advanced shows whether you are using the App Group vault or an external folder.</p>
+          </article>
+          <article>
+            <h3>How do I use a folder from Files?</h3>
+            <p>Open Settings → Advanced → Use external folder, choose a folder, then restart FlareIns. iOS grants access through a security-scoped bookmark. To copy existing data into that folder, use “Copy App Group data into this folder” before switching. Writes made by the Share Extension while the external vault is active are queued for the next app launch.</p>
+          </article>
+          <article>
+            <h3>Back up and restore</h3>
+            <p>Open Settings → Backup &amp; Restore. A full backup includes tasks, notes, check-ins, accounting, and note attachments. A tasks-only backup keeps check-ins and accounting separate, matching the Android backup format. Restores merge rather than delete: a safety copy is written first, task conflicts are kept as conflict copies, and differing notes become “(restored …)” files.</p>
+          </article>
+          <article>
+            <h3>How does LAN sync work?</h3>
+            <p>Sync connects directly to the Obsidian Companion on your desktop. Both devices must be on the same local network, and sync runs only while FlareIns is in the foreground. Pair once with the short code, then pull, push, or review conflicts and history. There is no cloud relay; the permanent pair key is stored in the iOS Keychain.</p>
+          </article>
+          <article>
+            <h3>Widgets</h3>
+            <p>FlareIns provides Tasks, Agenda, Clock, and Capture widgets. Task widgets can be configured for a specific org file, complete a task, or add a blank TODO for you to finish in the app. The Clock widget can clock out or cancel a running clock. If an external vault is active, widget actions are queued and applied the next time the app opens.</p>
+          </article>
+          <article>
+            <h3>Share Extension</h3>
+            <p>Share a link or text from another app, choose the target file and placement, and FlareIns inserts it into your vault. The Share Extension can also queue writes when an external vault is selected, because extensions cannot keep a security-scoped bookmark open indefinitely.</p>
+          </article>
+          <article>
+            <h3>Capture drafts and templates</h3>
+            <p>Capture templates can insert at the top or bottom of a file, under a heading, or into a datetree. The editor autosaves after five idle seconds. If you cancel a capture with an autosaved draft, FlareIns asks whether to discard it. Templates can be exported or imported as Android-compatible JSON from the template list.</p>
+          </article>
+          <article>
+            <h3>Clocking</h3>
+            <p>Start a clock from a task editor. The Clock widget shows the running timer and can clock out or cancel. If another clock is already running, FlareIns asks whether to switch. Clocks running for more than 12 hours are treated as dangling and must be resolved before a new clock starts. Completing a task closes its clock automatically, and recent clock changes can be undone.</p>
+          </article>
+          <article>
+            <h3>Notifications</h3>
+            <p>Task reminders and clock alerts are scheduled locally. If they do not appear, open iOS Settings → Notifications → FlareIns and allow notifications, then use “Enable reminder notifications” in FlareIns Settings. Background app refresh performs local maintenance only; LAN sync remains foreground-only.</p>
+          </article>
+          <article>
+            <h3>Attachments</h3>
+            <p>Notes and tasks can import files from Files or Photos. Deleting an attachment warns you when another note still references the same file. Image attachments show thumbnails and a full-screen viewer.</p>
+          </article>
+          <article>
+            <h3>Report a bug</h3>
+            <p>Email <a href="mailto:13911100061@163.com">13911100061@163.com</a> with your device, iOS version, and the shortest sequence that reproduces the problem. Do not attach a full backup unless we ask for one.</p>
+          </article>
+          <article>
+            <h3>Privacy</h3>
+            <p>FlareIns has no account and no analytics, advertising, or tracking SDKs. See the <a href="privacy.html">privacy policy</a> for details about local storage, network sync, and permissions.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row container">
+      <a class="brand" href="index.html">
+        <img src="flareins-icon.png" alt="" width="30" height="30">
+        <span>FlareIns</span>
+      </a>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="support.html#contact">Contact</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+      <p class="copyright">© 2026 FlareIns</p>
+    </div>
+  </footer>
+</body>
+</html>
