@@ -41,7 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rrajath.grove.coreui.capture.FilenameValidation
+import com.rrajath.grove.coreui.ui.util.FilenameValidation
 import com.rrajath.grove.coreui.R as CoreR
 import com.rrajath.grove.orgeditorui.R
 import com.rrajath.grove.coreorg.org.ArchiveTarget

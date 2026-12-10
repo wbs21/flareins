@@ -3,12 +3,8 @@ package com.rrajath.grove.testing.invariant
 import com.rrajath.grove.attachlib.attach.appendAttachmentLinksToFile
 import com.rrajath.grove.attachlib.attach.fileOwner
 import com.rrajath.grove.attachlib.attach.ownerOf
-import com.rrajath.grove.capturefeature.capture.CaptureInserter
-import com.rrajath.grove.capturefeature.capture.ShareIntake
-import com.rrajath.grove.capturefeature.capture.TargetLocation
 import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.coreorg.org.ArchiveTarget
-import com.rrajath.grove.coreorg.org.NotePlacement
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.OrgHeadline
 import com.rrajath.grove.coreorg.org.OrgMutations
@@ -189,11 +185,26 @@ object WritePaths {
         }
     }
 
-    private fun PathRun.captureTarget(location: TargetLocation.UnderHeading): OrgHeadline? =
-        CaptureInserter.findTarget(doc, location)
+    private fun PathRun.outlinePath(target: OrgHeadline): List<String> {
+        val chain = ArrayDeque<OrgHeadline>()
+        for (h in doc.headlines) {
+            if (h.index > target.index) break
+            while (chain.isNotEmpty() && chain.last().level >= h.level) chain.removeLast()
+            chain.addLast(h)
+        }
+        return chain.map { it.title }
+    }
 
-    private fun PathRun.underHeading(appendLast: Boolean) =
-        TargetLocation.UnderHeading(path = CaptureInserter.outlinePath(doc, heading), appendLast = appendLast)
+    private fun PathRun.findByPath(path: List<String>): OrgHeadline? {
+        if (path.isEmpty()) return null
+        var target: OrgHeadline? = null
+        for (title in path) {
+            val siblings = target?.let { doc.directChildren(it) }
+                ?: doc.headlines.filter { doc.parent(it) == null }
+            target = siblings.firstOrNull { it.title == title } ?: return null
+        }
+        return target
+    }
 
     val all: List<WritePath> = listOf(
         // ---- Keyword and state (Outline, Read, Agenda, Search, Editor sheet, reminder Done, Ledger widget)
@@ -355,78 +366,13 @@ object WritePaths {
         WritePath("note: new top-level", perHeading = false) {
             saveExpecting(OrgMutations.newTopLevel(doc, "Harness top").first, Expect.Insertion(endOfFile))
         },
-        WritePath("share: into a heading", perHeading = true) {
-            val path = CaptureInserter.outlinePath(doc, heading)
-            val target = CaptureInserter.findByPath(doc, path) ?: return@WritePath skip()
-            val placed = ShareIntake.place(
-                doc, path, NotePlacement.BOTTOM, ShareIntake.Note("Shared", "https://example.com"),
-                OrgMutations.NewNoteOptions(createdAt = PathRun.NOW),
-            )
-            saveExpecting(placed.text, Expect.Insertion(target.lineIndex + 1 until subtree(target).last + 1))
-        },
-        WritePath("share: top of the file", perHeading = false) {
-            val placed = ShareIntake.place(
-                doc, emptyList(), NotePlacement.TOP, ShareIntake.Note("Shared", null), OrgMutations.NewNoteOptions(),
-            )
-            saveExpecting(placed.text, Expect.Insertion(preamble.last + 1 until preamble.last + 1))
-        },
         WritePath("quick add: under a heading (widget)", perHeading = true) {
-            val path = CaptureInserter.outlinePath(doc, heading)
-            val target = CaptureInserter.findByPath(doc, path) ?: return@WritePath skip()
+            val path = outlinePath(heading)
+            val target = findByPath(path) ?: return@WritePath skip()
             val (text, _) = composeQuickAdd(
                 doc.text, path, "Quick add", doc.keywords, 'B', ts(7), "quick-id", PathRun.NOW,
             )
             saveExpecting(text, Expect.Insertion(target.lineIndex + 1 until subtree(target).last + 1))
-        },
-
-        // ---- Capture (save and 5 s autosave)
-        WritePath("capture: under a heading, first child", perHeading = true) {
-            val loc = underHeading(appendLast = false)
-            val target = captureTarget(loc) ?: return@WritePath skip()
-            val ins = CaptureInserter.insert(doc.text, loc, "* TODO Captured\nbody", PathRun.TODAY, doc.keywords)
-            saveExpecting(ins.newText, Expect.Insertion(target.lineIndex + 1 until subtree(target).last + 1))
-        },
-        WritePath("capture: under a heading, last child", perHeading = true) {
-            val loc = underHeading(appendLast = true)
-            val target = captureTarget(loc) ?: return@WritePath skip()
-            val ins = CaptureInserter.insert(doc.text, loc, "* TODO Captured\nbody", PathRun.TODAY, doc.keywords)
-            saveExpecting(ins.newText, Expect.Insertion(target.lineIndex + 1 until subtree(target).last + 1))
-        },
-        WritePath("capture: into a heading's body", perHeading = true) {
-            val loc = underHeading(appendLast = true)
-            val target = captureTarget(loc) ?: return@WritePath skip()
-            val ins = CaptureInserter.insert(doc.text, loc, "captured body line", PathRun.TODAY, doc.keywords, bodyOnly = true)
-            saveExpecting(ins.newText, Expect.Insertion(target.lineIndex + 1 until section(target).last + 1))
-        },
-        WritePath("capture: top of the file", perHeading = false) {
-            val ins = CaptureInserter.insert(doc.text, TargetLocation.TopOfFile, "* Captured", PathRun.TODAY, doc.keywords)
-            saveExpecting(ins.newText, Expect.Insertion(preamble.last + 1 until preamble.last + 1))
-        },
-        WritePath("capture: bottom of the file", perHeading = false) {
-            val ins = CaptureInserter.insert(doc.text, TargetLocation.BottomOfFile, "* Captured", PathRun.TODAY, doc.keywords)
-            saveExpecting(ins.newText, Expect.Insertion(endOfFile))
-        },
-        WritePath("capture: datetree", perHeading = false) {
-            val ins = CaptureInserter.insert(doc.text, TargetLocation.Datetree(), "* Captured", PathRun.TODAY, doc.keywords)
-            saveExpecting(ins.newText, Expect.Insertion())
-        },
-        WritePath("capture: draft removed from a heading", perHeading = true) {
-            val loc = underHeading(appendLast = true)
-            if (captureTarget(loc) == null) return@WritePath skip()
-            val ins = CaptureInserter.insert(doc.text, loc, "* TODO Draft\nbody", PathRun.TODAY, doc.keywords)
-            saveExpecting(CaptureInserter.removeInsertion(ins.newText, ins), Expect.Unchanged)
-        },
-        WritePath("capture: draft removed from the top of the file", perHeading = false) {
-            val ins = CaptureInserter.insert(doc.text, TargetLocation.TopOfFile, "* Draft", PathRun.TODAY, doc.keywords)
-            saveExpecting(CaptureInserter.removeInsertion(ins.newText, ins), Expect.Unchanged)
-        },
-        WritePath("capture: draft removed from the bottom of the file", perHeading = false) {
-            val ins = CaptureInserter.insert(doc.text, TargetLocation.BottomOfFile, "* Draft", PathRun.TODAY, doc.keywords)
-            saveExpecting(CaptureInserter.removeInsertion(ins.newText, ins), Expect.Unchanged)
-        },
-        WritePath("capture: draft removed from a datetree", perHeading = false) {
-            val ins = CaptureInserter.insert(doc.text, TargetLocation.Datetree(), "* Draft", PathRun.TODAY, doc.keywords)
-            saveExpecting(CaptureInserter.removeInsertion(ins.newText, ins), Expect.Unchanged)
         },
 
         // ---- Editor saves

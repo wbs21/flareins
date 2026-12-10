@@ -1,15 +1,11 @@
 package com.rrajath.grove.settings
 
-import com.rrajath.grove.capturefeature.capture.CaptureTemplate
-import com.rrajath.grove.capturefeature.capture.TemplateSerializer
 import com.rrajath.grove.coredata.data.FavoriteNote
-import com.rrajath.grove.coreorg.org.NotePlacement
 import com.rrajath.grove.search.SavedSearch
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import com.rrajath.grove.coremodel.settings.AgendaGrouping
 import com.rrajath.grove.coremodel.settings.AgendaStateFilter
 import com.rrajath.grove.coremodel.settings.AgendaSwipeAction
@@ -41,9 +37,9 @@ import com.rrajath.grove.coremodel.settings.WeekStart
  * deliberately left out: a folder grant can't travel to another device, so an
  * import keeps whatever folder the current install already points at.
  *
- * Since v17 the file also carries the capture templates, favorites and saved
- * searches (Quick Start overrides included). Each is optional: an older file
- * leaves that section out, and import then leaves the device's list alone.
+ * Since v17 the file also carries favorites and saved searches (Quick Start
+ * overrides included). Each is optional: an older file leaves that section out,
+ * and import then leaves the device's list alone.
  */
 object SettingsSerialization {
 
@@ -55,13 +51,11 @@ object SettingsSerialization {
 
     fun export(
         settings: GroveSettings,
-        captureTemplates: List<CaptureTemplate>? = null,
         favorites: List<FavoriteNote>? = null,
         savedSearches: List<SavedSearch>? = null,
     ): String = json.encodeToString(
         SettingsExport.serializer(),
         SettingsExport.fromSettings(settings).copy(
-            captureTemplates = captureTemplates?.let(TemplateSerializer::toJsonArray),
             favorites = favorites,
             savedSearches = savedSearches,
         ),
@@ -76,7 +70,6 @@ object SettingsSerialization {
         val export = json.decodeFromString(SettingsExport.serializer(), text)
         return Backup(
             settings = export.applyTo(base),
-            captureTemplates = export.captureTemplates?.let(TemplateSerializer::fromJsonArray),
             favorites = export.favorites,
             savedSearches = export.savedSearches,
         )
@@ -94,18 +87,16 @@ object SettingsSerialization {
 /** A parsed backup file; a null list means the file has no such section. */
 data class Backup(
     val settings: GroveSettings,
-    val captureTemplates: List<CaptureTemplate>?,
     val favorites: List<FavoriteNote>?,
     val savedSearches: List<SavedSearch>?,
 )
 
 /** One checkbox in the import dialog: a part of a [Backup] that can be applied on its own. */
-enum class BackupSection { SETTINGS, CAPTURE_TEMPLATES, FAVORITES, SAVED_SEARCHES }
+enum class BackupSection { SETTINGS, FAVORITES, SAVED_SEARCHES }
 
 /** The sections this backup can apply, in dialog order. Settings are always present. */
 fun Backup.sections(): List<BackupSection> = buildList {
     add(BackupSection.SETTINGS)
-    if (captureTemplates != null) add(BackupSection.CAPTURE_TEMPLATES)
     if (favorites != null) add(BackupSection.FAVORITES)
     if (savedSearches != null) add(BackupSection.SAVED_SEARCHES)
 }
@@ -150,11 +141,6 @@ data class SettingsExport(
     val notebookModes: Map<String, String> = emptyMap(),
     val notebookColors: Map<String, String> = emptyMap(),
     val folderColors: Map<String, String> = emptyMap(),
-    val captureNotification: Boolean = false,
-    val shareTargetFile: String = GroveSettings.DEFAULT_SHARE_TARGET,
-    val shareTargetHeadingPath: String = "",
-    val shareInsertPlacement: String = NotePlacement.BOTTOM.storageKey,
-    val fetchSharedLinkTitles: Boolean = true,
     val showTagsInOutline: Boolean = true,
     val showTimestampsInOutline: Boolean = true,
     val showKeywordsInOutline: Boolean = true,
@@ -220,9 +206,7 @@ data class SettingsExport(
     val attachImageWidthPx: Int = AttachImageWidth.DEFAULT_PX,
     val attachFolder: String = AttachFolder.DEFAULT,
     val attachAutoTag: String = AttachAutoTag.DEFAULT,
-    // v17 list sections, null when absent (older files). Templates travel as raw JSON so
-    // import runs them through TemplateSerializer's legacy migrations.
-    val captureTemplates: JsonArray? = null,
+    // v17 list sections, null when absent (older files).
     val favorites: List<FavoriteNote>? = null,
     val savedSearches: List<SavedSearch>? = null,
 ) {
@@ -254,11 +238,6 @@ data class SettingsExport(
         notebookModes = notebookModes,
         notebookColors = notebookColors,
         folderColors = folderColors,
-        captureNotification = captureNotification,
-        shareTargetFile = shareTargetFile,
-        shareTargetHeadingPath = shareTargetHeadingPath,
-        shareInsertPlacement = NotePlacement.fromStorage(shareInsertPlacement),
-        fetchSharedLinkTitles = fetchSharedLinkTitles,
         showTagsInOutline = showTagsInOutline,
         showTimestampsInOutline = showTimestampsInOutline,
         showKeywordsInOutline = showKeywordsInOutline,
@@ -335,7 +314,7 @@ data class SettingsExport(
         // v9: added Dailies fields, retired when the Dailies feature was removed.
         // v10: added the widget quick-add target (quickAddTargetFile/
         // quickAddHeadingPath). Additive: older exports omit them and import as
-        // null/empty, which keeps quick-add following the share target.
+        // null/empty, which keeps quick-add following tasks.org.
         // v11: the single `theme` became themeMode/lightTheme/darkTheme. Older
         // exports carry only `theme`, which maps onto the matching mode + slot.
         // v12: added the Attachments settings (attachPhotoSize/attachImageWidth/
@@ -347,14 +326,11 @@ data class SettingsExport(
         // v14: added the attachment tag (attachAutoTag). Additive: older exports
         // omit it and import as ATTACH; an invalid value also imports as ATTACH,
         // and an empty one stays empty (no tag).
-        // v15: added the share target heading and placement (shareTargetHeadingPath/
-        // shareInsertPlacement). Additive: older exports omit them and import as
-        // the file's top level and bottom, the behavior before they existed.
         // v16: added highlightCurrentLine. Additive: older exports omit it and
         // import as on, the default.
-        // v17: added the captureTemplates, favorites and savedSearches sections (Quick
-        // Start card overrides live in savedSearches). Additive: older exports omit them
-        // and import leaves those lists untouched; present ones replace the device's.
+        // v17: added the favorites and savedSearches sections (Quick Start card
+        // overrides live in savedSearches). Additive: older exports omit them and
+        // import leaves those lists untouched; present ones replace the device's.
         // v18: added weekStart (Settings § Agenda). Additive: older exports omit
         // it and import as System default; an unknown value also imports as that.
         // v19: added showLineNumbers (Settings § Notes). Additive: older exports omit
@@ -393,11 +369,6 @@ data class SettingsExport(
             notebookModes = s.notebookModes,
             notebookColors = s.notebookColors,
             folderColors = s.folderColors,
-            captureNotification = s.captureNotification,
-            shareTargetFile = s.shareTargetFile,
-            shareTargetHeadingPath = s.shareTargetHeadingPath,
-            shareInsertPlacement = s.shareInsertPlacement.storageKey,
-            fetchSharedLinkTitles = s.fetchSharedLinkTitles,
             showTagsInOutline = s.showTagsInOutline,
             showTimestampsInOutline = s.showTimestampsInOutline,
             showKeywordsInOutline = s.showKeywordsInOutline,

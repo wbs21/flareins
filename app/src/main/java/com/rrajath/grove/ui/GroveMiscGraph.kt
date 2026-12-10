@@ -4,7 +4,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import com.rrajath.grove.agendafeature.ui.agenda.AgendaScreen
 import com.rrajath.grove.ui.agenda.AgendaViewModelFactory
-import com.rrajath.grove.attachui.ui.attach.AttachmentViewerScreen
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen
@@ -14,7 +13,6 @@ import com.rrajath.grove.ui.search.SearchScreen
 internal fun NavGraphBuilder.groveMiscGraph(
     navController: androidx.navigation.NavHostController,
     runningClock: com.rrajath.grove.coremodel.clock.RunningClock?,
-    attachmentColors: com.rrajath.grove.coreui.ui.theme.GroveColors,
 ) {
             screen(
                 Routes.REMINDER,
@@ -62,15 +60,6 @@ internal fun NavGraphBuilder.groveMiscGraph(
                     onOpenNote = { ref -> navController.navigate(Routes.note(ref.encode())) },
                     onShowInNotebook = { ref -> navController.navigate(Routes.note(ref.encode())) },
                     viewModel = viewModel(factory = AgendaViewModelFactory),
-                )
-            }
-
-            screen(Routes.ATTACHMENT_VIEWER) { entry ->
-                AttachmentViewerScreen(
-                    path = entry.arguments?.getString("path").orEmpty(),
-                    title = entry.arguments?.getString("title").orEmpty(),
-                    colors = attachmentColors,
-                    onClose = { navController.popBackStack() },
                 )
             }
 }

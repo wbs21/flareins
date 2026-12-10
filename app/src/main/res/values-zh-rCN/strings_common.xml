@@ -4,6 +4,8 @@
     <string name="action_rename">重命名</string>
     <string name="action_delete">删除</string>
     <string name="action_ok">确定</string>
+    <string name="share_saved_to_notes">已保存到笔记</string>
+    <string name="share_save_failed">无法保存分享内容</string>
     <string name="snack_marked_done_refiled">已标记为完成，并移至 %1$s</string>
     <string name="swipe_done">完成</string>
     <string name="swipe_reveal">定位</string>

@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">ワンタップで組織メモに取り込むことができます</string>
     <string name="ledger_widget_description">アジェンダ台帳: 期限を過ぎたタスクと今後のタスクを日ごとにグループ化</string>
     <string name="clock_widget_label">打刻/打刻</string>
     <string name="clock_widget_description">実行中の組織時計。打刻またはキャンセルするボタンが付いています。</string>
-    <string name="widget_capture_label">キャプチャ</string>
-    <string name="widget_capture_channel">ショートカットをキャプチャする</string>
-    <string name="widget_capture_notification_text">メモをキャプチャする</string>
     <string name="widget_view_agenda">議題</string>
     <string name="widget_view_caret">▾</string>
     <string name="widget_view_picker_title">ウィジェットに表示</string>
@@ -53,6 +49,5 @@
     <string name="quick_start_unscheduled">予定外</string>
     <string name="agenda_section_overdue">期限を過ぎました</string>
     <string name="agenda_empty_title">予定はありません</string>
-    <string name="capture_widget_label">キャプチャ</string>
     <string name="agenda_widget_label">アジェンダ</string>
 </resources>

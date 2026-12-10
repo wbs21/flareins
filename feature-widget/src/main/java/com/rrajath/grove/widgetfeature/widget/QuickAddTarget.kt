@@ -5,9 +5,7 @@ import com.rrajath.grove.coremodel.settings.GroveSettings
 /**
  * Where the widget quick-add composer saves a task: a file plus an optional
  * heading path inside it (empty = bottom of the file). Set in Settings § Widget;
- * until then it follows the file of Settings § Sharing's "Shared content target"
- * (never its heading), which is
- * what the composer always used before it had a target of its own.
+ * until then it uses the single task file, `tasks.org`.
  */
 data class QuickAddTarget(val fileName: String, val headingPath: List<String>) {
 
@@ -16,20 +14,10 @@ data class QuickAddTarget(val fileName: String, val headingPath: List<String>) {
 
     companion object {
         fun from(settings: GroveSettings): QuickAddTarget {
-            val file = settings.quickAddTargetFile
-                ?: return QuickAddTarget(resolveShareTargetFile(settings), emptyList())
+            val file = settings.quickAddTargetFile ?: GroveSettings.DEFAULT_TODO_FILE
             return QuickAddTarget(file, splitPath(settings.quickAddHeadingPath))
         }
 
         private fun splitPath(path: String): List<String> = path.split('/').filter { it.isNotEmpty() }
-
-        /**
-         * Settings § Sharing's "Shared content target", resolved exactly like
-         * the app's shared-content intake does for a shared link/text.
-         */
-        private fun resolveShareTargetFile(settings: GroveSettings): String {
-            val target = settings.shareTargetFile.trim().ifBlank { GroveSettings.DEFAULT_SHARE_TARGET }
-            return if (target.endsWith(".org")) target else "$target.org"
-        }
     }
 }

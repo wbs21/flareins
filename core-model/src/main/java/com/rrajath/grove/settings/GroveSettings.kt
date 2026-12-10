@@ -1,7 +1,6 @@
 package com.rrajath.grove.coremodel.settings
 
 import com.rrajath.grove.coreorg.org.ClockOutPolicy
-import com.rrajath.grove.coreorg.org.NotePlacement
 import java.time.LocalTime
 
 /** Whether a [PinnedItem] pins a notebook file or a folder. */
@@ -187,15 +186,6 @@ data class GroveSettings(
     val notebookColors: Map<String, String> = emptyMap(),
     /** Per-folder icon color overrides, keyed by vault-relative dir: "projects/clients" → palette key. */
     val folderColors: Map<String, String> = emptyMap(),
-    val captureNotification: Boolean = false,
-    /** .org file that receives content shared into Grove from other apps. */
-    val shareTargetFile: String = DEFAULT_SHARE_TARGET,
-    /** '/'-separated heading path within [shareTargetFile]; empty = the file's top level. */
-    val shareTargetHeadingPath: String = "",
-    /** Whether shared items become the first or the last child of the share target. */
-    val shareInsertPlacement: NotePlacement = NotePlacement.BOTTOM,
-    /** Fetch a shared link's page title over the network (plain HTTP, then a hidden-WebView fallback). */
-    val fetchSharedLinkTitles: Boolean = true,
     // Outline display toggles (PRD §5.3)
     val showTagsInOutline: Boolean = true,
     val showTimestampsInOutline: Boolean = true,
@@ -304,11 +294,7 @@ data class GroveSettings(
     val agendaWidgetShowTags: Boolean = true,
     val agendaWidgetShowPriority: Boolean = true,
     val agendaWidgetFontSize: FontSizePreference = FontSizePreference.MEDIUM,
-    /**
-     * Where the widget's quick-add composer saves a task. null = follow
-     * [shareTargetFile], which is what the composer always used before this
-     * lever existed, so an update never moves anyone's tasks on its own.
-     */
+    /** Where the widget's quick-add composer saves a task; null = [DEFAULT_TODO_FILE]. */
     val quickAddTargetFile: String? = null,
     /** '/'-separated heading path within [quickAddTargetFile]; empty = bottom of the file. */
     val quickAddHeadingPath: String = "",
@@ -346,7 +332,8 @@ data class GroveSettings(
 
     companion object {
         const val DEFAULT_TODO_KEYWORDS = "TODO IN-PROGRESS | DONE CANCELLED"  // i18n: org keywords, never translate
-        const val DEFAULT_SHARE_TARGET = "inbox.org"
+        /** The one task file: new tasks and quick-add both land here. */
+        const val DEFAULT_TODO_FILE = "tasks.org"
         val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(9, 0)
         const val DEFAULT_AGENDA_WIDGET_DAYS_AHEAD = 14
         const val DEFAULT_AGENDA_DEADLINE_WARNING_DAYS = 14

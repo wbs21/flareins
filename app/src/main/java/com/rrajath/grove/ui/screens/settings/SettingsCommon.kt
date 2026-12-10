@@ -18,13 +18,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,8 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -45,14 +41,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rrajath.grove.R
-import com.rrajath.grove.capturefeature.capture.CaptureTemplate
-import com.rrajath.grove.capturefeature.capture.TemplateValidator
 import com.rrajath.grove.coreui.ui.components.GroveTopBar
 import com.rrajath.grove.coreui.ui.components.LocalFlareInsTopBarVisible
-import com.rrajath.grove.coreui.ui.components.MonogramTile
-import com.rrajath.grove.coreui.ui.components.Pill
-import com.rrajath.grove.coreui.ui.components.monogramLetter
-import com.rrajath.grove.coreui.ui.components.nameHashPaletteKey
 import com.rrajath.grove.coreui.ui.screens.IconGlyph
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
@@ -78,8 +68,6 @@ internal fun SettingsPageScaffold(
     val globalBar = LocalFlareInsTopBarVisible.current
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
-    val reveal = rememberSettingsReveal()
-    SettingsRevealEffect(reveal, scrollState)
     Scaffold(
         containerColor = c.bg,
         topBar = {
@@ -109,9 +97,7 @@ internal fun SettingsPageScaffold(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .onSizeChanged { reveal.viewportHeight = it.height }
                 .verticalScroll(scrollState)
-                .onGloballyPositioned { reveal.content = it }
                 .imePadding()
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 20.dp),
@@ -131,7 +117,7 @@ internal fun SettingsPageScaffold(
                     }
                 }
             }
-            ProvideSettingsReveal(reveal) { content(scrollState) }
+            content(scrollState)
         }
     }
 }
@@ -267,44 +253,6 @@ internal fun ToggleRow(
     }
 }
 
-/** [ToggleRow] for a searchable setting: label and description come from [spec]. */
-@Composable
-internal fun ToggleRow(
-    spec: SettingSpec,
-    checked: Boolean,
-    description: String? = spec.descriptionText(),
-    labelBadge: (@Composable () -> Unit)? = null,
-    onToggle: (Boolean) -> Unit,
-) = ToggleRow(
-    label = spec.labelText(),
-    checked = checked,
-    description = description,
-    labelBadge = labelBadge,
-    modifier = Modifier.settingAnchor(spec),
-    onToggle = onToggle,
-)
-
-/** [SettingsRow] for a searchable setting: label and description come from [spec]. */
-@Composable
-internal fun SettingsRow(
-    spec: SettingSpec,
-    description: String? = spec.descriptionText(),
-    descriptionContent: (@Composable () -> Unit)? = null,
-    labelBadge: (@Composable () -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
-    enabled: Boolean = true,
-    trailing: @Composable () -> Unit,
-) = SettingsRow(
-    label = spec.labelText(),
-    description = description,
-    descriptionContent = descriptionContent,
-    labelBadge = labelBadge,
-    onClick = onClick,
-    modifier = Modifier.settingAnchor(spec),
-    enabled = enabled,
-    trailing = trailing,
-)
-
 /**
  * A switch's shown state. The `checked` source is a DataStore-backed StateFlow, so it
  * only flips a few frames after the tap (coroutine hop + disk write + emit + recompose).
@@ -327,7 +275,7 @@ internal fun rememberSettingsSwitchState(checked: Boolean, onToggle: (Boolean) -
     return state
 }
 
-/** The settings-styled Switch shared by [ToggleRow] and Settings search results. */
+/** The settings-styled Switch shared by [ToggleRow]. */
 @Composable
 internal fun SettingsSwitch(state: SettingsSwitchState) {
     val c = MaterialTheme.grove
@@ -356,84 +304,6 @@ internal fun SmallAction(glyph: String, enabled: Boolean, onClick: () -> Unit) {
             glyph,
             fontFamily = PlexMono, fontSize = 13.sp,
             color = if (enabled) c.ink2 else c.line2,
-        )
-    }
-}
-
-@Composable
-internal fun TemplateSettingsRow(
-    template: CaptureTemplate,
-    onEdit: () -> Unit,
-    onMoveUp: (() -> Unit)?,
-    onMoveDown: (() -> Unit)?,
-    onDelete: () -> Unit,
-) {
-    val c = MaterialTheme.grove
-    var confirmDelete by remember { mutableStateOf(false) }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onEdit)
-            .padding(horizontal = 15.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MonogramTile(
-            letter = monogramLetter(template.name),
-            colorKey = template.color ?: nameHashPaletteKey(template.id),
-            size = 30.dp,
-            cornerRadius = 9.dp,
-            dashedBorder = true,
-            addBadge = true,
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                template.name,
-                fontFamily = PlexSans, fontWeight = FontWeight.Medium,
-                fontSize = 14.5.sp, color = c.ink,
-            )
-            Text(
-                "${template.targetFile} · ${template.location.describe().asString()}",
-                fontFamily = PlexMono, fontSize = 12.sp, color = c.ink2,
-            )
-        }
-        val issues = remember(template) { TemplateValidator.validate(template) }
-        if (issues.hasErrors) {
-            Pill(text = "⚠ ${issues.count}", fg = c.red, bg = c.redSoft)
-            Spacer(Modifier.width(8.dp))
-        }
-        SmallAction("↑", enabled = onMoveUp != null) { onMoveUp?.invoke() }
-        SmallAction("↓", enabled = onMoveDown != null) { onMoveDown?.invoke() }
-        SmallAction("✕", enabled = true, onClick = { confirmDelete = true })
-    }
-
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            containerColor = c.surface,
-            title = {
-                Text(
-                    stringResource(R.string.settings_template_delete_title, template.name),
-                    fontFamily = PlexSans, fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp, color = c.ink,
-                )
-            },
-            text = {
-                Text(
-                    stringResource(R.string.settings_template_delete_body),
-                    fontFamily = PlexSans, fontSize = 14.sp, color = c.ink2,
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDelete() }) {
-                    Text(stringResource(R.string.action_delete), color = c.red, fontWeight = FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) {
-                    Text(stringResource(R.string.action_cancel), color = c.ink2)
-                }
-            },
         )
     }
 }

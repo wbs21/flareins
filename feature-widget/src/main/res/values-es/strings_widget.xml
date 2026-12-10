@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">Captura con un solo toque en las notas de su organización</string>
     <string name="ledger_widget_description">Libro mayor de agenda: tareas vencidas y próximas agrupadas por día</string>
     <string name="clock_widget_label">Fichar entrada/salida</string>
     <string name="clock_widget_description">El reloj de la organización en funcionamiento, con botones para marcar la salida o cancelar</string>
-    <string name="widget_capture_label">Capturar</string>
-    <string name="widget_capture_channel">Capturar acceso directo</string>
-    <string name="widget_capture_notification_text">Capturar una nota</string>
     <string name="widget_view_agenda">Agenda</string>
     <string name="widget_view_caret">▾</string>
     <string name="widget_view_picker_title">Mostrar en widget</string>
@@ -61,6 +57,5 @@
     <string name="quick_start_unscheduled">no programado</string>
     <string name="agenda_section_overdue">Vencido</string>
     <string name="agenda_empty_title">Nada programado</string>
-    <string name="capture_widget_label">Captura</string>
     <string name="agenda_widget_label">Agenda</string>
 </resources>

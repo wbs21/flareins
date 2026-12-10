@@ -2,7 +2,7 @@
 <resources>
     <!-- Counted nouns (ui/util/Plurals.kt countLabel). Use these only where the count stands
          alone as a label, e.g. the meta text under a notebook in a picker. A count inside a
-         sentence ("Refiled 3 notes to inbox.org") gets its own whole-sentence <plurals>. -->
+         sentence ("Refiled 3 notes to tasks.org") gets its own whole-sentence <plurals>. -->
     <!-- A note is an org heading together with its body. -->
     <!-- A heading is an org headline ("* Title"). -->
 
@@ -18,11 +18,15 @@
     <!-- Throw away unsaved changes or an unsaved note. -->
     <string name="action_ok">OK</string>
 
+    <!-- Share sheet saved the shared text as a new Markdown note. -->
+    <string name="share_saved_to_notes">Saved to Notes</string>
+    <string name="share_save_failed">Couldn\'t save the shared item</string>
+
     <!-- The Read / Edit switch at the top of a note (ui/components/Common.kt ReadEditToggle). -->
     <!-- Screen reader state of the Read / Edit switch. -->
     <!-- Screen reader action for the round button that opens a note's metadata (dates, tags, properties). -->
 
-    <!-- Location picker (refile, archive, capture targets). %1$s = notebook name without .org. -->
+    <!-- Location picker (refile and archive targets). %1$s = notebook name without .org. -->
     <!-- Snackbar after marking a heading done moved it to its archive location. %1$s = where it went (notebook and heading). -->
     <string name="snack_marked_done_refiled">Marked done. Refiled to %1$s</string>
     <!-- Swipe cells on Agenda and Search result rows. The cells are narrow: keep these short. -->
@@ -40,7 +44,7 @@
     <string name="undo_file_changed">The file changed, so that couldn\'t be undone</string>
     <!-- Snackbar after marking a heading done. -->
     <!-- Snackbar after marking a recurring heading done. %1$s = the next date, e.g. "Jun 5th". -->
-    <!-- Directory field (capture template folder, Roam folder): the top folder of the notes folder. -->
+    <!-- Directory field: the top folder of the notes folder. -->
     <!-- Screen reader labels for the jump buttons on long notes. -->
     <!-- Colour picker for a notebook or template icon (long press on the icon). -->
     <!-- Section header in the colour picker. Shown in capitals. -->

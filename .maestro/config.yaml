@@ -7,7 +7,7 @@
 # app/src/testFixtures/resources/fixtures by the copyDebugTestFixtures Gradle
 # task — the same content OrgFixtures reads in the JVM/UI test layers).
 #
-# Flow 01 (onboarding + SAF system picker) is deferred. Flows 02-04 skip onboarding via the
+# Flow 01 (onboarding + SAF system picker) is deferred. Flows 03-04 skip onboarding via the
 # hook.
 #
 # Every flow's appId defaults to the debug package; the release smoke gate
@@ -17,6 +17,6 @@
 # Run:
 #   ./gradlew :app:installDebug
 #   maestro test .maestro/flows
-#   maestro test .maestro/flows/02-capture-to-confirmation.yaml
+#   maestro test .maestro/flows/03-search-open-note.yaml
 flows:
   - "flows/*.yaml"

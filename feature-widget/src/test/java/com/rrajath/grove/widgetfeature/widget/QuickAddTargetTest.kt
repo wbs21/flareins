@@ -7,24 +7,15 @@ import org.junit.Test
 class QuickAddTargetTest {
 
     @Test
-    fun `unset target follows the share target`() {
-        val target = QuickAddTarget.from(GroveSettings(shareTargetFile = "links"))
-        assertEquals(QuickAddTarget("links.org", emptyList()), target)
-        assertEquals("links", target.label)
+    fun `unset target uses the task file`() {
+        val target = QuickAddTarget.from(GroveSettings())
+        assertEquals(QuickAddTarget(GroveSettings.DEFAULT_TODO_FILE, emptyList()), target)
+        assertEquals("tasks", target.label)
     }
 
     @Test
-    fun `unset target follows only the share target's file, not its heading`() {
-        val settings = GroveSettings(shareTargetFile = "inbox.org", shareTargetHeadingPath = "Projects/Reading")
-        val target = QuickAddTarget.from(settings)
-        assertEquals(QuickAddTarget("inbox.org", emptyList()), target)
-        assertEquals("inbox", target.label)
-    }
-
-    @Test
-    fun `set target ignores the share target`() {
+    fun `set target uses its file and heading`() {
         val settings = GroveSettings(
-            shareTargetFile = "links.org",
             quickAddTargetFile = "tasks.org",
             quickAddHeadingPath = "Work/Inbox",
         )

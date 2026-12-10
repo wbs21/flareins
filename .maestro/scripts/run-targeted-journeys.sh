@@ -9,6 +9,6 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-"$ROOT/scripts/14-share-intake.sh"
+"$ROOT/scripts/14-share-to-notes.sh"
 "$ROOT/scripts/15-external-file-change.sh"
 "$ROOT/scripts/16-reminder-clock-in.sh"

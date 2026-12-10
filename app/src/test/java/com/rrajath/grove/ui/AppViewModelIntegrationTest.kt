@@ -4,12 +4,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.taskeditor.R as TaskEditorR
-import com.rrajath.grove.capturefeature.capture.ShareIntake
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.RunningClock
 import com.rrajath.grove.coremodel.ui.util.UiText
 import java.time.LocalDateTime
-import com.rrajath.grove.capturefeature.capture.SharedPayload
 import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.coredata.data.NoteEntity
@@ -56,9 +54,7 @@ import org.robolectric.annotation.Config
  * Layer-1 integration coverage for [AppViewModel]: the DataStore-backed settings
  * flow, the import-settings success / failure paths, the todo-keyword apply that
  * forces a full re-index, and saved-search mutations streaming back through the
- * exposed flow, and `consumeSharedContent` handing the pending share to
- * `ShareIntake.consumeShare` exactly once. The share routing itself is covered by
- * `ShareIntakeConsumeShareTest` and `ShareIntakeTest`.
+ * exposed flow.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -77,7 +73,6 @@ class AppViewModelIntegrationTest {
     private val settingsRepository = SettingsRepository(app, repoScope, settingsStore.store)
     private val searchRepository = SearchRepository(app)
     private val favoritesRepository = FavoritesRepository(app)
-    private val pendingShare = MutableStateFlow<SharedPayload?>(null)
     private val store = FakeFileStore(OrgFixtures.all)
     private val vaultFlow = MutableStateFlow<Vault?>(Vault(store))
 
@@ -91,23 +86,7 @@ class AppViewModelIntegrationTest {
      * can sit on empty state on a slow runner. Awaiting the first value primes the
      * shared replay cache, which the VM then reads through the test scheduler.
      */
-    private val shareStore = FakeFileStore(mapOf("inbox.org" to "#+TITLE: Inbox\n"))
-    private val shareMessages = mutableListOf<String>()
-
-    /** Share routing over [shareStore], with fake ID, title and toast hooks. */
-    private fun shareDeps() = ShareIntake.Deps(
-        settings = settingsRepository,
-        vault = MutableStateFlow(Vault(shareStore)),
-        sync = sync,
-        context = app,
-        newOrgId = { "fixed-id" },
-        fetchTitle = { null },
-        notify = { shareMessages += it },
-    )
-
-    private suspend fun appVm(
-        shareIntake: ShareIntake.Deps = shareDeps(),
-    ): AppViewModel {
+    private suspend fun appVm(): AppViewModel {
         settingsRepository.settings.first()
         return AppViewModel(
             settingsRepository = settingsRepository,
@@ -116,10 +95,8 @@ class AppViewModelIntegrationTest {
             database = db,
             sync = sync,
             vaultFlow = vaultFlow,
-            pendingShare = pendingShare,
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,
-            shareIntake = shareIntake,
             clockService = TestClockService.create(vaultFlow, db, store, settingsRepository, repoScope),
         ).also { liveVms += it }
     }
@@ -175,25 +152,12 @@ class AppViewModelIntegrationTest {
     }
 
     @Test
-    fun `quickAddTask appends an undated TODO to inbox`() = runTest {
-        val vm = appVm()
-        vm.quickAddTask("Buy oat milk", scheduledToday = false)
-        settleUntil { store.read("inbox.org").contains("* TODO Buy oat milk") }
-        val created = requireNotNull(vm.quickAddCreated.value)
-        assertEquals("inbox.org", created.ref.fileName)
-        assertTrue(created.ref.lineIndex >= 0)
-        assertFalse(created.isNew)
-        vm.consumeQuickAddCreated()
-        assertNull(vm.quickAddCreated.value)
-    }
-
-    @Test
     fun `createTaskHeading appends a blank TODO and marks it new`() = runTest {
         val vm = appVm()
         vm.createTaskHeading()
-        settleUntil { store.read("inbox.org").contains("* TODO") }
+        settleUntil { store.read("tasks.org").contains("* TODO") }
         val created = requireNotNull(vm.quickAddCreated.value)
-        assertEquals("inbox.org", created.ref.fileName)
+        assertEquals("tasks.org", created.ref.fileName)
         assertTrue(created.ref.lineIndex >= 0)
         assertTrue(created.isNew)
         assertTrue(created.titleFirst)
@@ -263,37 +227,6 @@ class AppViewModelIntegrationTest {
         favoritesRepository.replaceAll(listOf(FavoriteNote("old/home.org", 3, "Plan", "fav-id")))
         settleUntil { vm.favorites.value.singleOrNull()?.fileName == "new/home.org" }
         assertEquals(7, vm.favorites.value.single().lineIndex)
-    }
-
-    @Test
-    fun `consumeSharedContent with nothing pending writes nothing`() = runTest {
-        val vm = appVm()
-
-        vm.consumeSharedContent()
-        advanceUntilIdle()
-
-        assertTrue(sync.reindexCalls.isEmpty())
-        assertTrue(shareMessages.isEmpty())
-    }
-
-    @Test
-    fun `consumeSharedContent routes the pending share once and clears it`() = runTest {
-        settingsRepository.setVaultTreeUri("content://vault/tree")
-        val vm = appVm()
-        pendingShare.value = SharedPayload(text = "Shared while open")
-
-        vm.consumeSharedContent()
-        settleUntil { shareMessages.isNotEmpty() }
-
-        assertEquals(null, pendingShare.value)
-        assertTrue(shareStore.read("inbox.org").contains("* Shared while open"))
-        assertEquals(listOf("inbox.org"), sync.reindexCalls.map { it.fileName })
-        assertEquals(listOf(app.getString(com.rrajath.grove.capturefeature.R.string.share_saved_to, "inbox")), shareMessages)
-
-        // A second call has nothing left to consume.
-        vm.consumeSharedContent()
-        advanceUntilIdle()
-        assertEquals(1, sync.reindexCalls.size)
     }
 
     private val clockText = "* TODO Write\n:LOGBOOK:\nCLOCK: [2026-10-30 Fri 10:00]\n:END:\n"

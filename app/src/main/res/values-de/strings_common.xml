@@ -4,6 +4,8 @@
     <string name="action_rename">Umbenennen</string>
     <string name="action_delete">Löschen</string>
     <string name="action_ok">Okay</string>
+    <string name="share_saved_to_notes">In Notizen gespeichert</string>
+    <string name="share_save_failed">Freigegebenes Element konnte nicht gespeichert werden</string>
     <string name="snack_marked_done_refiled">Als erledigt markiert. Neu abgelegt auf %1$s</string>
     <string name="swipe_done">Fertig</string>
     <string name="swipe_reveal">Enthüllen</string>

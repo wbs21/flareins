@@ -3,7 +3,6 @@
     <string name="settings_app_icon_restart">Reinicia la aplicación para que el cambio de ícono surta efecto</string>
     <string name="settings_exact_alarm_later_hint">Puedes activar esto más tarde en Configuración › Recordatorios › Momento exacto.</string>
     <string name="settings_page_appearance_title">Mira y siente</string>
-    <string name="settings_page_capture_templates_title">Plantillas de captura</string>
     <string name="settings_page_reminders_title">Recordatorios</string>
     <string name="settings_about_version">Versión %1$s</string>
     <string name="settings_appearance_theme">Tema</string>
@@ -17,8 +16,6 @@
     <string name="settings_appearance_text_size_hint">Se aplica en toda la aplicación. Escala del modo de lectura y edición además de esto.</string>
     <string name="settings_appearance_date_language">Idioma de la fecha</string>
     <string name="settings_appearance_date_language_hint">Idioma de las fechas que se muestran en la aplicación, como encabezados de agenda, calendarios y modo de lectura.</string>
-    <string name="settings_template_delete_title">¿Eliminar “%1$s”?</string>
-    <string name="settings_template_delete_body">Esto elimina la plantilla de captura. Las notas que ya hayas capturado con él no se verán afectadas.</string>
     <string name="settings_attach_move_done">Los archivos adjuntos se movieron a %1$s.</string>
     <plurals name="settings_attach_move_partial">
         <item quantity="one">Los archivos adjuntos se movieron a %2$s. %1$d archivo permaneció en su carpeta anterior.</item>
@@ -41,8 +38,6 @@
     <string name="settings_reminders_access_exact">Momento exacto</string>
     <string name="settings_reminders_access_exact_hint">Permite que los recordatorios se activen en el minuto exacto. Sin él, Android puede retrasarlos hasta una hora.</string>
     <string name="settings_reminders_access_allow">Permitir</string>
-    <string name="settings_templates_new">＋ Nueva plantilla</string>
-    <string name="settings_templates_notification">Captura de notificación</string>
     <string name="settings_about_bloom">Bloom de código abierto</string>
     <string name="settings_about_bloom_desc">FlareIns se basa en el proyecto de código abierto Bloom.</string>
 </resources>

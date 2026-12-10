@@ -15,7 +15,7 @@
 ## P2 状态（进行中）
 
 - [x] 任务页底部常驻输入框，回车/发送即保存。
-- [x] 自动追加到 `tasks/inbox.org`（不存在则创建）。
+- [x] 自动追加到 `tasks.org`（不存在则创建）。
 - [x] 日历按钮一键把新任务标记为今天（写入 `SCHEDULED`）。
 - [x] 无日期任务进入议程底部 `NO DATE` 分组，不再“写进去但看不到”。
 - [x] 模拟器真实验证：输入 → 写入文件 → 议程刷新。
@@ -135,7 +135,7 @@ filesDir/flareins/vault/
 | 能力 | 实现 |
 |---|---|
 | 底部输入 | `TaskComposer`，固定在任务 tab 底部 |
-| 回车保存 | `* TODO <text>` 追加到 `tasks/inbox.org`（不存在则创建） |
+| 回车保存 | `* TODO <text>` 追加到 `tasks.org`（不存在则创建） |
 | 日期可选 | 点日历按钮，给新任务加 `SCHEDULED`；不弹全屏 |
 | 完成任务 | 复用 `OrgMutations.markDone`；重复任务推进 |
 | 详情弹层 | 复用 Bloom 底部弹层与 chip 样式；标题、日期、优先级、标签、备注 |
@@ -197,7 +197,7 @@ filesDir/flareins/vault/
 
 ## 8. 第五批（P5）：清理
 
-- 移除旧入口：Notebooks、Outline、Capture Picker、Dailies、Clocking、Roam、附件管理、同步日志、What's New。
+- 移除旧入口：Notebooks、Outline、Capture Picker、Capture 模板、分享入 Inbox、Dailies、Clocking、Roam、附件管理、同步日志、What's New。
 - 精简设置页。
 - 删除不再使用的路由、ViewModel、Drawer、字符串。
 - 保留 Bloom 主题、字体、组件、提醒、Widget（仅今日任务）。
@@ -210,7 +210,7 @@ filesDir/flareins/vault/
 | 类型 | 内容 |
 |---|---|
 | 隔离 | 任务 store 不访问 notes；notes engine 不访问 tasks；源码 import 架构测试 |
-| 任务 | 快速添加写入 inbox.org；议程只含 tasks；提醒调度；完成/重复/归档 |
+| 任务 | 快速添加写入 tasks.org；议程只含 tasks；提醒调度；完成/重复/归档 |
 | 笔记 | frontmatter 往返；标题解析；双链/反链；标签；外部改动重载 |
 | 同步 | manifest 仅 notes；冲突/墓碑；任务目录不出现 |
 | UI | 一键路径：启动→任务；添加任务；新建笔记；打开笔记；切模块；搜索；设置 |

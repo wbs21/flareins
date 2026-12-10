@@ -4,6 +4,8 @@
     <string name="action_rename">重新命名</string>
     <string name="action_delete">刪除</string>
     <string name="action_ok">好的</string>
+    <string name="share_saved_to_notes">已儲存到筆記</string>
+    <string name="share_save_failed">無法儲存分享的內容</string>
     <string name="snack_marked_done_refiled">標記為完成。已重新提交至%1$s</string>
     <string name="swipe_done">完成</string>
     <string name="swipe_reveal">揭示</string>

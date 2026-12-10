@@ -8,8 +8,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.coreorg.org.OrgParser
@@ -57,9 +55,6 @@ class EditorProcessDeathTest {
     private val settings = FakeSettingsRepository().apply { update { it.copy(autoSaveNotes = false) } }
     private val db: GroveDatabase =
         InMemoryGroveDatabase.create(queryCoroutineContext = mainDispatcherRule.dispatcher)
-    private val templatesRepository =
-        TemplatesRepository(ApplicationProvider.getApplicationContext<Application>())
-
     /** Stands in for `ProcessLifecycleOwner`: RESUMED is "app in the foreground". */
     private class AppLifecycle : LifecycleOwner {
         val registry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
@@ -82,7 +77,6 @@ class EditorProcessDeathTest {
                     settings = settings,
                     keywords = MutableStateFlow(OrgKeywords.DEFAULT),
                     dispatchers = mainDispatcherRule.appDispatchers,
-                    templates = null,
                     appLifecycle = lifecycle,
                 )
             }

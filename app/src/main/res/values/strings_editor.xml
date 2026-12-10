@@ -26,7 +26,7 @@
     <!-- Region editor toasts on tapping the save icon when nothing changed, one per part. %1$s = time of the last save, e.g. 10:42. -->
     <!-- Region editor: body of the "Save changes?" dialog, one per part. -->
     <!-- Editor load errors, shown in place of the text. -->
-    <!-- %1$s = file name, e.g. inbox.org. -->
+    <!-- %1$s = file name, e.g. tasks.org. -->
     <!-- Link picker: snackbar when a search result\'s heading was deleted meanwhile. -->
     <!-- Link picker sheet title. -->
 
@@ -40,7 +40,7 @@
 
     <!-- "src" is the org source-code block, #+BEGIN_SRC. -->
 
-    <!-- Roam suggestion strip, before the list of capture templates. -->
+    <!-- Roam suggestion strip. -->
     <!-- Editor toolbar button, for screen readers: attach a file or photo. -->
 
     <!-- Metadata sheet (a heading\'s state, priority, tags and dates). -->
@@ -65,7 +65,7 @@
 
     <!-- After SCHEDULED / DEADLINE when several headings are selected and their dates differ. -->
 
-    <!-- Org clocking: messages after Clock in / Clock out / Cancel clock (Outline, Read mode, Agenda, editor, Capture). -->
+    <!-- Org clocking: messages after Clock in / Clock out / Cancel clock (Outline, Read mode, Agenda, editor). -->
     <!-- %1$s is the time logged on that clock as hours:minutes, e.g. "1:05". -->
     <!-- The running clock was stopped without logging any time. -->
     <!-- One-time snackbar when a clock runs but the app's notifications are blocked, so its notification can't show. -->

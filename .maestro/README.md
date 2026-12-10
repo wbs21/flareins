@@ -7,7 +7,6 @@ flows verified against a Pixel_9a AVD (API 35, AOSP keyboard) on 2026-09-07.
 
 | Flow | Journey |
 |---|---|
-| `flows/02-capture-to-confirmation.yaml` | Capture a note via the "Quick Note" template, confirm it lands in Search |
 | `flows/03-search-open-note.yaml` | Search `photosynthesis`, open the result in Read mode |
 | `flows/04-edit-note-save.yaml` | Open a note, edit it, reopen, confirm the edit persisted |
 | `flows/05-follow-links.yaml` | Follow every org link form from Read mode (27 cases, ~2.5 min) — see below |
@@ -21,12 +20,12 @@ flows verified against a Pixel_9a AVD (API 35, AOSP keyboard) on 2026-09-07.
 | `flows/13-clocking.yaml` | Clock in from the metadata sheet, switch clocks from an Agenda swipe (after binding Swipe left to Clock In / Out), clock out from the drawer's clock card. Unverified on-device |
 | `flows/attachments/01-dir-inheritance.yaml` | A child heading's image resolves through its parent's `:DIR:`, the attach sheet names the parent as the folder's source, and changing the parent's `:DIR:` moves the child's file too. Seeded by `grove_test_seed_set: attachments` (`debug/DebugTestAttachments`, which generates the image); `grove_test_cleanup` wipes the vault afterwards |
 | `scripts/ignore-list-settings.sh` | Settings § Notebooks' "Ignore list" row: the `.orgzlyignore` one-shot import (no file / empty file / imported with dedup) plus adding a pattern by hand and confirming it takes effect — see below |
-| `scripts/14-share-intake.sh` | M6: send an `ACTION_SEND` intent to `ShareReceiverActivity` while Bloom is backgrounded, assert the shared text lands in `inbox.org` and appears in Outline after relaunch |
+| `scripts/14-share-to-notes.sh` | M6: send an `ACTION_SEND` intent to `ShareReceiverActivity` while FlareIns is backgrounded, assert the shared text lands in a new Markdown note under `notes/` |
 | `scripts/15-external-file-change.sh` | M6: open a note in Edit mode, push an external change to `reading-list.org` with `adb push`, save to trigger `stale_file_banner`, tap Reload, assert the external edit is loaded |
 | `scripts/16-reminder-clock-in.sh` | M6: push a timed TODO for the next minute (device clock), sync to arm `AlarmManager`, wait for `ReminderAlarmReceiver`, tap "Clock in" in the notification shade, assert `CLOCK:` on disk and `drawer_clock_card` in Bloom |
 
 Journey 01 (onboarding + the SAF system folder picker) is **deferred** — see the
-design doc. Flows 02–05 skip onboarding entirely via the debug hook.
+design doc. Flows 03–05 skip onboarding entirely via the debug hook.
 
 ### Flow 05: follow-links
 
@@ -60,7 +59,7 @@ which `adb shell` can read/write without root), triggers a sync pass via a
 small Maestro flow (pull-to-refresh on the Notebooks list), and asserts
 `SyncManager`'s posted notification via `adb shell dumpsys notification`.
 Maestro's YAML has no filesystem-injection or NotificationManager-inspection
-primitive, so this can't be a pure `.yaml` flow the way 02-05 are.
+primitive, so this can't be a pure `.yaml` flow the way 03-05 are.
 
 Run: `./gradlew :app:installDebug && .maestro/scripts/sync-conflict-notifications.sh`
 (needs exactly one connected device/emulator — an AVD, never the physical
@@ -139,7 +138,7 @@ Known fragile points, same spirit as flows 07-12's caveats:
 
 Three shell-driven Maestro journeys cover device-only seams that no lower layer can exercise (each uses `testTag` selectors rather than English copy so translations don't break them, and shares `scripts/lib-emulator.sh`, which refuses physical devices):
 
-- **`scripts/14-share-intake.sh`**: sends an `ACTION_SEND` intent to `ShareReceiverActivity` while Bloom is backgrounded, then relaunches and verifies the shared text landed in `inbox.org` and shows in Outline.
+- **`scripts/14-share-to-notes.sh`**: sends an `ACTION_SEND` intent to `ShareReceiverActivity` while FlareIns is backgrounded, then verifies the shared text landed in a new Markdown note under `notes/`.
 - **`scripts/15-external-file-change.sh`**: opens a note in Edit mode (`read_edit_toggle` / `edit_note_field`), pushes an external edit to `reading-list.org` via `adb push`, taps Save (`edit_note_save`) to trigger `stale_file_banner`, taps Reload (`stale_file_reload`), and asserts the external edit is loaded.
 - **`scripts/16-reminder-clock-in.sh`**: pushes a timed TODO for the next device-clock minute, triggers sync to arm `AlarmManager`, waits for `ReminderAlarmReceiver`, taps "Clock in" in the notification shade, and asserts both `CLOCK:` on disk and `drawer_clock_card` in Bloom.
 
@@ -196,8 +195,8 @@ or a `back`, so a stray IME can't hide the next target or absorb the first
 
 ## Release smoke gate
 
-`scripts/release-smoke.sh` runs the flows tagged `smoke` (02 capture, 03
-search-open, 04 edit-save, 05 follow-links) against the minified
+`scripts/release-smoke.sh` runs the flows tagged `smoke` (03 search-open,
+04 edit-save, 05 follow-links) against the minified
 **Performance** build (`benchmarkRelease`, `com.rrajath.grove.perf`): same R8
 rules as release, but it keeps the test-vault hooks, so no SAF picker is
 needed. `scripts/release.sh` calls it before versioning anything and aborts the
@@ -223,15 +222,12 @@ the debug build; keep them out of the `smoke` tag.
 
 `e2e-maestro` job in `.github/workflows/build.yml` — manual "Run workflow" only
 (`workflow_dispatch`). Boots API 24 and API 36 emulators (a matrix; Maestro's driver needs API 24+), installs the debug APK, runs
-`maestro test .maestro/flows`, and then runs `.maestro/scripts/run-targeted-journeys.sh` (the three M6 journeys: `14-share-intake.sh`, `15-external-file-change.sh`, `16-reminder-clock-in.sh`). Run them locally on a single emulator with `MAESTRO_SERIAL=emulator-5554 .maestro/scripts/run-targeted-journeys.sh` (physical devices are refused). A Maestro Cloud variant is noted in a comment
+`maestro test .maestro/flows`, and then runs `.maestro/scripts/run-targeted-journeys.sh` (the M6 journeys: `14-share-to-notes.sh`, `15-external-file-change.sh`, `16-reminder-clock-in.sh`). Run them locally on a single emulator with `MAESTRO_SERIAL=emulator-5554 .maestro/scripts/run-targeted-journeys.sh` (physical devices are refused). A Maestro Cloud variant is noted in a comment
 there.
 
 ## Known fragile points (verify first)
 
-- **Capture template pick** (flow 02): assumes >1 template so the picker sheet
-  shows and "Quick Note" is tappable; the tap is marked `optional` for a
-  single-template vault.
-- **Index latency** (flows 02–04): Search waits use `extendedWaitUntil` with 15 s
+- **Index latency** (flows 03–04): Search waits use `extendedWaitUntil` with 15 s
   timeouts to absorb the reindex after a file write. May need tuning. (`assertVisible`
   itself has no `timeout` property — only `extendedWaitUntil` does.)
 - **Re-open after edit** (flow 04): `edit_note_save` keeps you in the editor, so
@@ -248,7 +244,7 @@ there.
   `scrollUntilVisible` steps run at the default speed on purpose — `speed: 100`
   overshoots and intermittently misses a mid-list link.
 - **Verified** against a Pixel_9a AVD (API 35, AOSP keyboard) on 2026-09-07:
-  flows 02-05 pass. Re-check selectors if the Search, editor, or Read screens
+  flows 03-05 pass. Re-check selectors if the Search, editor, or Read screens
   change.
 - **Flows 07-12 are unverified on-device.** They're written directly from the
   production source (`SwipeRevealRow.kt`, `OutlineScreen.kt`, `MetadataSheet.kt`,

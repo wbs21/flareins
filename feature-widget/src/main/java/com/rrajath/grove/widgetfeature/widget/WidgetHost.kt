@@ -55,9 +55,6 @@ interface WidgetHost : AttachmentHost, PlanningDatesHost {
     val appScope: CoroutineScope
     val search: WidgetSearchPort
 
-    /** Current notification small-icon tint (Settings › Appearance). */
-    val notificationMarkColor: StateFlow<Int>
-
     /** An intent that opens the app's home screen. */
     fun mainIntent(): Intent
 

@@ -1,7 +1,6 @@
 package com.rrajath.grove.settings.backup
 
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.capturefeature.capture.CaptureTemplate
 import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.search.SavedSearch
 import com.rrajath.grove.coremodel.settings.GroveSettings
@@ -29,9 +28,9 @@ import java.security.MessageDigest
 
 /**
  * Keeps `<app name>-settings.json` in the user's chosen folder in step with settings,
- * capture templates, favorites and saved searches.
+ * favorites and saved searches.
  *
- * Change-driven, never polled: each emission of the four sources is serialized
+ * Change-driven, never polled: each emission of the three sources is serialized
  * exactly as the manual Export writes it; identical JSON stops at
  * [distinctUntilChanged] (so writes of device-local fields, including this
  * manager's own status, never loop back), and a real change is written
@@ -43,7 +42,6 @@ import java.security.MessageDigest
 class AutoBackupManager(
     private val scope: CoroutineScope,
     private val settings: SettingsSource,
-    private val templates: Flow<List<CaptureTemplate>>,
     private val favorites: Flow<List<FavoriteNote>>,
     private val savedSearches: Flow<List<SavedSearch>>,
     private val writer: BackupWriter,
@@ -62,10 +60,10 @@ class AutoBackupManager(
         settings.settings
             .map { it.autoBackupEnabled && it.autoBackupTreeUri != null }
             .distinctUntilChanged()
-            // Off subscribes to nothing but settings: templates, favorites and searches
-            // are only watched while a backup is being kept.
+            // Off subscribes to nothing but settings: favorites and searches are only
+            // watched while a backup is being kept.
             .flatMapLatest { on ->
-                if (on) combine(settings.settings, templates, favorites, savedSearches, ::snapshotOf) else flowOf(null)
+                if (on) combine(settings.settings, favorites, savedSearches, ::snapshotOf) else flowOf(null)
             }
             .flowOn(dispatchers.default)
             .distinctUntilChanged()
@@ -96,17 +94,16 @@ class AutoBackupManager(
     }
 
     private suspend fun currentSnapshot(): Snapshot? = withContext(dispatchers.default) {
-        snapshotOf(settings.current(), templates.first(), favorites.first(), savedSearches.first())
+        snapshotOf(settings.current(), favorites.first(), savedSearches.first())
     }
 
     private fun snapshotOf(
         s: GroveSettings,
-        templates: List<CaptureTemplate>,
         favorites: List<FavoriteNote>,
         searches: List<SavedSearch>,
     ): Snapshot? {
         val treeUri = s.autoBackupTreeUri?.takeIf { s.autoBackupEnabled } ?: return null
-        return Snapshot(treeUri, SettingsSerialization.export(s, templates, favorites, searches))
+        return Snapshot(treeUri, SettingsSerialization.export(s, favorites, searches))
     }
 
     private suspend fun writeIfChanged(snapshot: Snapshot, force: Boolean = false) = writeMutex.withLock {

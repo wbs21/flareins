@@ -13,7 +13,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.rrajath.grove.coreorg.org.ClockOutPolicy
 import com.rrajath.grove.coreorg.org.DateLocales
-import com.rrajath.grove.coreorg.org.NotePlacement
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -119,11 +118,6 @@ class SettingsRepository(
         val notebookIcons = stringPreferencesKey("notebook_icons")
         val notebookColors = stringPreferencesKey("notebook_colors")
         val folderColors = stringPreferencesKey("folder_colors")
-        val captureNotification = booleanPreferencesKey("capture_notification")
-        val shareTargetFile = stringPreferencesKey("share_target_file")
-        val shareTargetHeadingPath = stringPreferencesKey("share_target_heading_path")
-        val shareInsertPlacement = stringPreferencesKey("share_insert_placement")
-        val fetchSharedLinkTitles = booleanPreferencesKey("fetch_shared_link_titles")
         val showTagsInOutline = booleanPreferencesKey("show_tags_in_outline")
         val showTimestampsInOutline = booleanPreferencesKey("show_timestamps_in_outline")
         val showKeywordsInOutline = booleanPreferencesKey("show_keywords_in_outline")
@@ -265,11 +259,6 @@ class SettingsRepository(
             notebookModes = decodeModes(prefs[Keys.notebookModes]),
             notebookColors = decodeModes(prefs[Keys.notebookColors]),
             folderColors = decodeModes(prefs[Keys.folderColors]),
-            captureNotification = prefs[Keys.captureNotification] ?: false,
-            shareTargetFile = prefs[Keys.shareTargetFile] ?: GroveSettings.DEFAULT_SHARE_TARGET,
-            shareTargetHeadingPath = prefs[Keys.shareTargetHeadingPath] ?: "",
-            shareInsertPlacement = NotePlacement.fromStorage(prefs[Keys.shareInsertPlacement]),
-            fetchSharedLinkTitles = prefs[Keys.fetchSharedLinkTitles] ?: true,
             showTagsInOutline = prefs[Keys.showTagsInOutline] ?: true,
             showTimestampsInOutline = prefs[Keys.showTimestampsInOutline] ?: true,
             showKeywordsInOutline = prefs[Keys.showKeywordsInOutline] ?: true,
@@ -419,11 +408,6 @@ class SettingsRepository(
             p[Keys.notebookColors] = encodeModes(s.notebookColors)
             p[Keys.folderColors] = encodeModes(s.folderColors)
             p.remove(Keys.notebookIcons)
-            p[Keys.captureNotification] = s.captureNotification
-            p[Keys.shareTargetFile] = s.shareTargetFile
-            p[Keys.shareTargetHeadingPath] = s.shareTargetHeadingPath
-            p[Keys.shareInsertPlacement] = s.shareInsertPlacement.storageKey
-            p[Keys.fetchSharedLinkTitles] = s.fetchSharedLinkTitles
             p[Keys.showTagsInOutline] = s.showTagsInOutline
             p[Keys.showTimestampsInOutline] = s.showTimestampsInOutline
             p[Keys.showKeywordsInOutline] = s.showKeywordsInOutline
@@ -617,14 +601,6 @@ class SettingsRepository(
         }
     }
 
-    /** Debug only: re-arm every NEW badge (clear the seen set, drop the baseline to 0). */
-    suspend fun resetNewBadges() {
-        editSettings { prefs ->
-            prefs.remove(Keys.seenNewFeatures)
-            prefs[Keys.newBadgeBaseline] = 0
-        }
-    }
-
     suspend fun setVaultTreeUri(uri: String) {
         editSettings { it[Keys.vaultTreeUri] = uri }
     }
@@ -719,25 +695,6 @@ class SettingsRepository(
 
     suspend fun setAddCreatedToNewNotes(enabled: Boolean) {
         editSettings { it[Keys.addCreatedToNewNotes] = enabled }
-    }
-
-    suspend fun setCaptureNotification(enabled: Boolean) {
-        editSettings { it[Keys.captureNotification] = enabled }
-    }
-
-    suspend fun setShareTarget(fileName: String, headingPath: List<String>) {
-        editSettings { prefs ->
-            prefs[Keys.shareTargetFile] = fileName
-            prefs[Keys.shareTargetHeadingPath] = headingPath.joinToString("/")
-        }
-    }
-
-    suspend fun setShareInsertPlacement(placement: NotePlacement) {
-        editSettings { it[Keys.shareInsertPlacement] = placement.storageKey }
-    }
-
-    suspend fun setFetchSharedLinkTitles(enabled: Boolean) {
-        editSettings { it[Keys.fetchSharedLinkTitles] = enabled }
     }
 
     suspend fun setOutlineToggle(key: OutlineToggle, enabled: Boolean) {

@@ -100,7 +100,7 @@ class WritePathRegistryTest {
         // write API changes so the scan sees nothing, the registry test would
         // pass vacuously. These files are known writers.
         val found = scan().keys
-        for (file in listOf("ui/capture/CaptureViewModel.kt", "attach/AttachmentCopyManager.kt", "sync/SyncManager.kt")) {
+        for (file in listOf("ui/AppViewModel.kt", "attach/AttachmentCopyManager.kt", "sync/SyncManager.kt")) {
             assertTrue("scanner no longer sees the writes in $file (found: $found)", file in found)
         }
     }
@@ -185,7 +185,6 @@ class WritePathRegistryTest {
             com.rrajath.grove.attachlib.attach.AttachmentCopyManager::class.java,
             com.rrajath.grove.taskeditor.ui.editor.EditorViewModel::class.java,
             com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel::class.java,
-            com.rrajath.grove.capturefeature.host.CaptureHost::class.java,
             com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel::class.java,
             com.rrajath.grove.checkinfeature.checkin.CheckinRepository::class.java,
             com.rrajath.grove.accountfeature.account.AccountRepository::class.java,
@@ -252,7 +251,7 @@ class WritePathRegistryTest {
         /** Each library module's Kotlin package prefix, stripped to keep registry keys source-relative. */
         val MODULE_PREFIXES = setOf(
             "coreorg", "coremodel", "coredata", "coreui",
-            "attachlib", "attachui", "orgeditorui", "capturefeature", "agendafeature",
+            "attachlib", "attachui", "orgeditorui", "agendafeature",
             "checkinfeature", "accountfeature", "widgetfeature",
         )
         const val VAULT = "com/rrajath/grove/coreorg/vault/Vault"

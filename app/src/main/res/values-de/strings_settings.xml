@@ -3,7 +3,6 @@
     <string name="settings_app_icon_restart">Starten Sie die App neu, damit die Symboländerung wirksam wird</string>
     <string name="settings_exact_alarm_later_hint">Sie können dies später unter „Einstellungen“ &gt; „Erinnerungen“ &gt; „Genaues Timing“ aktivieren.</string>
     <string name="settings_page_appearance_title">Schauen und fühlen</string>
-    <string name="settings_page_capture_templates_title">Capture-Vorlagen</string>
     <string name="settings_page_reminders_title">Erinnerungen</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_appearance_theme">Thema</string>
@@ -17,8 +16,6 @@
     <string name="settings_appearance_text_size_hint">Gilt für die gesamte App. Darüber hinaus können Sie die Modusskala lesen und bearbeiten.</string>
     <string name="settings_appearance_date_language">Datumssprache</string>
     <string name="settings_appearance_date_language_hint">Sprache für in der App angezeigte Daten, z. B. Agenda-Überschriften, Kalender und Lesemodus.</string>
-    <string name="settings_template_delete_title">„%1$s“ löschen?</string>
-    <string name="settings_template_delete_body">Dadurch wird die Erfassungsvorlage entfernt. Notizen, die Sie bereits damit erfasst haben, sind davon nicht betroffen.</string>
     <string name="settings_attach_move_done">Anhänge wurden nach %1$s verschoben.</string>
     <plurals name="settings_attach_move_partial">
         <item quantity="one">Anhänge wurden nach %2$s verschoben. %1$d Datei blieb in ihrem alten Ordner.</item>
@@ -40,8 +37,6 @@
     <string name="settings_reminders_access_exact">Genaues Timing</string>
     <string name="settings_reminders_access_exact_hint">Lässt Erinnerungen genau im richtigen Moment auslösen. Ohne sie kann Android sie um bis zu eine Stunde verzögern.</string>
     <string name="settings_reminders_access_allow">Erlauben</string>
-    <string name="settings_templates_new">＋ Neue Vorlage</string>
-    <string name="settings_templates_notification">Aus Benachrichtigung erfassen</string>
     <string name="settings_about_bloom">Open-Source Bloom</string>
     <string name="settings_about_bloom_desc">FlareIns basiert auf dem Open-Source-Projekt Bloom.</string>
 </resources>

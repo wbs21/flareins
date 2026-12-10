@@ -5,13 +5,11 @@ import java.net.URLEncoder
 /**
  * The app deep links the widgets open, built locally so this module doesn't
  * import `:app`'s `DeepLinks`/`Routes`. The paths and encoding match them
- * exactly (`bloom://capture`, `bloom://agenda`, `bloom://search?q=…`, and the
- * note route's `file@line` id), so the app's NavHost handles these unchanged.
+ * exactly (`bloom://agenda`, `bloom://search?q=…`, and the note route's
+ * `file@line` id), so the app's NavHost handles these unchanged.
  */
 object WidgetLinks {
     private const val SCHEME = "bloom"
-
-    fun capture(): String = "$SCHEME://capture"
 
     fun agenda(): String = "$SCHEME://agenda"
 

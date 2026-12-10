@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
 
 /**
  * Coordinates scrolling to and briefly highlighting one body line in Read mode
- * when opened from a Search text match (mirroring Outline Reveal and Settings search).
+ * when opened from a Search text match (mirroring Outline Reveal).
  *
  * [targetLine] is 0-based within the `bodyLines` list passed to [BodyBlocks].
  */

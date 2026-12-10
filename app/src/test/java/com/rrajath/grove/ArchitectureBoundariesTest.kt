@@ -40,7 +40,7 @@ class ArchitectureBoundariesTest {
     fun `library modules do not depend on app-only code`() {
         val modules = listOf(
             "notes-engine", "notes-sync", "core-org", "core-model", "core-data",
-            "core-ui", "attach", "attach-ui", "org-editor-ui", "task-editor", "feature-capture",
+            "core-ui", "attach", "attach-ui", "org-editor-ui", "task-editor",
             "feature-notes", "feature-agenda", "feature-widget", "feature-checkin", "feature-account",
         )
         val violations = imports(
@@ -50,7 +50,6 @@ class ArchitectureBoundariesTest {
                     it.startsWith("import com.rrajath.grove.MainActivity") ||
                     it.startsWith("import com.rrajath.grove.settings.SettingsRepository") ||
                     it.startsWith("import com.rrajath.grove.clock.ClockService") ||
-                    it.startsWith("import com.rrajath.grove.capturefeature.capture.TemplatesRepository") ||
                     it.startsWith("import com.rrajath.grove.data.FavoritesRepository") ||
                     // No library module may reach into :app's `com.rrajath.grove.ui` tree.
                     // Shared UI lives in module-prefixed packages (coreui/attachui/orgeditorui).

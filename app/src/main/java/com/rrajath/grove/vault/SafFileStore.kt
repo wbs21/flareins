@@ -54,7 +54,7 @@ class SafFileStore(
 
     /**
      * Shared storage and SD cards (FAT/exFAT) match names case-insensitively:
-     * there `inbox.org` *is* an existing `Inbox.org`, and creating it makes the
+     * there `tasks.org` *is* an existing `Tasks.org`, and creating it makes the
      * provider pick a free name (`inbox (1).org`) instead. Lookups here then
      * resolve to the existing file's spelling ([resolve]).
      */

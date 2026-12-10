@@ -75,12 +75,6 @@ object NewAnchors {
     /** The "Back up automatically" toggle inside Settings § Backup. */
     const val SETTINGS_BACKUP_AUTO = "settings.backup.auto"
 
-    /** The Settings hub row leading to the Capture Templates page. */
-    const val SETTINGS_CAPTURE_TEMPLATES = "settings.captureTemplates"
-
-    /** The "Capture link" section on a template's editor (bloom:// link + Add to Homescreen). */
-    const val SETTINGS_CAPTURE_TEMPLATES_LINK = "settings.captureTemplates.captureLink"
-
     /** The Settings hub row leading to the Agenda page. */
     const val SETTINGS_AGENDA = "settings.agenda"
 
@@ -99,15 +93,6 @@ object NewAnchors {
 
     /** The "Notify for tasks without a time" toggle inside Settings § Reminders. */
     const val SETTINGS_REMINDERS_UNTIMED = "settings.reminders.untimed"
-
-    /** The Settings hub row leading to the Sharing page. */
-    const val SETTINGS_SHARING = "settings.sharing"
-
-    /** The "Fetch link titles" toggle inside Settings § Sharing. */
-    const val SETTINGS_SHARING_FETCH_TITLES = "settings.sharing.fetchTitles"
-
-    /** The "Add shared items at" (Top/Bottom) row inside Settings § Sharing. */
-    const val SETTINGS_SHARING_PLACEMENT = "settings.sharing.placement"
 
     /** The Settings hub row leading to the Widget page. */
     const val SETTINGS_WIDGET = "settings.widget"
@@ -259,22 +244,6 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         destination = NewAnchors.tipsGroup("checklists"),
     ),
     NewFeature(
-        // A capture template's editor gained a "Capture link" section: a live
-        // bloom://capture/<slug> deep link (tap to copy) plus an "Add to
-        // Homescreen" button that pins a shortcut straight to that template.
-        // `since` is the versionCode of the release that ships it — bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "template-capture-link",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_CAPTURE_TEMPLATES,
-            NewAnchors.SETTINGS_CAPTURE_TEMPLATES_LINK,
-        ),
-        destination = NewAnchors.SETTINGS_CAPTURE_TEMPLATES_LINK,
-    ),
-    NewFeature(
         // Settings gained a dedicated Widget page: Filename/Tags/Priority toggles,
         // a Font size lever, and a live preview for the home-screen Agenda ledger
         // widget.
@@ -417,37 +386,6 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         destination = NewAnchors.tipsItem("writing", "drawer-shorthand"),
     ),
     NewFeature(
-        // Archive locations accept `%s` for the current file name, as in Emacs.
-        // Points at the Tips & Tricks entry that explains ARCHIVE / #+ARCHIVE:.
-        // `since` is the versionCode of the release that ships it: bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "archive-location-tip",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_TIPS,
-            NewAnchors.tipsGroup("capture-automation"),
-            NewAnchors.tipsItem("capture-automation", "archive-location"),
-        ),
-        destination = NewAnchors.tipsItem("capture-automation", "archive-location"),
-    ),
-    NewFeature(
-        // Settings § Sharing gained a "Fetch link titles" switch (on by default):
-        // off means a shared link is saved without any network request.
-        // `since` is the versionCode of the release that ships it: bump it to
-        // match `gradle.properties` versionName when cutting the release.
-        id = "sharing-fetch-link-titles",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_SHARING,
-            NewAnchors.SETTINGS_SHARING_FETCH_TITLES,
-        ),
-        destination = NewAnchors.SETTINGS_SHARING_FETCH_TITLES,
-    ),
-    NewFeature(
         // Settings § Widget gained a "Quick add target" row: the widget's + now
         // saves to its own file or heading instead of the share target.
         // `since` is the versionCode of the release that ships it: bump it to
@@ -577,21 +515,6 @@ val NEW_FEATURES: List<NewFeature> = listOf(
             NewAnchors.SETTINGS_ATTACHMENTS_AUTO_TAG,
         ),
         destination = NewAnchors.SETTINGS_ATTACHMENTS_AUTO_TAG,
-    ),
-    NewFeature(
-        // Settings § Sharing's target became a file-or-heading picker and gained
-        // an "Add shared items at" Top/Bottom row. `since` is the versionCode of
-        // the release that ships it: bump it to match `gradle.properties`
-        // versionName when cutting the release.
-        id = "sharing-target-placement",
-        since = 10000,
-        anchors = setOf(
-            NewAnchors.TOPBAR_MENU,
-            NewAnchors.DRAWER_SETTINGS,
-            NewAnchors.SETTINGS_SHARING,
-            NewAnchors.SETTINGS_SHARING_PLACEMENT,
-        ),
-        destination = NewAnchors.SETTINGS_SHARING_PLACEMENT,
     ),
     NewFeature(
         // Settings § Notes gained a "Highlight current line" switch (on by

@@ -123,7 +123,6 @@
     <!-- %1$s = the app name. -->
     <!-- Leaving the whole-file view while the file has unsaved edits. -->
 
-    <!-- Snackbar after a capture saves into a new file. %1$s = the file's name. -->
     <!-- First-run onboarding (ui/screens/OnboardingScreen.kt). -->
     <string name="flareins_onboarding_tagline">Tasks and notes, together, on your phone.</string>
     <string name="flareins_onboarding_recommended">Recommended</string>

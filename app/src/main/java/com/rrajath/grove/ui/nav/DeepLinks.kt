@@ -4,9 +4,8 @@ import androidx.navigation.NavDeepLink
 import androidx.navigation.navDeepLink
 
 /**
- * The app's own deep links (widgets, notifications, launcher shortcuts, a
- * template's capture link). New links use [SCHEME]; [LEGACY_SCHEME] is the
- * pre-rename `grove://` and stays accepted for good, so pinned shortcuts and
+ * The app's own deep links (widgets, notifications and note shortcuts). New
+ * links use [SCHEME]; [LEGACY_SCHEME] is the pre-rename `grove://` and stays accepted for good, so pinned shortcuts and
  * automations made before the rename keep working.
  *
  * Every deep-link path equals its [Routes] pattern. Build URIs with the helpers
@@ -22,11 +21,6 @@ object DeepLinks {
     /** One [NavDeepLink] per accepted scheme for a NavHost destination's [routePattern]. */
     fun navDeepLinks(routePattern: String): List<NavDeepLink> =
         SCHEMES.map { scheme -> navDeepLink { uriPattern = "$scheme://$routePattern" } }
-
-    fun capture(): String = "$SCHEME://${Routes.capture()}"
-
-    /** [templateId] is a template id or a name slug (`templateSlug`). */
-    fun captureTemplate(templateId: String): String = "$SCHEME://${Routes.capture(templateId)}"
 
     fun agenda(): String = "$SCHEME://${Routes.AGENDA}"
 
