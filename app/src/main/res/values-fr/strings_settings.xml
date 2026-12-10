@@ -3,7 +3,6 @@
     <string name="settings_app_icon_restart">Redémarrez l\'application pour que le changement d\'icône prenne effet</string>
     <string name="settings_exact_alarm_later_hint">Vous pourrez l\'activer plus tard dans Paramètres &gt; Rappels &gt; Synchronisation exacte.</string>
     <string name="settings_page_appearance_title">Regardez et ressentez</string>
-    <string name="settings_page_capture_templates_title">Modèles de capture</string>
     <string name="settings_page_reminders_title">Rappels</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_appearance_theme">Thème</string>
@@ -17,8 +16,6 @@
     <string name="settings_appearance_text_size_hint">S\'applique à toute l\'application. Échelle du mode lecture et édition en plus de cela.</string>
     <string name="settings_appearance_date_language">Langue des dates</string>
     <string name="settings_appearance_date_language_hint">Langue des dates affichées dans l\'application, telles que les en-têtes de l\'agenda, les calendriers et le mode lecture.</string>
-    <string name="settings_template_delete_title">Supprimer « %1$s » ?</string>
-    <string name="settings_template_delete_body">Cela supprime le modèle de capture. Les notes que vous avez déjà capturées avec celui-ci ne sont pas affectées.</string>
     <string name="settings_attach_move_done">Pièces jointes déplacées vers %1$s.</string>
     <plurals name="settings_attach_move_partial">
         <item quantity="one">Les pièces jointes ont été déplacées vers %2$s. %1$d fichier est resté dans son ancien dossier.</item>
@@ -41,8 +38,6 @@
     <string name="settings_reminders_access_exact">Calendrier exact</string>
     <string name="settings_reminders_access_exact_hint">Permet aux rappels de se déclencher à la minute exacte. Sans cela, Android peut les retarder jusqu\'à une heure.</string>
     <string name="settings_reminders_access_allow">Autoriser</string>
-    <string name="settings_templates_new">＋ Nouveau modèle</string>
-    <string name="settings_templates_notification">Capturer à partir d\'une notification</string>
     <string name="settings_about_bloom">Bloom open source</string>
     <string name="settings_about_bloom_desc">FlareIns est construit sur le projet open source Bloom.</string>
 </resources>

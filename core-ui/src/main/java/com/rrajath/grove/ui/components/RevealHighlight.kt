@@ -12,7 +12,7 @@ const val REVEAL_HOLD_MS = 300L
 const val REVEAL_FADE_MS = 1200
 
 /**
- * The "reveal" wash shared by Outline (Search's "show in notebook") and Settings search:
+ * The "reveal" wash shared by Outline and Search result navigation:
  * snap to 1, hold, then fade to 0. Callers draw `lerp(rowBackground, c.accentSoft, value)`.
  */
 suspend fun Animatable<Float, AnimationVector1D>.playRevealHighlight() {

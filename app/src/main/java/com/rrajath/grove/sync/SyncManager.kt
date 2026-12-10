@@ -156,7 +156,7 @@ class SyncManager(
         val store = store ?: return
         scope.launch {
             mutex.withLock {
-                // A caller's `inbox.org` may be the vault's `Inbox.org` (case-insensitive
+                // A caller's `tasks.org` may be the vault's `Tasks.org` (case-insensitive
                 // storage): index it under the real name, never as a second notebook.
                 val name = store.canonicalName(fileName)
                 val messages = mutableListOf("reindex started ($reason): $name")  // i18n: sync log, stays English

@@ -47,7 +47,6 @@ import com.rrajath.grove.coremodel.sync.SyncTrigger
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.ui.util.markedDoneMessage
 import com.rrajath.grove.taskeditor.port.TaskEditorClock
-import com.rrajath.grove.taskeditor.port.TemplateProvider
 import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import com.rrajath.grove.coreui.ui.vault.OutlineSnack
 import com.rrajath.grove.orgeditorui.ui.vault.RefileNotebook
@@ -177,7 +176,6 @@ class EditorViewModel(
     private val settings: SettingsSource,
     private val keywords: StateFlow<OrgKeywords>,
     private val dispatchers: AppDispatchers,
-    private val templates: TemplateProvider? = null,
     private val attachFollow: AttachmentFollow = AttachmentFollow.None,
     private val attachDirMoves: AttachDirMoves = AttachDirMoves.None,
     private val attachmentLifecycle: () -> AttachmentLifecycle? = { null },

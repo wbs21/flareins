@@ -99,20 +99,6 @@ class RoutesTest {
     }
 
     @Test
-    fun `capture route with and without template`() {
-        assertEquals("capture", Routes.capture())
-        assertEquals("capture/journal", Routes.capture("journal"))
-    }
-
-    @Test
-    fun `capture path matches launcher shortcut deep links`() {
-        // ShortcutSyncer publishes bloom://capture/<id> per template; the path
-        // after the scheme must equal the route the NavHost matches via Routes.capture(id).
-        assertEquals("capture/builtin-journal", Routes.capture("builtin-journal"))
-        assertEquals("capture/builtin-quick-note", Routes.capture("builtin-quick-note"))
-    }
-
-    @Test
     fun `search route carries an optional pinned notebook`() {
         assertEquals("search?q=", Routes.search())
         assertEquals("search?q=ramen", Routes.search("ramen"))
@@ -127,14 +113,6 @@ class RoutesTest {
             Routes.SEARCH.substringBefore("{"),
             Routes.search().substringBefore("&"),
         )
-    }
-
-    @Test
-    fun `attachment viewer route encodes the vault path and title`() {
-        val route = Routes.attachmentViewer("data/ab/cd-ef/torii path.jpg", "torii path.jpg")
-        assertEquals("attachment/view?path=data%2Fab%2Fcd-ef%2Ftorii%20path.jpg&title=torii%20path.jpg", route)
-        assertEquals("data/ab/cd-ef/torii path.jpg", uriStyleDecode(route.substringAfter("path=").substringBefore("&")))
-        assertTrue(route.startsWith(Routes.ATTACHMENT_VIEWER.substringBefore("{")))
     }
 
     @Test

@@ -65,8 +65,8 @@
         </activity>
 
         <!--
-          Share sheet target: text and URLs route into capture (PRD §10),
-          silently, without bringing Grove's UI to the foreground. Theme.NoDisplay
+          Share sheet target: text and links become a normal Markdown note,
+          silently, without bringing FlareIns to the foreground. Theme.NoDisplay
           means this window is never actually shown, which requires finishing
           before the activity would need to draw — see ShareReceiverActivity.
         -->
@@ -80,7 +80,7 @@
             android:theme="@style/FlareInsScannerTheme"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
-            android:name=".capture.ShareReceiverActivity"
+            android:name=".share.ShareReceiverActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
@@ -469,18 +469,6 @@
           widget already on a user's home screen. The classes delegate to
           :feature-widget; see app/.../widget/LegacyWidgetComponents.kt.
         -->
-        <receiver
-            android:name="com.rrajath.grove.widget.CaptureWidgetReceiver"
-            android:exported="true"
-            android:label="@string/capture_widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/capture_widget_info" />
-        </receiver>
-
         <receiver
             android:name="com.rrajath.grove.widget.ClockWidgetReceiver"
             android:exported="true"

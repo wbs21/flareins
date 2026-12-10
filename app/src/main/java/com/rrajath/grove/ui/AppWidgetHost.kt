@@ -49,7 +49,6 @@ class AppWidgetHost(private val app: GroveApplication) : WidgetHost,
     override val vault: StateFlow<Vault?> get() = app.vault
     override val appScope: CoroutineScope get() = app.appScope
     override val search: WidgetSearchPort = AppWidgetSearch(app)
-    override val notificationMarkColor: StateFlow<Int> get() = app.notificationMarkColor
 
     override fun mainIntent(): Intent = Intent(app, MainActivity::class.java)
 

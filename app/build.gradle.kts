@@ -364,7 +364,6 @@ dependencies {
     implementation(project(":attach-ui"))
     implementation(project(":org-editor-ui"))
     implementation(project(":task-editor"))
-    implementation(project(":feature-capture"))
     implementation(project(":feature-notes"))
     implementation(project(":feature-agenda"))
     implementation(project(":feature-widget"))

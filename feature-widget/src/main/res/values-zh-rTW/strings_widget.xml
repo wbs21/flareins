@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">一鍵捕獲到您的組織筆記中</string>
     <string name="ledger_widget_description">議程分類帳：按天分組的過期和即將執行的任務</string>
     <string name="clock_widget_label">上班/下班打卡</string>
     <string name="clock_widget_description">正在運行的組織時鐘，帶有下班或取消按鈕</string>
-    <string name="widget_capture_label">捕獲</string>
-    <string name="widget_capture_channel">捕捉快捷方式</string>
-    <string name="widget_capture_notification_text">捕獲筆記</string>
     <string name="widget_view_agenda">議程</string>
     <string name="widget_view_caret">▾</string>
     <string name="widget_view_picker_title">在小工具中顯示</string>
@@ -53,6 +49,5 @@
     <string name="quick_start_unscheduled">計劃外</string>
     <string name="agenda_section_overdue">逾期</string>
     <string name="agenda_empty_title">沒有安排</string>
-    <string name="capture_widget_label">速記</string>
     <string name="agenda_widget_label">議程</string>
 </resources>

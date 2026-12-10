@@ -2,7 +2,6 @@ package com.rrajath.grove.ui.editor
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.coreorg.org.OrgParser
@@ -77,7 +76,6 @@ class EditorClockIntegrationTest {
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,
-        templates = null,
         clock = service.asTaskEditorClock(),
     )
 

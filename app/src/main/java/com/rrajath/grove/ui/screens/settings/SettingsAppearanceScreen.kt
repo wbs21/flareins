@@ -71,14 +71,14 @@ fun SettingsAppearanceScreen(
         MarkNewFeatureSeen(NewAnchors.SETTINGS_APPEARANCE_THEME)
         MarkNewFeatureSeen(NewAnchors.SETTINGS_APPEARANCE_DATE_LANGUAGE)
         SettingsGroup {
-            Column(Modifier.settingAnchor(SettingSpecs.AppearanceTheme).padding(horizontal = 15.dp, vertical = 10.dp)) {
+            Column(Modifier.padding(horizontal = 15.dp, vertical = 10.dp)) {
                 Row(
                     modifier = Modifier.padding(bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        SettingSpecs.AppearanceTheme.labelText(),
+                        stringResource(R.string.settings_appearance_theme),
                         fontFamily = PlexSans, fontWeight = FontWeight.Medium,
                         fontSize = 14.5.sp, color = c.ink,
                     )
@@ -135,20 +135,20 @@ fun SettingsAppearanceScreen(
                 )
             }
             RowDivider()
-            Column(Modifier.settingAnchor(SettingSpecs.AppearanceTextSize).padding(horizontal = 15.dp, vertical = 12.dp)) {
+            Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        SettingSpecs.AppearanceTextSize.labelText(),
+                        stringResource(R.string.settings_appearance_text_size),
                         fontFamily = PlexSans, fontWeight = FontWeight.Medium,
                         fontSize = 14.5.sp, color = c.ink,
                     )
                     NewDot(NewAnchors.SETTINGS_APPEARANCE_TEXT_SIZE)
                 }
                 Text(
-                    SettingSpecs.AppearanceTextSize.descriptionText().orEmpty(),
+                    stringResource(R.string.settings_appearance_text_size_hint),
                     fontFamily = PlexSans, fontSize = 12.sp, color = c.ink3,
                     modifier = Modifier.padding(top = 2.dp),
                 )
@@ -162,20 +162,20 @@ fun SettingsAppearanceScreen(
                 )
             }
             RowDivider()
-            Column(Modifier.settingAnchor(SettingSpecs.AppearanceDateLanguage).padding(horizontal = 15.dp, vertical = 12.dp)) {
+            Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        SettingSpecs.AppearanceDateLanguage.labelText(),
+                        stringResource(R.string.settings_appearance_date_language),
                         fontFamily = PlexSans, fontWeight = FontWeight.Medium,
                         fontSize = 14.5.sp, color = c.ink,
                     )
                     NewDot(NewAnchors.SETTINGS_APPEARANCE_DATE_LANGUAGE)
                 }
                 Text(
-                    SettingSpecs.AppearanceDateLanguage.descriptionText().orEmpty(),
+                    stringResource(R.string.settings_appearance_date_language_hint),
                     fontFamily = PlexSans, fontSize = 12.sp, color = c.ink3,
                     modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
                 )
@@ -210,7 +210,7 @@ private fun SyncAppIconRow(
     } else {
         com.rrajath.grove.coreui.ui.theme.groveColorsFor(ThemePreference.BLOOMDARK)
     }
-    Column(Modifier.settingAnchor(SettingSpecs.AppearanceSyncIcon).padding(horizontal = 15.dp, vertical = 12.dp)) {
+    Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -218,7 +218,7 @@ private fun SyncAppIconRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                SettingSpecs.AppearanceSyncIcon.labelText(),
+                stringResource(R.string.settings_appearance_sync_icon),
                 fontFamily = PlexSans, fontWeight = FontWeight.Medium,
                 fontSize = 14.5.sp, color = c.ink,
                 modifier = Modifier.weight(1f),

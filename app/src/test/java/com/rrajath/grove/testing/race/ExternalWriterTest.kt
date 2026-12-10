@@ -4,10 +4,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.taskeditor.R as TaskEditorR
-import com.rrajath.grove.capturefeature.capture.CaptureContext
-import com.rrajath.grove.capturefeature.capture.CaptureTemplate
-import com.rrajath.grove.capturefeature.capture.TargetLocation
-import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coredata.data.ReminderEntity
@@ -24,8 +20,6 @@ import com.rrajath.grove.testing.TestClockService
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import com.rrajath.grove.testing.support.MainDispatcherRule
-import com.rrajath.grove.capturefeature.ui.capture.CaptureViewModel
-import com.rrajath.grove.capturefeature.ui.capture.SaveState
 import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.ui.vault.DocumentUiState
@@ -185,16 +179,6 @@ class ExternalWriterTest(private val backend: Backend) {
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,
-        templates = null,
-    ).also { liveVms += it }
-
-    private fun capture() = CaptureViewModel(
-        templatesRepository = TemplatesRepository(app),
-        database = db,
-        sync = sync,
-        vaultFlow = vaultFlow,
-        settings = settings,
-        dispatchers = mainDispatcherRule.appDispatchers,
     ).also { liveVms += it }
 
     private suspend fun outline(): DocumentViewModel {
@@ -273,27 +257,6 @@ class ExternalWriterTest(private val backend: Backend) {
         assertEquals(listOf(UiText.res(TaskEditorR.string.outline_edit_stale)), toasts)
         assertEquals(synced + WORK, disk())
         assertEquals(synced + WORK, (vm.state.value as DocumentUiState.Loaded).document.text)
-    }
-
-    // ---- Capture ------------------------------------------------------------------
-
-    @Test
-    fun `a capture draft survives an external edit above it, and Save keeps that edit`() = runTest {
-        val template = CaptureTemplate(
-            id = "t-work", name = "Work note", targetFile = "work.org",
-            location = TargetLocation.BottomOfFile, template = "* %cursor",
-        )
-        val ctx = CaptureContext(now = now)
-        val vm = capture()
-        vm.autosave(template, "* Half-typed thought", ctx)
-        settle("autosave") { disk()!!.contains("* Half-typed thought") }
-        externalWrite("work.org", synced + disk()!!)
-
-        vm.save(template, "* Finished thought", ctx)
-        settle("capture save") { vm.saveState.value is SaveState.Saved || vm.saveState.value is SaveState.Failed }
-
-        assertEquals(SaveState.Saved("work.org"), vm.saveState.value)
-        assertEquals(synced + WORK + "* Finished thought\n", disk())
     }
 
     // ---- Headless actions -----------------------------------------------------------

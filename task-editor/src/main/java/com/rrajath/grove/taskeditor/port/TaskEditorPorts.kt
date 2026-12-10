@@ -65,18 +65,6 @@ interface TaskEditorSettings : SettingsSource {
     suspend fun setLastRefileTarget(fileName: String, headingPath: List<String>)
 }
 
-/** Capture templates, narrowed to what the editor needs (it currently only receives them). */
-interface TemplateProvider {
-    val templates: Flow<List<TaskTemplate>>
-}
-
-/** Minimal template shape exposed to the editor. */
-data class TaskTemplate(
-    val id: String,
-    val name: String,
-    val targetFile: String,
-)
-
 /**
  * App-owned services `DocumentViewModel` used to read straight off
  * `GroveApplication`: the process scope, activity launching, attachment

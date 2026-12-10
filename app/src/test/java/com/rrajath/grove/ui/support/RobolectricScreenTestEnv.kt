@@ -7,8 +7,6 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.ui.CaptureHostProvider
-import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgKeywords
@@ -25,7 +23,6 @@ import com.rrajath.grove.testing.TestVaultSeeder
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel
 import com.rrajath.grove.clock.asAgendaClock
-import com.rrajath.grove.capturefeature.ui.capture.CaptureViewModel
 import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.ui.search.SearchViewModel
 import com.rrajath.grove.attachui.ui.attach.LocalAttachmentHost
@@ -56,7 +53,6 @@ class RobolectricScreenTestEnv(
 
     private val settingsStore = IsolatedPreferencesDataStore()
     private val favoritesStore = IsolatedPreferencesDataStore()
-    private val templatesStore = IsolatedPreferencesDataStore()
 
     val store = FakeFileStore(vaultFiles)
     val vaultFlow = MutableStateFlow<Vault?>(Vault(store))
@@ -68,7 +64,6 @@ class RobolectricScreenTestEnv(
     val settingsRepository = SettingsRepository(app, scope, settingsStore.store)
     val searchRepository = SearchRepository(app)
     val favoritesRepository = FavoritesRepository(favoritesStore.store)
-    val templatesRepository = TemplatesRepository(templatesStore.store)
 
     private val dispatchers = AppDispatchers()
 
@@ -83,7 +78,6 @@ class RobolectricScreenTestEnv(
         scope.cancel()
         settingsStore.close()
         favoritesStore.close()
-        templatesStore.close()
     }
 
     fun searchViewModel() = SearchViewModel(
@@ -115,7 +109,6 @@ class RobolectricScreenTestEnv(
         settings = fakeSettings,
         keywords = keywords,
         dispatchers = dispatchers,
-        templates = null,
     )
 
     fun agendaViewModel() = AgendaViewModel(
@@ -126,15 +119,6 @@ class RobolectricScreenTestEnv(
         sync = sync,
         dispatchers = dispatchers,
         clock = clockService.asAgendaClock(),
-    )
-
-    fun captureViewModel() = CaptureViewModel(
-        templatesRepository = templatesRepository,
-        database = database,
-        sync = sync,
-        vaultFlow = vaultFlow,
-        settings = fakeSettings,
-        dispatchers = dispatchers,
     )
 }
 
@@ -152,7 +136,7 @@ fun ComposeContentTestRule.setGroveContent(content: @Composable () -> Unit) {
                     LocalAttachmentHost provides app,
                     LocalPlanningDatesHost provides app,
                 ) {
-                    CaptureHostProvider { content() }
+                    content()
                 }
             }
         }

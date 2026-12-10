@@ -11,14 +11,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.GroveApplication
-import com.rrajath.grove.capture.ShortcutSyncer
 import com.rrajath.grove.icon.AppIconManager
 import com.rrajath.grove.attachui.ui.attach.LocalAttachmentHost
 import com.rrajath.grove.orgeditorui.ui.components.LocalPlanningDatesHost
 import com.rrajath.grove.coreui.ui.theme.ContentFontScale
 import com.rrajath.grove.coreui.ui.theme.GroveTheme
 import com.rrajath.grove.coreui.ui.theme.resolveForSystem
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
@@ -53,11 +51,6 @@ fun GroveApp(
                     // Runs before the shortcut re-sync, which binds shortcuts to
                     // whichever alias applyIcon enables.
                     AppIconManager.applyIcon(context, syncIcon, iconTheme)
-                    // Dynamic shortcuts published while the old alias was still
-                    // enabled are now stranded on it; republish against whichever
-                    // alias applyIcon just switched to.
-                    val templates = app.templatesRepository.templates.first()
-                    ShortcutSyncer.sync(app, templates, iconTheme, syncIcon)
                 }
             }
         }
@@ -75,9 +68,7 @@ fun GroveApp(
                 LocalAttachmentHost provides app,
                 LocalPlanningDatesHost provides app,
             ) {
-                CaptureHostProvider {
-                    GroveNavigation(loaded, viewModel, deepLinkIntent, onDeepLinkConsumed)
-                }
+                GroveNavigation(loaded, viewModel, deepLinkIntent, onDeepLinkConsumed)
             }
         }
     }

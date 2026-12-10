@@ -3,7 +3,6 @@
     <string name="settings_app_icon_restart">アイコンの変更を有効にするには、アプリを再起動します</string>
     <string name="settings_exact_alarm_later_hint">これは、後で [設定] › リマインダー › [正確なタイミング] でオンにできます。</string>
     <string name="settings_page_appearance_title">見た目と感触</string>
-    <string name="settings_page_capture_templates_title">キャプチャテンプレート</string>
     <string name="settings_page_reminders_title">リマインダー</string>
     <string name="settings_about_version">バージョン %1$s</string>
     <string name="settings_appearance_theme">テーマ</string>
@@ -17,8 +16,6 @@
     <string name="settings_appearance_text_size_hint">アプリ全体に適用されます。これに加えて読み取りおよび編集モードをスケールします。</string>
     <string name="settings_appearance_date_language">日付言語</string>
     <string name="settings_appearance_date_language_hint">アジェンダヘッダー、カレンダー、読み取りモードなど、アプリに表示される日付の言語。</string>
-    <string name="settings_template_delete_title">「%1$s」を削除しますか?</string>
-    <string name="settings_template_delete_body">これにより、キャプチャ テンプレートが削除されます。既にキャプチャしたメモは影響を受けません。</string>
     <string name="settings_attach_move_done">添付ファイルは %1$s に移動されました。</string>
     <plurals name="settings_attach_move_partial">
         <item quantity="other">添付ファイルは %2$s に移動されました。 %1$d ファイルは古いフォルダーに残りました。</item>
@@ -39,8 +36,6 @@
     <string name="settings_reminders_access_exact">正確なタイミング</string>
     <string name="settings_reminders_access_exact_hint">正確な分にリマインダーを起動させます。これがないと、Android は最大 1 時間遅れる可能性があります。</string>
     <string name="settings_reminders_access_allow">許可する</string>
-    <string name="settings_templates_new">＋ 新しいテンプレート</string>
-    <string name="settings_templates_notification">通知からのキャプチャ</string>
     <string name="settings_about_bloom">オープンソース Bloom</string>
     <string name="settings_about_bloom_desc">FlareIns はオープンソースプロジェクト Bloom を基にしています。</string>
 </resources>

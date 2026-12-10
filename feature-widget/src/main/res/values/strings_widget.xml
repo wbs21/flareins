@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:ns0="http://schemas.android.com/tools">
-    <string name="widget_description">One-tap capture into your org notes</string>
     <string name="ledger_widget_description">Agenda ledger: overdue and upcoming tasks grouped by day</string>
     <string name="clock_widget_label">Clock in/out</string>
     <string name="clock_widget_description">The running org clock, with buttons to clock out or cancel</string>
-    <string name="widget_capture_label">Capture</string>
-    <string name="widget_capture_channel">Capture shortcut</string>
-    <string name="widget_capture_notification_text">Capture a note</string>
     <string name="widget_view_agenda">Agenda</string>
     <string name="widget_view_caret">▾</string>
     <string name="widget_view_picker_title">Show in widget</string>
@@ -58,6 +54,5 @@
     <string name="quick_start_unscheduled">Unscheduled</string>
     <string name="agenda_section_overdue">Overdue</string>
     <string name="agenda_empty_title">Nothing scheduled</string>
-    <string name="capture_widget_label">Capture</string>
     <string name="agenda_widget_label">Agenda</string>
 </resources>

@@ -44,11 +44,6 @@ object WritePathRegistry {
             tests = listOf("CheckinRepositoryTest"),
         ),
         WriteSite(
-            "capture/ShareIntake.kt", calls = 2,
-            harness = listOf("share: into a heading", "share: top of the file"),
-            tests = listOf("ShareIntakeConsumeShareTest"),
-        ),
-        WriteSite(
             "clock/ClockService.kt", calls = 1,
             harness = listOf("clock: in", "clock: in then out", "clock: in then cancel restores the file"),
             tests = listOf("ClockServiceIntegrationTest", "ConcurrentWritersTest", "ClockProcessDeathTest"),
@@ -63,24 +58,13 @@ object WritePathRegistry {
             tests = listOf("SyncManagerRoundTripTest", "SyncConflictsTest"),
         ),
         WriteSite(
-            "ui/AppViewModel.kt", calls = 3,
+            "ui/AppViewModel.kt", calls = 2,
             tests = listOf("AppViewModelIntegrationTest"),
         ),
         WriteSite(
             "ui/agenda/AgendaViewModel.kt", calls = 8,
             harness = listOf("state: next keyword", "state: mark done", "repeater: advance planning"),
             tests = listOf("AgendaViewModelIntegrationTest"),
-        ),
-        WriteSite(
-            "ui/capture/CaptureViewModel.kt", calls = 8,
-            harness = listOf(
-                "capture: under a heading, first child", "capture: under a heading, last child",
-                "capture: into a heading's body", "capture: top of the file", "capture: bottom of the file",
-                "capture: datetree", "capture: draft removed from a heading",
-                "capture: draft removed from the top of the file", "capture: draft removed from the bottom of the file",
-                "capture: draft removed from a datetree",
-            ),
-            tests = listOf("CaptureViewModelIntegrationTest", "ConcurrentWritersTest", "ExternalWriterTest", "CaptureProcessDeathTest"),
         ),
         WriteSite(
             "ui/reminders/RescheduleActivity.kt", calls = 1,

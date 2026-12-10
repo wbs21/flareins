@@ -9,7 +9,6 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.capturefeature.capture.ShareIntake
 import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.coremodel.clock.FileWrite
@@ -19,13 +18,10 @@ import com.rrajath.grove.taskeditor.ui.clock.ClockActions
 import com.rrajath.grove.coreui.ui.components.clock.LiveClock
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.coreui.ui.vault.OutlineSnack
-import com.rrajath.grove.capturefeature.capture.SharedPayload
 import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.data.FavoritesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
-import com.rrajath.grove.coreorg.org.NotePlacement
 import com.rrajath.grove.coreorg.org.OrgParser
-import com.rrajath.grove.coreorg.org.OrgTimestamp
 import com.rrajath.grove.reminders.AlarmScheduler
 import com.rrajath.grove.reminders.ExactAlarmPrompt
 import com.rrajath.grove.search.SavedSearch
@@ -71,7 +67,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import kotlinx.coroutines.withContext
 import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 
@@ -91,25 +86,13 @@ class AppViewModel(
     private val database: GroveDatabase,
     private val sync: SyncTrigger,
     private val vaultFlow: StateFlow<Vault?>,
-    private val pendingShare: MutableStateFlow<SharedPayload?>,
     private val dispatchers: AppDispatchers,
     // Kept for the handful of Android Context APIs with no JVM stub: Toast,
     // asset streams, contentResolver, and getString.
     private val app: GroveApplication,
     private val clockService: ClockService,
-    private val templatesRepository: com.rrajath.grove.capturefeature.capture.TemplatesRepository = app.templatesRepository,
     // The vault's store, for the attachment folder move offer; injectable for tests.
     private val attachStore: () -> com.rrajath.grove.coreorg.vault.FileStore? = { app.fileStore.value },
-    // What consumeSharedContent routes a share through; tests swap the ID, title and toast hooks.
-    private val shareIntake: ShareIntake.Deps = ShareIntake.Deps(
-        settings = settingsRepository,
-        vault = vaultFlow,
-        sync = sync,
-        context = app,
-        newOrgId = { app.orgIdAllocator.next() },
-        fetchTitle = { url -> com.rrajath.grove.capturefeature.capture.PageTitleFetcher.fetch(url, app) },
-        notify = ShareIntake.toaster(app),
-    ),
 ) : ViewModel() {
 
     /** Open clocks, newest first: the sidebar card and the Notebooks banner show the first. */
@@ -369,38 +352,6 @@ class AppViewModel(
         viewModelScope.launch { settingsRepository.setNotebookSortAscending(ascending) }
 
     /**
-     * FlareIns' one-step task capture: append `* TODO <title>` to
-     * `tasks/inbox.org`, index it immediately and reconcile reminders. The
-     * composer clears its field optimistically; this runs off the main thread.
-     */
-    fun quickAddTask(title: String, scheduledToday: Boolean) = viewModelScope.launch(dispatchers.io) {
-        val vault = vaultFlow.value ?: return@launch
-        val trimmed = title.trim()
-        if (trimmed.isEmpty()) return@launch
-        val entry = buildString {
-            append("* TODO ").append(trimmed)
-            if (scheduledToday) {
-                append("\n  SCHEDULED: ").append(OrgTimestamp(date = LocalDate.now()).format())
-            }
-        }
-        vault.withWriteLock {
-            val fileName = "inbox.org"
-            val existing = vault.open(fileName)?.text.orEmpty()
-            val newText = if (existing.isBlank()) {
-                "$entry\n"
-            } else {
-                existing.trimEnd() + "\n\n" + entry + "\n"
-            }
-            val parsed = OrgParser.parse(newText)
-            val written = vault.save(fileName, newText, parsed)
-            app.reindexNow(fileName, newText, parsed, written)
-            parsed.headlines.lastOrNull()?.let { created ->
-                _quickAddCreated.value = CreatedTask(NoteRef(fileName, created.lineIndex), isNew = false)
-            }
-        }
-    }
-
-    /**
      * Tasks tab "+": append an empty TODO heading and let the host open it in the
      * org editor. A never-titled heading is discarded by the editor's blank-
      * heading path if the user backs out.
@@ -408,7 +359,7 @@ class AppViewModel(
     fun createTaskHeading() = viewModelScope.launch(dispatchers.io) {
         val vault = vaultFlow.value ?: return@launch
         vault.withWriteLock {
-            val fileName = "inbox.org"
+            val fileName = GroveSettings.DEFAULT_TODO_FILE
             val existing = vault.open(fileName)?.text.orEmpty()
             val entry = "* TODO "
             val newText = if (existing.isBlank()) {
@@ -482,9 +433,6 @@ class AppViewModel(
     fun markNewFeaturesSeen(ids: List<String>) =
         viewModelScope.launch { settingsRepository.markNewFeaturesSeen(ids) }
 
-    /** Debug menu (Settings › Developer): re-arm every NEW badge for testing. */
-    fun resetNewBadges() = viewModelScope.launch { settingsRepository.resetNewBadges() }
-
     fun setVaultTreeUri(uri: String) =
         viewModelScope.launch { settingsRepository.setVaultTreeUri(uri) }
 
@@ -523,27 +471,6 @@ class AppViewModel(
 
     fun setAddCreatedToNewNotes(enabled: Boolean) =
         viewModelScope.launch { settingsRepository.setAddCreatedToNewNotes(enabled) }
-
-    fun setCaptureNotification(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setCaptureNotification(enabled) }
-
-    fun setShareInsertPlacement(placement: NotePlacement) =
-        viewModelScope.launch { settingsRepository.setShareInsertPlacement(placement) }
-
-    fun setFetchSharedLinkTitles(enabled: Boolean) =
-        viewModelScope.launch { settingsRepository.setFetchSharedLinkTitles(enabled) }
-
-    /**
-     * Route content shared into Grove (PRD §10) straight to the configured file:
-     * a URL becomes a heading linking the fetched page title; long text becomes
-     * an empty heading with the text as the body; short text becomes a heading.
-     * Inserted at the top or bottom of the target file or heading (created if missing).
-     */
-    fun consumeSharedContent() {
-        val payload = pendingShare.value ?: return
-        pendingShare.value = null
-        viewModelScope.launch { ShareIntake.consumeShare(shareIntake, payload) }
-    }
 
     private suspend fun toast(
         message: String,
@@ -719,7 +646,6 @@ class AppViewModel(
                     app.database,
                     app.syncManager,
                     app.vault,
-                    app.pendingShare,
                     app.dispatchers,
                     app,
                     app.clockService,

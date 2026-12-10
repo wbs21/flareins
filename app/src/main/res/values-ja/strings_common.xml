@@ -4,6 +4,8 @@
     <string name="action_rename">名前の変更</string>
     <string name="action_delete">削除</string>
     <string name="action_ok">OK</string>
+    <string name="share_saved_to_notes">ノートに保存しました</string>
+    <string name="share_save_failed">共有した項目を保存できませんでした</string>
     <string name="snack_marked_done_refiled">完了とマークされました。 %1$s に再ファイルされました</string>
     <string name="swipe_done">完了</string>
     <string name="swipe_reveal">明らかにする</string>

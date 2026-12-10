@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.glance.appwidget.updateAll
 import com.rrajath.grove.widgetfeature.R
-import com.rrajath.grove.capturefeature.capture.CaptureInserter
 import com.rrajath.grove.coreorg.org.DateShorthandParser
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.OrgHeadline
@@ -89,7 +88,7 @@ import java.time.LocalDateTime
 /**
  * Host for the widget's "+" button: a small composer overlaid on whatever app the
  * user was in, reproducing `design/Grove.dc.html`'s widget quick-capture sheet
- * (`wCapOpen`) rather than the full multi-step Capture Picker/template flow.
+ * (`wCapOpen`) rather than the removed multi-step Capture Picker/template flow.
  * Same one-shot-task pattern as [com.rrajath.grove.ui.reminders.RescheduleActivity]:
  * empty `taskAffinity`, finishes back to whatever was underneath, and the write
  * runs on the host's app scope so finishing early can't cancel it.
@@ -462,8 +461,8 @@ fun composeQuickAdd(
     createdAt: LocalDateTime?,
 ): Pair<String, Boolean> {
     var headingFound = true
-    val insertion = CaptureInserter.insertUnderPath(baseText, headingPath, entry, keywords)
-        ?: CaptureInserter.insertUnderPath(baseText, emptyList(), entry, keywords)!!
+    val insertion = TaskInsert.insertUnderPath(baseText, headingPath, entry, keywords)
+        ?: TaskInsert.insertUnderPath(baseText, emptyList(), entry, keywords)!!
             .also { headingFound = false }
     val line = insertion.insertedAtLine
     var text = insertion.newText

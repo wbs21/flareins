@@ -1,7 +1,6 @@
 package com.rrajath.grove.settings.backup
 
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.capturefeature.capture.CaptureTemplate
 import com.rrajath.grove.coredata.data.FavoriteNote
 import com.rrajath.grove.search.SavedSearch
 import com.rrajath.grove.coremodel.settings.GroveSettings
@@ -27,7 +26,6 @@ class AutoBackupManagerTest {
     private val enabled = GroveSettings(autoBackupEnabled = true, autoBackupTreeUri = "content://tree/backup")
 
     private val settings = MutableStateFlow(enabled)
-    private val templates = MutableStateFlow<List<CaptureTemplate>>(emptyList())
     private val favorites = MutableStateFlow<List<FavoriteNote>>(emptyList())
     private val searches = MutableStateFlow<List<SavedSearch>>(emptyList())
     private val writer = FakeBackupWriter()
@@ -49,7 +47,6 @@ class AutoBackupManagerTest {
         val m = AutoBackupManager(
             scope = backgroundScope,
             settings = object : SettingsSource { override val settings = this@AutoBackupManagerTest.settings },
-            templates = templates,
             favorites = favorites,
             savedSearches = searches,
             writer = writer,
@@ -164,7 +161,7 @@ class AutoBackupManagerTest {
 
     @Test
     fun `a persisted hash matching on start produces no write`() = runTest(dispatcher) {
-        val text = SettingsSerialization.export(enabled, emptyList(), emptyList(), emptyList())
+        val text = SettingsSerialization.export(enabled, emptyList(), emptyList())
         settings.value = enabled.copy(autoBackupLastHash = AutoBackupManager.sha256(text))
         manager()
         settle()
@@ -212,7 +209,6 @@ class AutoBackupManagerTest {
         settings.value = enabled.copy(autoBackupEnabled = false)
         manager()
         settle()
-        assertEquals(0, templates.subscriptionCount.value)
         assertEquals(0, favorites.subscriptionCount.value)
         assertEquals(0, searches.subscriptionCount.value)
 
@@ -224,7 +220,7 @@ class AutoBackupManagerTest {
 
     @Test
     fun `a deleted file is written again at start even though the content is unchanged`() = runTest(dispatcher) {
-        val text = SettingsSerialization.export(enabled, emptyList(), emptyList(), emptyList())
+        val text = SettingsSerialization.export(enabled, emptyList(), emptyList())
         settings.value = enabled.copy(autoBackupLastHash = AutoBackupManager.sha256(text), autoBackupLastSuccessAt = 1L)
         writer.present = false
         manager()
@@ -234,7 +230,7 @@ class AutoBackupManagerTest {
 
     @Test
     fun `a present file with a matching hash is left alone at start`() = runTest(dispatcher) {
-        val text = SettingsSerialization.export(enabled, emptyList(), emptyList(), emptyList())
+        val text = SettingsSerialization.export(enabled, emptyList(), emptyList())
         settings.value = enabled.copy(autoBackupLastHash = AutoBackupManager.sha256(text), autoBackupLastSuccessAt = 1L)
         manager()
         settle()

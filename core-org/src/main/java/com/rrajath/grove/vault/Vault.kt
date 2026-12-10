@@ -322,7 +322,7 @@ class Vault(
      * returned, so a caller needn't stat again; without it, null.
      */
     suspend fun save(fileName: String, content: String, parsed: OrgDocument? = null): FileEntry? {
-        // On a case-insensitive store `inbox.org` is an existing `Inbox.org`: write
+        // On a case-insensitive store `tasks.org` is an existing `Tasks.org`: write
         // that file under its real name (the line-ending memo and cache key on it).
         var name = store.canonicalName(fileName)
         if (store.stat(name) == null && !store.create(name)) name = store.canonicalName(fileName)

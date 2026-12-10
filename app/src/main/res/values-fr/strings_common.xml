@@ -4,6 +4,8 @@
     <string name="action_rename">Renommer</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_ok">D\'accord</string>
+    <string name="share_saved_to_notes">Enregistré dans Notes</string>
+    <string name="share_save_failed">Impossible d’enregistrer l’élément partagé</string>
     <string name="snack_marked_done_refiled">Marqué comme terminé. Reclassé à %1$s</string>
     <string name="swipe_done">Terminé</string>
     <string name="swipe_reveal">Révéler</string>

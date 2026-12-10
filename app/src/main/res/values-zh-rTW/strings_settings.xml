@@ -3,7 +3,6 @@
     <string name="settings_app_icon_restart">重新啟動應用程式以使圖示變更生效</string>
     <string name="settings_exact_alarm_later_hint">您可以稍後在“設定”&gt;“提醒”&gt;“準確時間”中開啟此功能。</string>
     <string name="settings_page_appearance_title">外觀和感覺</string>
-    <string name="settings_page_capture_templates_title">捕捉模板</string>
     <string name="settings_page_reminders_title">提醒事項</string>
     <string name="settings_about_version">版本%1$s</string>
     <string name="settings_appearance_theme">主題</string>
@@ -17,8 +16,6 @@
     <string name="settings_appearance_text_size_hint">適用於整個應用程式。在此基礎上進行閱讀和編輯模式縮放。</string>
     <string name="settings_appearance_date_language">日期語言</string>
     <string name="settings_appearance_date_language_hint">應用程式中顯示的日期語言，例如議程標題、日曆和閱讀模式。</string>
-    <string name="settings_template_delete_title">刪除“%1$s”？</string>
-    <string name="settings_template_delete_body">这将删除捕获模板。您已经用它捕获的笔记不受影响。</string>
     <string name="settings_attach_move_done">附件已移至%1$s。</string>
     <plurals name="settings_attach_move_partial">
         <item quantity="other">附件已移至%2$s。 %1$d 個檔案保留在其舊資料夾中。</item>
@@ -39,8 +36,6 @@
     <string name="settings_reminders_access_exact">準確的時間</string>
     <string name="settings_reminders_access_exact_hint">讓提醒在準確的時刻觸發。如果沒有它，Android 可能會延遲長達一個小時。</string>
     <string name="settings_reminders_access_allow">允許</string>
-    <string name="settings_templates_new">＋ 新模板</string>
-    <string name="settings_templates_notification">從通知中捕獲</string>
     <string name="settings_about_bloom">開源專案 Bloom</string>
     <string name="settings_about_bloom_desc">FlareIns 基於開源專案 Bloom 建構。</string>
 </resources>

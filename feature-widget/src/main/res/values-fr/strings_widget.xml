@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">Capturez en un seul clic dans les notes de votre organisation</string>
     <string name="ledger_widget_description">Grand livre de l\'agenda : tâches en retard et à venir regroupées par jour</string>
     <string name="clock_widget_label">Pointage d\'entrée/sortie</string>
     <string name="clock_widget_description">L\'horloge de l\'organisation en cours d\'exécution, avec des boutons pour pointer ou annuler</string>
-    <string name="widget_capture_label">Capturer</string>
-    <string name="widget_capture_channel">Raccourci de capture</string>
-    <string name="widget_capture_notification_text">Capturer une note</string>
     <string name="widget_view_agenda">Ordre du jour</string>
     <string name="widget_view_caret">▾</string>
     <string name="widget_view_picker_title">Afficher dans le widget</string>
@@ -61,6 +57,5 @@
     <string name="quick_start_unscheduled">Non programmé</string>
     <string name="agenda_section_overdue">En retard</string>
     <string name="agenda_empty_title">Rien de prévu</string>
-    <string name="capture_widget_label">Capture</string>
     <string name="agenda_widget_label">Agenda</string>
 </resources>

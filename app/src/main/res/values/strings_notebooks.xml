@@ -4,7 +4,7 @@
          folders are directories inside the notes folder. -->
 
     <!-- Top bar button that opens or closes every folder in the tree (screen reader). -->
-    <!-- Empty states. "The bar below" is the floating Search / Capture / New notebook dock. -->
+    <!-- Empty states. "The bar below" is the floating Search / New note dock. -->
     <!-- Shown before a notes folder is picked. Syncthing is a file sync app; keep its name. -->
     <!-- New notebook dialog title and dock button (screen reader). -->
     <!-- Under the new notebook dialog title. %1$s = the folder it is created in, e.g. "work/". -->

@@ -26,7 +26,6 @@ class LegacyWidgetComponentsTest {
     @Test
     fun `legacy widget receivers keep their manifest identities`() {
         for (receiver in listOf(
-            CaptureWidgetReceiver::class.java,
             ClockWidgetReceiver::class.java,
             LedgerWidgetReceiver::class.java,
         )) {

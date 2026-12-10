@@ -22,14 +22,12 @@ class DeepLinksTest {
 
     /** The deep-linked NavHost destinations, registered exactly as GroveApp.kt does. */
     private val destinations: Map<String, NavDestination> =
-        listOf(Routes.NOTE, Routes.REMINDER, Routes.CAPTURE, Routes.CAPTURE_TEMPLATE, Routes.AGENDA)
+        listOf(Routes.NOTE, Routes.REMINDER, Routes.AGENDA)
             .associateWith { route ->
                 NavDestination("test").apply { DeepLinks.navDeepLinks(route).forEach(::addDeepLink) }
             }
 
     private val emitted: List<Pair<String, String>> = listOf(
-        DeepLinks.capture() to Routes.CAPTURE,
-        DeepLinks.captureTemplate("builtin-journal") to Routes.CAPTURE_TEMPLATE,
         DeepLinks.agenda() to Routes.AGENDA,
         DeepLinks.note(Routes.encode("work/inbox.org#12"), mode = "read", isNew = false) to Routes.NOTE,
         DeepLinks.reminder("my notes.org", "Top/Sub heading", level = 2) to Routes.REMINDER,
@@ -76,8 +74,6 @@ class DeepLinksTest {
     fun `link formats are unchanged apart from the scheme`() {
         // The same shapes the pre-rename code built by hand, so existing NavHost
         // argument parsing (and old pinned shortcuts) behave exactly as before.
-        assertEquals("bloom://capture", DeepLinks.capture())
-        assertEquals("bloom://capture/builtin-journal", DeepLinks.captureTemplate("builtin-journal"))
         assertEquals("bloom://agenda", DeepLinks.agenda())
         assertEquals("bloom://note/abc?mode=read&isNew=false", DeepLinks.note("abc", "read", false))
         assertEquals(

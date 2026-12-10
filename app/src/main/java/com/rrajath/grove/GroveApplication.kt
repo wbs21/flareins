@@ -12,6 +12,9 @@ import android.text.format.DateFormat
 import androidx.core.net.toUri
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import android.app.NotificationManager
+import android.os.Build
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -22,9 +25,6 @@ import com.flareins.app.data.RecoveryManager
 import com.flareins.app.lan.LanService
 import com.rrajath.grove.attachlib.attach.AttachmentImageLoader
 import com.rrajath.grove.attachlib.attach.onConfigChange
-import com.rrajath.grove.capture.ShortcutSyncer
-import com.rrajath.grove.capturefeature.capture.SharedPayload
-import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.clock.ClockSurfaces
 import com.rrajath.grove.clock.ClockService
 import com.rrajath.grove.clock.asAgendaClock
@@ -67,7 +67,6 @@ import com.rrajath.grove.vault.TestVaultHook
 import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.vault.VaultLocation
 import com.rrajath.grove.vault.VaultMigration
-import com.rrajath.grove.widgetfeature.widget.CaptureNotification
 import com.rrajath.grove.widgetfeature.widget.ClockWidget
 import com.rrajath.grove.widgetfeature.widget.LedgerWidget
 import com.rrajath.grove.widgetfeature.widget.WidgetClockAction
@@ -278,23 +277,37 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         runCatching { SingletonImageLoader.get(this).memoryCache?.clear() }
     }
 
+    private companion object {
+        /** Notification id/channel used by the removed Capture notification. */
+        const val LEGACY_CAPTURE_NOTIFICATION_ID = 200
+        const val LEGACY_CAPTURE_CHANNEL_ID = "capture-shortcut"
+    }
+
+    private fun removeLegacyCaptureSurfaces() {
+        runCatching {
+            val nm = getSystemService(NotificationManager::class.java)
+            nm.cancel(LEGACY_CAPTURE_NOTIFICATION_ID)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                nm.deleteNotificationChannel(LEGACY_CAPTURE_CHANNEL_ID)
+            }
+        }
+        runCatching { ShortcutManagerCompat.removeAllDynamicShortcuts(this) }
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         systemNightMode.value = newConfig.isNightMode()
         val config = SurfaceConfig.of(newConfig)
         if (config == surfaceConfig) return
         surfaceConfig = config
-        // Widgets resolve colors, strings and direction when drawn, and so do the
-        // clock and quick-capture notifications: a live widget session recomposes
-        // on its own for night mode, but nothing redraws any of them for a new
-        // language or direction (MainActivity handles both changes itself).
+        // Widgets resolve colors, strings and direction when drawn, and so does the
+        // clock notification: a live widget session recomposes on its own for night
+        // mode, but nothing redraws any of them for a new language or direction
+        // (MainActivity handles both changes itself).
         appScope.launch {
             LedgerWidget().updateAll(this@GroveApplication)
             ClockWidget().updateAll(this@GroveApplication)
             clockSurfaces.refresh()
-            if (settingsRepository.settings.first().captureNotification) {
-                CaptureNotification.show(this@GroveApplication)
-            }
         }
     }
 
@@ -302,13 +315,6 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     val dispatchers = AppDispatchers()
 
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(this, appScope) }
-
-    val templatesRepository: TemplatesRepository by lazy { TemplatesRepository(this) }
-
-    /** App-owned services the `:feature-capture` module reads through its host port. */
-    val captureHost: com.rrajath.grove.capturefeature.host.CaptureHost by lazy {
-        com.rrajath.grove.ui.AppCaptureHost(this)
-    }
 
     /** App-owned services the `:feature-agenda` module reads through its host port. */
     val agendaHost: com.rrajath.grove.agendafeature.host.AgendaHost by lazy {
@@ -337,7 +343,6 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         com.rrajath.grove.settings.backup.AutoBackupManager(
             scope = appScope,
             settings = settingsRepository,
-            templates = templatesRepository.templates,
             favorites = favoritesRepository.favorites,
             savedSearches = searchRepository.savedSearches,
             writer = autoBackupWriter,
@@ -345,12 +350,6 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             dispatchers = dispatchers,
         )
     }
-
-    /**
-     * Content shared into the app (PRD §10). Observed by the UI so it can be
-     * routed into the configured file even when the app was already running.
-     */
-    val pendingShare = kotlinx.coroutines.flow.MutableStateFlow<SharedPayload?>(null)
 
     override val database: GroveDatabase by lazy { GroveDatabase.build(this) }
 
@@ -406,7 +405,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
      * the upstream first emits, so a lazily-created flow would tint the very
      * first notification with the default mark regardless of the setting.
      */
-    override val notificationMarkColor: StateFlow<Int> by lazy {
+    val notificationMarkColor: StateFlow<Int> by lazy {
         resolvedSettingsTheme
             .map { (s, theme) -> AppIconManager.markColor(s.syncAppIconWithTheme, theme) }
             .distinctUntilChanged()
@@ -963,6 +962,11 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
         // Warm the notification tint before anything can post a notification.
         notificationMarkColor
 
+        // Remove the retired Capture feature's OS surfaces from an upgraded
+        // install: its ongoing notification/channel and dynamic launcher
+        // shortcuts would otherwise keep pointing at a route that no longer exists.
+        removeLegacyCaptureSurfaces()
+
         // Reader-facing dates follow the device locale's word order (or English when chosen).
         // Robolectric runs `onCreate` for tests that need the real Application type.
         // Its ICU best-pattern resolver abbreviates weekdays/months differently from
@@ -1129,16 +1133,6 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             ).follow()
         }
 
-        appScope.launch {
-            settingsRepository.settings
-                .map { it.captureNotification }
-                .distinctUntilChanged()
-                .collect { enabled ->
-                    if (enabled) CaptureNotification.show(this@GroveApplication)
-                    else CaptureNotification.hide(this@GroveApplication)
-                }
-        }
-
         // App-start safety net: fire anything overdue that was missed while the
         // process was dead, and pick up reminders that were only waiting on a
         // permission grant. DB-only: doesn't need the vault to be ready.
@@ -1199,24 +1193,6 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
                     } else {
                         ReminderDigestScheduler.cancel(this@GroveApplication)
                     }
-                }
-        }
-
-        appScope.launch {
-            // Long-press launcher shortcuts mirror the configured capture
-            // templates, so add/edit/delete/reorder in Settings is reflected
-            // immediately (including DataStore's initial emission on cold start).
-            // Shortcut icon colors follow the same theme + sync-with-icon gate
-            // as the launcher icon itself (AppIconManager), so both stay in sync.
-            combine(
-                templatesRepository.templates,
-                resolvedSettingsTheme
-                    .map { (s, theme) -> theme to s.syncAppIconWithTheme }
-                    .distinctUntilChanged(),
-            ) { templates, (theme, iconThemed) -> Triple(templates, theme, iconThemed) }
-                .distinctUntilChanged()
-                .collect { (templates, theme, iconThemed) ->
-                    ShortcutSyncer.sync(this@GroveApplication, templates, theme, iconThemed)
                 }
         }
 

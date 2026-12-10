@@ -5,17 +5,12 @@ import com.rrajath.grove.taskeditor.R as TaskEditorR
 import kotlinx.coroutines.test.advanceTimeBy
 import com.rrajath.grove.testing.support.assertWaitsForVaultLock
 import android.app.Application
-import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.attachlib.attach.AttachDirChange
 import com.rrajath.grove.attachlib.attach.AttachDirMoves
 import com.rrajath.grove.attachlib.attach.AttachMoveOutcome
 import com.rrajath.grove.attachlib.attach.AttachOwner
 import com.rrajath.grove.attachlib.attach.fileOwner
 import com.rrajath.grove.attachlib.attach.ownerOf
-import com.rrajath.grove.capturefeature.capture.CaptureTemplate
-import com.rrajath.grove.capturefeature.capture.DefaultTemplates
-import com.rrajath.grove.capturefeature.capture.TargetLocation
-import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coreorg.org.OrgKeywords
@@ -68,9 +63,6 @@ class EditorViewModelIntegrationTest {
     private val keywords = MutableStateFlow(OrgKeywords.DEFAULT)
     private val db: GroveDatabase =
         InMemoryGroveDatabase.create(queryCoroutineContext = mainDispatcherRule.dispatcher)
-    private val templatesRepository =
-        TemplatesRepository(ApplicationProvider.getApplicationContext<Application>())
-
     private fun editor(attachDirMoves: AttachDirMoves = AttachDirMoves.None) = EditorViewModel(
         vaultFlow = vaultFlow,
         sync = sync,
@@ -78,7 +70,6 @@ class EditorViewModelIntegrationTest {
         settings = settings,
         keywords = keywords,
         dispatchers = mainDispatcherRule.appDispatchers,
-        templates = null,
         attachDirMoves = attachDirMoves,
     )
 

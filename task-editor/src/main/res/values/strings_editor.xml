@@ -63,7 +63,7 @@
 
     <!-- Editor load errors, shown in place of the text. -->
     <string name="editor_error_no_vault">No sync folder configured</string>
-    <!-- %1$s = file name, e.g. inbox.org. -->
+    <!-- %1$s = file name, e.g. tasks.org. -->
     <string name="editor_error_file_not_found">%1$s not found</string>
     <string name="editor_error_note_not_found">Note not found</string>
     <string name="editor_error_note_gone">This note is no longer here</string>
@@ -99,7 +99,7 @@
     
     
     
-    <!-- Roam suggestion strip, before the list of capture templates. -->
+    <!-- Roam suggestion strip. -->
     <!-- Editor toolbar button, for screen readers: attach a file or photo. -->
     
 
@@ -135,7 +135,7 @@
     <!-- After SCHEDULED / DEADLINE when several headings are selected and their dates differ. -->
     
 
-    <!-- Org clocking: messages after Clock in / Clock out / Cancel clock (Outline, Read mode, Agenda, editor, Capture). -->
+    <!-- Org clocking: messages after Clock in / Clock out / Cancel clock (Outline, Read mode, Agenda, editor). -->
     <string name="clock_snack_clocked_in">Clocked in</string>
     <string name="clock_snack_clocked_out">Clocked out</string>
     <!-- %1$s is the time logged on that clock as hours:minutes, e.g. "1:05". -->

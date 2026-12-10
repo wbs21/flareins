@@ -44,7 +44,7 @@
     <!-- Long-press menu on a link. -->
     <!-- Outline and read-mode messages from the document ViewModel (ui/vault/DocumentViewModel.kt). -->
     <!-- Shown when a note's file can't be shown. -->
-    <!-- %1$s = file name, e.g. inbox.org. -->
+    <!-- %1$s = file name, e.g. tasks.org. -->
     <!-- Tapping a link failed. %1$s = the link target as written in the note. -->
     <!-- %1$s = the link target or attachment file name that matched nothing. -->
     <!-- The selected headings were cleared because their file changed on disk. -->

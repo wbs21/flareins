@@ -26,8 +26,6 @@ object Routes {
     const val CHECKIN = "checkin/{file}"
     /** Full-screen accounting statistics. */
     const val ACCOUNT_STATS = "account/stats"
-    const val CAPTURE = "capture"
-    const val CAPTURE_TEMPLATE = "capture/{templateId}"
     const val SEARCH = "search?q={q}&notebook={notebook}"
     /** FlareIns Markdown note search, separate from Bloom's Org task search. */
     const val NOTES_SEARCH = "notes-search?q={q}"
@@ -37,14 +35,7 @@ object Routes {
     const val SETTINGS_NOTES_SYNC = "settings/notes-sync"
     const val SETTINGS_VAULT_BACKUP = "settings/vault-backup"
     const val SETTINGS_APPEARANCE = "settings/appearance"
-    const val SETTINGS_CAPTURE_TEMPLATES = "settings/templates"
     const val SETTINGS_REMINDERS = "settings/reminders"
-    /**
-     * Full-screen image viewer (attachments 1h): [path] is the image's vault
-     * path, [title] the filename shown in the top chrome.
-     */
-    const val ATTACHMENT_VIEWER = "attachment/view?path={path}&title={title}"
-    const val TEMPLATE_EDIT = "template/{templateId}"
     /**
      * Tapping a reminder notification's *body*: the heading is identified by its
      * composite key, which has to be resolved against the vault to get a line
@@ -55,9 +46,6 @@ object Routes {
      * runs, and carried on to NOTE.
      */
     const val REMINDER = "reminder/{fileName}?headingPath={headingPath}&level={level}&clockIn={clockIn}"
-
-    /** Sentinel templateId that opens the editor in create mode. */
-    const val NEW_TEMPLATE_ID = "new"
 
     /**
      * Percent-encode a route segment/arg so it survives `NavDeepLink`'s decoding.
@@ -91,9 +79,6 @@ object Routes {
     fun mdNote(path: String, edit: Boolean = false, isNew: Boolean = false) =
         // i18n: navigation route, never translate
         "md/${encode(path)}?mode=${if (edit) "edit" else "read"}&isNew=$isNew"
-    fun capture(templateId: String? = null) =
-        if (templateId == null) CAPTURE else "capture/${encode(templateId)}"
-    fun templateEdit(templateId: String) = "template/${encode(templateId)}"
     /** [notebook] pins the search's notebook facet to one file; null searches the whole vault. */
     fun search(query: String? = null, notebook: String? = null) =
         "search?q=" + (if (query.isNullOrBlank()) "" else encode(query)) +
@@ -102,8 +87,4 @@ object Routes {
         "notes-search?q=" + (if (query.isNullOrBlank()) "" else encode(query))
     fun reminder(fileName: String, headingPath: String, level: Int) =
         "reminder/${encode(fileName)}?headingPath=${encode(headingPath)}&level=$level"
-    fun attachmentViewer(path: String, title: String) =
-        "attachment/view?path=${encode(path)}&title=${encode(title)}"
-    /** NavHost pattern for a settings page with an optional `highlight` argument. */
-    fun settingsPagePattern(route: String) = "$route?highlight={highlight}"
 }

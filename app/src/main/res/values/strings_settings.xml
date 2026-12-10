@@ -27,7 +27,6 @@
     <!-- Location pickers opened from Settings: header and confirm buttons. -->
     <!-- Settings hub: one row per settings page (title + one-line summary). Each title is also that page's top bar title. -->
     <string name="settings_page_appearance_title">Look and Feel</string>
-    <string name="settings_page_capture_templates_title">Capture Templates</string>
     <!-- TODO is an org-mode keyword; keep it as is. -->
     <!-- Org clocking (time tracking, Emacs' org-clock). -->
     <string name="settings_page_reminders_title">Reminders</string>
@@ -37,9 +36,6 @@
     <!-- Pill next to a settings page that may still change a lot. -->
     <!-- Pill next to a settings page whose feature is an early preview. -->
     <!-- Note at the top of a settings page whose feature is an early preview. -->
-    <!-- Settings search: placeholder in the search field at the top of the Settings hub. -->
-    <!-- Settings search: shown when nothing matches. %1$s = what the user typed. -->
-    <!-- Settings search: the result for the Backup page's Export and Import buttons. -->
     <!-- Section headers on the Settings hub. Shown in capitals; write them in normal case. -->
     <!-- About row. %1$s = version name, e.g. 1.16.0. -->
     <string name="settings_about_version">Version %1$s</string>
@@ -92,9 +88,6 @@
     <!-- Toggle: show each item's tags. -->
     <!-- Toggle: show each item's priority. -->
     <!-- "+" is the widget's add button. -->
-    <!-- Capture template row in Settings > Capture Templates: delete confirmation. %1$s = template name. -->
-    <string name="settings_template_delete_title">Delete “%1$s”?</string>
-    <string name="settings_template_delete_body">This removes the capture template. Notes you already captured with it are not affected.</string>
     <!-- Settings > Attachments. -->
     <!-- Section headers are shown in capitals; write them in normal case. -->
     <!-- org-attach is the Emacs package name; keep it as is. -->
@@ -143,11 +136,6 @@
     <!-- The vault folder row. -->
     <!-- Shown instead of a folder name when none is picked yet. -->
     <!-- Interval options. %1$d = minutes. Very short: three share one segmented control. -->
-    <!-- Settings > Sharing. -->
-    <!-- %1$s = the app name. -->
-    <!-- Placement options. Short: two share one segmented control. -->
-    <!-- Placement description when the target is a file. %1$s = target file, e.g. inbox. -->
-    <!-- Placement description when the target is a heading. %1$s = target path, e.g. inbox › Projects; %2$s = settings_share_placement_first or _last, drawn in bold. -->
     <!-- Settings > Reminders. SCHEDULED and DEADLINE are org-mode keywords; keep them as is. -->
     <string name="settings_reminders_enable">Enable reminders</string>
     <!-- <2026-10-30 Thu 09:00> is an example org timestamp; keep it as is. -->
@@ -173,9 +161,6 @@
     <!-- "Due soon" and "Today" name Agenda sections; -3d is org syntax, keep it as is. -->
     <!-- Settings > What's New. -->
     <!-- Pill on the release that is installed on this phone. -->
-    <!-- Settings > Capture Templates. -->
-    <string name="settings_templates_new">＋ New template</string>
-    <string name="settings_templates_notification">Capture from notification</string>
 
     <!-- Settings > Widget live preview: sample task titles. -->
     <!-- Sync log screen (ui/screens/SyncLogScreen.kt). -->

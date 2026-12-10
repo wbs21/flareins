@@ -33,7 +33,6 @@ dependencies {
     implementation(project(":attach-ui"))
     implementation(project(":org-editor-ui"))
     implementation(project(":feature-agenda"))
-    implementation(project(":feature-capture"))
     implementation(project(":task-editor"))
 
     implementation(libs.androidx.core.ktx)

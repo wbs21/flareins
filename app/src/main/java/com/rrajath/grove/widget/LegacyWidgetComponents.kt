@@ -14,8 +14,6 @@ package com.rrajath.grove.widget
  * there is a single canonical component identity rather than duplicate old/new
  * widgets in the launcher's picker.
  */
-class CaptureWidgetReceiver : com.rrajath.grove.widgetfeature.widget.CaptureWidgetReceiver()
-
 class ClockWidgetReceiver : com.rrajath.grove.widgetfeature.widget.ClockWidgetReceiver()
 
 class LedgerWidgetReceiver : com.rrajath.grove.widgetfeature.widget.LedgerWidgetReceiver()

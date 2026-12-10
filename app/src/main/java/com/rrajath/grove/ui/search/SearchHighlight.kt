@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.rrajath.grove.coremodel.search.Snippets
 import com.rrajath.grove.coreui.ui.theme.GroveColors
 
-/** The search-match highlight: `amber` SemiBold on `amberSoft`, shared by Search and Settings search. */
+/** The search-match highlight: `amber` SemiBold on `amberSoft`, shared by search results. */
 internal fun searchMatchStyle(c: GroveColors): SpanStyle =
     SpanStyle(color = c.amber, background = c.amberSoft, fontWeight = FontWeight.SemiBold)
 

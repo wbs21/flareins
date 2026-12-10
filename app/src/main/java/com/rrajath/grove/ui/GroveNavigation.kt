@@ -30,7 +30,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.capture.ShortcutSyncer
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.coreui.ui.components.FlareInsBackController
 import com.rrajath.grove.coreui.ui.components.FlareInsTopBar
@@ -77,10 +76,10 @@ internal fun GroveNavigation(
 ) {
     val navController = rememberNavController()
     val activity = androidx.activity.compose.LocalActivity.current
-    // Set when a bloom://capture or bloom://note deep link (widget, notification,
-    // shortcut) arrives with no real prior navigation on the back stack. The
-    // target screens read this to close by finishing the Activity instead of
-    // popping onto HOME, which the user never chose to visit.
+    // Set when a bloom://note deep link (widget, notification) arrives with no real
+    // prior navigation on the back stack. The target screen reads this to close by
+    // finishing the Activity instead of popping onto HOME, which the user never
+    // chose to visit.
     var closeActivityOnExit by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -106,13 +105,6 @@ internal fun GroveNavigation(
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext
             as com.rrajath.grove.GroveApplication
 
-    // Shared-into-Grove content is appended to the configured file directly
-    // (PRD §10); observed so it works even when the app was already running.
-    val pendingShare by app.pendingShare.collectAsStateWithLifecycle()
-    LaunchedEffect(pendingShare) {
-        if (pendingShare != null) viewModel.consumeSharedContent()
-    }
-
     // Quick-add writes the task first, then lands on its raw org editor so dates,
     // body text and repeaters can be filled in immediately.
     val quickAddCreated by viewModel.quickAddCreated.collectAsStateWithLifecycle()
@@ -130,10 +122,10 @@ internal fun GroveNavigation(
         )
     }
 
-    // Launcher shortcuts, the capture widget, and the persistent capture
-    // notification all launch bloom:// VIEW intents; NavHost doesn't consume
-    // the hosting Activity's intent on its own, so route it through here on
-    // both cold start and a warm-start onNewIntent (see MainActivity).
+    // Deep links (widgets, reminders and notification actions) launch bloom:// VIEW
+    // intents; NavHost doesn't consume the hosting Activity's intent on its own, so
+    // route it through here on both cold start and a warm-start onNewIntent (see
+    // MainActivity).
     val consumeDeepLink by rememberUpdatedState(onDeepLinkConsumed)
     LaunchedEffect(deepLinkIntent) {
         val intent = deepLinkIntent ?: return@LaunchedEffect
@@ -143,20 +135,15 @@ internal fun GroveNavigation(
             if (uri == null) return@LaunchedEffect
             if (action == android.content.Intent.ACTION_VIEW && DeepLinks.isAppScheme(uri.scheme)) {
                 val hasNoRealBackStack = navController.previousBackStackEntry == null
-                if (hasNoRealBackStack && (uri.host == "capture" || uri.host == "note")) {
+                if (hasNoRealBackStack && uri.host == "note") {
                     closeActivityOnExit = true
-                }
-                // A bloom://capture/{templateId} arrival is a launcher shortcut
-                // tap; tell the system so it can rank that shortcut by usage.
-                if (uri.host == "capture") {
-                    uri.pathSegments.firstOrNull()?.let { ShortcutSyncer.reportShortcutUsed(app, it) }
                 }
                 navController.handleDeepLink(intent)
                 return@LaunchedEffect
             }
         } finally {
             // Navigated (or found nothing to do): the Intent is spent. Clearing
-            // it here is what stops a cancelled capture from returning after a
+            // it here is what stops a cancelled target from returning after a
             // process-death recreation or an uncovered configuration change.
             consumeDeepLink(intent)
         }
@@ -293,15 +280,6 @@ internal fun GroveNavigation(
             groveMiscGraph(
                 navController = navController,
                 runningClock = liveClock?.clock,
-                attachmentColors = groveColorsFor(settings.themeSelection.sanitized().dark),
-            )
-            groveCaptureGraph(
-                navController = navController,
-                viewModel = viewModel,
-                settings = settings,
-                closeActivityOnExit = { closeActivityOnExit },
-                setCloseActivityOnExit = { closeActivityOnExit = it },
-                finishActivity = { activity?.finish() },
             )
             groveSettingsGraph(
                 navController = navController,

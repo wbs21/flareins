@@ -4,10 +4,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.taskeditor.R as TaskEditorR
-import com.rrajath.grove.capturefeature.capture.CaptureContext
-import com.rrajath.grove.capturefeature.capture.CaptureTemplate
-import com.rrajath.grove.capturefeature.capture.TargetLocation
-import com.rrajath.grove.capturefeature.capture.TemplatesRepository
 import com.rrajath.grove.coremodel.clock.ClockId
 import com.rrajath.grove.coremodel.clock.ClockResult
 import com.rrajath.grove.data.FavoritesRepository
@@ -29,8 +25,6 @@ import com.rrajath.grove.testing.support.GatedFileStore
 import com.rrajath.grove.testing.support.IsolatedPreferencesDataStore
 import com.rrajath.grove.testing.support.MainDispatcherRule
 import com.rrajath.grove.testing.support.raceWrites
-import com.rrajath.grove.capturefeature.ui.capture.CaptureViewModel
-import com.rrajath.grove.capturefeature.ui.capture.SaveState
 import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.ui.vault.DocumentUiState
@@ -69,8 +63,8 @@ import java.time.LocalDateTime
  * the arriving writer skips [Vault.withWriteLock] or reads outside it: it then
  * builds on the pre-race text and one of the two changes is silently lost.
  *
- * Pairs (from the testing plan): editor save vs reminder Complete, clock-out vs
- * capture, Ledger widget mark-done vs an Outline edit.
+ * Pairs (from the testing plan): editor save vs reminder Complete, Ledger
+ * widget mark-done vs an Outline edit.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -121,16 +115,6 @@ class ConcurrentWritersTest {
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,
-        templates = null,
-    ).also { liveVms += it }
-
-    private fun capture() = CaptureViewModel(
-        templatesRepository = TemplatesRepository(app),
-        database = db,
-        sync = sync,
-        vaultFlow = vaultFlow,
-        settings = settings,
-        dispatchers = mainDispatcherRule.appDispatchers,
     ).also { liveVms += it }
 
     private suspend fun outline(): DocumentViewModel {
@@ -164,14 +148,6 @@ class ConcurrentWritersTest {
     private suspend fun completeBeta() {
         completeReminderInFile(vault, betaReminder, keywords.done.first(), settings, now)
     }
-
-    private val inboxTemplate = CaptureTemplate(
-        id = "t-work",
-        name = "Work note",
-        targetFile = "work.org",
-        location = TargetLocation.BottomOfFile,
-        template = "* %cursor",
-    )
 
     // ---- Editor save vs reminder Complete -------------------------------------
 
@@ -207,56 +183,6 @@ class ConcurrentWritersTest {
         val text = disk()
         assertTrue("editor edit lost:\n$text", text.contains("Alpha body.\nMore alpha.\n"))
         assertTrue("reminder Complete lost:\n$text", text.contains("* DONE Beta"))
-    }
-
-    // ---- Clock-out vs capture ---------------------------------------------------
-
-    private suspend fun kotlinx.coroutines.test.TestScope.clockedInOnAlpha(): ClockId {
-        TestVaultSeeder.index(db, store, keywords)
-        advanceUntilIdle()
-        val result = clockService.clockIn("work.org", 0, switchConfirmed = true)
-        advanceUntilIdle()
-        assertTrue("clock-in failed: $result", result is ClockResult.Done)
-        now = now.plusMinutes(30)
-        return ClockId("work.org", LocalDateTime.parse("2026-12-01T09:00"))
-    }
-
-    private fun assertClockClosedAndCaptured(text: String) {
-        assertTrue("clock-out lost:\n$text", text.contains("CLOCK: [2026-12-01 Tue 09:00]--[2026-12-01 Tue 09:30] =>  0:30"))
-        assertTrue("capture lost:\n$text", text.contains("* Captured during the clock\n"))
-    }
-
-    @Test
-    fun `a capture that arrives during a clock-out lands after it`() = runTest {
-        val clock = clockedInOnAlpha()
-        val vm = capture()
-        val ctx = CaptureContext(now = now)
-
-        raceWrites(
-            store, "work.org",
-            first = { clockService.clockOut(clock, now, lineHint = 0) },
-            second = { vm.save(inboxTemplate, "* Captured during the clock", ctx) },
-        )
-
-        assertEquals(SaveState.Saved("work.org"), vm.saveState.value)
-        assertClockClosedAndCaptured(disk())
-    }
-
-    @Test
-    fun `a clock-out that arrives during a capture lands after it`() = runTest {
-        val clock = clockedInOnAlpha()
-        val vm = capture()
-        val ctx = CaptureContext(now = now)
-        var result: ClockResult? = null
-
-        raceWrites(
-            store, "work.org",
-            first = { vm.save(inboxTemplate, "* Captured during the clock", ctx) },
-            second = { result = clockService.clockOut(clock, now, lineHint = 0) },
-        )
-
-        assertTrue("clock-out failed: $result", result is ClockResult.Done)
-        assertClockClosedAndCaptured(disk())
     }
 
     // ---- Ledger widget mark-done vs Outline edit ---------------------------------

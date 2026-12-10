@@ -1,6 +1,5 @@
 package com.rrajath.grove.settings
 
-import com.rrajath.grove.coreorg.org.NotePlacement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -53,9 +52,6 @@ class SettingsSerializationTest {
         notebookModes = mapOf("work.org" to "edit", "projects/clients/acme.org" to "read"),
         notebookColors = mapOf("work.org" to "green", "projects/clients/acme.org" to "amber"),
         folderColors = mapOf("projects" to "cobalt", "projects/clients" to "rose"),
-        captureNotification = true,
-        shareTargetFile = "capture.org",
-        fetchSharedLinkTitles = false,
         showTagsInOutline = false,
         showTimestampsInOutline = false,
         showKeywordsInOutline = true,
@@ -104,8 +100,6 @@ class SettingsSerializationTest {
         clockCardPlacement = ClockCardPlacement.SIDEBAR,
         quickAddTargetFile = "tasks.org",
         quickAddHeadingPath = "Work/Inbox",
-        shareTargetHeadingPath = "Projects/Reading",
-        shareInsertPlacement = NotePlacement.TOP,
         lastRefileFile = "projects.org",
         lastRefileHeadingPath = "Active/Grove",
         // Device-specific fields that must NOT travel with an export.
@@ -142,9 +136,6 @@ class SettingsSerializationTest {
         assertEquals(sample.notebookModes, restored.notebookModes)
         assertEquals(sample.notebookColors, restored.notebookColors)
         assertEquals(sample.folderColors, restored.folderColors)
-        assertEquals(sample.captureNotification, restored.captureNotification)
-        assertEquals(sample.shareTargetFile, restored.shareTargetFile)
-        assertEquals(sample.fetchSharedLinkTitles, restored.fetchSharedLinkTitles)
         assertEquals(sample.showTagsInOutline, restored.showTagsInOutline)
         assertEquals(sample.showTimestampsInOutline, restored.showTimestampsInOutline)
         assertEquals(sample.showKeywordsInOutline, restored.showKeywordsInOutline)
@@ -185,8 +176,6 @@ class SettingsSerializationTest {
         assertEquals(sample.clockCardPlacement, restored.clockCardPlacement)
         assertEquals(sample.quickAddTargetFile, restored.quickAddTargetFile)
         assertEquals(sample.quickAddHeadingPath, restored.quickAddHeadingPath)
-        assertEquals(sample.shareTargetHeadingPath, restored.shareTargetHeadingPath)
-        assertEquals(sample.shareInsertPlacement, restored.shareInsertPlacement)
         assertEquals(sample.lastRefileFile, restored.lastRefileFile)
         assertEquals(sample.lastRefileHeadingPath, restored.lastRefileHeadingPath)
     }
@@ -317,31 +306,9 @@ class SettingsSerializationTest {
     }
 
     @Test
-    fun `a v14 export without the share heading and placement imports as file bottom`() {
-        val restored = SettingsSerialization.import(
-            "{}",
-            GroveSettings(shareTargetHeadingPath = "Old/Path", shareInsertPlacement = NotePlacement.TOP),
-        )
-        assertEquals("", restored.shareTargetHeadingPath)
-        assertEquals(NotePlacement.BOTTOM, restored.shareInsertPlacement)
-    }
-
-    @Test
     fun `a v17 export without weekStart, or an unknown one, imports as system default`() {
         assertEquals(WeekStart.SYSTEM, SettingsSerialization.import("{}", GroveSettings(weekStart = WeekStart.SUNDAY)).weekStart)
         assertEquals(WeekStart.SYSTEM, SettingsSerialization.import("""{"weekStart":"friday"}""", GroveSettings()).weekStart)
-    }
-
-    @Test
-    fun `an unknown share placement imports as bottom`() {
-        val restored = SettingsSerialization.import("""{"shareInsertPlacement":"middle"}""", GroveSettings())
-        assertEquals(NotePlacement.BOTTOM, restored.shareInsertPlacement)
-    }
-
-    @Test
-    fun `an export without fetchSharedLinkTitles imports with link-title fetching on`() {
-        val restored = SettingsSerialization.import("{}", GroveSettings(fetchSharedLinkTitles = false))
-        assertTrue(restored.fetchSharedLinkTitles)
     }
 
     @Test
@@ -574,39 +541,25 @@ class SettingsSerializationTest {
 
     @Test
     fun `backup lists round-trip and absent sections parse as null`() {
-        val templates = listOf(
-            com.rrajath.grove.capturefeature.capture.CaptureTemplate(
-                id = "t1", name = "Inbox", targetFile = "inbox.org",
-                location = com.rrajath.grove.capturefeature.capture.TargetLocation.BottomOfFile, template = "* TODO %?",
-            ),
-        )
         val favorites = listOf(com.rrajath.grove.coredata.data.FavoriteNote("work.org", 4, "Plan", "abc"))
         val searches = listOf(
             com.rrajath.grove.search.SavedSearch("s1", "Todo", "i.todo"),
             com.rrajath.grove.search.SavedSearch(com.rrajath.grove.search.QuickStartOverrides.TODAY_ID, "Today", "s.eq.today"),
         )
-        val text = SettingsSerialization.export(GroveSettings(), templates, favorites, searches)
+        val text = SettingsSerialization.export(GroveSettings(), favorites, searches)
         val backup = SettingsSerialization.parse(text)
-        assertEquals(templates, backup.captureTemplates)
         assertEquals(favorites, backup.favorites)
         assertEquals(searches, backup.savedSearches)
         assertEquals(BackupSection.entries, backup.sections())
 
         val old = SettingsSerialization.parse(SettingsSerialization.export(GroveSettings()))
-        assertEquals(null, old.captureTemplates)
         assertEquals(null, old.favorites)
         assertEquals(null, old.savedSearches)
         assertEquals(listOf(BackupSection.SETTINGS), old.sections())
     }
 
     @Test
-    fun `backup templates run legacy migrations and a malformed list is rejected`() {
-        val legacy = """{"captureTemplates": [{"id": "d", "name": "Log", "targetFile": "log.org",
-            "location": {"type": "datetree_date"}, "template": "* %T"}]}"""
-        val migrated = SettingsSerialization.parse(legacy).captureTemplates!!.single()
-        assertTrue(migrated.location is com.rrajath.grove.capturefeature.capture.TargetLocation.Datetree)
-        assertEquals("* %t", migrated.template)
-
+    fun `a malformed backup list is rejected`() {
         assertThrows(Exception::class.java) {
             SettingsSerialization.parse("""{"favorites": [{"nope": 1}]}""")
         }

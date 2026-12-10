@@ -4,6 +4,8 @@
     <string name="action_rename">Cambiar nombre</string>
     <string name="action_delete">Eliminar</string>
     <string name="action_ok">OK</string>
+    <string name="share_saved_to_notes">Guardado en Notas</string>
+    <string name="share_save_failed">No se pudo guardar el elemento compartido</string>
     <string name="snack_marked_done_refiled">Marcado hecho. Representado a %1$s</string>
     <string name="swipe_done">hecho</string>
     <string name="swipe_reveal">revelar</string>
