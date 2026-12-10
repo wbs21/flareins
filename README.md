@@ -7,7 +7,6 @@ FlareIns 是一个以 **Bloom: Org-mode Notes & Tasks** 为底座二次开发的
 - **笔记**：Obsidian 兼容 `.md` + frontmatter，阅读/编辑、Wiki 双链、标签、搜索。
 - **同步**：仅同步 `notes/`，支持设备配对、向量时钟、冲突副本与恢复。
 - **设计**：沿用 Bloom 的原生组件与 IBM Plex 字体，不引入新的设计系统。
-- **下载**：GitHub Release 提供签名 APK / AAB。
 
 ## 原始项目与许可
 
@@ -31,7 +30,7 @@ FlareIns 是一个以 **Bloom: Org-mode Notes & Tasks** 为底座二次开发的
 | `app/` | Android 应用（UI、任务、设置、Widget 等） |
 | `notes-engine/` | Markdown / frontmatter / 索引 / 双链引擎 |
 | `notes-sync/` | 仅笔记的 LAN 同步协议、冲突与恢复 |
-| [`FlareIns-Companion`](https://github.com/wbs21/FlareIns-Companion) | Obsidian Companion 插件（独立仓库） |
+| `plugin/` | Obsidian Companion 插件 |
 | `contract/` | LAN 协议测试向量 |
 | `macrobenchmark/` | 启动与性能基准 |
 | `docs/flareins/` | FlareIns UI 原型与实现清单 |
