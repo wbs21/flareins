@@ -15,6 +15,22 @@ lives in the Bloom source tree, not here.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+### Added
+- Automatic settings backup in Settings > Backup: choose a folder and a cadence of 1 day, 3 days, 1 week, 2 weeks or 4 weeks.
+- Accounting uses the same bottom-right add FAB as the task and note screens.
+
+### Changed
+- Sharing text or a link from another app now creates a normal Markdown note under `notes/` instead of routing into Capture/Inbox.
+- Task quick-add and the task FAB always write `tasks.org`.
+
+### Removed
+- The entire Capture feature: templates, picker/editor, capture deep links, capture notification and widget, launcher shortcuts, settings page and backup fields.
+- `inbox.org` as a special capture target.
+- The unreachable full-screen attachment viewer, Settings search/reveal, untitled quick-add method, Notebook management/tree models, and empty Help/Tips/Bug/What's New resources.
+- Dead settings setters for clocking, notes/editor, auto-archive, agenda widget and task sync; their runtime settings remain.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
