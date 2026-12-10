@@ -42,7 +42,7 @@ class AccountHomeRobolectricTest {
             }
         }
 
-        composeRule.onNodeWithText("记一笔").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("记一笔").assertIsDisplayed()
         composeRule.onNodeWithText("统计").performClick()
         assertEquals(true, openedStats)
     }
