@@ -16,7 +16,7 @@ lives in the Bloom source tree, not here.
 ## [Unreleased]
 
 ### Changed
-- Accounting entries now use a Category instead of Purpose, support an optional Note, and statistics group only by Category.
+- Accounting entries now use a Category instead of Purpose, support an optional Note, and statistics group only by Category. The entry editor is full-screen, and recent categories sit directly under the category field.
 
 ## [1.1.0] - 2026-12-10
 
