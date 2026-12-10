@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,15 +28,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,14 +56,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.accountfeature.R
+import com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
 import com.rrajath.grove.coreui.ui.theme.grove
@@ -357,6 +353,7 @@ private fun AccountDayDialog(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AccountEntryDialog(
     target: AccountEntryTarget,
@@ -390,166 +387,140 @@ private fun AccountEntryDialog(
         normalizedCategory.isNotEmpty() &&
         !date.isAfter(today)
 
-    Dialog(
+    GroveModalBottomSheet(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = c.bg,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
-        Surface(Modifier.fillMaxSize(), color = c.bg) {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .imePadding(),
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(horizontal = 22.dp)
+                .padding(bottom = 30.dp),
+        ) {
+            Text(
+                stringResource(
+                    if (target.record == null) R.string.account_new_title
+                    else R.string.account_edit_title,
+                ),
+                style = MaterialTheme.typography.titleLarge,
+                color = c.ink,
+                modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
+            )
+            OutlinedButton(
+                onClick = {
+                    showAccountDatePicker(context, date) { date = it }
+                },
             ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_close),
-                            tint = c.ink,
-                        )
-                    }
+                Text(
+                    date.format(accountDateFormatter) + " ▾",
+                    fontFamily = PlexMono,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = amount,
+                onValueChange = { amount = sanitizeAmountInput(it) },
+                label = { Text(stringResource(R.string.account_amount)) },
+                trailingIcon = {
+                    Text(stringResource(R.string.account_amount_unit))
+                },
+                singleLine = true,
+                isError = amountError,
+                supportingText = if (amountError) {
+                    { Text(stringResource(R.string.account_invalid_amount)) }
+                } else {
+                    null
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = category,
+                onValueChange = { category = it },
+                label = { Text(stringResource(R.string.account_category)) },
+                singleLine = true,
+                isError = categoryError,
+                supportingText = {
                     Text(
-                        stringResource(
-                            if (target.record == null) R.string.account_new_title
-                            else R.string.account_edit_title,
-                        ),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = c.ink,
-                        modifier = Modifier.padding(start = 4.dp),
-                    )
-                }
-
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            showAccountDatePicker(context, date) { date = it }
-                        },
-                    ) {
-                        Text(
-                            date.format(accountDateFormatter) + " ▾",
-                            fontFamily = PlexMono,
-                        )
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    OutlinedTextField(
-                        value = amount,
-                        onValueChange = { amount = sanitizeAmountInput(it) },
-                        label = { Text(stringResource(R.string.account_amount)) },
-                        trailingIcon = {
-                            Text(stringResource(R.string.account_amount_unit))
-                        },
-                        singleLine = true,
-                        isError = amountError,
-                        supportingText = if (amountError) {
-                            { Text(stringResource(R.string.account_invalid_amount)) }
+                        if (categoryError) {
+                            stringResource(R.string.account_invalid_category)
                         } else {
-                            null
+                            stringResource(R.string.account_category_hint)
                         },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.fillMaxWidth(),
                     )
-                    Spacer(Modifier.height(10.dp))
-                    OutlinedTextField(
-                        value = category,
-                        onValueChange = { category = it },
-                        label = { Text(stringResource(R.string.account_category)) },
-                        singleLine = true,
-                        isError = categoryError,
-                        supportingText = {
-                            Text(
-                                if (categoryError) {
-                                    stringResource(R.string.account_invalid_category)
-                                } else {
-                                    stringResource(R.string.account_category_hint)
-                                },
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (normalizedCategory.isNotEmpty() &&
-                        normalizedCategory != category.trim()
-                    ) {
-                        Text(
-                            stringResource(R.string.account_tag_preview, normalizedCategory),
-                            fontFamily = PlexMono,
-                            fontSize = 11.sp,
-                            color = c.ink3,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                    if (categories.isNotEmpty()) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            stringResource(R.string.account_recent_categories),
-                            fontFamily = PlexSans,
-                            fontSize = 12.sp,
-                            color = c.ink3,
-                        )
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(top = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            categories.forEach { value ->
-                                AccountTagChip(value, onClick = { category = value })
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = AccountOrg.normalizeNote(it) },
-                        label = { Text(stringResource(R.string.account_note)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(16.dp))
-                }
-
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (normalizedCategory.isNotEmpty() &&
+                normalizedCategory != category.trim()
+            ) {
+                Text(
+                    stringResource(R.string.account_tag_preview, normalizedCategory),
+                    fontFamily = PlexMono,
+                    fontSize = 11.sp,
+                    color = c.ink3,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            if (categories.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    stringResource(R.string.account_recent_categories),
+                    fontFamily = PlexSans,
+                    fontSize = 12.sp,
+                    color = c.ink3,
+                )
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .horizontalScroll(rememberScrollState())
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (target.record != null) {
-                        TextButton(onClick = { confirmDelete = true }) {
-                            Text(stringResource(R.string.action_delete), color = c.red)
-                        }
+                    categories.forEach { value ->
+                        AccountTagChip(value, onClick = { category = value })
                     }
-                    Spacer(Modifier.weight(1f))
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.action_cancel), color = c.ink2)
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = AccountOrg.normalizeNote(it) },
+                label = { Text(stringResource(R.string.account_note)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(18.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (target.record != null) {
+                    TextButton(onClick = { confirmDelete = true }) {
+                        Text(stringResource(R.string.action_delete), color = c.red)
                     }
-                    TextButton(
-                        enabled = valid,
-                        onClick = {
-                            onSave(
-                                date,
-                                amountCents ?: return@TextButton,
-                                normalizedCategory,
-                                AccountOrg.normalizeNote(note),
-                            )
-                        },
-                    ) {
-                        Text(stringResource(R.string.action_save), color = c.accent)
-                    }
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.action_cancel), color = c.ink2)
+                }
+                TextButton(
+                    enabled = valid,
+                    onClick = {
+                        onSave(
+                            date,
+                            amountCents ?: return@TextButton,
+                            normalizedCategory,
+                            AccountOrg.normalizeNote(note),
+                        )
+                    },
+                ) {
+                    Text(stringResource(R.string.action_save), color = c.accent)
                 }
             }
         }
