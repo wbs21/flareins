@@ -25,8 +25,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -105,12 +107,14 @@ fun AccountHomeScreen(
         }
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(bottom = 96.dp),
+        ) {
         Row(
             Modifier.fillMaxWidth().padding(top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -188,13 +192,6 @@ fun AccountHomeScreen(
         }
 
         Spacer(Modifier.height(18.dp))
-        Button(
-            onClick = { entry = AccountEntryTarget(today) },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.account_add), fontFamily = PlexSans)
-        }
-        Spacer(Modifier.height(4.dp))
         TextButton(
             onClick = onOpenStats,
             modifier = Modifier.fillMaxWidth(),
@@ -206,6 +203,25 @@ fun AccountHomeScreen(
             )
         }
         Spacer(Modifier.height(24.dp))
+        }
+
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 18.dp, bottom = 24.dp)
+                .size(56.dp)
+                .clip(RoundedCornerShape(19.dp))
+                .background(c.accent)
+                .clickable { entry = AccountEntryTarget(today) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.account_add),
+                tint = c.accentInk,
+                modifier = Modifier.size(24.dp),
+            )
+        }
     }
 
     daySheet?.let { date ->
