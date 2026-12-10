@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -62,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rrajath.grove.checkinfeature.R
 import com.rrajath.grove.coreui.ui.components.GroveDropdownMenu
+import com.rrajath.grove.coreui.ui.components.GroveModalBottomSheet
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
 import com.rrajath.grove.coreui.ui.theme.grove
@@ -339,57 +341,77 @@ private fun ProjectRow(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun CheckinProjectDialog(
     initial: CheckinProject?,
     onDismiss: () -> Unit,
     onConfirm: (String, String) -> Unit,
 ) {
+    val c = MaterialTheme.grove
     var title by remember { mutableStateOf(initial?.title.orEmpty()) }
     var description by remember { mutableStateOf(initial?.description.orEmpty()) }
-    AlertDialog(
+    GroveModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = {
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = c.bg,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(horizontal = 22.dp)
+                .padding(bottom = 30.dp),
+        ) {
             Text(
                 stringResource(
                     if (initial == null) R.string.checkins_new_project
                     else R.string.checkins_edit_project,
                 ),
+                style = MaterialTheme.typography.titleLarge,
+                color = c.ink,
+                modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
             )
-        },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.checkins_name)) },
-                )
-                Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.checkins_note)) },
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = title.isNotBlank(),
-                onClick = { onConfirm(title, description) },
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                singleLine = true,
+                label = { Text(stringResource(R.string.checkins_name)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                singleLine = true,
+                label = { Text(stringResource(R.string.checkins_note)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(18.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    stringResource(
-                        if (initial == null) R.string.action_create else R.string.action_save,
-                    ),
-                )
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.action_cancel), color = c.ink2)
+                }
+                TextButton(
+                    enabled = title.isNotBlank(),
+                    onClick = { onConfirm(title, description) },
+                ) {
+                    Text(
+                        stringResource(
+                            if (initial == null) R.string.action_create else R.string.action_save,
+                        ),
+                        color = c.accent,
+                    )
+                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
-    )
+        }
+    }
 }
 
 @Composable
