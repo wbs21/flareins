@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolbar, link picker, and block-template suggestions. -->
+<string name="editor_block_insert_example">¿Insertar ejemplo?</string>
+<string name="editor_block_insert_logbook">¿Insertar el cajón del cuaderno de bitácora?</string>
+<string name="editor_block_insert_properties">¿Insertar cajón de propiedades?</string>
+<string name="editor_block_insert_quote">¿Insertar cotización?</string>
+<string name="editor_block_insert_src">¿Insertar origen?</string>
+<string name="editor_link_choose">Elija una libreta o busque archivos y encabezados</string>
+<string name="editor_link_no_subheadings">No hay subtítulos aquí</string>
+<string name="editor_link_title">Insertar un enlace</string>
+<string name="editor_link_to_file">Enlace a este archivo</string>
+<string name="editor_link_to_heading">Enlace a este encabezado</string>
+<string name="editor_link_top_level">%1$s › nivel superior · o elige un título</string>
+<string name="editor_link_id_file_body">Este archivo tiene una identificación. Un enlace de identificación sigue funcionando si luego se le cambia el nombre o se mueve a otro archivo.</string>
+<string name="editor_link_id_file_title">¿Usar el ID del archivo?</string>
+<string name="editor_link_id_heading_body">Este encabezado tiene un ID. Un enlace de identificación sigue funcionando si luego se le cambia el nombre o se mueve a otro archivo.</string>
+<string name="editor_link_id_heading_title">¿Usar el ID del encabezado?</string>
+<string name="editor_link_use_file_link">Usar enlace de archivo</string>
+<string name="editor_link_use_heading_name">Usar nombre de encabezado</string>
+<string name="editor_link_use_id">Usar identificación</string>
+</resources>

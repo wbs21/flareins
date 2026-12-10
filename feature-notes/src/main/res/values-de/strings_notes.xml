@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="notes_empty_title">Noch keine Notizen</string>
+    <string name="notes_empty_body">Markdown-Dateien in Notizen/ werden hier angezeigt.</string>
+    <string name="note_properties">Eigenschaften</string>
+    <string name="note_attach_image">Bild einfügen</string>
+    <string name="note_attach_failed">Das Bild konnte nicht angehängt werden</string>
+    <string name="note_image_missing">Bild nicht gefunden: %1$s</string>
+    <string name="note_callout_note">Hinweis</string>
+    <string name="note_callout_warning">Warnung</string>
+    <string name="note_toc">Inhalt</string>
+    <string name="note_backlinks_less">Weniger Backlinks anzeigen</string>
+    <string name="note_backlinks">Backlinks</string>
+    <string name="note_refs">%1$d Links · %2$d Backlinks</string>
+    <string name="note_empty_body">Diese Notiz ist leer.</string>
+    <string name="note_new">Neue Notiz</string>
+    <string name="note_edit">Notiz bearbeiten</string>
+    <string name="note_link_create_title">Fehlende Notiz erstellen?</string>
+    <string name="note_link_create_body">„%1$s“ existiert noch nicht. Jetzt erstellen?</string>
+    <string name="note_link_create_failed">Diese Notiz konnte nicht erstellt werden</string>
+    <string name="note_link_missing">Verlinkte Notiz nicht gefunden</string>
+    <string name="note_rename">Notiz umbenennen</string>
+    <string name="note_save_failed">Diese Notiz konnte nicht gespeichert werden</string>
+    <string name="note_rename_confirm">Umbenennen</string>
+    <string name="note_rename_context">Die Links zu dieser Notiz werden aktualisiert.</string>
+    <string name="note_rename_hint">Titel der Notiz</string>
+    <string name="notes_load_more_retry">Erneut versuchen</string>
+    <string name="note_delete">Notiz löschen</string>
+    <string name="note_delete_title">Diese Notiz löschen?</string>
+    <string name="note_delete_body">%1$s wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="note_delete_attachments">Nicht anderweitig verwendete Anhänge löschen</string>
+    <string name="note_delete_confirm">Löschen</string>
+    <string name="notes_search_tags_title">Nach Tag filtern</string>
+    <string name="notes_search_tags_hint">Tags durchsuchen</string>
+    <string name="notes_search_tags_reset">Zurücksetzen</string>
+    <string name="notes_search_tags_none">Keine passenden Tags</string>
+    <string name="notes_search_tags_button">Tags</string>
+    <string name="notes_search_title">Notizen durchsuchen</string>
+    <string name="notes_search_hint">Durchsuchen Sie Markdown-Notizen</string>
+    <string name="notes_search_start">Geben Sie ein, um nach Notizen zu suchen</string>
+    <string name="notes_search_failed">Notizen konnten nicht durchsucht werden</string>
+    <string name="notes_search_empty">Keine Notizen stimmen überein</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_create">Erstellen</string>
+    <string name="note_rename_failed">Diese Notiz konnte nicht umbenannt werden</string>
+    <plurals name="note_backlinks_more">
+        <item quantity="one">Noch %1$d Backlink anzeigen</item>
+        <item quantity="other">Noch %1$d Backlinks anzeigen</item>
+    </plurals>
+    <plurals name="note_delete_backlinks">
+        <item quantity="one">1 andere Notiz verweist hierher; dieser Link wird ungültig.</item>
+        <item quantity="other">%1$d andere Notizen verweisen hierher; diese Links werden ungültig.</item>
+    </plurals>
+</resources>

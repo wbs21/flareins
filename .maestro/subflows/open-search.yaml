@@ -1,0 +1,9 @@
+# From Notebooks, open the Search screen via the reachability dock.
+appId: ${APP_ID || 'com.flareins.app.debug'}
+---
+- tapOn:
+    id: "dock_search"
+- extendedWaitUntil:
+    visible:
+      id: "search_field"
+    timeout: 10000

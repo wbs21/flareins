@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Metadata sheet (ui/editor/MetadataSheet.kt). -->
+<string name="metadata_untitled_heading">无标题</string>
+<string name="metadata_section_state">状态</string>
+<string name="metadata_section_priority">优先级</string>
+<string name="metadata_section_tags">标签</string>
+<string name="metadata_section_dates">日期</string>
+<string name="metadata_none">无</string>
+<string name="metadata_tag_search">搜索或创建标签</string>
+<string name="metadata_tag_create">创建标签“%1$s”</string>
+<string name="metadata_tag_remove_hint">点按已有标签即可移除</string>
+<string name="metadata_add_note">添加日志</string>
+<string name="metadata_refile">移至</string>
+<string name="metadata_favorite">收藏</string>
+<string name="metadata_unfavorite">已收藏</string>
+<string name="metadata_generate_id">生成 org-id</string>
+<string name="metadata_copy_id">复制 ID</string>
+<string name="metadata_set_date">设置日期…</string>
+<string name="metadata_multiple">多项不同</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_notification_channel">计时器</string>
+    <string name="clock_notification_since">计时中 · 始于 %1$s</string>
+    <string name="clock_notification_logged_since">已记录 %1$s · 始于 %2$s</string>
+    <plurals name="clock_notification_others">
+        <item quantity="other">%1$s · 另有 %2$d 个计时器运行中</item>
+    </plurals>
+    <string name="clock_notification_clock_out">结束计时</string>
+    <string name="clock_live_updates_prompt_title">在状态栏显示时钟？</string>
+    <string name="clock_live_updates_prompt_body">开启实时更新后，运行中的时钟会在状态栏跳动。点按它可签退或取消。在下一屏为 %1$s 开启实时更新。</string>
+    <string name="clock_live_updates_prompt_turn_on">开启</string>
+</resources>

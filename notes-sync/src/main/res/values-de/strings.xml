@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_status_searching">Suchen</string>
+    <string name="sync_status_found_devices">%1$d Gerät(e) gefunden</string>
+    <string name="sync_status_code_expired">Synchronisierungscode abgelaufen – geben Sie einen neuen Code ein</string>
+    <string name="sync_status_offline">Offline</string>
+    <string name="sync_status_offline_reason">Offline: %1$s</string>
+    <string name="sync_status_retrying">%1$d/3 wird erneut versucht</string>
+    <string name="sync_status_connection_lost">Verbindung verloren: %1$s</string>
+    <string name="sync_status_waiting_confirmation">Warten auf Bestätigung am Computer</string>
+    <string name="sync_status_connected">Verbunden: %1$s</string>
+    <string name="sync_status_synced">Synchronisiert</string>
+    <string name="sync_status_conflicts">%1$d Konflikte</string>
+    <string name="sync_status_history_failed">Verlaufssynchronisierung fehlgeschlagen: %1$s</string>
+    <string name="sync_status_gc_delayed">· GC verzögert: ungelöste Konflikte</string>
+    <string name="sync_status_gc_skipped">· GC übersprungen: %1$d Tresorprobleme</string>
+    <string name="sync_status_syncing">Synchronisierung %1$d/%2$d</string>
+    <string name="sync_history_syncing">Synchronisierungsverlauf: %1$s</string>
+    <string name="sync_error_code_mismatch">Nichtübereinstimmung des Synchronisierungscodes</string>
+    <string name="sync_error_timeout">Zeitüberschreitung bei der Verbindung</string>
+    <string name="sync_error_unavailable">Computer nicht verfügbar</string>
+    <string name="sync_error_version_mismatch">Nichtübereinstimmung der Protokollversion</string>
+    <string name="sync_error_pairing_denied">Die Gerätekopplung wurde abgelehnt</string>
+    <string name="sync_error_pairing_timeout">Zeitüberschreitung beim Warten auf Gerätebestätigung</string>
+    <string name="sync_error_cancelled">Abgesagt</string>
+    <string name="sync_error_sync_failed">Die Synchronisierung ist fehlgeschlagen</string>
+    <string name="sync_error_encryption">Die Verschlüsselung ist fehlgeschlagen</string>
+    <string name="sync_error_truncated">Abgeschnittener Rahmen</string>
+</resources>

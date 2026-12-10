@@ -1,0 +1,171 @@
+package com.rrajath.grove.sync
+
+import com.rrajath.grove.coreorg.vault.FileEntry
+import com.rrajath.grove.coreorg.vault.FileStore
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import java.util.concurrent.atomic.AtomicInteger
+import com.rrajath.grove.coremodel.sync.NoteIndex
+import com.rrajath.grove.coremodel.sync.NotebookStub
+import com.rrajath.grove.coremodel.sync.SyncResult
+import com.rrajath.grove.coremodel.sync.SyncState
+
+/**
+ * Sync state machine (PRD §13): Idle → Checking → Pulling → Done/Conflict/Error.
+ * For the v1 Local Directory backend the .org files on disk ARE the source of
+ * truth, so "pulling" means re-indexing files whose revision changed (Syncthing
+ * or any other tool may rewrite them at any time). Merging/Pushing states exist
+ * for the v2 remote backends (WebDAV/Dropbox) which implement [FileStore]
+ * against a remote and add an upload leg.
+ */
+class SyncEngine(
+    private val store: FileStore,
+    private val index: NoteIndex,
+    private val clock: () -> Long,
+) {
+    private val _state = MutableStateFlow<SyncState>(SyncState.Idle)
+    val state: StateFlow<SyncState> = _state
+
+    val revision: (FileEntry) -> String = { "${it.lastModified}:${it.size}" }
+
+    companion object {
+        private const val PARSE_CONCURRENCY = 3
+    }
+
+    suspend fun sync(log: (String) -> Unit = {}): SyncResult? {
+        _state.value = SyncState.Checking
+        return try {
+            val entries = store.list()
+
+            // Notebook file name -> conflict copy; non-.org conflict copies (an
+            // image, a stray file Syncthing touched) are dropped here so they
+            // never reach the notification/UI layer, which only understands
+            // notebooks.
+            val allConflicts = SyncConflicts.detect(entries.map { it.name })
+                .filterKeys { it.endsWith(".org") }
+            val notebooks = entries.filter {
+                it.name.endsWith(".org") && !SyncConflicts.isConflictFile(it.name)
+            }
+            // A copy whose notebook is gone (deleted on this device while another
+            // device changed it) has no row to hang a conflict marker on, so it is
+            // reported separately instead of as a regular conflict.
+            val notebookNames = notebooks.mapTo(HashSet()) { it.name }
+            val conflicts = allConflicts.filterKeys { it in notebookNames }
+            val orphanedConflicts = allConflicts.filterKeys { it !in notebookNames }
+
+            val known = index.knownNotebooks()
+            val current = notebooks.associateBy({ it.name }, revision)
+            // Re-parse anything not already fully indexed at the current revision:
+            // brand-new files, leftover stubs, and content changes alike.
+            val changed = notebooks.filter {
+                val k = known[it.name]
+                k == null || !k.isIndexed || k.revision != current[it.name]
+            }
+            val removed = (known.keys - current.keys).toList()
+
+            // Discovery/parse split: surface every newly-seen file as a stub in
+            // ONE batch (a single notebooksFlow emission) so the list appears in
+            // full instantly, then parse each below to fill in title/note count.
+            // Only files with no existing row are stubbed, so a content change to
+            // an already-shown notebook keeps its detail until the re-parse lands.
+            val stubs = changed
+                .filter { it.name !in known }
+                .map {
+                    NotebookStub(
+                        fileName = it.name,
+                        revision = current.getValue(it.name),
+                        lastModified = it.lastModified,
+                        conflictFileName = conflicts[it.name],
+                    )
+                }
+            if (stubs.isNotEmpty()) index.stubNotebooks(stubs)
+
+            // Bounded concurrency, not one file at a time: the read (I/O) and
+            // parse (CPU) for up to PARSE_CONCURRENCY files now overlap instead
+            // of serializing, and a slow per-file side effect (reminder
+            // reconcile, inside index.indexNotebook) no longer blocks the next
+            // file's read from starting (PERFORMANCE_AUDIT_2026-09-16 F1, F5).
+            // No dispatcher is forced here: this inherits whatever dispatcher
+            // the caller is already on (Dispatchers.Default in production via
+            // SyncManager's appScope), which is also what keeps this safe under
+            // a single-threaded TestDispatcher in tests.
+            coroutineScope {
+                val semaphore = Semaphore(PARSE_CONCURRENCY)
+                val completed = AtomicInteger(0)
+                changed.map { entry ->
+                    async {
+                        semaphore.withPermit {
+                            index.indexNotebook(
+                                fileName = entry.name,
+                                revision = current.getValue(entry.name),
+                                text = store.read(entry.name),
+                                lastModified = entry.lastModified,
+                                conflictFileName = conflicts[entry.name],
+                            )
+                            _state.value = SyncState.Pulling(entry.name, completed.incrementAndGet(), changed.size)
+                            log("pulled ${entry.name}")
+                        }
+                    }
+                }.awaitAll()
+            }
+            removed.forEach {
+                index.removeNotebook(it)
+                log("removed $it from index")
+            }
+            // Conflict markers can change without the file content changing
+            // (Syncthing dropping a .sync-conflict copy next to it).
+            val changedNames = changed.mapTo(HashSet()) { it.name }
+            notebooks.forEach { nb ->
+                if (nb.name !in changedNames && known[nb.name]?.conflictFileName != conflicts[nb.name]) {
+                    index.setConflict(nb.name, conflicts[nb.name])
+                }
+            }
+            conflicts.forEach { (base, copy) -> log("conflict: $base vs $copy") }
+            orphanedConflicts.forEach { (base, copy) -> log("conflict: $base deleted, $copy remains") }
+
+            val result = SyncResult(
+                pulled = changed.map { it.name }.toImmutableList(),
+                removed = removed.toImmutableList(),
+                conflicts = conflicts.toImmutableMap(),
+                orphanedConflicts = orphanedConflicts.toImmutableMap(),
+                completedAt = clock(),
+            )
+            _state.value = SyncState.Done(result)
+            result
+        } catch (e: Exception) {
+            log("sync failed: ${e.message}")
+            _state.value = SyncState.Error(e.message)
+            null
+        }
+    }
+
+    /**
+     * Re-index a single already-known file the caller just wrote, skipping the
+     * whole-directory [list] + revision diff [sync] does. Reads only this file's
+     * metadata via [FileStore.stat] (which [com.rrajath.grove.vault.SafFileStore]
+     * serves as a targeted single-document query, not a full enumeration), so the
+     * cost is independent of vault size. For the in-app single-note save path,
+     * where the changed file and its new text are already in hand.
+     * See PERFORMANCE_AUDIT_2026-08-27 #1. No-op if the file has since vanished.
+     */
+    suspend fun reindexOne(fileName: String, text: String, conflictFileName: String?) {
+        val stat = store.stat(fileName) ?: return
+        index.indexNotebook(
+            fileName = fileName,
+            revision = revision(stat),
+            text = text,
+            lastModified = stat.lastModified,
+            conflictFileName = conflictFileName,
+        )
+    }
+}

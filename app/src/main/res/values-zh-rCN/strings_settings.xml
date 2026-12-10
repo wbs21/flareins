@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_icon_restart">重启应用后图标更改才会生效</string>
+    <string name="settings_exact_alarm_later_hint">之后可在“设置 › 提醒 › 精确时间”中开启。</string>
+    <string name="settings_page_appearance_title">外观</string>
+    <string name="settings_page_capture_templates_title">速记模板</string>
+    <string name="settings_page_reminders_title">提醒</string>
+    <string name="settings_about_version">版本 %1$s</string>
+    <string name="settings_appearance_theme">主题</string>
+    <string name="settings_appearance_mode_light">浅色</string>
+    <string name="settings_appearance_mode_dark">深色</string>
+    <string name="settings_appearance_mode_system">跟随系统</string>
+    <string name="settings_appearance_system_hint">手机在浅色和深色模式之间变化时，%1$s 会跟着在两个主题之间切换。</string>
+    <string name="settings_appearance_sync_icon">应用图标跟随主题</string>
+    <string name="settings_appearance_sync_icon_hint">与当前使用的主题一致。下次离开 %1$s 时图标会更新。</string>
+    <string name="settings_appearance_text_size">文字大小</string>
+    <string name="settings_appearance_text_size_hint">作用于整个应用。阅读和编辑模式会在此基础上再缩放。</string>
+    <string name="settings_template_delete_title">删除“%1$s”？</string>
+    <string name="settings_template_delete_body">这会移除该速记模板。已经用它速记的笔记不受影响。</string>
+    <string name="settings_attach_move_done">附件已移至 %1$s</string>
+    <plurals name="settings_attach_move_partial">
+        <item quantity="other">附件已移至 %2$s。有 %1$d 个文件留在了原来的文件夹中。</item>
+    </plurals>
+    <string name="settings_attach_move_failed">无法移动附件。它们仍在原来的文件夹中。</string>
+    <string name="settings_reminders_enable">启用提醒</string>
+    <string name="settings_reminders_enable_hint">在 SCHEDULED 和 DEADLINE 时间，以及像 %1$s 这样的活动时间戳到来时通知你</string>
+    <string name="settings_reminders_notify_me">通知我</string>
+    <string name="settings_reminders_notify_me_hint">当带有具体时间的任务到期时</string>
+    <string name="settings_reminders_untimed">通知无具体时间的任务</string>
+    <string name="settings_reminders_untimed_hint">对没有具体时刻的日期上每个 SCHEDULED、DEADLINE 或活动时间戳分别发一条通知</string>
+    <string name="settings_reminders_morning_brief">早间简报</string>
+    <string name="settings_reminders_morning_brief_hint">安排好你的一天</string>
+    <string name="settings_reminders_send_at">提醒发送时间</string>
+    <string name="settings_reminders_send_at_hint">早间简报以及任何无具体时刻的 SCHEDULED、DEADLINE 或活动时间戳的发送时间</string>
+    <string name="settings_reminders_access_notifications">通知</string>
+    <string name="settings_reminders_access_notifications_hint">任何提醒要显示出来都必须开启</string>
+    <string name="settings_reminders_access_exact">精确时间</string>
+    <string name="settings_reminders_access_exact_hint">让提醒在精确的分钟触发。没有此权限时，Android 最多可能把它延迟一小时。</string>
+    <string name="settings_reminders_access_allow">允许</string>
+    <string name="settings_templates_new">＋ 新建模板</string>
+    <string name="settings_templates_notification">从通知栏速记</string>
+    <string name="settings_appearance_date_language">日期语言</string>
+    <string name="settings_appearance_date_language_hint">应用中日期显示的语言，例如日程标题、日历和阅读模式。</string>
+    <string name="settings_about_bloom">开源项目 Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns 基于开源项目 Bloom 构建。</string>
+</resources>

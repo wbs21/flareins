@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="settings_font_size_large">大號</string>
+    <string name="settings_font_size_medium">中等</string>
+    <string name="settings_font_size_small">小號</string>
+    <string name="settings_week_start_monday">星期一</string>
+    <string name="settings_week_start_sunday">週日</string>
+    <string name="settings_week_start_system">系統預設</string>
+    <string name="tag_error_charset">使用字母、數字、_ @ # 百分比或 -。</string>
+    <string name="tag_error_colons">標籤不能包含冒號。</string>
+    <string name="tag_error_empty">輸入標籤。</string>
+    <string name="tag_error_spaces">標籤不能包含空格。</string>
+    <string name="settings_attach_photo_size_original">原創</string>
+    <string name="settings_attach_photo_size_large">大號</string>
+    <string name="settings_attach_photo_size_medium">中等</string>
+    <string name="settings_attach_photo_size_small">小號</string>
+    <string name="settings_attach_image_width_fit">適合柱</string>
+    <string name="settings_attach_image_width_fixed">固定</string>
+    <string name="settings_attach_folder_error_empty">輸入一個資料夾。</string>
+    <string name="settings_attach_folder_error_tilde">~ 不支援。</string>
+    <string name="settings_attach_folder_error_backslash">資料夾之間使用 /。</string>
+    <string name="settings_attach_folder_error_parent">使用保管庫內的資料夾； ..不支援。</string>
+    <string name="settings_attach_folder_error_dot">使用資料夾名稱，而不是“.”。</string>
+    <string name="settings_attach_folder_error_space">資料夾名稱不能以空格開頭或結尾。</string>
+</resources>

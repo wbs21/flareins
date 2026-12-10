@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_notification_channel">Reloj</string>
+    <string name="clock_notification_since">Registrado desde %1$s</string>
+    <string name="clock_notification_logged_since">%1$s conectados · desde %2$s</string>
+    <plurals name="clock_notification_others">
+        <item quantity="one">%1$s · %2$d otro reloj abierto</item>
+        <item quantity="other">%1$s · %2$d otros relojes abiertos</item>
+        <item quantity="many">%1$s · %2$d otros relojes abiertos</item>
+    </plurals>
+    <string name="clock_notification_clock_out">Reloj de salida</string>
+    <string name="clock_live_updates_prompt_title">¿Mostrar el reloj en la barra de estado?</string>
+    <string name="clock_live_updates_prompt_body">Con las Actualizaciones en vivo activadas, un reloj en marcha hace tictac en la barra de estado. Tóquelo para marcar la salida y cancelar. En la siguiente pantalla, activa Actualizaciones en vivo por %1$s.</string>
+    <string name="clock_live_updates_prompt_turn_on">Encender</string>
+</resources>

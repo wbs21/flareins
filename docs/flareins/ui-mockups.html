@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlareIns · Bloom 原生 UI 设计稿</title>
+<style>
+  @font-face { font-family: 'IBM Plex Sans'; src: url('fonts/ibm_plex_sans_regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Sans'; src: url('fonts/ibm_plex_sans_medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Sans'; src: url('fonts/ibm_plex_sans_semibold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Serif'; src: url('fonts/ibm_plex_serif_regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Serif'; src: url('fonts/ibm_plex_serif_semibold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Mono'; src: url('fonts/ibm_plex_mono_regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Mono'; src: url('fonts/ibm_plex_mono_medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'IBM Plex Mono'; src: url('fonts/ibm_plex_mono_semibold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+
+  :root {
+    --bg: #F3EDE1;
+    --surface: #FBF8F1;
+    --surface2: #ECE4D5;
+    --surface3: #E3D9C6;
+    --ink: #2A251F;
+    --ink2: #6C6356;
+    --ink3: #9C9384;
+    --line: #E3DBCB;
+    --line2: #D3C9B6;
+    --accent: #8A5A2B;
+    --accent-ink: #FFFAF2;
+    --accent-soft: rgba(138,90,43,.12);
+    --green: #4F7A3A;
+    --green-soft: rgba(79,122,58,.14);
+    --amber: #A9761D;
+    --amber-soft: rgba(169,118,29,.16);
+    --red: #A5462F;
+    --red-soft: rgba(165,70,47,.13);
+    --blue: #3F6F86;
+    --blue-soft: rgba(63,111,134,.13);
+    --violet: #6E5A8E;
+    --violet-soft: rgba(110,90,142,.13);
+    --scrim: rgba(28,22,14,.42);
+    --shadow: 0 12px 32px rgba(54,40,22,.18);
+    --page-bg: #141311;
+    --page-ink: #F0EBE1;
+    --page-muted: #A99F8F;
+    --page-line: #302A22;
+  }
+  [data-theme="dark"] {
+    --bg: #16130E;
+    --surface: #201C15;
+    --surface2: #2A251B;
+    --surface3: #352F23;
+    --ink: #ECE4D5;
+    --ink2: #B4A98F;
+    --ink3: #7C7460;
+    --line: #322C20;
+    --line2: #433A2B;
+    --accent: #CB9D62;
+    --accent-ink: #1A160D;
+    --accent-soft: rgba(203,157,98,.18);
+    --green: #8FB46A;
+    --green-soft: rgba(143,180,106,.17);
+    --amber: #D7A64F;
+    --amber-soft: rgba(215,166,79,.17);
+    --red: #D2856A;
+    --red-soft: rgba(210,133,106,.16);
+    --blue: #7FB0C4;
+    --blue-soft: rgba(127,176,196,.16);
+    --violet: #AD9BD1;
+    --violet-soft: rgba(173,155,209,.16);
+    --scrim: rgba(0,0,0,.56);
+    --shadow: 0 18px 44px rgba(0,0,0,.55);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--page-bg);
+    color: var(--page-ink);
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 44px 28px 96px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page-head { max-width: 1240px; margin: 0 auto 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .16em; color: var(--page-muted); text-transform: uppercase; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 8px; }
+  .page-head p { margin: 0; color: var(--page-muted); font-size: 14px; line-height: 1.6; max-width: 720px; }
+  .page-actions { display: flex; gap: 10px; }
+  .page-btn {
+    background: transparent; color: var(--page-ink); border: 1px solid var(--page-line);
+    border-radius: 9px; padding: 9px 14px; font: 500 12px 'IBM Plex Sans', sans-serif; cursor: pointer;
+  }
+  .page-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .legend { max-width: 1240px; margin: 0 auto 46px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .legend span { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--page-muted); border: 1px solid var(--page-line); border-radius: 6px; padding: 5px 8px; }
+  .legend b { color: var(--page-ink); font-weight: 500; }
+
+  .grid { display: flex; flex-wrap: wrap; gap: 58px 46px; justify-content: center; align-items: flex-start; max-width: 1420px; margin: 0 auto; }
+  .frame { width: 390px; }
+  .frame-label { display: flex; align-items: baseline; gap: 10px; margin: 0 2px 12px; }
+  .frame-label .num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--page-muted); }
+  .frame-label .name { font-size: 13.5px; font-weight: 600; color: var(--page-ink); }
+  .frame-label .note { font-size: 11.5px; color: var(--page-muted); margin-left: auto; text-align: right; }
+
+  .phone {
+    width: 390px; height: 844px; border-radius: 46px; background: var(--bg);
+    border: 9px solid #141414; box-shadow: var(--shadow); overflow: hidden; position: relative;
+    display: flex; flex-direction: column; color: var(--ink);
+  }
+  .island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 108px; height: 27px; border-radius: 16px; background: #0b0b0b; z-index: 40; }
+  .statusbar { height: 46px; flex: none; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 24px 6px; font-size: 12px; font-weight: 600; color: var(--ink); position: relative; z-index: 30; }
+  .statusbar .right { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: .06em; color: var(--ink2); }
+  .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .homebar { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 128px; height: 4px; border-radius: 3px; background: var(--ink); opacity: .22; z-index: 50; }
+
+  .appbar { height: 56px; flex: none; display: flex; align-items: center; padding: 0 8px; gap: 4px; background: var(--bg); }
+  .brand { width: 72px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); padding-left: 6px; }
+  .segwrap { flex: 1; display: flex; justify-content: center; }
+  .seg { display: flex; align-items: center; gap: 0; padding: 3px; border-radius: 10px; background: var(--surface2); }
+  .seg .opt { padding: 6px 13px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
+  .seg .opt.on { background: var(--accent); color: var(--accent-ink); }
+  .actions { display: flex; align-items: center; gap: 0; }
+  .iconbtn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--ink2); }
+  .iconbtn.small { width: 34px; height: 34px; }
+  .ic { width: 20px; height: 20px; display: block; }
+  .ic.sm { width: 17px; height: 17px; }
+  .ic.xs { width: 14px; height: 14px; }
+
+  .headline { padding: 2px 16px 10px; }
+  .headline .date { font-size: 19px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
+  .headline .sub { margin-top: 3px; font-size: 12.5px; color: var(--ink2); display: flex; align-items: center; gap: 8px; }
+  .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--ink3); }
+  .stat { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--ink3); }
+  .stat.red { color: var(--red); }
+  .stat.green { color: var(--green); }
+
+  .section { display: flex; align-items: center; gap: 8px; padding: 13px 16px 5px; font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); }
+  .section .count { font-family: 'IBM Plex Mono', monospace; letter-spacing: 0; font-size: 10px; color: var(--ink3); }
+
+  .task { display: flex; align-items: flex-start; gap: 11px; padding: 10px 16px 11px; border-top: 1px solid var(--line); }
+  .task:first-of-type { border-top: 0; }
+  .check { flex: none; width: 20px; height: 20px; margin-top: 1px; border: 1.6px solid var(--line2); border-radius: 6px; background: transparent; }
+  .check.done { background: var(--green); border-color: var(--green); position: relative; }
+  .check.done::after { content: ""; position: absolute; left: 5px; top: 1.5px; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 1.8px 1.8px 0; transform: rotate(42deg); }
+  .task-main { flex: 1; min-width: 0; }
+  .task-title { font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--ink); }
+  .task-title.overdue { color: var(--red); }
+  .task-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 600; line-height: 1.35; background: var(--surface2); color: var(--ink2); white-space: nowrap; }
+  .chip.red { background: var(--red-soft); color: var(--red); }
+  .chip.blue { background: var(--blue-soft); color: var(--blue); }
+  .chip.green { background: var(--green-soft); color: var(--green); }
+  .chip.amber { background: var(--amber-soft); color: var(--amber); }
+  .chip.violet { background: var(--violet-soft); color: var(--violet); }
+  .chip.accent { background: var(--accent-soft); color: var(--accent); }
+
+  .spacer { flex: 1; }
+  .composer { flex: none; margin: 8px 12px 28px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: flex; align-items: center; gap: 9px; box-shadow: 0 2px 8px rgba(40,30,15,.05); }
+  .composer .ph { flex: 1; font-size: 14px; color: var(--ink3); }
+  .composer .mini { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--ink2); background: var(--surface2); }
+  .composer .send { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); }
+
+  /* bottom sheet */
+  .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 60; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 70; background: var(--surface); border-radius: 24px 24px 0 0; padding: 7px 16px 30px; box-shadow: 0 -18px 40px rgba(20,15,8,.22); }
+  .handle { width: 38px; height: 4px; border-radius: 3px; background: var(--line2); margin: 5px auto 14px; }
+  .sheet-head { display: flex; align-items: flex-start; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .sheet-title { font-size: 20px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+  .sheet-sub { margin-top: 4px; font-size: 11.5px; color: var(--ink2); display: flex; gap: 7px; align-items: center; }
+  .kv { display: flex; align-items: center; gap: 12px; padding: 13px 2px; border-bottom: 1px solid var(--line); }
+  .kv .k { width: 62px; flex: none; font-size: 12.5px; color: var(--ink2); }
+  .kv .v { flex: 1; font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .kv .chev { color: var(--ink3); }
+  .sheet-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .btn { flex: 1; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.ghost { background: transparent; border: 1px solid var(--line2); color: var(--red); }
+
+  /* notes list */
+  .filters { display: flex; align-items: center; gap: 7px; padding: 4px 14px 10px; }
+  .fchip { padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--ink2); background: transparent; border: 1px solid var(--line); }
+  .fchip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .sort { margin-left: auto; font-size: 11px; color: var(--ink3); display: flex; align-items: center; gap: 3px; }
+  .note-row { position: relative; padding: 12px 44px 13px 16px; border-top: 1px solid var(--line); }
+  .note-row:first-of-type { border-top: 0; }
+  .note-title { font-size: 16.5px; font-weight: 600; line-height: 1.3; color: var(--ink); letter-spacing: -.01em; }
+  .note-ex { margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note-meta { margin-top: 6px; display: flex; align-items: center; gap: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); }
+  .note-edit { position: absolute; right: 10px; top: 12px; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--ink3); background: var(--surface2); }
+  .fab { position: absolute; right: 16px; bottom: 30px; width: 56px; height: 56px; border-radius: 19px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 8px 20px rgba(80,55,25,.24); z-index: 30; }
+
+  /* reader */
+  .reader { flex: 1; min-height: 0; overflow: hidden; padding: 0 20px; }
+  .read-title { font-family: 'IBM Plex Serif', Georgia, serif; font-size: 27px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; margin: 6px 0 5px; color: var(--ink); }
+  .read-sub { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); display: flex; align-items: center; gap: 7px; }
+  .props { margin: 14px 0 4px; padding: 9px 11px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink2); }
+  .props .chev { margin-left: auto; color: var(--ink3); }
+  .read-body { font-family: 'IBM Plex Serif', Georgia, serif; font-size: 15.5px; line-height: 1.7; color: var(--ink); }
+  .read-body p { margin: 0 0 12px; }
+  .read-body h2 { font-family: 'IBM Plex Sans', sans-serif; font-size: 15.5px; font-weight: 600; margin: 18px 0 8px; letter-spacing: -.01em; }
+  .read-body ul { margin: 0 0 12px; padding-left: 20px; }
+  .read-body li { margin: 4px 0; }
+  .read-body code { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; background: var(--surface2); border-radius: 4px; padding: 1px 4px; color: var(--violet); }
+  .read-body .wl { color: var(--blue); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .read-body .tag { color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 4px; font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; font-weight: 500; }
+  .callout { margin: 12px 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; line-height: 1.55; }
+  .callout b { color: var(--accent); font-weight: 600; }
+  .md-task { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; }
+  .md-task .box { width: 16px; height: 16px; margin-top: 2px; border-radius: 4px; border: 1.5px solid var(--line2); flex: none; }
+  .md-task .box.on { background: var(--green); border-color: var(--green); position: relative; }
+  .md-task .box.on::after { content: ""; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: solid var(--accent-ink); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); }
+  .md-task.done span { color: var(--ink3); text-decoration: line-through; }
+  .refs { flex: none; display: flex; align-items: center; gap: 9px; padding: 10px 16px 26px; border-top: 1px solid var(--line); background: var(--surface); font-size: 11.5px; color: var(--ink2); }
+  .refs .r { display: flex; align-items: center; gap: 4px; }
+
+  /* editor */
+  .editor-meta { padding: 0 16px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); display: flex; align-items: center; gap: 7px; }
+  .editor-wrap { flex: 1; min-height: 0; display: flex; overflow: hidden; border-top: 1px solid var(--line); }
+  .gutter { width: 36px; flex: none; padding: 10px 0; background: var(--surface); border-right: 1px solid var(--line); text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 1.75; color: var(--ink3); }
+  .gutter div { padding-right: 7px; }
+  .code { flex: 1; min-width: 0; padding: 10px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.75; color: var(--ink); white-space: pre-wrap; overflow: hidden; }
+  .tok-head { color: var(--accent); font-weight: 600; }
+  .tok-bold { font-weight: 600; color: var(--ink); }
+  .tok-link { color: var(--blue); text-decoration: underline; text-decoration-style: dotted; }
+  .tok-code { color: var(--violet); background: var(--violet-soft); border-radius: 3px; padding: 0 2px; }
+  .tok-tag { color: var(--accent); background: var(--accent-soft); border-radius: 3px; padding: 0 2px; }
+  .tok-dim { color: var(--ink3); }
+  .caret { display: inline-block; width: 1.5px; height: 15px; background: var(--accent); vertical-align: -3px; margin-left: 1px; }
+  .autosave { padding: 4px 14px 5px; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink3); display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
+  .toolbar { flex: none; display: flex; align-items: center; gap: 2px; padding: 7px 8px; border-top: 1px solid var(--line); background: var(--surface); }
+  .tool { width: 36px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--ink2); font-size: 13px; font-weight: 600; }
+  .tool.on { background: var(--accent-soft); color: var(--accent); }
+  .toolbar .div { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+  .keyboard { flex: none; height: 208px; background: var(--surface2); padding: 8px 5px 26px; display: flex; flex-direction: column; gap: 6px; }
+  .krow { display: flex; gap: 5px; justify-content: center; padding: 0 2px; }
+  .key { flex: 1; height: 36px; border-radius: 6px; background: var(--surface); display: grid; place-items: center; font-size: 14px; color: var(--ink); box-shadow: 0 1px 0 rgba(0,0,0,.12); }
+  .key.wide { flex: 1.55; }
+  .key.space { flex: 4.2; }
+  .key.mod { background: var(--surface3); font-size: 10px; color: var(--ink2); }
+
+  /* search */
+  .searchbar { display: flex; align-items: center; gap: 8px; padding: 4px 14px 10px; }
+  .searchbox { flex: 1; height: 38px; border-radius: 11px; background: var(--surface2); display: flex; align-items: center; gap: 8px; padding: 0 11px; font-size: 14px; color: var(--ink); }
+  .searchbox .ph { color: var(--ink3); }
+  .cancel { font-size: 13px; color: var(--accent); font-weight: 500; padding: 8px 0 8px 4px; }
+  .result { padding: 11px 16px 12px; border-top: 1px solid var(--line); }
+  .result .rt { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .result .rx { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .result .rm { margin-top: 5px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink3); }
+  mark { background: var(--accent-soft); color: var(--accent); border-radius: 3px; padding: 0 2px; font-weight: 600; }
+
+  /* settings */
+  .settings-scroll { flex: 1; min-height: 0; overflow: hidden; }
+  .group { margin: 6px 16px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .group-label { padding: 14px 18px 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); }
+  .setting { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+  .setting:first-child { border-top: 0; }
+  .setting .label { flex: 1; min-width: 0; }
+  .setting .sub { margin-top: 2px; font-size: 11px; color: var(--ink3); }
+  .setting .val { font-size: 12px; color: var(--ink3); text-align: right; }
+  .setting .chev { color: var(--ink3); flex: none; }
+  .switch { width: 40px; height: 24px; border-radius: 12px; background: var(--surface3); position: relative; flex: none; }
+  .switch.on { background: var(--accent); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-ink); transition: left .15s; }
+  .switch.on::after { left: 19px; }
+  .hint { padding: 14px 18px 24px; font-size: 11.5px; line-height: 1.55; color: var(--ink3); }
+
+  /* sync */
+  .sync-card { margin: 8px 16px 0; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .sync-status { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; color: var(--green); }
+  .sync-status .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+  .sync-device { margin-top: 4px; font-size: 12px; color: var(--ink2); }
+  .sync-meta { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--ink3); display: flex; gap: 12px; flex-wrap: wrap; }
+  .sync-actions { display: flex; gap: 10px; margin: 12px 16px 0; }
+  .sync-actions .btn { height: 44px; }
+  .device { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink); }
+  .device:first-child { border-top: 0; }
+  .device .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--surface2); display: grid; place-items: center; color: var(--ink2); }
+  .device .meta { flex: 1; min-width: 0; }
+  .device .meta .s { font-size: 10.5px; color: var(--ink3); margin-top: 2px; }
+  .device .ok { color: var(--green); }
+
+  .footer-note { max-width: 1240px; margin: 72px auto 0; border-top: 1px solid var(--page-line); padding-top: 22px; color: var(--page-muted); font-size: 12.5px; line-height: 1.7; }
+  .footer-note b { color: var(--page-ink); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    body { padding: 28px 14px 64px; }
+    .frame { width: 100%; max-width: 390px; }
+    .phone { width: 100%; }
+    .frame-label .note { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.4 16.4 21 21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h8M16 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="7" r="2.1" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8" cy="12" r="2.1" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="14" cy="17" r="2.1" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.5 7.5l3 3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16M8 3.5v4M16 3.5v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.7-4M4 5v4h4M4 13a8 8 0 0 0 14.7 4M20 19v-4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.8 7.5A2 2 0 0 1 5.8 5.5h4l2 2.2h6.4a2 2 0 0 1 2 2v7.2a2 2 0 0 1-2 2H5.8a2 2 0 0 1-2-2V7.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 5h7.2l8.3 8.3a2 2 0 0 1 0 2.8l-3.1 3.1a2 2 0 0 1-2.8 0L5 10.9V4.9A.9.9 0 0 1 5.9 4H4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.2" cy="8.2" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 10.5a5.5 5.5 0 0 1 11 0c0 4 1.5 5.5 1.5 5.5H5s1.5-1.5 1.5-5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 19a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 1 0-5.6l2-2a4 4 0 0 1 5.6 5.6l-1.2 1.2M14 10a4 4 0 0 1 0 5.6l-2 2A4 4 0 0 1 6.4 12l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><path d="M5 17l5-5 3 3 2-2 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 18h18l-1.5-2H4.5L3 18Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6S2.8 12 2.8 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="page-head">
+  <div>
+    <div class="eyebrow">FLAREINS · UI MOCKUP · BLOOM NATIVE</div>
+    <h1>Bloom 原生界面设计稿</h1>
+    <p>任务与笔记彻底分离。任务本地，笔记兼容 Obsidian，仅笔记走 LAN 同步。目标：核心操作一键触达，不经过多层列表与弹窗。</p>
+  </div>
+  <div class="page-actions">
+    <button class="page-btn" id="themeToggle" type="button">切换 Bloom Dark</button>
+  </div>
+</header>
+
+<div class="legend">
+  <span><b>0 次</b> 启动即达今天任务</span>
+  <span><b>1 次</b> 添加任务 / 新建笔记 / 打开笔记 / 切换模块 / 搜索 / 设置</span>
+  <span><b>1 次</b> 点行尾铅笔直接编辑</span>
+  <span><b>1 次</b> 任务行勾选完成</span>
+</div>
+
+<main class="grid">
+
+  <!-- 1. 任务首页 -->
+  <section class="frame">
+    <div class="frame-label"><span class="num">01</span><span class="name">任务首页</span><span class="note">启动即达 · 底部输入</span></div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
+      <div class="screen">
+        <div class="appbar">
+          <div class="brand">FlareIns</div>
+          <div class="segwrap"><div class="seg"><span class="opt on">任务</span><span class="opt">笔记</span></div></div>
+          <div class="actions">
+            <span class="iconbtn"><svg class="ic"><use href="#i-search"/></svg></span>
+            <span class="iconbtn"><svg class="ic"><use href="#i-settings"/></svg></span>
+          </div>
+        </div>
+
+        <div class="headline">
+          <div class="date">12月6日 周六</div>
+          <div class="sub"><span>今天 · 3 项待办</span><span class="dot-sep"></span><span class="stat red">逾期 2</span><span class="spacer" style="flex:1"></span><span class="iconbtn small"><svg class="ic sm"><use href="#i-calendar"/></svg></span></div>
+        </div>
+
+        <div class="section">逾期 <span class="count">2</span></div>
+        <div class="task">
+          <div class="check"></div>
+          <div class="task-main">
+            <div class="task-title overdue">交房租</div>
+            <div class="task-meta"><span class="chip red">⚑ 12-01</span><span class="chip amber">[#A]</span></div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="check"></div>
+          <div class="task-main">
+            <div class="task-title overdue">回复客户邮件</div>
+            <div class="task-meta"><span class="chip red">⚑ 12-02</span></div>
+          </div>
+        </div>
+
+        <div class="section">今天 <span class="count">2</span></div>
+        <div class="task">
+          <div class="check"></div>
+          <div class="task-main">
+            <div class="task-title">写周报</div>
+            <div class="task-meta"><span class="chip blue">⏰ 18:00</span><span class="chip">#work</span></div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="check"></div>
+          <div class="task-main">
+            <div class="task-title">买菜</div>
+            <div class="task-meta"><span class="chip">无日期</span></div>
+          </div>
+        </div>
+
+        <div class="section">接下来 <span class="count">2</span></div>
+        <div class="task">
+          <div class="check"></div>
+          <div class="task-main">
+            <div class="task-title">买猫粮</div>
+            <div class="task-meta"><span class="chip green">○ 12-08</span></div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="check"></div>
+          <div class="task-main">
+            <div class="task-title">预约牙医</div>
+            <div class="task-meta"><span class="chip green">○ 12-10</span></div>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="composer">
+          <span class="mini"><svg class="ic sm"><use href="#i-plus"/></svg></span>
+          <span class="ph">添加任务，回车保存…</span>
+          <span class="mini"><svg class="ic sm"><use href="#i-calendar"/></svg></span>
+          <span class="send"><svg class="ic sm"><use href="#i-check"/></svg></span>
+        </div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </section>
+
+  <!-- 2. 任务详情 -->
+  <section class="frame">
+    <div class="frame-label"><span class="num">02</span><span class="name">任务详情</span><span class="note">底部弹层 · 不新开页</span></div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
+      <div class="screen">
+        <div class="appbar">
+          <div class="brand">FlareIns</div>
+          <div class="segwrap"><div class="seg"><span class="opt on">任务</span><span class="opt">笔记</span></div></div>
+          <div class="actions">
+            <span class="iconbtn"><svg class="ic"><use href="#i-search"/></svg></span>
+            <span class="iconbtn"><svg class="ic"><use href="#i-settings"/></svg></span>
+          </div>
+        </div>
+        <div class="headline"><div class="date">12月6日 周六</div><div class="sub"><span>今天 · 3 项待办</span><span class="dot-sep"></span><span class="stat red">逾期 2</span></div></div>
+        <div class="section">逾期 <span class="count">2</span></div>
+        <div class="task"><div class="check"></div><div class="task-main"><div class="task-title overdue">交房租</div><div class="task-meta"><span class="chip red">⚑ 12-01</span></div></div></div>
+        <div class="task"><div class="check"></div><div class="task-main"><div class="task-title overdue">回复客户邮件</div><div class="task-meta"><span class="chip red">⚑ 12-02</span></div></div></div>
+        <div class="section">今天 <span class="count">2</span></div>
+        <div class="task"><div class="check"></div><div class="task-main"><div class="task-title">写周报</div><div class="task-meta"><span class="chip blue">⏰ 18:00</span></div></div></div>
+        <div class="task"><div class="check"></div><div class="task-main"><div class="task-title">买菜</div><div class="task-meta"><span class="chip">无日期</span></div></div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="sheet-head">
+            <div class="check" style="width:24px;height:24px;border-radius:7px;margin-top:2px"></div>
+            <div style="flex:1">
+              <div class="sheet-title">交房租</div>
+              <div class="sheet-sub"><span class="chip red">逾期 5 天</span><span>tasks/inbox.org</span></div>
+            </div>
+            <span class="iconbtn small"><svg class="ic sm"><use href="#i-more"/></svg></span>
+          </div>
+          <div class="kv"><div class="k">状态</div><div class="v"><span class="chip amber">TODO</span></div><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+          <div class="kv"><div class="k">日期</div><div class="v" style="color:var(--red)">12月1日 周一</div><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+          <div class="kv"><div class="k">优先级</div><div class="v"><span class="chip amber">[#A]</span></div><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+          <div class="kv"><div class="k">标签</div><div class="v"><span class="chip">生活</span><span class="chip">账单</span></div><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+          <div class="kv" style="border-bottom:0"><div class="k">备注</div><div class="v" style="color:var(--ink2);font-size:13px">本月房租，转账后标记完成</div></div>
+          <div class="sheet-actions">
+            <div class="btn ghost">删除</div>
+            <div class="btn primary">保存</div>
+          </div>
+        </div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </section>
+
+  <!-- 3. 笔记列表 -->
+  <section class="frame">
+    <div class="frame-label"><span class="num">03</span><span class="name">笔记列表</span><span class="note">扁平列表 · 点行阅读 / 点铅笔编辑</span></div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
+      <div class="screen">
+        <div class="appbar">
+          <div class="brand">FlareIns</div>
+          <div class="segwrap"><div class="seg"><span class="opt">任务</span><span class="opt on">笔记</span></div></div>
+          <div class="actions">
+            <span class="iconbtn"><svg class="ic"><use href="#i-search"/></svg></span>
+            <span class="iconbtn"><svg class="ic"><use href="#i-settings"/></svg></span>
+          </div>
+        </div>
+
+        <div class="filters">
+          <span class="fchip on">全部</span>
+          <span class="fchip"><svg class="ic xs" style="display:inline-block;vertical-align:-2px;margin-right:3px"><use href="#i-tag"/></svg>标签</span>
+          <span class="fchip"><svg class="ic xs" style="display:inline-block;vertical-align:-2px;margin-right:3px"><use href="#i-folder"/></svg>文件夹</span>
+          <span class="sort">最近更新 <svg class="ic xs"><use href="#i-chev"/></svg></span>
+        </div>
+
+        <div class="section">今天</div>
+        <div class="note-row">
+          <div class="note-title">FlareIns 架构</div>
+          <div class="note-ex">任务与笔记完全分离：任务是 tasks/*.org，笔记是 notes/*.md。同步只覆盖笔记。</div>
+          <div class="note-meta"><span>项目/FlareIns.md</span><span>·</span><span>10:24</span></div>
+          <span class="note-edit"><svg class="ic sm"><use href="#i-edit"/></svg></span>
+        </div>
+        <div class="note-row">
+          <div class="note-title">同步方案</div>
+          <div class="note-ex">LAN 加密同步，向量时钟解决冲突；任务永远本地。</div>
+          <div class="note-meta"><span>项目/同步.md</span><span>·</span><span>09:10</span><span class="chip accent" style="padding:1px 5px">#design</span></div>
+          <span class="note-edit"><svg class="ic sm"><use href="#i-edit"/></svg></span>
+        </div>
+
+        <div class="section">昨天</div>
+        <div class="note-row">
+          <div class="note-title">周会记录</div>
+          <div class="note-ex">本周重点：一键添加、笔记列表、仅笔记同步。</div>
+          <div class="note-meta"><span>日记/2026-12-05.md</span><span>·</span><span>18:40</span><span class="chip" style="padding:1px 5px">#work</span></div>
+          <span class="note-edit"><svg class="ic sm"><use href="#i-edit"/></svg></span>
+        </div>
+
+        <div class="section">更早</div>
+        <div class="note-row">
+          <div class="note-title">读书笔记</div>
+          <div class="note-ex">《深度工作》：专注是一种可训练的能力。</div>
+          <div class="note-meta"><span>读书/深度工作.md</span><span>·</span><span>12-01</span></div>
+          <span class="note-edit"><svg class="ic sm"><use href="#i-edit"/></svg></span>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="fab"><svg class="ic" style="width:24px;height:24px"><use href="#i-plus"/></svg></div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </section>
+
+  <!-- 4. 笔记阅读 -->
+  <section class="frame">
+    <div class="frame-label"><span class="num">04</span><span class="name">笔记阅读</span><span class="note">默认视图 · 一键进编辑</span></div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
+      <div class="screen">
+        <div class="appbar">
+          <span class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></span>
+          <div style="flex:1;font-size:15px;font-weight:600;color:var(--ink);padding-left:4px">FlareIns 架构</div>
+          <div class="actions">
+            <span class="iconbtn"><svg class="ic"><use href="#i-eye"/></svg></span>
+            <span class="iconbtn"><svg class="ic"><use href="#i-edit"/></svg></span>
+            <span class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></span>
+          </div>
+        </div>
+        <div class="editor-meta">项目/FlareIns.md · 更新于 10:24</div>
+        <div class="reader">
+          <div class="props"><span>属性</span><span class="chip">title</span><span class="chip">created</span><span class="chip">tags</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+          <div class="read-title">FlareIns 架构</div>
+          <div class="read-body">
+            <p>FlareIns 把任务与笔记彻底分开：任务是 <code>tasks/*.org</code>，笔记是 <code>notes/*.md</code>。</p>
+            <div class="callout"><b>Note</b> · 同步只覆盖笔记。任务永远本地。</div>
+            <h2>一键触达</h2>
+            <ul>
+              <li>打开 App → 今天任务</li>
+              <li>输入框 → 回车 → 新任务</li>
+              <li>点笔记行 → 阅读；点铅笔 → 编辑</li>
+            </ul>
+            <div class="md-task done"><span class="box on"></span><span>任务首页</span></div>
+            <div class="md-task"><span class="box"></span><span>笔记列表</span></div>
+            <div class="md-task"><span class="box"></span><span>同步设置</span></div>
+            <p style="margin-top:12px">相关：<span class="wl">[[同步方案]]</span> · <span class="wl">[[交互规范]]</span></p>
+            <p><span class="tag">#design</span> <span class="tag">#mobile</span></p>
+          </div>
+        </div>
+        <div class="refs">
+          <span class="r"><svg class="ic xs"><use href="#i-link"/></svg> 出链 3</span>
+          <span class="dot-sep"></span>
+          <span class="r">反链 2</span>
+          <span class="spacer" style="flex:1"></span>
+          <span>编辑于 10:24</span>
+        </div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </section>
+
+  <!-- 5. 笔记编辑 -->
+  <section class="frame">
+    <div class="frame-label"><span class="num">05</span><span class="name">笔记编辑</span><span class="note">源码编辑 · 自动保存</span></div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
+      <div class="screen">
+        <div class="appbar">
+          <span class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></span>
+          <div style="flex:1;font-size:15px;font-weight:600;color:var(--ink);padding-left:4px">编辑笔记</div>
+          <div class="actions">
+            <span class="iconbtn" style="color:var(--green)"><svg class="ic"><use href="#i-check"/></svg></span>
+            <span class="iconbtn"><svg class="ic"><use href="#i-eye"/></svg></span>
+            <span class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></span>
+          </div>
+        </div>
+        <div class="editor-meta">项目/FlareIns.md</div>
+        <div class="editor-wrap">
+          <div class="gutter">
+            <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div>
+          </div>
+          <div class="code"><span class="tok-dim">---</span>
+<span class="tok-dim">title:</span> FlareIns 架构
+<span class="tok-dim">created:</span> 2026-12-06
+<span class="tok-dim">tags:</span> [design, mobile]
+<span class="tok-dim">---</span>
+
+<span class="tok-head"># FlareIns 架构</span>
+
+FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold">**笔记**</span> 彻底分开。
+
+- 任务：<span class="tok-code">`tasks/*.org`</span>
+- 笔记：<span class="tok-code">`notes/*.md`</span>
+
+<span class="tok-dim">> [!note] 同步只覆盖笔记。</span>
+
+相关：<span class="tok-link">[[同步方案]]</span><span class="caret"></span></div>
+        </div>
+        <div class="autosave"><span>自动保存 · 10:24</span><span>Ln 15, Col 18</span></div>
+        <div class="toolbar">
+          <span class="tool on">H1</span>
+          <span class="tool" style="font-weight:700">B</span>
+          <span class="tool" style="font-style:italic">I</span>
+          <span class="div"></span>
+          <span class="tool">≡</span>
+          <span class="tool">☑</span>
+          <span class="tool"><svg class="ic sm"><use href="#i-link"/></svg></span>
+          <span class="tool"><svg class="ic sm"><use href="#i-image"/></svg></span>
+          <span class="spacer" style="flex:1"></span>
+          <span class="tool">⌨</span>
+        </div>
+        <div class="keyboard">
+          <div class="krow"><span class="key">q</span><span class="key">w</span><span class="key">e</span><span class="key">r</span><span class="key">t</span><span class="key">y</span><span class="key">u</span><span class="key">i</span><span class="key">o</span><span class="key">p</span></div>
+          <div class="krow"><span class="key">a</span><span class="key">s</span><span class="key">d</span><span class="key">f</span><span class="key">g</span><span class="key">h</span><span class="key">j</span><span class="key">k</span><span class="key">l</span></div>
+          <div class="krow"><span class="key mod">⇧</span><span class="key">z</span><span class="key">x</span><span class="key">c</span><span class="key">v</span><span class="key">b</span><span class="key">n</span><span class="key">m</span><span class="key mod">⌫</span></div>
+          <div class="krow"><span class="key mod">123</span><span class="key mod">🌐</span><span class="key space">space</span><span class="key mod">.</span><span class="key mod">return</span></div>
+        </div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </section>
+
+  <!-- 6. 搜索 -->
+  <section class="frame">
+    <div class="frame-label"><span class="num">06</span><span class="name">搜索</span><span class="note">顶部一键 · 全库检索</span></div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
+      <div class="screen">
+        <div class="appbar" style="height:52px">
+          <span class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></span>
+          <div class="searchbar" style="flex:1;padding:0 8px 0 0">
+            <div class="searchbox"><svg class="ic sm"><use href="#i-search"/></svg><span>架构</span><span class="spacer" style="flex:1"></span><span style="color:var(--ink3);font-size:16px">×</span></div>
+          </div>
+          <span class="cancel">取消</span>
+        </div>
+        <div class="filters" style="padding-top:2px">
+          <span class="fchip on">全部</span>
+          <span class="fchip">标题</span>
+          <span class="fchip">正文</span>
+          <span class="fchip">标签</span>
+        </div>
+        <div style="padding:2px 16px 8px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink3)">6 条结果</div>
+        <div class="result">
+          <div class="rt">FlareIns <mark>架构</mark></div>
+          <div class="rx">任务与笔记完全分离：任务是 tasks/*.org，笔记是 notes/*.md。</div>
+          <div class="rm">项目/FlareIns.md</div>
+        </div>
+        <div class="result">
+          <div class="rt">同步<mark>架构</mark></div>
+          <div class="rx">LAN 加密同步，向量时钟解决冲突；任务永远本地。</div>
+          <div class="rm">项目/同步.md</div>
+        </div>
+        <div class="result">
+          <div class="rt">交互<mark>架构</mark></div>
+          <div class="rx">顶部切换、底部输入、扁平列表，核心操作一键触达。</div>
+          <div class="rm">项目/交互.md</div>
+        </div>
+        <div class="result">
+          <div class="rt">Obsidian 兼容层</div>
+          <div class="rx">目录、frontmatter、双链、附件保持 Obsidian 原生结构。</div>
+          <div class="rm">项目/Obsidian.md</div>
+        </div>
+        <div class="spacer"></div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </section>
+
+  <!-- 7. 设置 -->
+  <section class="frame">
+    <div class="frame-label"><span class="num">07</span><span class="name">设置</span><span class="note">只留必要项</span></div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
+      <div class="screen">
+        <div class="appbar">
+          <span class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></span>
+          <div style="flex:1;font-size:15px;font-weight:600;color:var(--ink);padding-left:4px">设置</div>
+          <span class="iconbtn"><svg class="ic"><use href="#i-search"/></svg></span>
+        </div>
+        <div class="settings-scroll">
+          <div class="group-label">存储</div>
+          <div class="group">
+            <div class="setting"><span class="label">笔记文件夹</span><span class="val">notes/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+            <div class="setting"><span class="label">任务文件夹</span><span class="val">tasks/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+          </div>
+
+          <div class="group-label">笔记同步</div>
+          <div class="group">
+            <div class="setting"><span class="label">状态<div class="sub">MacBook Pro · 局域网</div></span><span class="chip green">已连接</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+            <div class="setting"><span class="label">自动同步</span><span class="switch on"></span></div>
+            <div class="setting"><span class="label">后台同步</span><span class="switch"></span></div>
+            <div class="setting"><span class="label">冲突</span><span class="chip red">1</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+          </div>
+
+          <div class="group-label">提醒</div>
+          <div class="group">
+            <div class="setting"><span class="label">默认提醒时间</span><span class="val">09:00</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+            <div class="setting"><span class="label">通知权限</span><span class="chip green">已允许</span></div>
+          </div>
+
+          <div class="group-label">外观</div>
+          <div class="group">
+            <div class="setting"><span class="label">主题</span><span class="val">Bloom Light</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+            <div class="setting"><span class="label">字号</span><span class="val">标准</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+          </div>
+
+          <div class="group-label">关于</div>
+          <div class="group">
+            <div class="setting"><span class="label">版本</span><span class="val">1.0.0</span></div>
+          </div>
+          <div class="hint">任务仅保存在本机，不参与 LAN 同步。笔记同步只覆盖 notes/。</div>
+        </div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </section>
+
+  <!-- 8. 笔记同步 -->
+  <section class="frame">
+    <div class="frame-label"><span class="num">08</span><span class="name">笔记同步</span><span class="note">仅 notes · 任务不同步</span></div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
+      <div class="screen">
+        <div class="appbar">
+          <span class="iconbtn"><svg class="ic"><use href="#i-back"/></svg></span>
+          <div style="flex:1;font-size:15px;font-weight:600;color:var(--ink);padding-left:4px">笔记同步</div>
+          <span class="iconbtn"><svg class="ic"><use href="#i-sync"/></svg></span>
+        </div>
+
+        <div class="sync-card">
+          <div class="sync-status"><span class="pulse"></span>已连接</div>
+          <div class="sync-device">MacBook Pro · 同一局域网</div>
+          <div class="sync-meta"><span>上次同步 10:24</span><span>↑ 3</span><span>↓ 1</span><span>冲突 1</span></div>
+        </div>
+        <div class="sync-actions">
+          <div class="btn primary">立即同步</div>
+          <div class="btn ghost" style="color:var(--ink2);border-color:var(--line2)">断开</div>
+        </div>
+
+        <div class="group-label">已配对设备</div>
+        <div class="group">
+          <div class="device">
+            <span class="ico"><svg class="ic sm"><use href="#i-laptop"/></svg></span>
+            <div class="meta"><div>MacBook Pro</div><div class="s">FlareIns Companion · 已信任</div></div>
+            <span class="ok"><svg class="ic sm"><use href="#i-check"/></svg></span>
+          </div>
+          <div class="device">
+            <span class="ico"><svg class="ic sm"><use href="#i-plus"/></svg></span>
+            <div class="meta"><div>发现新设备</div><div class="s">输入连接码配对</div></div>
+            <span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span>
+          </div>
+        </div>
+
+        <div class="group-label">同步选项</div>
+        <div class="group">
+          <div class="setting"><span class="label">自动同步</span><span class="switch on"></span></div>
+          <div class="setting"><span class="label">后台同步<div class="sub">WorkManager · 每小时</div></span><span class="switch"></span></div>
+          <div class="setting"><span class="label">同步附件<div class="sub">notes/attachments/</div></span><span class="switch on"></span></div>
+          <div class="setting"><span class="label">冲突与恢复</span><span class="chip red">1</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+        </div>
+        <div class="hint">只同步 notes/ 下的 Markdown 与附件。tasks/ 不会出现在同步清单中。</div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </section>
+
+</main>
+
+<section class="footer-note">
+  <b>设计约束</b> · 全部界面使用 Bloom 原生设计令牌：Bloom Light/Dark、IBM Plex Sans/Serif/Mono、56dp 顶栏、分段控件、原生列表行与底部弹层。笔记默认阅读视图，点铅笔或行尾图标一键进编辑；任务首页启动即达，底部输入框回车即保存。同步仅覆盖 <b>notes/</b>，任务完全本地。
+</section>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.getElementById('themeToggle');
+  btn.addEventListener('click', () => {
+    const dark = root.dataset.theme === 'dark';
+    root.dataset.theme = dark ? 'light' : 'dark';
+    btn.textContent = dark ? '切换 Bloom Dark' : '切换 Bloom Light';
+  });
+</script>
+</body>
+</html>

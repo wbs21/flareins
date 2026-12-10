@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_refile_title">重新歸檔此註解？</string>
+    <string name="editor_refile_body">註釋將以目前狀態儲存並重新歸檔到您選擇的位置。</string>
+    <string name="editor_refile_continue">繼續</string>
+    <string name="editor_stale_file">編輯時磁碟上的檔案發生更改</string>
+    <string name="editor_stale_overwrite">覆蓋</string>
+    <string name="editor_stale_reload">重新載入</string>
+    <string name="editor_discard_blank_title">丟棄註釋？</string>
+    <string name="editor_region_intro">簡介</string>
+    <string name="editor_region_preface">前言</string>
+    <string name="editor_region_properties">屬性</string>
+    <string name="editor_region_logbook">航海日誌</string>
+    <string name="editor_region_block">區塊</string>
+    <string name="editor_region_keywords">關鍵字</string>
+    <string name="editor_region_file">文件</string>
+    <string name="editor_intro_last_saved">介紹最後保存於：%1$s</string>
+    <string name="editor_preface_last_saved">前言最後保存於：%1$s</string>
+    <string name="editor_properties_last_saved">屬性上次儲存位置：%1$s</string>
+    <string name="editor_logbook_last_saved">日誌上次儲存於：%1$s</string>
+    <string name="editor_block_last_saved">塊上次儲存於：%1$s</string>
+    <string name="editor_file_last_saved">檔案上次儲存位置：%1$s</string>
+    <string name="editor_intro_never_saved">此簡介尚未儲存</string>
+    <string name="editor_preface_never_saved">該前言尚未保存</string>
+    <string name="editor_properties_never_saved">這些屬性尚未儲存</string>
+    <string name="editor_logbook_never_saved">該日誌尚未保存</string>
+    <string name="editor_block_never_saved">該塊尚未保存</string>
+    <string name="editor_file_never_saved">該文件尚未儲存</string>
+    <string name="editor_intro_unsaved">此簡介有未儲存的變更。</string>
+    <string name="editor_preface_unsaved">本前言有未儲存的變更。</string>
+    <string name="editor_properties_unsaved">這些屬性有未儲存的變更。</string>
+    <string name="editor_logbook_unsaved">此日誌有未儲存的變更。</string>
+    <string name="editor_block_unsaved">該塊有未儲存的變更。</string>
+    <string name="editor_file_unsaved">該文件有未儲存的變更。</string>
+    <string name="editor_error_no_vault">未配置同步資料夾</string>
+    <string name="editor_error_file_not_found">找不到 %1$s</string>
+    <string name="editor_error_note_not_found">未找到註釋</string>
+    <string name="editor_error_note_gone">此註釋不再存在</string>
+    <string name="editor_error_no_preface">這裡沒有前言</string>
+    <string name="editor_error_no_file_drawer">這裡沒有文件屬性抽屜</string>
+    <string name="editor_error_drawer_gone">這個抽屜已經不在這裡了</string>
+    <string name="editor_error_block_gone">該區塊不再存在</string>
+    <string name="editor_link_heading_gone">該標題已不存在</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <string name="metadata_toast_org_id_copied">組織 ID 已複製</string>
+    
+    
+    <string name="clock_snack_clocked_in">已打卡上班</string>
+    <string name="clock_snack_clocked_out">打卡下班</string>
+    <string name="clock_snack_clocked_out_after">%1$s 後簽退</string>
+    <string name="clock_snack_canceled">時鐘取消</string>
+    <string name="clock_snack_notifications_off">時鐘通知已關閉</string>
+    <string name="clock_snack_notifications_settings">設定</string>
+    <string name="clock_toast_continues">時鐘繼續</string>
+    <string name="clock_toast_changed_on_disk">磁碟上的時鐘發生了變化；重新載入</string>
+    <string name="clock_toast_already_stopped">那個鐘已經停了</string>
+    <string name="clock_clocked_in">已打卡上班</string>
+    <string name="editor_delete_note_changed">該註釋在文件中發生了更改，因此未被刪除。重新打開它並重試。</string>
+</resources>

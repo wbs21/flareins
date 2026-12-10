@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_status_searching">検索中</string>
+    <string name="sync_status_found_devices">%1$d 個のデバイスが見つかりました</string>
+    <string name="sync_status_code_expired">同期コードの有効期限が切れました - 新しいコードを入力してください</string>
+    <string name="sync_status_offline">オフライン</string>
+    <string name="sync_status_offline_reason">オフライン: %1$s</string>
+    <string name="sync_status_retrying">%1$d/3 を再試行しています</string>
+    <string name="sync_status_connection_lost">接続が失われました: %1$s</string>
+    <string name="sync_status_waiting_confirmation">コンピューターでの確認を待っています</string>
+    <string name="sync_status_connected">接続済み: %1$s</string>
+    <string name="sync_status_synced">同期済み</string>
+    <string name="sync_status_conflicts">%1$d 個の競合</string>
+    <string name="sync_status_history_failed">履歴の同期に失敗しました: %1$s</string>
+    <string name="sync_status_gc_delayed">· GC の遅延: 未解決の競合</string>
+    <string name="sync_status_gc_skipped">· GC がスキップされました: %1$d 個のボールトの問題</string>
+    <string name="sync_status_syncing">%1$d/%2$d を同期しています</string>
+    <string name="sync_history_syncing">同期履歴: %1$s</string>
+    <string name="sync_error_code_mismatch">同期コードの不一致</string>
+    <string name="sync_error_timeout">接続がタイムアウトしました</string>
+    <string name="sync_error_unavailable">コンピュータが利用できない</string>
+    <string name="sync_error_version_mismatch">プロトコルバージョンの不一致</string>
+    <string name="sync_error_pairing_denied">デバイスのペアリングが拒否されました</string>
+    <string name="sync_error_pairing_timeout">デバイスの確認の待機がタイムアウトになりました</string>
+    <string name="sync_error_cancelled">キャンセルされました</string>
+    <string name="sync_error_sync_failed">同期に失敗しました</string>
+    <string name="sync_error_encryption">暗号化に失敗しました</string>
+    <string name="sync_error_truncated">切り取られたフレーム</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Strings the shared editor toolkit owns. -->
+<string name="action_close">关闭</string>
+<plurals name="count_headings">
+        <item quantity="other">%d 个标题</item>
+    </plurals>
+</resources>

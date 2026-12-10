@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolbar, link picker, and block-template suggestions. -->
+<string name="editor_block_insert_example">Beispiel einfügen?</string>
+<string name="editor_block_insert_logbook">Fahrtenbuchschublade einsetzen?</string>
+<string name="editor_block_insert_properties">Eigenschaftenleiste einfügen?</string>
+<string name="editor_block_insert_quote">Zitat einfügen?</string>
+<string name="editor_block_insert_src">Src einfügen?</string>
+<string name="editor_link_choose">Wählen Sie ein Notizbuch oder durchsuchen Sie Dateien und Überschriften</string>
+<string name="editor_link_no_subheadings">Keine Unterüberschriften hier</string>
+<string name="editor_link_title">Fügen Sie einen Link ein</string>
+<string name="editor_link_to_file">Link zu dieser Datei</string>
+<string name="editor_link_to_heading">Link zu dieser Überschrift</string>
+<string name="editor_link_top_level">%1$s › oberste Ebene · oder wählen Sie eine Überschrift aus</string>
+<string name="editor_link_id_file_body">Diese Datei hat eine ID. Ein ID-Link funktioniert weiterhin, wenn er später umbenannt oder in eine andere Datei verschoben wird.</string>
+<string name="editor_link_id_file_title">Die ID der Datei verwenden?</string>
+<string name="editor_link_id_heading_body">Diese Überschrift hat eine ID. Ein ID-Link funktioniert weiterhin, wenn er später umbenannt oder in eine andere Datei verschoben wird.</string>
+<string name="editor_link_id_heading_title">Die ID der Überschrift verwenden?</string>
+<string name="editor_link_use_file_link">Dateilink verwenden</string>
+<string name="editor_link_use_heading_name">Überschriftennamen verwenden</string>
+<string name="editor_link_use_id">Ausweis verwenden</string>
+</resources>

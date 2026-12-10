@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Strings the shared editor toolkit owns. -->
+<string name="action_close">Cerrar</string>
+<plurals name="count_headings">
+        <item quantity="one">%d encabezado</item>
+        <item quantity="other">%d encabezados</item>
+        <item quantity="many">%d encabezados</item>
+</plurals>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="agenda_group_by_date">Fecha</string>
+    <string name="agenda_group_by_file">Archivo</string>
+    <string name="agenda_group_by_priority">Prioridad</string>
+    <string name="agenda_group_by_tag">Etiqueta</string>
+    <string name="agenda_swipe_action_clock">Marcar entrada/salida</string>
+    <string name="agenda_swipe_action_deadline">Establecer fecha límite</string>
+    <string name="agenda_swipe_action_done">Marcar como hecho</string>
+    <string name="agenda_swipe_action_schedule">Programar tarea</string>
+    <string name="reminders_event_starting_now">Tu evento comienza ahora</string>
+    <string name="reminders_event_starts_day_1">Este evento comienza en 1 día.</string>
+    <string name="reminders_event_starts_hour_1">Este evento comienza en 1 hora.</string>
+    <string name="reminders_event_starts_min_10">Este evento comienza en 10 minutos.</string>
+    <string name="reminders_event_starts_min_15">Este evento comienza en 15 minutos.</string>
+    <string name="reminders_event_starts_min_30">Este evento comienza en 30 minutos.</string>
+    <string name="reminders_event_starts_min_5">Este evento comienza en 5 minutos.</string>
+    <string name="reminders_lead_at_time">En el momento del evento</string>
+    <string name="reminders_lead_day_1">1 día antes del evento</string>
+    <string name="reminders_lead_hour_1">1 hora antes del evento</string>
+    <string name="reminders_lead_min_10">10 minutos antes del evento</string>
+    <string name="reminders_lead_min_15">15 minutos antes del evento</string>
+    <string name="reminders_lead_min_30">30 minutos antes del evento</string>
+    <string name="reminders_lead_min_5">5 minutos antes del evento</string>
+    <string name="reminders_task_due_day_1">Tu tarea vence en un día.</string>
+    <string name="reminders_task_due_hour_1">Tu tarea vence en 1 hora.</string>
+    <string name="reminders_task_due_min_10">Tu tarea vence en 10 minutos.</string>
+    <string name="reminders_task_due_min_15">Tu tarea vence en 15 minutos.</string>
+    <string name="reminders_task_due_min_30">Tu tarea vence en 30 minutos.</string>
+    <string name="reminders_task_due_min_5">Tu tarea vence en 5 minutos.</string>
+    <string name="reminders_task_due_now">Tu tarea debe entregarse ahora</string>
+    <string name="settings_clock_card_placement_both">ambos</string>
+    <string name="settings_clock_card_placement_none">Ninguno</string>
+    <string name="settings_clock_card_placement_notebooks">Cuadernos</string>
+    <string name="settings_clock_card_placement_sidebar">Barra lateral</string>
+    <string name="settings_date_locale_english">ingles</string>
+    <string name="settings_date_locale_system">Ubicación del teléfono</string>
+    <string name="settings_notebooks_sort_alphabetical">Alfabéticamente</string>
+    <string name="settings_notebooks_sort_last_modified">Última modificación</string>
+    <string name="settings_sync_mode_continuous">Continuo</string>
+    <string name="settings_sync_mode_manual">Sólo manual</string>
+    <string name="settings_sync_mode_on_open_close">Al abrir/cerrar</string>
+    <string name="settings_sync_mode_periodic">periódico</string>
+</resources>

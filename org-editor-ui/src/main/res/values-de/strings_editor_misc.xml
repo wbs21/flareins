@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolkit: picker search, attachments, empty states. -->
+<string name="attach_empty_file_no_id">Noch keine Anhänge. %1$s fügt dieser Datei beim ersten Anhängen eine :ID: hinzu.</string>
+<string name="picker_search_placeholder">Durchsuchen Sie Dateien und Überschriften</string>
+<string name="picker_search_results_header">DATEIEN &amp; ÜBERSCHRIFTEN</string>
+<string name="picker_search_no_matches">Keine Übereinstimmungen</string>
+<string name="picker_search_file_crumb">Datei</string>
+<string name="picker_search_heading_meta">Überschrift</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Metadata sheet (ui/editor/MetadataSheet.kt). -->
+<string name="metadata_untitled_heading">無題の見出し</string>
+<string name="metadata_section_state">州</string>
+<string name="metadata_section_priority">優先順位</string>
+<string name="metadata_section_tags">タグ</string>
+<string name="metadata_section_dates">日付</string>
+<string name="metadata_none">なし</string>
+<string name="metadata_tag_search">タグの検索または作成</string>
+<string name="metadata_tag_create">タグ「%1$s」を作成します</string>
+<string name="metadata_tag_remove_hint">既存のタグをタップして削除します</string>
+<string name="metadata_add_note">メモを追加</string>
+<string name="metadata_refile">リファイル</string>
+<string name="metadata_favorite">お気に入り</string>
+<string name="metadata_unfavorite">お気に入りに追加しました</string>
+<string name="metadata_generate_id">組織 ID を生成する</string>
+<string name="metadata_copy_id">IDをコピーする</string>
+<string name="metadata_set_date">日付を設定…</string>
+<string name="metadata_multiple">複数の</string>
+</resources>

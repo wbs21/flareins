@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_default_scheduled_today">Heute geplant</string>
+    <string name="search_default_all_todo">Alles TODO</string>
+    <string name="search_default_this_week">Diese Woche</string>
+    <string name="search_result_summary">%1$s · %2$s</string>
+    <string name="search_scope_label">Suchumfang:</string>
+    <string name="search_scope_headings">Überschriften</string>
+    <string name="search_scope_filenames">Dateinamen</string>
+    <string name="search_scope_both">Überschriften, Dateinamen</string>
+    <string name="search_result_summary_with_scope">%1$s · %2$s</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%d Ergebnis</item>
+        <item quantity="other">%d Ergebnisse</item>
+    </plurals>
+    <plurals name="search_notebook_count">
+        <item quantity="one">%d Notizbuch</item>
+        <item quantity="other">%d Notizbücher</item>
+    </plurals>
+    <string name="search_save_name_hint">Benennen Sie diese Suche</string>
+    <string name="search_save_as">Speichern als „%1$s“</string>
+    <string name="search_overwrite_title">„%1$s“ überschreiben?</string>
+    <string name="search_overwrite_body">Dadurch wird die gespeicherte Abfrage durch die aktuelle Suche ersetzt.</string>
+    <string name="search_overwrite_confirm">Überschreiben</string>
+    <string name="search_advanced">Fortgeschritten</string>
+    <string name="search_operators">Betreiber</string>
+    <string name="search_op_and_token">Leerzeichen / UND</string>
+    <string name="search_op_and">UND: Jeder Begriff muss übereinstimmen</string>
+    <string name="search_op_or">jede Seite kann übereinstimmen (bindet lockerer als AND); Auf jeden Fall</string>
+    <string name="search_op_group">Gruppenbegriffe; Nisten Sie so tief wie nötig</string>
+    <string name="search_op_not">NICHT: schließt eher aus als erfordert; .( … ) negiert eine Gruppe</string>
+    <string name="search_op_quote">Geben Sie einen Wert oder eine Phrase an: b. „Mein Notizbuch“, „Telefonanruf“</string>
+    <string name="search_op_sort">Sortieren nach PROP (b, t, s, d, e, c, cr, p, st); .o.PROP kehrt um</string>
+    <string name="search_op_tag">Markieren Sie irgendwo in der Überschrift / nur in dieser Überschrift</string>
+    <string name="search_op_state">TODO-Schlüsselwort (i.none = kein Schlüsselwort)</string>
+    <string name="search_op_state_type">Schlüsselworttyp: it.todo, it.done, it.none</string>
+    <string name="search_op_notebook">auf ein Notebook beschränken</string>
+    <string name="search_op_id">ID oder CUSTOM_ID beginnt mit PREFIX (id.none = weder)</string>
+    <string name="search_op_priority">Priorität (S. zählt die Standardpriorität) / in der Überschrift festlegen</string>
+    <string name="search_op_day">am oder vor TAG: heute, Tom, 3d, -1w, 1y… (s.heute beinhaltet überfällig)</string>
+    <string name="search_op_closed_event">geschlossen / Veranstaltung am TAG (a. = e.)</string>
+    <string name="search_op_compare">vergleiche: eq, ne, lt, le, gt, ge (s.eq.today, c.ge.-1w)</string>
+    <string name="search_op_moment">einen Moment, auch Zeiten im Vergleich: e.ge.now, d.2h, c.ge.-3h</string>
+    <string name="search_op_overdue_none">vor heute / kein solches Datum (s.overdue, d.none)</string>
+    <string name="search_no_results_title">Nichts passt zusammen</string>
+    <string name="search_no_results_body">Lockern Sie einen Abschnitt in Filtern.</string>
+    <string name="search_open_filters">Filter öffnen</string>
+    <string name="search_section_quick_start">Schnellstart</string>
+    <string name="search_section_saved">Gespeicherte Suchanfragen</string>
+    <plurals name="search_quick_overdue_meta">
+        <item quantity="one">%d hat sein Datum überschritten</item>
+        <item quantity="other">%d nach ihrem Datum</item>
+    </plurals>
+    <plurals name="search_quick_today_meta">
+        <item quantity="one">%d geplant oder fällig</item>
+        <item quantity="other">%d geplant oder fällig</item>
+    </plurals>
+    <plurals name="search_quick_open_meta">
+        <item quantity="one">%d TODO-Element</item>
+        <item quantity="other">%d TODO-Elemente</item>
+    </plurals>
+    <plurals name="search_quick_unscheduled_meta">
+        <item quantity="one">%d ohne Datum</item>
+        <item quantity="other">%d ohne Datum</item>
+    </plurals>
+    <string name="search_rename_title">Suche umbenennen</string>
+    <string name="search_rename_hint">Name</string>
+    <string name="search_swipe_state">Staat</string>
+    <string name="search_swipe_schedule">Zeitplan</string>
+    <string name="search_file_match">Dateiübereinstimmung</string>
+    <plurals name="search_match_count">
+        <item quantity="one">%d Treffer</item>
+        <item quantity="other">%d Übereinstimmungen</item>
+    </plurals>
+    <string name="search_notebook_name_match">Übereinstimmung des Notizbuchnamens</string>
+    <string name="search_notebook_level_match">Match auf Notebook-Ebene</string>
+</resources>

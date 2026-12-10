@@ -1,0 +1,28 @@
+<resources>
+    <string name="sync_status_searching">搜索中</string>
+    <string name="sync_status_found_devices">找到 %1$d 台设备</string>
+    <string name="sync_status_code_expired">同步码已过期——请输入新码</string>
+    <string name="sync_status_offline">离线</string>
+    <string name="sync_status_offline_reason">离线：%1$s</string>
+    <string name="sync_status_retrying">正在重试 %1$d/3</string>
+    <string name="sync_status_connection_lost">连接已断开：%1$s</string>
+    <string name="sync_status_waiting_confirmation">等待电脑确认</string>
+    <string name="sync_status_connected">已连接：%1$s</string>
+    <string name="sync_status_synced">已同步</string>
+    <string name="sync_status_conflicts">%1$d 个冲突</string>
+    <string name="sync_status_history_failed">历史同步失败：%1$s</string>
+    <string name="sync_status_gc_delayed"> · 垃圾回收延后：有未解决的冲突</string>
+    <string name="sync_status_gc_skipped"> · 垃圾回收跳过：%1$d 个仓库问题</string>
+    <string name="sync_status_syncing">正在同步 %1$d/%2$d</string>
+    <string name="sync_history_syncing">正在同步历史：%1$s</string>
+    <string name="sync_error_code_mismatch">同步码不匹配</string>
+    <string name="sync_error_timeout">连接超时</string>
+    <string name="sync_error_unavailable">电脑不可用</string>
+    <string name="sync_error_version_mismatch">协议版本不匹配</string>
+    <string name="sync_error_pairing_denied">设备配对被拒绝</string>
+    <string name="sync_error_pairing_timeout">等待设备确认超时</string>
+    <string name="sync_error_cancelled">已取消</string>
+    <string name="sync_error_sync_failed">同步失败</string>
+    <string name="sync_error_encryption">加密失败</string>
+    <string name="sync_error_truncated">帧数据不完整</string>
+</resources>

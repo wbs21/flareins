@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="action_rename">Cambiar nombre</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_ok">OK</string>
+    <string name="snack_marked_done_refiled">Marcado hecho. Representado a %1$s</string>
+    <string name="swipe_done">hecho</string>
+    <string name="swipe_reveal">revelar</string>
+    <string name="undo_file_changed">El archivo cambió, por lo que no se puede deshacer.</string>
+    <string name="row_changed_not_applied">Esa nota cambió en su expediente, por lo que no se aplicó nada. Intentar otra vez</string>
+</resources>

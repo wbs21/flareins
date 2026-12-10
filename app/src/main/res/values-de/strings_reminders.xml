@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="reminders_deadline_in_days">
+        <item quantity="one">Frist in %1$d Tag</item>
+        <item quantity="other">Frist in %1$d Tagen</item>
+    </plurals>
+    <plurals name="reminders_deadline_in_hours">
+        <item quantity="one">Frist in %1$d Stunde</item>
+        <item quantity="other">Frist in %1$d Stunden</item>
+    </plurals>
+    <string name="reminders_channel">Erinnerungen</string>
+    <string name="reminders_action_complete">Komplett</string>
+    <string name="reminders_action_reschedule">Neu planen</string>
+    <string name="reminders_action_clock_in">Einstempeln</string>
+    <string name="reminders_toast_clock_in_not_found">Diese Aufgabe konnte in ihrer Datei nicht gefunden werden</string>
+    <string name="reminders_toast_clock_in_switch">Eine andere Uhr läuft. Tippen Sie zum Wechseln erneut auf „Einstempeln“.</string>
+    <plurals name="reminders_digest_title">
+        <item quantity="one">Für Sie ist heute %1$d Aufgabe fällig</item>
+        <item quantity="other">Für Sie sind heute %1$d Aufgaben fällig</item>
+    </plurals>
+    <string name="reminders_digest_text">Tippen Sie, um zu sehen, was sich auf Ihrem Teller befindet.</string>
+    <string name="reminders_task_gone">Aufgabe existiert nicht mehr</string>
+    <string name="reminders_rescheduled">Aufgabe verschoben</string>
+    <string name="reminders_rescheduled_to">Aufgabe auf %1$s verschoben</string>
+    <string name="reminders_rescheduled_date_time">%1$s bei %2$s</string>
+    <string name="reminders_exact_prompt_title">Erhalten Sie rechtzeitig Erinnerungen</string>
+    <string name="reminders_exact_prompt_allow">Erlauben</string>
+    <string name="reminders_exact_prompt_not_now">Nicht jetzt</string>
+    <plurals name="reminders_permission_banner">
+        <item quantity="one">%d Erinnerung benötigt die Erlaubnis, Sie zu benachrichtigen</item>
+        <item quantity="other">%d Erinnerungen benötigen die Erlaubnis, Sie zu benachrichtigen</item>
+    </plurals>
+    <string name="reminders_permission_grant">Grant</string>
+</resources>

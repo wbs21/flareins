@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_tab_todo">TODO</string>
+    <string name="tasks_tab_doing">DOING</string>
+    <string name="tasks_tab_done">DONE</string>
+    <string name="tasks_tab_all">ALL</string>
+    <string name="tasks_empty">No tasks here</string>
+    <string name="tasks_empty_hint">Tap + to create a task.</string>
+    <string name="tasks_new">New task</string>
+    <string name="tasks_action_doing">Doing</string>
+    <string name="tasks_action_done">Done</string>
+    <string name="tasks_action_edit">Edit</string>
+    <string name="agenda_day_with_date">%1$s, %2$s</string>
+    <string name="agenda_section_overdue">Overdue</string>
+    <string name="task_detail_complete">Complete</string>
+</resources>

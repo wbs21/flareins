@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolbar, link picker, and block-template suggestions. -->
+<string name="editor_block_insert_example">插入範例？</string>
+<string name="editor_block_insert_logbook">插入日誌抽屜？</string>
+<string name="editor_block_insert_properties">插入屬性抽屜？</string>
+<string name="editor_block_insert_quote">插入報價？</string>
+<string name="editor_block_insert_src">插入原始檔？</string>
+<string name="editor_link_choose">選擇筆記本，或搜尋文件和標題</string>
+<string name="editor_link_no_subheadings">這裡沒有副標題</string>
+<string name="editor_link_title">插入連結</string>
+<string name="editor_link_to_file">連結到該文件</string>
+<string name="editor_link_to_heading">連結到此標題</string>
+<string name="editor_link_top_level">%1$s › 頂級 · 或選擇一個標題</string>
+<string name="editor_link_id_file_body">該檔案有一個 ID。如果稍後重命名或移動到另一個文件，ID 連結將繼續有效。</string>
+<string name="editor_link_id_file_title">使用檔案的 ID？</string>
+<string name="editor_link_id_heading_body">該標題有一個 ID。如果稍後重命名或移動到另一個文件，ID 連結將繼續有效。</string>
+<string name="editor_link_id_heading_title">使用標題的 ID 嗎？</string>
+<string name="editor_link_use_file_link">使用文件連結</string>
+<string name="editor_link_use_heading_name">使用標題名稱</string>
+<string name="editor_link_use_id">使用ID</string>
+</resources>

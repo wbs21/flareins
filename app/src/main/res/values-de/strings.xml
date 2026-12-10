@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exact_alarm_prompt_body">Android kann die Erinnerungen von %1$s um bis zu eine Stunde verzögern, es sei denn, %1$s darf Alarme einstellen. Aktivieren Sie auf dem nächsten Bildschirm Alarme und Erinnerungen für %1$s.</string>
+    <string name="provider_warning_title">Dieser Ordner befindet sich nicht auf Ihrem Gerät</string>
+    <string name="provider_warning_body">%1$s funktioniert am besten mit einem Ordner auf Ihrem Gerät, der von einer App wie Syncthing synchronisiert wird. Dieser Ordner stammt von %2$s, was %1$s noch nicht vollständig unterstützt. Möglicherweise sehen Sie Folgendes:\n\n• Notizbücher verschwinden aus der Liste\n• Änderungen, die Sie offline vorgenommen haben, gehen verloren\n• Änderungen, die auf anderen Geräten vorgenommen wurden, werden überschrieben\n\nWenn Sie es trotzdem verwenden, lassen Sie den Versionsverlauf in %2$s aktiviert, damit Sie frühere Versionen wiederherstellen können.</string>
+    <string name="provider_warning_choose_another">Wählen Sie einen anderen Ordner</string>
+    <string name="provider_warning_use_anyway">Trotzdem verwenden</string>
+    <string name="provider_warning_settings_note">%1$s wird noch nicht vollständig unterstützt. Änderungen können verloren gehen.</string>
+    <string name="provider_warning_banner">Ihr Tresor befindet sich auf %1$s, was nicht vollständig unterstützt wird. Änderungen können verloren gehen.</string>
+    <string name="provider_warning_learn_more">Erfahren Sie mehr</string>
+    <string name="provider_warning_dismiss">Entlassen</string>
+    <string name="provider_warning_fallback_name">diesem Speicheranbieter</string>
+    <string name="search_filters_title">Filter</string>
+    <plurals name="search_filters_active_count">
+        <item quantity="one">%d Filter aktiv</item>
+        <item quantity="other">%d Filter aktiv</item>
+    </plurals>
+    <string name="search_filters_none_active">Es wurde noch nichts gefiltert. Alles zeigt.</string>
+    <string name="search_filters_reset">Zurücksetzen</string>
+    <string name="search_filters_tap_again_to_exclude">(zum Ausschließen erneut tippen)</string>
+    <string name="search_filters_section_notebook">Notizbuch</string>
+    <string name="search_filters_section_tags">Schlagworte</string>
+    <string name="search_filters_section_state">TODO-Status</string>
+    <string name="search_filters_section_scheduled">Geplant</string>
+    <string name="search_filters_section_deadline">Frist</string>
+    <string name="search_filters_section_active">Aktiv</string>
+    <string name="search_filters_section_closed">Geschlossen</string>
+    <string name="search_filters_section_created">Erstellt</string>
+    <string name="search_filters_section_priority">Priorität</string>
+    <string name="search_filters_all_notebooks">Alle Notizbücher</string>
+    <string name="search_filters_no_state">kein Staat</string>
+    <plurals name="search_filters_load_more">
+        <item quantity="one">Laden Sie %d mehr</item>
+        <item quantity="other">Laden Sie %d mehr</item>
+    </plurals>
+    <plurals name="search_filters_show_results">
+        <item quantity="one">%d Ergebnis anzeigen</item>
+        <item quantity="other">%d Ergebnisse anzeigen</item>
+    </plurals>
+    <string name="search_filters_no_matches">Keine Übereinstimmungen</string>
+    <string name="search_filters_custom_range">Benutzerdefiniertes Sortiment</string>
+    <string name="search_filters_range_format">%1$s – %2$s</string>
+    <string name="date_preset_any">Irgendein</string>
+    <string name="date_preset_today">Heute</string>
+    <string name="date_preset_next_7_days">Nächste 7 Tage</string>
+    <string name="date_preset_overdue">Überfällig</string>
+    <string name="date_preset_no_date">Kein Datum</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="search_filter_notebook_hint">Dateinamen hinzufügen</string>
+    <string name="search_filter_tag_hint">Tag(s) hinzufügen</string>
+
+    <string name="quick_start_overdue">Überfällig</string>
+    <string name="quick_start_today">Heute</string>
+    <string name="quick_start_open_tasks">Offene Aufgaben</string>
+    <string name="quick_start_unscheduled">Außerplanmäßig</string>
+
+</resources>

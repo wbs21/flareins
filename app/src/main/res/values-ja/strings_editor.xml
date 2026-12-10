@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_snack_notifications_off">時計通知がオフになっています</string>
+    <string name="clock_snack_notifications_settings">設定</string>
+    <string name="clock_toast_already_stopped">その時計はすでに止まっていた</string>
+    <string name="clock_clocked_in">出勤中</string>
+</resources>

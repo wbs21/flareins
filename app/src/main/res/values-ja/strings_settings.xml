@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_icon_restart">アイコンの変更を有効にするには、アプリを再起動します</string>
+    <string name="settings_exact_alarm_later_hint">これは、後で [設定] › リマインダー › [正確なタイミング] でオンにできます。</string>
+    <string name="settings_page_appearance_title">見た目と感触</string>
+    <string name="settings_page_capture_templates_title">キャプチャテンプレート</string>
+    <string name="settings_page_reminders_title">リマインダー</string>
+    <string name="settings_about_version">バージョン %1$s</string>
+    <string name="settings_appearance_theme">テーマ</string>
+    <string name="settings_appearance_mode_light">ライト</string>
+    <string name="settings_appearance_mode_dark">暗い</string>
+    <string name="settings_appearance_mode_system">システム</string>
+    <string name="settings_appearance_system_hint">携帯電話がライト モードとダーク モードの間で切り替わると、%1$s がこれらを切り替えます。</string>
+    <string name="settings_appearance_sync_icon">アプリのアイコンをテーマと同期する</string>
+    <string name="settings_appearance_sync_icon_hint">使用中のテーマと一致します。次回 %1$s を離れると、アイコンが変わります。</string>
+    <string name="settings_appearance_text_size">文字サイズ</string>
+    <string name="settings_appearance_text_size_hint">アプリ全体に適用されます。これに加えて読み取りおよび編集モードをスケールします。</string>
+    <string name="settings_appearance_date_language">日付言語</string>
+    <string name="settings_appearance_date_language_hint">アジェンダヘッダー、カレンダー、読み取りモードなど、アプリに表示される日付の言語。</string>
+    <string name="settings_template_delete_title">「%1$s」を削除しますか?</string>
+    <string name="settings_template_delete_body">これにより、キャプチャ テンプレートが削除されます。既にキャプチャしたメモは影響を受けません。</string>
+    <string name="settings_attach_move_done">添付ファイルは %1$s に移動されました。</string>
+    <plurals name="settings_attach_move_partial">
+        <item quantity="other">添付ファイルは %2$s に移動されました。 %1$d ファイルは古いフォルダーに残りました。</item>
+    </plurals>
+    <string name="settings_attach_move_failed">添付ファイルを移動できませんでした。それらはまだ古いフォルダーに残っています。</string>
+    <string name="settings_reminders_enable">リマインダーを有効にする</string>
+    <string name="settings_reminders_enable_hint">SCHEDULED 時間と DEADLINE 時間、および %1$s のようなアクティブなタイムスタンプで通知します。</string>
+    <string name="settings_reminders_notify_me">通知してください</string>
+    <string name="settings_reminders_notify_me_hint">特定の時間が指定されたタスクの期限が来たとき</string>
+    <string name="settings_reminders_untimed">時間のないタスクについては通知する</string>
+    <string name="settings_reminders_untimed_hint">時刻のない日の、SCHEDULED、DEADLINE、またはアクティブなタイムスタンプごとに個別の通知</string>
+    <string name="settings_reminders_morning_brief">モーニングブリーフ</string>
+    <string name="settings_reminders_morning_brief_hint">一日を整理する</string>
+    <string name="settings_reminders_send_at">リマインダーを次のアドレスに送信します</string>
+    <string name="settings_reminders_send_at_hint">モーニング ブリーフの時刻と、時代を超えた SCHEDULED、DEADLINE、またはアクティブなスタンプ</string>
+    <string name="settings_reminders_access_notifications">通知</string>
+    <string name="settings_reminders_access_notifications_hint">リマインダーを表示するには必須です</string>
+    <string name="settings_reminders_access_exact">正確なタイミング</string>
+    <string name="settings_reminders_access_exact_hint">正確な分にリマインダーを起動させます。これがないと、Android は最大 1 時間遅れる可能性があります。</string>
+    <string name="settings_reminders_access_allow">許可する</string>
+    <string name="settings_templates_new">＋ 新しいテンプレート</string>
+    <string name="settings_templates_notification">通知からのキャプチャ</string>
+    <string name="settings_about_bloom">オープンソース Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns はオープンソースプロジェクト Bloom を基にしています。</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolkit: picker search, attachments, empty states. -->
+<string name="attach_empty_file_no_id">還沒有附件。第一次附加時，%1$s 會新增 :ID:到該檔案中。</string>
+<string name="picker_search_placeholder">搜尋文件和標題</string>
+<string name="picker_search_results_header">文件和標題</string>
+<string name="picker_search_no_matches">沒有匹配項</string>
+<string name="picker_search_file_crumb">文件</string>
+<string name="picker_search_heading_meta">標題</string>
+</resources>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_default_scheduled_today">今日の予定</string>
+    <string name="search_default_all_todo">すべてのTODO</string>
+    <string name="search_default_this_week">今週</string>
+    <string name="search_result_summary">%1$s · %2$s</string>
+    <string name="search_scope_label">検索範囲:</string>
+    <string name="search_scope_headings">見出し</string>
+    <string name="search_scope_filenames">ファイル名</string>
+    <string name="search_scope_both">見出し、ファイル名</string>
+    <string name="search_result_summary_with_scope">%1$s · %2$s</string>
+    <plurals name="search_result_count">
+        <item quantity="other">%d 件の結果</item>
+    </plurals>
+    <plurals name="search_notebook_count">
+        <item quantity="other">%d 冊のノートブック</item>
+    </plurals>
+    <string name="search_save_name_hint">この検索に名前を付けます</string>
+    <string name="search_save_as">「%1$s」として保存</string>
+    <string name="search_overwrite_title">「%1$s」を上書きしますか?</string>
+    <string name="search_overwrite_body">これにより、保存されたクエリが現在の検索に置き換えられます。</string>
+    <string name="search_overwrite_confirm">上書き</string>
+    <string name="search_advanced">上級者向け</string>
+    <string name="search_operators">オペレーター</string>
+    <string name="search_op_and_token">スペース / および</string>
+    <string name="search_op_and">AND: すべての用語が一致する必要があります</string>
+    <string name="search_op_or">どちらの側でも一致できます (AND よりも緩いバインド)。いずれの場合も</string>
+    <string name="search_op_group">グループ用語。必要なだけ深くネストする</string>
+    <string name="search_op_not">NOT: 必須ではなく除外します。 .( … ) はグループを否定します</string>
+    <string name="search_op_quote">値または語句を引用します: b.「私のノートブック」、「電話」</string>
+    <string name="search_op_sort">PROP (b、t、s、d、e、c、cr、p、st) で並べ替えます。 .o.PROP を反転します</string>
+    <string name="search_op_tag">見出し内の任意の場所にタグを付ける / この見出しのみにタグを付ける</string>
+    <string name="search_op_state">TODO キーワード (i.none = キーワードなし)</string>
+    <string name="search_op_state_type">キーワードの種類: it.todo、it.done、it.none</string>
+    <string name="search_op_notebook">ノートブックを 1 冊に制限する</string>
+    <string name="search_op_id">ID または CUSTOM_ID は PREFIX で始まります (id.none = どちらでもない)</string>
+    <string name="search_op_priority">優先度 (p. はデフォルトの優先度をカウントします) / 見出しに設定</string>
+    <string name="search_op_day">DAY またはそれ以前: 今日、トム、3 日、-1 週、1 年… (s.today には期限超過が含まれます)</string>
+    <string name="search_op_closed_event">定休日 / 当日イベントあり (a. = e.)</string>
+    <string name="search_op_compare">比較: eq、ne、lt、le、gt、ge (s.eq.today、c.ge.-1w)</string>
+    <string name="search_op_moment">一瞬、時間も比較します: e.ge.now、d.2h、c.ge.-3h</string>
+    <string name="search_op_overdue_none">今日より前 / そのような日付はありません (s.期限切れ、d.なし)</string>
+    <string name="search_no_results_title">何も一致しません</string>
+    <string name="search_no_results_body">フィルターのセクションを緩めます。</string>
+    <string name="search_open_filters">フィルターを開く</string>
+    <string name="search_section_quick_start">クイックスタート</string>
+    <string name="search_section_saved">保存された検索条件</string>
+    <plurals name="search_quick_overdue_meta">
+        <item quantity="other">日付を %d 過ぎました</item>
+    </plurals>
+    <plurals name="search_quick_today_meta">
+        <item quantity="other">%d 予定または期限</item>
+    </plurals>
+    <plurals name="search_quick_open_meta">
+        <item quantity="other">%d TODO アイテム</item>
+    </plurals>
+    <plurals name="search_quick_unscheduled_meta">
+        <item quantity="other">日付なしの %d</item>
+    </plurals>
+    <string name="search_rename_title">検索名の変更</string>
+    <string name="search_rename_hint">名前</string>
+    <string name="search_swipe_state">州</string>
+    <string name="search_swipe_schedule">スケジュール</string>
+    <string name="search_file_match">ファイル一致</string>
+    <plurals name="search_match_count">
+        <item quantity="other">%d 件が一致</item>
+    </plurals>
+    <string name="search_notebook_name_match">ノートブック名の一致</string>
+    <string name="search_notebook_level_match">ノートブックレベルの一致</string>
+</resources>

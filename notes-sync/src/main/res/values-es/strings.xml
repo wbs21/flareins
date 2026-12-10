@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_status_searching">Buscando</string>
+    <string name="sync_status_found_devices">Se encontraron %1$d dispositivos</string>
+    <string name="sync_status_code_expired">El código de sincronización expiró: ingresa un código nuevo</string>
+    <string name="sync_status_offline">Sin conexión</string>
+    <string name="sync_status_offline_reason">Sin conexión: %1$s</string>
+    <string name="sync_status_retrying">Reintentando %1$d/3</string>
+    <string name="sync_status_connection_lost">Conexión perdida: %1$s</string>
+    <string name="sync_status_waiting_confirmation">Esperando confirmación en la computadora</string>
+    <string name="sync_status_connected">Conectado: %1$s</string>
+    <string name="sync_status_synced">Sincronizado</string>
+    <string name="sync_status_conflicts">%1$d conflictos</string>
+    <string name="sync_status_history_failed">Falló la sincronización del historial: %1$s</string>
+    <string name="sync_status_gc_delayed">· GC retrasada: conflictos no resueltos</string>
+    <string name="sync_status_gc_skipped">· GC omitido: %1$d problemas con la bóveda</string>
+    <string name="sync_status_syncing">Sincronizando %1$d/%2$d</string>
+    <string name="sync_history_syncing">Historial de sincronización: %1$s</string>
+    <string name="sync_error_code_mismatch">El código de sincronización no coincide</string>
+    <string name="sync_error_timeout">Se agotó el tiempo de conexión</string>
+    <string name="sync_error_unavailable">Computadora no disponible</string>
+    <string name="sync_error_version_mismatch">La versión del protocolo no coincide</string>
+    <string name="sync_error_pairing_denied">Se rechazó el emparejamiento del dispositivo</string>
+    <string name="sync_error_pairing_timeout">Se agotó el tiempo de espera de confirmación del dispositivo</string>
+    <string name="sync_error_cancelled">Cancelado</string>
+    <string name="sync_error_sync_failed">Error de sincronización</string>
+    <string name="sync_error_encryption">Error de cifrado</string>
+    <string name="sync_error_truncated">marco truncado</string>
+</resources>

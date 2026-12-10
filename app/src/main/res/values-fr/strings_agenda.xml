@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_tab_todo">À faire</string>
+    <string name="tasks_tab_doing">En cours</string>
+    <string name="tasks_tab_done">Terminé</string>
+    <string name="tasks_tab_all">Tout</string>
+    <string name="tasks_empty">Aucune tâche</string>
+    <string name="tasks_empty_hint">Appuyez sur + pour créer une tâche.</string>
+    <string name="tasks_new">Nouvelle tâche</string>
+    <string name="tasks_action_doing">En cours</string>
+    <string name="tasks_action_done">Terminé</string>
+    <string name="tasks_action_edit">Modifier</string>
+    <string name="agenda_day_with_date">%1$s, %2$s</string>
+    <string name="agenda_section_overdue">En retard</string>
+    <string name="task_detail_complete">Terminé</string>
+</resources>

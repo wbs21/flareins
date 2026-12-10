@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_refile_title">このメモを再提出しますか?</string>
+    <string name="editor_refile_body">メモは現在の状態で保存され、選択した場所に再ファイルされます。</string>
+    <string name="editor_refile_continue">続ける</string>
+    <string name="editor_stale_file">編集中にディスク上のファイルが変更されました</string>
+    <string name="editor_stale_overwrite">上書き</string>
+    <string name="editor_stale_reload">リロード</string>
+    <string name="editor_discard_blank_title">メモを破棄しますか?</string>
+    <string name="editor_region_intro">イントロ</string>
+    <string name="editor_region_preface">序文</string>
+    <string name="editor_region_properties">プロパティ</string>
+    <string name="editor_region_logbook">航海日誌</string>
+    <string name="editor_region_block">ブロック</string>
+    <string name="editor_region_keywords">キーワード</string>
+    <string name="editor_region_file">ファイル</string>
+    <string name="editor_intro_last_saved">イントロの最終保存場所: %1$s</string>
+    <string name="editor_preface_last_saved">序文の最終保存場所: %1$s</string>
+    <string name="editor_properties_last_saved">プロパティの最終保存場所: %1$s</string>
+    <string name="editor_logbook_last_saved">ログブックの最終保存場所: %1$s</string>
+    <string name="editor_block_last_saved">ブロックの最終保存場所: %1$s</string>
+    <string name="editor_file_last_saved">ファイルの最終保存場所: %1$s</string>
+    <string name="editor_intro_never_saved">このイントロはまだ保存されていません</string>
+    <string name="editor_preface_never_saved">この序文はまだ保存されていません</string>
+    <string name="editor_properties_never_saved">これらのプロパティはまだ保存されていません</string>
+    <string name="editor_logbook_never_saved">このログブックはまだ保存されていません</string>
+    <string name="editor_block_never_saved">このブロックはまだ保存されていません</string>
+    <string name="editor_file_never_saved">このファイルはまだ保存されていません</string>
+    <string name="editor_intro_unsaved">このイントロには保存されていない変更があります。</string>
+    <string name="editor_preface_unsaved">この序文には保存されていない変更があります。</string>
+    <string name="editor_properties_unsaved">これらのプロパティには未保存の変更があります。</string>
+    <string name="editor_logbook_unsaved">このログブックには保存されていない変更があります。</string>
+    <string name="editor_block_unsaved">このブロックには保存されていない変更があります。</string>
+    <string name="editor_file_unsaved">このファイルには保存されていない変更が含まれています。</string>
+    <string name="editor_error_no_vault">同期フォルダーが構成されていません</string>
+    <string name="editor_error_file_not_found">%1$s が見つかりません</string>
+    <string name="editor_error_note_not_found">メモが見つかりません</string>
+    <string name="editor_error_note_gone">このメモはもうここにはありません</string>
+    <string name="editor_error_no_preface">ここには序文はありません</string>
+    <string name="editor_error_no_file_drawer">ここにはファイルプロパティドロワーがありません</string>
+    <string name="editor_error_drawer_gone">この引き出しはもうここにはありません</string>
+    <string name="editor_error_block_gone">このブロックはもうここにはありません</string>
+    <string name="editor_link_heading_gone">その見出しはもう存在しません</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <string name="metadata_toast_org_id_copied">組織 ID がコピーされました</string>
+    
+    
+    <string name="clock_snack_clocked_in">出勤中</string>
+    <string name="clock_snack_clocked_out">退出した</string>
+    <string name="clock_snack_clocked_out_after">%1$s後にクロックアウトされました</string>
+    <string name="clock_snack_canceled">時計がキャンセルされました</string>
+    <string name="clock_snack_notifications_off">時計通知がオフになっています</string>
+    <string name="clock_snack_notifications_settings">設定</string>
+    <string name="clock_toast_continues">時計は続く</string>
+    <string name="clock_toast_changed_on_disk">その時計はディスク上で変更されました。リロードした</string>
+    <string name="clock_toast_already_stopped">その時計はすでに止まっていた</string>
+    <string name="clock_clocked_in">出勤中</string>
+    <string name="editor_delete_note_changed">このメモはファイル内で変更されたため、削除されませんでした。再度開いて、もう一度試してください。</string>
+</resources>

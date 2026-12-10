@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_snack_notifications_off">Las notificaciones del reloj están desactivadas</string>
+    <string name="clock_snack_notifications_settings">Configuración</string>
+    <string name="clock_toast_already_stopped">Ese reloj ya estaba parado.</string>
+    <string name="clock_clocked_in">Marcado en</string>
+</resources>

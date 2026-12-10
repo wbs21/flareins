@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exact_alarm_prompt_body">Android puede retrasar los recordatorios de %1$s hasta una hora a menos que %1$s pueda configurar alarmas. En la siguiente pantalla, activa Alarmas y recordatorios para %1$s.</string>
+    <string name="provider_warning_title">Esta carpeta no está en tu dispositivo</string>
+    <string name="provider_warning_body">%1$s funciona mejor con una carpeta en tu dispositivo, mantenida sincronizada mediante una aplicación como Syncthing. Esta carpeta proviene de %2$s, que %1$s aún no es compatible por completo. Es posible que veas:\n\n• Los cuadernos desaparecen de la lista\n• Las ediciones realizadas sin conexión se pierden\n• Los cambios realizados en otros dispositivos se sobrescriben\n\nSi lo usas de todos modos, mantén el historial de versiones activado en %2$s para que puedas recuperar versiones anteriores.</string>
+    <string name="provider_warning_choose_another">Elige otra carpeta</string>
+    <string name="provider_warning_use_anyway">Usar de todos modos</string>
+    <string name="provider_warning_settings_note">%1$s aún no es totalmente compatible. Las ediciones se pueden perder.</string>
+    <string name="provider_warning_banner">Su bóveda está en %1$s, lo cual no es totalmente compatible. Las ediciones se pueden perder.</string>
+    <string name="provider_warning_learn_more">Más información</string>
+    <string name="provider_warning_dismiss">Descartar</string>
+    <string name="provider_warning_fallback_name">este proveedor de almacenamiento</string>
+    <string name="search_filters_title">Filtros</string>
+    <plurals name="search_filters_active_count">
+        <item quantity="one">%d filtro activo</item>
+        <item quantity="other">%d filtros activos</item>
+        <item quantity="many">%d filtros activos</item>
+</plurals>
+    <string name="search_filters_none_active">Aún no se ha filtrado nada. Todo se nota.</string>
+    <string name="search_filters_reset">Reiniciar</string>
+    <string name="search_filters_tap_again_to_exclude">(toque nuevamente para excluir)</string>
+    <string name="search_filters_section_notebook">Cuaderno</string>
+    <string name="search_filters_section_tags">Etiquetas</string>
+    <string name="search_filters_section_state">Estado TODO</string>
+    <string name="search_filters_section_scheduled">Programado</string>
+    <string name="search_filters_section_deadline">Fecha límite</string>
+    <string name="search_filters_section_active">Activo</string>
+    <string name="search_filters_section_closed">Cerrado</string>
+    <string name="search_filters_section_created">Creado</string>
+    <string name="search_filters_section_priority">Prioridad</string>
+    <string name="search_filters_all_notebooks">Todos los cuadernos</string>
+    <string name="search_filters_no_state">ningún estado</string>
+    <plurals name="search_filters_load_more">
+        <item quantity="one">Cargar %d más</item>
+        <item quantity="other">Cargar %d más</item>
+        <item quantity="many">Cargar %d más</item>
+</plurals>
+    <plurals name="search_filters_show_results">
+        <item quantity="one">Mostrar %d resultado</item>
+        <item quantity="other">Mostrar %d resultados</item>
+        <item quantity="many">Mostrar %d resultados</item>
+</plurals>
+    <string name="search_filters_no_matches">No hay coincidencias</string>
+    <string name="search_filters_custom_range">Rango personalizado</string>
+    <string name="search_filters_range_format">%1$s – %2$s</string>
+    <string name="date_preset_any">Cualquiera</string>
+    <string name="date_preset_today">hoy</string>
+    <string name="date_preset_next_7_days">Los próximos 7 días</string>
+    <string name="date_preset_overdue">Vencido</string>
+    <string name="date_preset_no_date">sin fecha</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="search_filter_notebook_hint">Agregar nombre(s) de archivo</string>
+    <string name="search_filter_tag_hint">Agregar etiquetas</string>
+
+    <string name="quick_start_overdue">Vencido</string>
+    <string name="quick_start_today">hoy</string>
+    <string name="quick_start_open_tasks">Tareas abiertas</string>
+    <string name="quick_start_unscheduled">no programado</string>
+
+</resources>

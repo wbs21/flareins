@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_tab_todo">待辦</string>
+    <string name="tasks_tab_doing">進行中</string>
+    <string name="tasks_tab_done">已完成</string>
+    <string name="tasks_tab_all">全部</string>
+    <string name="tasks_empty">目前沒有任務</string>
+    <string name="tasks_empty_hint">點右下角 + 新增任務。</string>
+    <string name="tasks_new">新增任務</string>
+    <string name="tasks_action_doing">進行中</string>
+    <string name="tasks_action_done">完成</string>
+    <string name="tasks_action_edit">編輯</string>
+    <string name="agenda_day_with_date">%1$s，%2$s</string>
+    <string name="agenda_section_overdue">逾期</string>
+    <string name="task_detail_complete">完成</string>
+</resources>

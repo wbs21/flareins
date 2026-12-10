@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Mit nur einem Fingertipp können Sie Ihre Organisationsnotizen erfassen</string>
+    <string name="ledger_widget_description">Agenda-Hauptbuch: überfällige und anstehende Aufgaben, gruppiert nach Tag</string>
+    <string name="clock_widget_label">Ein-/Ausstempeln</string>
+    <string name="clock_widget_description">Die laufende Organisationsuhr mit Schaltflächen zum Ausstempeln oder Abbrechen</string>
+    <string name="widget_capture_label">Erfassen</string>
+    <string name="widget_capture_channel">Capture-Verknüpfung</string>
+    <string name="widget_capture_notification_text">Erfassen Sie eine Notiz</string>
+    <string name="widget_view_agenda">Tagesordnung</string>
+    <string name="widget_view_caret">▾</string>
+    <string name="widget_view_picker_title">Im Widget anzeigen</string>
+    <string name="widget_view_change">Widget-Ansicht ändern</string>
+    <string name="widget_view_current">Aktuelle Ansicht</string>
+    <string name="widget_open_agenda">Agenda in %1$s öffnen</string>
+    <string name="widget_no_results">Keine Ergebnisse</string>
+    <string name="widget_load_more">+%1$d mehr</string>
+    <string name="widget_more_separator">·</string>
+    <string name="widget_view_all">Alle anzeigen</string>
+    <plurals name="widget_view_agenda_window">
+        <item quantity="one">Überfällig + nächster %1$d Tag</item>
+        <item quantity="other">Überfällig + nächste %1$d Tage</item>
+    </plurals>
+    <plurals name="widget_result_count">
+        <item quantity="one">%1$d Ergebnis</item>
+        <item quantity="other">%1$d Ergebnisse</item>
+    </plurals>
+    <string name="widget_agenda_subtitle">%1$s · %2$s</string>
+    <plurals name="widget_agenda_today_count">
+        <item quantity="one">%1$d heute</item>
+        <item quantity="other">%1$d heute</item>
+    </plurals>
+    <plurals name="widget_agenda_window_count">
+        <item quantity="one">%1$d in %2$d Tag</item>
+        <item quantity="other">%1$d in %2$d Tagen</item>
+    </plurals>
+    <string name="widget_day_today">Heute · %1$s</string>
+    <string name="widget_day_tomorrow">Morgen · %1$s</string>
+    <string name="widget_quick_add_placeholder">Was muss getan werden?</string>
+    <string name="widget_quick_add_date_today">Heute</string>
+    <string name="widget_quick_add_date_tomorrow">Morgen</string>
+    <string name="widget_quick_add_date_weekend">Dieses Wochenende</string>
+    <string name="widget_quick_add_date_next_week">Nächste Woche</string>
+    <string name="widget_quick_add_date_none">Kein Datum</string>
+    <string name="widget_quick_add_date_custom">Benutzerdefiniertes Datum…</string>
+    <string name="widget_quick_add_priority">Priorität</string>
+    <string name="widget_quick_add_new_task">Neue Aufgabe</string>
+    <string name="widget_quick_add_added">Zu %1$s hinzugefügt</string>
+    <string name="widget_quick_add_heading_missing">Überschrift „%1$s“ nicht gefunden. Am Ende von %2$s hinzugefügt</string>
+    <string name="widget_clock_not_clocked_in">Nicht eingestempelt</string>
+    <string name="widget_clock_out">Ausstempeln</string>
+    <string name="widget_clock_cancel">Abbrechen</string>
+    <string name="widget_clock_cancel_description">Uhr abbrechen</string>
+    <string name="quick_start_overdue">Überfällig</string>
+    <string name="quick_start_today">Heute</string>
+    <string name="quick_start_open_tasks">Offene Aufgaben</string>
+    <string name="quick_start_unscheduled">Außerplanmäßig</string>
+    <string name="agenda_section_overdue">Überfällig</string>
+    <string name="agenda_empty_title">Nichts geplant</string>
+    <string name="capture_widget_label">Erfassen</string>
+    <string name="agenda_widget_label">Agenda</string>
+</resources>

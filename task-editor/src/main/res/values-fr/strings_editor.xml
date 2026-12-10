@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_refile_title">Reclasser cette note ?</string>
+    <string name="editor_refile_body">La note sera enregistrée dans son état actuel et reclassée à l\'emplacement que vous choisissez.</string>
+    <string name="editor_refile_continue">Continuer</string>
+    <string name="editor_stale_file">Fichier modifié sur le disque lors de l\'édition</string>
+    <string name="editor_stale_overwrite">Écraser</string>
+    <string name="editor_stale_reload">Recharger</string>
+    <string name="editor_discard_blank_title">Supprimer la note ?</string>
+    <string name="editor_region_intro">Introduction</string>
+    <string name="editor_region_preface">Préface</string>
+    <string name="editor_region_properties">Propriétés</string>
+    <string name="editor_region_logbook">Journal de bord</string>
+    <string name="editor_region_block">Bloquer</string>
+    <string name="editor_region_keywords">Mots-clés</string>
+    <string name="editor_region_file">Fichier</string>
+    <string name="editor_intro_last_saved">Introduction enregistrée pour la dernière fois à : %1$s</string>
+    <string name="editor_preface_last_saved">Préface enregistrée pour la dernière fois à : %1$s</string>
+    <string name="editor_properties_last_saved">Propriétés enregistrées pour la dernière fois à : %1$s</string>
+    <string name="editor_logbook_last_saved">Journal de bord enregistré pour la dernière fois à : %1$s</string>
+    <string name="editor_block_last_saved">Blocage enregistré pour la dernière fois : %1$s</string>
+    <string name="editor_file_last_saved">Fichier enregistré pour la dernière fois à : %1$s</string>
+    <string name="editor_intro_never_saved">Cette introduction n\'a pas encore été enregistrée</string>
+    <string name="editor_preface_never_saved">Cette préface n\'a pas encore été enregistrée</string>
+    <string name="editor_properties_never_saved">Ces propriétés n\'ont pas encore été enregistrées</string>
+    <string name="editor_logbook_never_saved">Ce journal de bord n\'a pas encore été enregistré</string>
+    <string name="editor_block_never_saved">Ce bloc n\'a pas encore été enregistré</string>
+    <string name="editor_file_never_saved">Ce fichier n\'a pas encore été enregistré</string>
+    <string name="editor_intro_unsaved">Cette introduction comporte des modifications non enregistrées.</string>
+    <string name="editor_preface_unsaved">Cette préface comporte des modifications non enregistrées.</string>
+    <string name="editor_properties_unsaved">Ces propriétés comportent des modifications non enregistrées.</string>
+    <string name="editor_logbook_unsaved">Ce journal contient des modifications non enregistrées.</string>
+    <string name="editor_block_unsaved">Ce bloc comporte des modifications non enregistrées.</string>
+    <string name="editor_file_unsaved">Ce fichier comporte des modifications non enregistrées.</string>
+    <string name="editor_error_no_vault">Aucun dossier de synchronisation configuré</string>
+    <string name="editor_error_file_not_found">%1$s introuvable</string>
+    <string name="editor_error_note_not_found">Remarque introuvable</string>
+    <string name="editor_error_note_gone">Cette note n\'est plus là</string>
+    <string name="editor_error_no_preface">Pas de préface ici</string>
+    <string name="editor_error_no_file_drawer">Pas de tiroir de propriétés de fichier ici</string>
+    <string name="editor_error_drawer_gone">Ce tiroir n\'est plus là</string>
+    <string name="editor_error_block_gone">Ce bloc n\'est plus là</string>
+    <string name="editor_link_heading_gone">Cette rubrique n\'existe plus</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <string name="metadata_toast_org_id_copied">ID d\'organisation copié</string>
+    
+    
+    <string name="clock_snack_clocked_in">Pointé à l\'arrivée</string>
+    <string name="clock_snack_clocked_out">Pointé à la sortie</string>
+    <string name="clock_snack_clocked_out_after">Pointé après %1$s</string>
+    <string name="clock_snack_canceled">Horloge annulée</string>
+    <string name="clock_snack_notifications_off">Les notifications d\'horloge sont désactivées</string>
+    <string name="clock_snack_notifications_settings">Paramètres</string>
+    <string name="clock_toast_continues">L\'horloge continue</string>
+    <string name="clock_toast_changed_on_disk">Cette horloge a changé sur le disque ; rechargé</string>
+    <string name="clock_toast_already_stopped">Cette horloge était déjà arrêtée</string>
+    <string name="clock_clocked_in">Pointé à l\'arrivée</string>
+    <string name="editor_delete_note_changed">Cette note a changé dans le fichier, elle n\'a donc pas été supprimée. Rouvrez-le et réessayez.</string>
+</resources>

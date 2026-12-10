@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolkit: picker search, attachments, empty states. -->
+<string name="attach_empty_file_no_id">Aucune pièce jointe pour l\'instant. %1$s ajoute un :ID: à ce fichier la première fois que vous le joignez.</string>
+<string name="picker_search_placeholder">Rechercher des fichiers et des titres</string>
+<string name="picker_search_results_header">FICHIERS ET RUBRIQUES</string>
+<string name="picker_search_no_matches">Aucune correspondance</string>
+<string name="picker_search_file_crumb">fichier</string>
+<string name="picker_search_heading_meta">titre</string>
+</resources>

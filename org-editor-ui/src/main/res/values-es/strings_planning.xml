@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planning_tab_active">Activo</string>
+    <string name="planning_cleared_note">Despejado. Toque un día para configurarlo nuevamente.</string>
+    <string name="planning_help_active">Mantenga presionado y arrastre para un rango · toque un día para agregar una marca de tiempo, incluso uno que ya tenga · elimine uno con × debajo</string>
+    <string name="planning_help_single">Un solo día. Tocar otro día lo mueve; al tocarlo nuevamente se borra.</string>
+    <string name="planning_mixed_dates">Las notas seleccionadas tienen fechas de %1$s diferentes.</string>
+    <string name="planning_remove_from_all">Quitar de todos</string>
+    <string name="planning_removed_from_all_note">%1$s se eliminarán de cada nota seleccionada.</string>
+    <plurals name="planning_timestamp_count">
+        <item quantity="one">%d marca de tiempo</item>
+        <item quantity="other">%d marcas de tiempo</item>
+        <item quantity="many">%d marcas de tiempo</item>
+</plurals>
+    <string name="planning_apply_dates">Aplicar fechas</string>
+    <string name="planning_preset_today">hoy</string>
+    <string name="planning_preset_tomorrow">mañana</string>
+    <string name="planning_preset_this_weekend">este fin de semana</string>
+    <string name="planning_preset_next_week">La próxima semana</string>
+    <string name="planning_time">tiempo</string>
+    <string name="planning_all_day">todo el día</string>
+    <string name="planning_time_to">a</string>
+    <string name="planning_repeat">repetir</string>
+    <string name="planning_delay">Retraso</string>
+    <string name="planning_warning">avisar antes</string>
+    <string name="planning_delay_hint">Retenido hasta %1$s después de esta fecha.</string>
+    <string name="planning_delay_hint_first_only">Sólo esta fecha se retiene %1$s; las repeticiones posteriores no lo son.</string>
+    <string name="planning_warning_hint">Te advierte %1$s antes de la fecha límite.</string>
+    <string name="planning_delay_first_only">Sólo la primera aparición</string>
+    <string name="planning_unit_chip_day">día</string>
+    <string name="planning_unit_chip_week">Semana</string>
+    <string name="planning_unit_chip_month">Mes</string>
+    <string name="planning_unit_chip_year">Año</string>
+    <string name="planning_repeat_sentence">Cada %1$s, y si llego tarde, %2$s.</string>
+    <string name="planning_unit_day">día</string>
+    <string name="planning_unit_week">semana</string>
+    <string name="planning_unit_month">mes</string>
+    <string name="planning_unit_year">año</string>
+    <string name="planning_unit_hour">hora</string>
+    <plurals name="planning_units_day">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+        <item quantity="many">%d días</item>
+</plurals>
+    <plurals name="planning_units_week">
+        <item quantity="one">%d semana</item>
+        <item quantity="other">%d semanas</item>
+        <item quantity="many">%d semanas</item>
+</plurals>
+    <plurals name="planning_units_month">
+        <item quantity="one">%d mes</item>
+        <item quantity="other">%d meses</item>
+        <item quantity="many">%d meses</item>
+</plurals>
+    <plurals name="planning_units_year">
+        <item quantity="one">%d año</item>
+        <item quantity="other">%d años</item>
+        <item quantity="many">%d años</item>
+</plurals>
+    <plurals name="planning_units_hour">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+        <item quantity="many">%d horas</item>
+</plurals>
+    <string name="planning_one_day">un día</string>
+    <string name="planning_one_week">una semana</string>
+    <string name="planning_one_month">un mes</string>
+    <string name="planning_one_year">un año</string>
+    <string name="planning_one_hour">una hora</string>
+    <string name="planning_repeat_kind_cumulative">mantener el ritmo original</string>
+    <string name="planning_repeat_kind_catch_up">salta los que me perdí</string>
+    <string name="planning_repeat_kind_future">contar desde que termino</string>
+    <string name="planning_repeat_hint_cumulative">Avanza exactamente %1$s, por lo que si llegaste tarde, la nueva fecha aún puede estar en el pasado.</string>
+    <string name="planning_repeat_hint_catch_up">Salta hacia adelante en %1$s pasos hasta aterrizar después de hoy. Las rondas perdidas se eliminan.</string>
+    <string name="planning_repeat_hint_future">La próxima fecha es %1$s después del día en que la marcas como HECHO.</string>
+    <string name="planning_relative_today">hoy</string>
+    <string name="planning_relative_tomorrow">mañana</string>
+    <string name="planning_relative_yesterday">ayer</string>
+    <plurals name="planning_relative_in_days">
+        <item quantity="one">en %d día</item>
+        <item quantity="other">en %d días</item>
+        <item quantity="many">en %d días</item>
+</plurals>
+    <plurals name="planning_relative_days_ago">
+        <item quantity="one">Hace %d días</item>
+        <item quantity="other">Hace %d días</item>
+        <item quantity="many">Hace %d días</item>
+</plurals>
+    <string name="planning_echo_every">cada %1$s %2$s</string>
+    <string name="planning_shorthand_not_understood">No se entiende, prueba con “%1$s”, “%2$s”, “%3$s”</string>
+    <string name="planning_insert_active_help">Inserta una marca de tiempo activa en el cursor; puede aparecer en la agenda.</string>
+    <string name="planning_insert_inactive_help">Inserta una marca de tiempo inactiva en el cursor; una fecha/hora registrada sin formato que no aparecerá en la agenda.</string>
+    <string name="planning_make_inactive">¿Convertirlo en una marca de tiempo inactiva?</string>
+    <string name="planning_make_active">¿Convertirlo en una marca de tiempo activa?</string>
+    <string name="planning_apply_date">Aplicar fecha</string>
+</resources>

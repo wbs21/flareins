@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_snack_doing">轉向做事</string>
+    <string name="agenda_tab_today">今天</string>
+    <string name="agenda_tab_upcoming">即將推出</string>
+    <string name="agenda_day_today">今天</string>
+    <string name="agenda_day_tomorrow">明天</string>
+    <string name="agenda_day_yesterday">昨天</string>
+    <string name="agenda_section_scheduled_today">今天預定</string>
+    <string name="agenda_section_undated">無日期</string>
+    <string name="task_detail_complete">完成</string>
+    <string name="task_detail_reopen">重新開放</string>
+    <string name="task_detail_dates">棗子</string>
+    <string name="task_detail_open_note">打開筆記</string>
+    <string name="agenda_section_due_soon">即將到期</string>
+    <string name="agenda_section_carried_over">結轉</string>
+    <string name="agenda_section_priority">優先權%1$s</string>
+    <string name="agenda_section_no_priority">無優先權</string>
+    <string name="agenda_section_untagged">：未標記：</string>
+    <string name="agenda_lever_group_by">分組依據</string>
+    <string name="agenda_lever_show">顯示</string>
+    <string name="agenda_filter_open">打開</string>
+    <string name="agenda_filter_everything">一切</string>
+    <string name="agenda_toggle_tags">行上的標籤</string>
+    <string name="agenda_toggle_source_file">來源檔案按行排列</string>
+    <string name="agenda_toggle_timestamps">行上的時間戳晶片</string>
+    <string name="agenda_empty_title">沒有安排</string>
+    <string name="agenda_empty_today">今天的盤子裡什麼都沒有。</string>
+    <string name="agenda_empty_upcoming">什麼都沒有發生。</string>
+    <plurals name="agenda_overdue_count">
+        <item quantity="other">逾期%d</item>
+    </plurals>
+    <string name="agenda_swipe_note">注意事項</string>
+    <string name="agenda_swipe_scheduled">預定</string>
+    <string name="agenda_swipe_deadline">致命</string>
+    <string name="agenda_swipe_clock_in">時鐘</string>
+    <string name="agenda_swipe_clock_out">出</string>
+    <string name="agenda_snack_reopened">重新開放</string>
+    <string name="agenda_snack_note_added">新增註釋</string>
+    <string name="agenda_meta_due">由於</string>
+    <string name="agenda_meta_late">%1$s·%2$s</string>
+    <plurals name="agenda_meta_days_late">
+        <item quantity="other">%dd 遲到</item>
+    </plurals>
+    <plurals name="agenda_meta_days_ago">
+        <item quantity="other">%dd 前</item>
+    </plurals>
+    <string name="agenda_meta_due_soon">%1$s·%2$s</string>
+    <plurals name="agenda_meta_in_days">
+        <item quantity="other">在 %dd 中</item>
+    </plurals>
+    <string name="agenda_clock_logged">%1$s 已記錄</string>
+    <string name="swipe_done">完成</string>
+    <string name="swipe_reveal">揭示</string>
+    <string name="row_changed_not_applied">該註釋在其文件中發生了更改，因此沒有應用任何內容。再試一次</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!--
+          Widget receivers are intentionally declared in :app under their
+          pre-extraction component names, so existing AppWidget instances keep
+          their ComponentName across upgrades. See
+          app/src/main/java/com/rrajath/grove/widget/LegacyWidgetComponents.kt.
+        -->
+
+        <!--
+          The Ledger widget's "+" button: one-shot errand with an empty
+          taskAffinity, transparent window, excluded from recents, so the small
+          composer overlays whatever app the user was in.
+        -->
+        <activity
+            android:name="com.rrajath.grove.widgetfeature.widget.WidgetQuickAddActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Widget.Transparent"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- The Agenda widget's view picker (tap the widget title): same overlay pattern. -->
+        <activity
+            android:name="com.rrajath.grove.widgetfeature.widget.WidgetViewPickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grove.Widget.Transparent" />
+    </application>
+
+</manifest>

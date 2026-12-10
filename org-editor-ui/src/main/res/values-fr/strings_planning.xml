@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planning_tab_active">Actif</string>
+    <string name="planning_cleared_note">Effacé. Appuyez sur un jour pour le définir à nouveau.</string>
+    <string name="planning_help_active">Appuyez longuement et faites glisser pour une plage · appuyez sur un jour pour ajouter un horodatage, même celui qu\'il possède déjà · supprimez-en un avec × ci-dessous</string>
+    <string name="planning_help_single">Un jour seulement. Appuyer sur un autre jour le déplace ; en appuyant à nouveau dessus, l\'efface.</string>
+    <string name="planning_mixed_dates">Les notes sélectionnées ont des dates %1$s différentes.</string>
+    <string name="planning_remove_from_all">Supprimer de tous</string>
+    <string name="planning_removed_from_all_note">%1$s sera supprimé de chaque note sélectionnée.</string>
+    <plurals name="planning_timestamp_count">
+        <item quantity="one">%d horodatage</item>
+        <item quantity="other">%d horodatages</item>
+        <item quantity="many">%d horodatages</item>
+</plurals>
+    <string name="planning_apply_dates">Appliquer les dates</string>
+    <string name="planning_preset_today">Aujourd\'hui</string>
+    <string name="planning_preset_tomorrow">Demain</string>
+    <string name="planning_preset_this_weekend">Ce week-end</string>
+    <string name="planning_preset_next_week">La semaine prochaine</string>
+    <string name="planning_time">Temps</string>
+    <string name="planning_all_day">Toute la journée</string>
+    <string name="planning_time_to">à</string>
+    <string name="planning_repeat">Répéter</string>
+    <string name="planning_delay">Retard</string>
+    <string name="planning_warning">Avertir avant</string>
+    <string name="planning_delay_hint">Retenu jusqu\'à %1$s après cette date.</string>
+    <string name="planning_delay_hint_first_only">Seule cette date est retenue %1$s ; les répétitions ultérieures ne le sont pas.</string>
+    <string name="planning_warning_hint">Vous avertit %1$s avant la date limite.</string>
+    <string name="planning_delay_first_only">Seulement la première occurrence</string>
+    <string name="planning_unit_chip_day">Jour</string>
+    <string name="planning_unit_chip_week">Semaine</string>
+    <string name="planning_unit_chip_month">Mois</string>
+    <string name="planning_unit_chip_year">Année</string>
+    <string name="planning_repeat_sentence">Tous les %1$s, et si je suis en retard, %2$s.</string>
+    <string name="planning_unit_day">jour</string>
+    <string name="planning_unit_week">semaine</string>
+    <string name="planning_unit_month">mois</string>
+    <string name="planning_unit_year">année</string>
+    <string name="planning_unit_hour">heure</string>
+    <plurals name="planning_units_day">
+        <item quantity="one">%d jour</item>
+        <item quantity="other">%d jours</item>
+        <item quantity="many">%d jours</item>
+</plurals>
+    <plurals name="planning_units_week">
+        <item quantity="one">%d semaine</item>
+        <item quantity="other">%d semaines</item>
+        <item quantity="many">%d semaines</item>
+</plurals>
+    <plurals name="planning_units_month">
+        <item quantity="one">%d mois</item>
+        <item quantity="other">%d mois</item>
+        <item quantity="many">%d mois</item>
+</plurals>
+    <plurals name="planning_units_year">
+        <item quantity="one">%d année</item>
+        <item quantity="other">%d années</item>
+        <item quantity="many">%d années</item>
+</plurals>
+    <plurals name="planning_units_hour">
+        <item quantity="one">%d heure</item>
+        <item quantity="other">%d heures</item>
+        <item quantity="many">%d heures</item>
+</plurals>
+    <string name="planning_one_day">un jour</string>
+    <string name="planning_one_week">une semaine</string>
+    <string name="planning_one_month">un mois</string>
+    <string name="planning_one_year">un an</string>
+    <string name="planning_one_hour">une heure</string>
+    <string name="planning_repeat_kind_cumulative">garder le rythme original</string>
+    <string name="planning_repeat_kind_catch_up">saute ceux que j\'ai manqués</string>
+    <string name="planning_repeat_kind_future">compte à partir de quand j\'aurai fini</string>
+    <string name="planning_repeat_hint_cumulative">Avance d\'exactement %1$s, donc si vous étiez en retard, la nouvelle date peut toujours être dans le passé.</string>
+    <string name="planning_repeat_hint_catch_up">Avance par %1$s pas jusqu\'à ce qu\'il atterrisse après aujourd\'hui. Les tours manqués sont abandonnés.</string>
+    <string name="planning_repeat_hint_future">La prochaine date est %1$s après le jour où vous l\'avez réellement marqué comme TERMINÉ.</string>
+    <string name="planning_relative_today">aujourd\'hui</string>
+    <string name="planning_relative_tomorrow">demain</string>
+    <string name="planning_relative_yesterday">hier</string>
+    <plurals name="planning_relative_in_days">
+        <item quantity="one">dans %d jour</item>
+        <item quantity="other">dans %d jours</item>
+        <item quantity="many">dans %d jours</item>
+</plurals>
+    <plurals name="planning_relative_days_ago">
+        <item quantity="one">il y a %d jours</item>
+        <item quantity="other">il y a %d jours</item>
+        <item quantity="many">il y a %d jours</item>
+</plurals>
+    <string name="planning_echo_every">tous les %1$s %2$s</string>
+    <string name="planning_shorthand_not_understood">Pas compris, essayez \"%1$s\", \"%2$s\", \"%3$s\"</string>
+    <string name="planning_insert_active_help">Insère un horodatage actif au niveau du curseur ; cela peut apparaître à l\'ordre du jour.</string>
+    <string name="planning_insert_inactive_help">Insère un horodatage inactif au niveau du curseur ; une date/heure enregistrée en clair qui n\'apparaîtra pas sur l\'agenda.</string>
+    <string name="planning_make_inactive">En faire un horodatage inactif ?</string>
+    <string name="planning_make_active">En faire un horodatage actif ?</string>
+    <string name="planning_apply_date">Date d\'application</string>
+</resources>

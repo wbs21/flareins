@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exact_alarm_prompt_body">%1$s がアラームの設定を許可されていない限り、Android は %1$s のリマインダーを最大 1 時間遅らせることができます。次の画面で、%1$s のアラームとリマインダーをオンにします。</string>
+    <string name="provider_warning_title">このフォルダーはデバイス上にありません</string>
+    <string name="provider_warning_body">%1$s は、Syncthing などのアプリによって同期が保たれているデバイス上のフォルダーで最適に動作します。このフォルダーは %2$s からのものですが、%1$s はまだ完全にはサポートしていません。以下が表示される場合があります:\n\n• ノートブックがリストから消える\n• オフライン中に行われた編集が失われる\n• 他のデバイスで行われた変更が上書きされる\n\nそれでも使用する場合は、以前のバージョンに戻せるように、%2$s でバージョン履歴をオンにしておきます。</string>
+    <string name="provider_warning_choose_another">別のフォルダーを選択してください</string>
+    <string name="provider_warning_use_anyway">とにかく使う</string>
+    <string name="provider_warning_settings_note">%1$s はまだ完全にはサポートされていません。編集内容が失われる可能性があります。</string>
+    <string name="provider_warning_banner">ボールトは %1$s にありますが、完全にはサポートされていません。編集内容が失われる可能性があります。</string>
+    <string name="provider_warning_learn_more">さらに詳しく</string>
+    <string name="provider_warning_dismiss">解雇する</string>
+    <string name="provider_warning_fallback_name">このストレージプロバイダー</string>
+    <string name="search_filters_title">フィルター</string>
+    <plurals name="search_filters_active_count">
+        <item quantity="other">%d 個のフィルターがアクティブです</item>
+    </plurals>
+    <string name="search_filters_none_active">まだ何もフィルタされていません。すべてが示しています。</string>
+    <string name="search_filters_reset">リセット</string>
+    <string name="search_filters_tap_again_to_exclude">(除外するにはもう一度タップします)</string>
+    <string name="search_filters_section_notebook">ノート</string>
+    <string name="search_filters_section_tags">タグ</string>
+    <string name="search_filters_section_state">TODO状態</string>
+    <string name="search_filters_section_scheduled">予定されている</string>
+    <string name="search_filters_section_deadline">締め切り</string>
+    <string name="search_filters_section_active">アクティブ</string>
+    <string name="search_filters_section_closed">閉店</string>
+    <string name="search_filters_section_created">作成されました</string>
+    <string name="search_filters_section_priority">優先順位</string>
+    <string name="search_filters_all_notebooks">すべてのノートブック</string>
+    <string name="search_filters_no_state">状態がありません</string>
+    <plurals name="search_filters_load_more">
+        <item quantity="other">さらに %d 個ロードします</item>
+    </plurals>
+    <plurals name="search_filters_show_results">
+        <item quantity="other">%d 件の結果を表示</item>
+    </plurals>
+    <string name="search_filters_no_matches">一致しません</string>
+    <string name="search_filters_custom_range">カスタム範囲</string>
+    <string name="search_filters_range_format">%1$s – %2$s</string>
+    <string name="date_preset_any">どれでも</string>
+    <string name="date_preset_today">今日</string>
+    <string name="date_preset_next_7_days">次の 7 日間</string>
+    <string name="date_preset_overdue">期限を過ぎました</string>
+    <string name="date_preset_no_date">日付なし</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="search_filter_notebook_hint">ファイル名を追加</string>
+    <string name="search_filter_tag_hint">タグを追加する</string>
+
+    <string name="quick_start_overdue">期限を過ぎました</string>
+    <string name="quick_start_today">今日</string>
+    <string name="quick_start_open_tasks">開いているタスク</string>
+    <string name="quick_start_unscheduled">予定外</string>
+
+</resources>

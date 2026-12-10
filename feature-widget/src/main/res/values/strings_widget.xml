@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns0="http://schemas.android.com/tools">
+    <string name="widget_description">One-tap capture into your org notes</string>
+    <string name="ledger_widget_description">Agenda ledger: overdue and upcoming tasks grouped by day</string>
+    <string name="clock_widget_label">Clock in/out</string>
+    <string name="clock_widget_description">The running org clock, with buttons to clock out or cancel</string>
+    <string name="widget_capture_label">Capture</string>
+    <string name="widget_capture_channel">Capture shortcut</string>
+    <string name="widget_capture_notification_text">Capture a note</string>
+    <string name="widget_view_agenda">Agenda</string>
+    <string name="widget_view_caret">▾</string>
+    <string name="widget_view_picker_title">Show in widget</string>
+    <string name="widget_view_change">Change widget view</string>
+    <string name="widget_view_current">Current view</string>
+    <string name="widget_open_agenda">Open Agenda in %1$s</string>
+    <string name="widget_no_results">No results</string>
+    <string name="widget_load_more" ns0:ignore="PluralsCandidate">+%1$d more</string>
+    <string name="widget_more_separator">·</string>
+    <string name="widget_view_all">view all</string>
+    <plurals name="widget_view_agenda_window">
+        <item quantity="one">Overdue + next %1$d day</item>
+        <item quantity="other">Overdue + next %1$d days</item>
+    </plurals>
+    <plurals name="widget_result_count">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
+    <string name="widget_agenda_subtitle">%1$s · %2$s</string>
+    <plurals name="widget_agenda_today_count">
+        <item quantity="one">%1$d today</item>
+        <item quantity="other">%1$d today</item>
+    </plurals>
+    <plurals name="widget_agenda_window_count">
+        <item quantity="one">%1$d in %2$d day</item>
+        <item quantity="other">%1$d in %2$d days</item>
+    </plurals>
+    <string name="widget_day_today">Today · %1$s</string>
+    <string name="widget_day_tomorrow">Tomorrow · %1$s</string>
+    <string name="widget_quick_add_placeholder">What needs doing?</string>
+    <string name="widget_quick_add_date_today">Today</string>
+    <string name="widget_quick_add_date_tomorrow">Tomorrow</string>
+    <string name="widget_quick_add_date_weekend">This weekend</string>
+    <string name="widget_quick_add_date_next_week">Next week</string>
+    <string name="widget_quick_add_date_none">No date</string>
+    <string name="widget_quick_add_date_custom">Custom date…</string>
+    <string name="widget_quick_add_priority">Priority</string>
+    <string name="widget_quick_add_new_task">New task</string>
+    <string name="widget_quick_add_added">Added to %1$s</string>
+    <string name="widget_quick_add_heading_missing">Heading \"%1$s\" not found. Added to the bottom of %2$s</string>
+    <string name="widget_clock_not_clocked_in">Not clocked in</string>
+    <string name="widget_clock_out">Clock out</string>
+    <string name="widget_clock_cancel">Cancel</string>
+    <string name="widget_clock_cancel_description">Cancel clock</string>
+    <string name="app_name" translatable="false">FlareIns</string>
+    <string name="quick_start_overdue">Overdue</string>
+    <string name="quick_start_today">Today</string>
+    <string name="quick_start_open_tasks">Open tasks</string>
+    <string name="quick_start_unscheduled">Unscheduled</string>
+    <string name="agenda_section_overdue">Overdue</string>
+    <string name="agenda_empty_title">Nothing scheduled</string>
+    <string name="capture_widget_label">Capture</string>
+    <string name="agenda_widget_label">Agenda</string>
+</resources>

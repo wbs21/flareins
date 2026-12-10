@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="agenda_group_by_date">Date</string>
+    <string name="agenda_group_by_file">File</string>
+    <string name="agenda_group_by_priority">Priority</string>
+    <string name="agenda_group_by_tag">Tag</string>
+    <string name="agenda_swipe_action_clock">Clock In / Out</string>
+    <string name="agenda_swipe_action_deadline">Set Deadline</string>
+    <string name="agenda_swipe_action_done">Mark as Done</string>
+    <string name="agenda_swipe_action_schedule">Schedule Task</string>
+    <string name="reminders_event_starting_now">Your event is starting now</string>
+    <string name="reminders_event_starts_day_1">This event starts in 1 day</string>
+    <string name="reminders_event_starts_hour_1">This event starts in 1 hour</string>
+    <string name="reminders_event_starts_min_10">This event starts in 10 minutes</string>
+    <string name="reminders_event_starts_min_15">This event starts in 15 minutes</string>
+    <string name="reminders_event_starts_min_30">This event starts in 30 minutes</string>
+    <string name="reminders_event_starts_min_5">This event starts in 5 minutes</string>
+    <string name="reminders_lead_at_time">At the time of event</string>
+    <string name="reminders_lead_day_1">1 day before the event</string>
+    <string name="reminders_lead_hour_1">1 hour before the event</string>
+    <string name="reminders_lead_min_10">10 minutes before the event</string>
+    <string name="reminders_lead_min_15">15 minutes before the event</string>
+    <string name="reminders_lead_min_30">30 minutes before the event</string>
+    <string name="reminders_lead_min_5">5 minutes before the event</string>
+    <string name="reminders_task_due_day_1">Your task is due in a day</string>
+    <string name="reminders_task_due_hour_1">Your task is due in 1 hour</string>
+    <string name="reminders_task_due_min_10">Your task is due in 10 minutes</string>
+    <string name="reminders_task_due_min_15">Your task is due in 15 minutes</string>
+    <string name="reminders_task_due_min_30">Your task is due in 30 minutes</string>
+    <string name="reminders_task_due_min_5">Your task is due in 5 minutes</string>
+    <string name="reminders_task_due_now">Your task is due now</string>
+    <string name="settings_clock_card_placement_both">Both</string>
+    <string name="settings_clock_card_placement_none">None</string>
+    <string name="settings_clock_card_placement_notebooks">Notebooks</string>
+    <string name="settings_clock_card_placement_sidebar">Sidebar</string>
+    <string name="settings_date_locale_english">English</string>
+    <string name="settings_date_locale_system">Phone\'s locale</string>
+    <string name="settings_notebooks_sort_alphabetical">Alphabetical</string>
+    <string name="settings_notebooks_sort_last_modified">Last modified</string>
+    <string name="settings_sync_mode_continuous">Continuous</string>
+    <string name="settings_sync_mode_manual">Manual only</string>
+    <string name="settings_sync_mode_on_open_close">On open / close</string>
+    <string name="settings_sync_mode_periodic">Periodic</string>
+</resources>

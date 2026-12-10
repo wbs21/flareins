@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_refile_title">Diese Notiz erneut einreichen?</string>
+    <string name="editor_refile_body">Die Notiz wird in ihrem aktuellen Zustand gespeichert und an dem von Ihnen gewählten Ort erneut abgelegt.</string>
+    <string name="editor_refile_continue">Weiter</string>
+    <string name="editor_stale_file">Die Datei wurde während der Bearbeitung auf der Festplatte geändert</string>
+    <string name="editor_stale_overwrite">Überschreiben</string>
+    <string name="editor_stale_reload">Neu laden</string>
+    <string name="editor_discard_blank_title">Notiz verwerfen?</string>
+    <string name="editor_region_intro">Einführung</string>
+    <string name="editor_region_preface">Vorwort</string>
+    <string name="editor_region_properties">Eigenschaften</string>
+    <string name="editor_region_logbook">Logbuch</string>
+    <string name="editor_region_block">Blockieren</string>
+    <string name="editor_region_keywords">Schlüsselwörter</string>
+    <string name="editor_region_file">Datei</string>
+    <string name="editor_intro_last_saved">Intro zuletzt gespeichert bei: %1$s</string>
+    <string name="editor_preface_last_saved">Vorwort zuletzt gespeichert unter: %1$s</string>
+    <string name="editor_properties_last_saved">Zuletzt gespeicherte Eigenschaften: %1$s</string>
+    <string name="editor_logbook_last_saved">Logbuch zuletzt gespeichert am: %1$s</string>
+    <string name="editor_block_last_saved">Block zuletzt gespeichert bei: %1$s</string>
+    <string name="editor_file_last_saved">Datei zuletzt gespeichert unter: %1$s</string>
+    <string name="editor_intro_never_saved">Dieses Intro wurde noch nicht gespeichert</string>
+    <string name="editor_preface_never_saved">Dieses Vorwort wurde noch nicht gespeichert</string>
+    <string name="editor_properties_never_saved">Diese Eigenschaften wurden noch nicht gespeichert</string>
+    <string name="editor_logbook_never_saved">Dieses Logbuch wurde noch nicht gespeichert</string>
+    <string name="editor_block_never_saved">Dieser Block wurde noch nicht gespeichert</string>
+    <string name="editor_file_never_saved">Diese Datei wurde noch nicht gespeichert</string>
+    <string name="editor_intro_unsaved">Dieses Intro enthält nicht gespeicherte Änderungen.</string>
+    <string name="editor_preface_unsaved">Dieses Vorwort enthält nicht gespeicherte Änderungen.</string>
+    <string name="editor_properties_unsaved">Diese Eigenschaften weisen nicht gespeicherte Änderungen auf.</string>
+    <string name="editor_logbook_unsaved">Dieses Logbuch enthält nicht gespeicherte Änderungen.</string>
+    <string name="editor_block_unsaved">Dieser Block enthält nicht gespeicherte Änderungen.</string>
+    <string name="editor_file_unsaved">Diese Datei enthält nicht gespeicherte Änderungen.</string>
+    <string name="editor_error_no_vault">Kein Synchronisierungsordner konfiguriert</string>
+    <string name="editor_error_file_not_found">%1$s wurde nicht gefunden</string>
+    <string name="editor_error_note_not_found">Notiz nicht gefunden</string>
+    <string name="editor_error_note_gone">Diese Notiz ist nicht mehr hier</string>
+    <string name="editor_error_no_preface">Hier gibt es kein Vorwort</string>
+    <string name="editor_error_no_file_drawer">Hier gibt es keine Dateieigenschaften-Schublade</string>
+    <string name="editor_error_drawer_gone">Diese Schublade ist nicht mehr hier</string>
+    <string name="editor_error_block_gone">Dieser Block ist nicht mehr hier</string>
+    <string name="editor_link_heading_gone">Diese Überschrift existiert nicht mehr</string>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <string name="metadata_toast_org_id_copied">Org-ID kopiert</string>
+    
+    
+    <string name="clock_snack_clocked_in">Eingestempelt</string>
+    <string name="clock_snack_clocked_out">Ausgestempelt</string>
+    <string name="clock_snack_clocked_out_after">Ausgestempelt nach %1$s</string>
+    <string name="clock_snack_canceled">Uhr abgebrochen</string>
+    <string name="clock_snack_notifications_off">Uhrbenachrichtigungen sind deaktiviert</string>
+    <string name="clock_snack_notifications_settings">Einstellungen</string>
+    <string name="clock_toast_continues">Die Uhr läuft weiter</string>
+    <string name="clock_toast_changed_on_disk">Diese Uhr hat sich auf der Festplatte geändert; neu geladen</string>
+    <string name="clock_toast_already_stopped">Diese Uhr war bereits angehalten</string>
+    <string name="clock_clocked_in">Eingestempelt</string>
+    <string name="editor_delete_note_changed">Diese Notiz wurde in der Datei geändert und daher nicht gelöscht. Öffnen Sie es erneut und versuchen Sie es erneut.</string>
+</resources>

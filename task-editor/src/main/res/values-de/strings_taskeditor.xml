@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_delete">Löschen</string>
+    <plurals name="count_headings">
+        <item quantity="one">%d Überschrift</item>
+        <item quantity="other">%d Überschriften</item>
+    </plurals>
+    <string name="document_no_vault">Kein Synchronisierungsordner konfiguriert</string>
+    <string name="document_not_found">%1$s wurde nicht gefunden</string>
+    <string name="document_open_failed">%1$s konnte nicht geöffnet werden</string>
+    <string name="link_not_found">„%1$s“ konnte nicht gefunden werden</string>
+    <string name="link_open_failed">%1$s konnte nicht geöffnet werden</string>
+    <string name="location_open_failed">%1$s konnte nicht geöffnet werden</string>
+    <string name="metadata_toast_none">keine</string>
+    <string name="metadata_toast_note_added">Hinweis hinzugefügt</string>
+    <string name="metadata_toast_org_id_generated">Organisations-ID generiert</string>
+    <string name="metadata_toast_planning_updated">Planung aktualisiert</string>
+    <string name="metadata_toast_priority">Priorität → %1$s</string>
+    <string name="metadata_toast_state">Status → %1$s</string>
+    <string name="nav_notebooks">Notizbücher</string>
+    <plurals name="outline_bulk_dates">
+        <item quantity="one">Termine wurden auf %d festgelegt. Hinweis</item>
+        <item quantity="other">Datumsangaben für %d Notizen festgelegt</item>
+    </plurals>
+    <plurals name="outline_bulk_note_added">
+        <item quantity="one">Notiz zu %d Notiz hinzugefügt</item>
+        <item quantity="other">Notiz zu %d Notizen hinzugefügt</item>
+    </plurals>
+    <plurals name="outline_bulk_org_id">
+        <item quantity="one">Organisations-ID für %d Notiz generiert</item>
+        <item quantity="other">Organisations-ID für %d Notizen generiert</item>
+    </plurals>
+    <plurals name="outline_bulk_priority">
+        <item quantity="one">Priorität → %1$s auf %2$d Notiz</item>
+        <item quantity="other">Priorität → %1$s auf %2$d Notizen</item>
+    </plurals>
+    <plurals name="outline_bulk_state">
+        <item quantity="one">Zustand → %1$s auf %2$d Notiz</item>
+        <item quantity="other">Zustand → %1$s auf %2$d Notizen</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled">
+        <item quantity="one">%1$s. %2$d erneut eingereicht</item>
+        <item quantity="other">%1$s. %2$d erneut eingereicht</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled_to">
+        <item quantity="one">%1$s. %2$d zu %3$s neu abgelegt</item>
+        <item quantity="other">%1$s. %2$d zu %3$s neu abgelegt</item>
+    </plurals>
+    <plurals name="outline_bulk_tags">
+        <item quantity="one">Tags am %d Hinweis aktualisiert</item>
+        <item quantity="other">Tags wurden für %d Notizen aktualisiert</item>
+    </plurals>
+    <string name="outline_delete_one_body">Dadurch wird die Überschrift und alles darunter gelöscht.</string>
+    <string name="outline_delete_one_title">Diese Notiz löschen?</string>
+    <plurals name="outline_deleted_n">
+        <item quantity="one">%d Notiz gelöscht</item>
+        <item quantity="other">%d Notizen gelöscht</item>
+    </plurals>
+    <plurals name="outline_deleted_partial">
+        <item quantity="one">%1$d von %2$d Notiz gelöscht</item>
+        <item quantity="other">%1$d von %2$d Notizen gelöscht</item>
+    </plurals>
+    <string name="outline_demote_blocked_many">Kann nicht herabgestuft werden: Es gibt keine Überschrift darüber, unter die man gehen könnte</string>
+    <string name="outline_demote_blocked_one">Kann nicht herabgestuft werden: Es gibt keine Überschrift darüber, unter die man gehen könnte</string>
+    <string name="outline_demoted">Herabgestuft</string>
+    <plurals name="outline_demoted_n">
+        <item quantity="one">%d Notiz herabgestuft</item>
+        <item quantity="other">%d Notizen herabgestuft</item>
+    </plurals>
+    <plurals name="outline_demoted_partial">
+        <item quantity="one">%1$d von %2$d Notiz herabgestuft</item>
+        <item quantity="other">%1$d von %2$d Notizen herabgestuft</item>
+    </plurals>
+    <string name="outline_edit_file_gone">Dieses Notizbuch wurde gelöscht oder an einen anderen Ort verschoben, sodass die Bearbeitung nicht übernommen wurde</string>
+    <string name="outline_edit_stale">Die Datei wurde geändert, sodass die Änderung nicht angewendet wurde. Versuchen Sie es erneut</string>
+    <string name="outline_favorite_added">★ Zu den Favoriten hinzugefügt</string>
+    <string name="outline_favorite_removed">Favorit entfernt</string>
+    <string name="outline_intro_heading_added">Für diesen Inhalt wurde eine leere Überschrift hinzugefügt</string>
+    <string name="outline_move_blocked">Ich kann mich nicht weiter bewegen</string>
+    <string name="outline_moved_down">Nach unten verschoben</string>
+    <plurals name="outline_moved_down_n">
+        <item quantity="one">%d Notiz nach unten verschoben</item>
+        <item quantity="other">%d Notizen nach unten verschoben</item>
+    </plurals>
+    <plurals name="outline_moved_down_partial">
+        <item quantity="one">%1$d von %2$d Notiz nach unten verschoben</item>
+        <item quantity="other">%1$d von %2$d Notizen nach unten verschoben</item>
+    </plurals>
+    <string name="outline_moved_up">Nach oben verschoben</string>
+    <plurals name="outline_moved_up_n">
+        <item quantity="one">%d Notiz nach oben verschoben</item>
+        <item quantity="other">%d Notizen nach oben verschoben</item>
+    </plurals>
+    <plurals name="outline_moved_up_partial">
+        <item quantity="one">%1$d von %2$d Notiz nach oben verschoben</item>
+        <item quantity="other">%1$d von %2$d Notizen nach oben verschoben</item>
+    </plurals>
+    <string name="outline_note_deleted">Notiz gelöscht</string>
+    <string name="outline_promote_blocked">Schon Top-Niveau</string>
+    <string name="outline_promoted">Gefördert</string>
+    <plurals name="outline_promoted_n">
+        <item quantity="one">%d Notiz gesponsert</item>
+        <item quantity="other">%d Notizen wurden gesponsert</item>
+    </plurals>
+    <plurals name="outline_promoted_partial">
+        <item quantity="one">%1$d von %2$d Notiz hochgestuft</item>
+        <item quantity="other">%1$d von %2$d Notizen wurden hochgestuft</item>
+    </plurals>
+    <string name="outline_selection_cleared">Auswahl gelöscht: Die Datei wurde synchronisiert oder an anderer Stelle geändert</string>
+    <string name="outline_undone">Rückgängig gemacht</string>
+    <string name="planning_toast_cleared">Planung gelöscht</string>
+    <string name="planning_toast_deadline">Frist · %1$s</string>
+    <string name="planning_toast_deadline_cleared">Frist gelöscht</string>
+    <string name="planning_toast_event">Ereignis · %1$s</string>
+    <string name="planning_toast_event_more">Ereignis · %1$s +%2$d</string>
+    <string name="planning_toast_scheduled">Geplant · %1$s</string>
+    <string name="planning_toast_scheduled_cleared">Geplant gelöscht</string>
+    <string name="read_copy_link">Link kopieren</string>
+    <string name="read_intro_metadata_target">Neue Überschrift über dem Intro</string>
+    <string name="read_note_not_found">Notiz nicht gefunden</string>
+    <string name="read_share_link">Link teilen</string>
+    <string name="refile_dest_heading_missing">Die Zielüberschrift konnte nicht gefunden werden</string>
+    <string name="refile_into_own_subtree">Eine Neuablage in einen eigenen Unterbaum ist nicht möglich</string>
+    <string name="refile_search_stale_heading">Diese Überschrift existiert nicht mehr</string>
+    <plurals name="refile_snack_archived_n_to">
+        <item quantity="one">Archivierte %1$d Notiz an %2$s</item>
+        <item quantity="other">Archivierte %1$d Notizen an %2$s</item>
+    </plurals>
+    <string name="refile_snack_archived_to">Archiviert auf %1$s</string>
+    <plurals name="refile_snack_refiled_n_to">
+        <item quantity="one">%1$d Notiz wurde an %2$s erneut abgelegt</item>
+        <item quantity="other">%1$d Notizen wurden an %2$s weitergeleitet</item>
+    </plurals>
+    <plurals name="refile_snack_refiled_n_under">
+        <item quantity="one">%1$d Notiz erneut an %2$s › %3$s weitergeleitet</item>
+        <item quantity="other">%1$d Notizen wurden an %2$s › %3$s neu abgelegt</item>
+    </plurals>
+    <string name="refile_snack_refiled_to">Neu abgelegt auf %1$s</string>
+    <string name="refile_snack_refiled_under">Neu abgelegt in %1$s › %2$s</string>
+    <string name="snack_marked_done_refiled">Als erledigt markiert. Neu abgelegt auf %1$s</string>
+    <string name="undo_file_changed">Die Datei wurde geändert, sodass dies nicht rückgängig gemacht werden konnte</string>
+</resources>

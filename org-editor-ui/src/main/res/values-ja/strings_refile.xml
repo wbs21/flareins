@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_create">作成</string>
+    <plurals name="outline_refile_title">
+        <item quantity="other">%d 個のメモを再ファイルする</item>
+    </plurals>
+    <string name="refile_archive">アーカイブ</string>
+    <string name="refile_choose_notebook">宛先のノートブックを選択してください</string>
+    <string name="refile_confirm">ここに再ファイルします</string>
+    <string name="refile_crumb_top_level_or_pick">トップレベル · または見出しを選択します</string>
+    <string name="refile_last_used">最後に使用した場所</string>
+    <string name="refile_new_file_helper">フォルダー内にネストするにはスラッシュを使用します。仕事/アイデア</string>
+    <string name="refile_new_file_placeholder">アイデア</string>
+    <string name="refile_new_file_row">新しいファイル…</string>
+    <string name="refile_new_file_title">新しいファイル</string>
+    <string name="refile_no_subheadings">ここには小見出しはありません</string>
+    <string name="refile_top_level">トップレベル</string>
+</resources>

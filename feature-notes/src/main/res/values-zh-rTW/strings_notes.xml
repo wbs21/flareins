@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="notes_empty_title">還沒筆記</string>
+    <string name="notes_empty_body">Notes/ 中的 Markdown 檔案將會出現在這裡。</string>
+    <string name="note_properties">屬性</string>
+    <string name="note_attach_image">插入圖片</string>
+    <string name="note_attach_failed">無法附加該影像</string>
+    <string name="note_image_missing">未找到圖片：%1$s</string>
+    <string name="note_callout_note">注意事項</string>
+    <string name="note_callout_warning">警告</string>
+    <string name="note_toc">內容</string>
+    <string name="note_backlinks_less">收合反向連結</string>
+    <string name="note_backlinks">反向連結</string>
+    <string name="note_refs">%1$d 個連結 · %2$d 個反向鏈接</string>
+    <string name="note_empty_body">此註釋為空。</string>
+    <string name="note_new">新增筆記</string>
+    <string name="note_edit">編輯筆記</string>
+    <string name="note_link_create_title">建立缺少的筆記？</string>
+    <string name="note_link_create_body">「%1$s」尚不存在，現在建立嗎？</string>
+    <string name="note_link_create_failed">無法建立此筆記</string>
+    <string name="note_link_missing">找不到連結的註釋</string>
+    <string name="note_rename">重新命名註釋</string>
+    <string name="note_save_failed">無法儲存此筆記</string>
+    <string name="note_rename_confirm">重新命名</string>
+    <string name="note_rename_context">此註解的連結將會被更新。</string>
+    <string name="note_rename_hint">註釋標題</string>
+    <string name="notes_load_more_retry">重試</string>
+    <string name="note_delete">刪除筆記</string>
+    <string name="note_delete_title">刪除這篇筆記？</string>
+    <string name="note_delete_body">%1$s 將被永久刪除，且無法復原。</string>
+    <string name="note_delete_attachments">刪除未被其他筆記使用的附件</string>
+    <string name="note_delete_confirm">刪除</string>
+    <string name="notes_search_tags_title">依標籤篩選</string>
+    <string name="notes_search_tags_hint">搜尋標籤</string>
+    <string name="notes_search_tags_reset">重設</string>
+    <string name="notes_search_tags_none">沒有相符的標籤</string>
+    <string name="notes_search_tags_button">標籤</string>
+    <string name="notes_search_title">搜尋筆記</string>
+    <string name="notes_search_hint">搜尋 Markdown 筆記</string>
+    <string name="notes_search_start">輸入搜尋筆記</string>
+    <string name="notes_search_failed">無法搜尋筆記</string>
+    <string name="notes_search_empty">沒有相符的註釋</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_create">創建</string>
+    <string name="note_rename_failed">無法重新命名此筆記</string>
+    <plurals name="note_backlinks_more">
+        <item quantity="other">再顯示 %1$d 條反向連結</item>
+    </plurals>
+    <plurals name="note_delete_backlinks">
+        <item quantity="other">另有 %1$d 篇筆記連結到此處，這些連結將變為未解析。</item>
+    </plurals>
+</resources>

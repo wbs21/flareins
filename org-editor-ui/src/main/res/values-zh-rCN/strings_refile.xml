@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_create">创建</string>
+    <plurals name="outline_refile_title">
+        <item quantity="other">移动 %d 条笔记</item>
+    </plurals>
+    <string name="refile_archive">归档</string>
+    <string name="refile_choose_notebook">选择目标笔记本</string>
+    <string name="refile_confirm">移至此处</string>
+    <string name="refile_crumb_top_level_or_pick">顶层 · 或选择一个标题</string>
+    <string name="refile_last_used">上次使用的位置</string>
+    <string name="refile_new_file_helper">使用斜杠可嵌套到文件夹中，例如 work/ideas</string>
+    <string name="refile_new_file_placeholder">ideas</string>
+    <string name="refile_new_file_row">新建文件…</string>
+    <string name="refile_new_file_title">新建文件</string>
+    <string name="refile_no_subheadings">此处没有子标题</string>
+    <string name="refile_top_level">顶层</string>
+</resources>

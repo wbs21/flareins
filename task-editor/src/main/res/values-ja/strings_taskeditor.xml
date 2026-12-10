@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_delete">削除</string>
+    <plurals name="count_headings">
+        <item quantity="other">%d 個の見出し</item>
+    </plurals>
+    <string name="document_no_vault">同期フォルダーが構成されていません</string>
+    <string name="document_not_found">%1$s が見つかりません</string>
+    <string name="document_open_failed">%1$sを開けませんでした</string>
+    <string name="link_not_found">「%1$s」が見つかりませんでした</string>
+    <string name="link_open_failed">%1$sを開けませんでした</string>
+    <string name="location_open_failed">%1$sを開けませんでした</string>
+    <string name="metadata_toast_none">なし</string>
+    <string name="metadata_toast_note_added">注記を追加しました</string>
+    <string name="metadata_toast_org_id_generated">生成された組織 ID</string>
+    <string name="metadata_toast_planning_updated">計画を更新しました</string>
+    <string name="metadata_toast_priority">優先度 → %1$s</string>
+    <string name="metadata_toast_state">状態 → %1$s</string>
+    <string name="nav_notebooks">ノート</string>
+    <plurals name="outline_bulk_dates">
+        <item quantity="other">%d 個のメモに日付が設定されました</item>
+    </plurals>
+    <plurals name="outline_bulk_note_added">
+        <item quantity="other">メモが %d メモに追加されました</item>
+    </plurals>
+    <plurals name="outline_bulk_org_id">
+        <item quantity="other">%d 個のノートに対して組織 ID が生成されました</item>
+    </plurals>
+    <plurals name="outline_bulk_priority">
+        <item quantity="other">優先度 → %2$d 紙幣の %1$s</item>
+    </plurals>
+    <plurals name="outline_bulk_state">
+        <item quantity="other">状態 → %2$d 紙幣の %1$s</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled">
+        <item quantity="other">%1$s。 %2$dを再編集しました</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled_to">
+        <item quantity="other">%1$s。 %2$d を %3$s に再ファイルしました</item>
+    </plurals>
+    <plurals name="outline_bulk_tags">
+        <item quantity="other">%d 個のノートでタグが更新されました</item>
+    </plurals>
+    <string name="outline_delete_one_body">これにより、見出しとその下のすべてが削除されます。</string>
+    <string name="outline_delete_one_title">このメモを削除しますか?</string>
+    <plurals name="outline_deleted_n">
+        <item quantity="other">%d 個のメモを削除しました</item>
+    </plurals>
+    <plurals name="outline_deleted_partial">
+        <item quantity="other">%2$d 件中 %1$d 件のメモを削除しました</item>
+    </plurals>
+    <string name="outline_demote_blocked_many">降格できません: 上に下に行くための見出しはありません</string>
+    <string name="outline_demote_blocked_one">降格できません: その上に下に進むための見出しはありません</string>
+    <string name="outline_demoted">降格</string>
+    <plurals name="outline_demoted_n">
+        <item quantity="other">%d 個のノートを降格しました</item>
+    </plurals>
+    <plurals name="outline_demoted_partial">
+        <item quantity="other">%2$d 件中 %1$d 件のノートを降格しました</item>
+    </plurals>
+    <string name="outline_edit_file_gone">このノートブックは削除または別の場所に移動されたため、編集は適用されませんでした</string>
+    <string name="outline_edit_stale">ファイルが変更されたため、その編集は適用されませんでした。もう一度試してください</string>
+    <string name="outline_favorite_added">★お気に入りに追加しました</string>
+    <string name="outline_favorite_removed">お気に入りを削除しました</string>
+    <string name="outline_intro_heading_added">このコンテンツに空白の見出しを追加しました</string>
+    <string name="outline_move_blocked">これ以上先に進むことはできません</string>
+    <string name="outline_moved_down">下に移動しました</string>
+    <plurals name="outline_moved_down_n">
+        <item quantity="other">%d 個のノートを下に移動しました</item>
+    </plurals>
+    <plurals name="outline_moved_down_partial">
+        <item quantity="other">%2$d 個中 %1$d 個のメモを下に移動しました</item>
+    </plurals>
+    <string name="outline_moved_up">上に移動しました</string>
+    <plurals name="outline_moved_up_n">
+        <item quantity="other">%d 個のノートを上に移動しました</item>
+    </plurals>
+    <plurals name="outline_moved_up_partial">
+        <item quantity="other">%2$d ノート中 %1$d 上に移動しました</item>
+    </plurals>
+    <string name="outline_note_deleted">メモが削除されました</string>
+    <string name="outline_promote_blocked">すでにトップレベル</string>
+    <string name="outline_promoted">昇格</string>
+    <plurals name="outline_promoted_n">
+        <item quantity="other">%d 個のノートをプロモートしました</item>
+    </plurals>
+    <plurals name="outline_promoted_partial">
+        <item quantity="other">%2$d 枚中 %1$d 枚のノートを昇格しました</item>
+    </plurals>
+    <string name="outline_selection_cleared">選択がクリアされました: ファイルは他の場所で同期または変更されました</string>
+    <string name="outline_undone">元に戻す</string>
+    <string name="planning_toast_cleared">計画はクリアされました</string>
+    <string name="planning_toast_deadline">期限 · %1$s</string>
+    <string name="planning_toast_deadline_cleared">締め切りをクリアしました</string>
+    <string name="planning_toast_event">イベント · %1$s</string>
+    <string name="planning_toast_event_more">イベント · %1$s +%2$d</string>
+    <string name="planning_toast_scheduled">スケジュール済み · %1$s</string>
+    <string name="planning_toast_scheduled_cleared">予定クリア済み</string>
+    <string name="read_copy_link">リンクをコピー</string>
+    <string name="read_intro_metadata_target">イントロの上の新しい見出し</string>
+    <string name="read_note_not_found">メモが見つかりません</string>
+    <string name="read_share_link">リンクを共有する</string>
+    <string name="refile_dest_heading_missing">目的地の見出しが見つかりませんでした</string>
+    <string name="refile_into_own_subtree">独自のサブツリーに再ファイルできません</string>
+    <string name="refile_search_stale_heading">その見出しはもう存在しません</string>
+    <plurals name="refile_snack_archived_n_to">
+        <item quantity="other">%1$d 件のメモを %2$s にアーカイブしました</item>
+    </plurals>
+    <string name="refile_snack_archived_to">%1$s にアーカイブされました</string>
+    <plurals name="refile_snack_refiled_n_to">
+        <item quantity="other">%1$d 個のメモを %2$s に再ファイリングしました</item>
+    </plurals>
+    <plurals name="refile_snack_refiled_n_under">
+        <item quantity="other">%1$d 個のメモを %2$s にリファイリングしました › %3$s</item>
+    </plurals>
+    <string name="refile_snack_refiled_to">%1$s に再ファイルされました</string>
+    <string name="refile_snack_refiled_under">%1$s › %2$s に再ファイルされました</string>
+    <string name="snack_marked_done_refiled">完了とマークされました。 %1$s に再ファイルされました</string>
+    <string name="undo_file_changed">ファイルが変更されたため、元に戻すことはできません</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_tab_todo">未完了</string>
+    <string name="tasks_tab_doing">進行中</string>
+    <string name="tasks_tab_done">完了</string>
+    <string name="tasks_tab_all">すべて</string>
+    <string name="tasks_empty">タスクはありません</string>
+    <string name="tasks_empty_hint">右下の + でタスクを作成します。</string>
+    <string name="tasks_new">新しいタスク</string>
+    <string name="tasks_action_doing">進行中</string>
+    <string name="tasks_action_done">完了</string>
+    <string name="tasks_action_edit">編集</string>
+    <string name="agenda_day_with_date">%1$s、%2$s</string>
+    <string name="agenda_section_overdue">期限を過ぎました</string>
+    <string name="task_detail_complete">完了</string>
+</resources>

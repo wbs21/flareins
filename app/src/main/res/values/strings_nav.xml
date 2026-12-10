@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Navigation drawer (ui/screens/DrawerContent.kt). -->
+    <!-- The list of .org files in the notes folder. -->
+    <!-- FlareIns top-level modules: task agenda and the Markdown notes library. -->
+    <string name="note_sync_status">Status</string>
+    <string name="note_sync_connected">Connected</string>
+    <string name="note_sync_offline">Offline</string>
+    <string name="note_sync_last">Last sync</string>
+    <string name="note_sync_never">Never</string>
+    <string name="note_sync_summary" tools:ignore="PluralsCandidate">↑%1$d ↓%2$d · %3$d conflicts</string>
+    <string name="note_sync_now">Sync now</string>
+    <string name="note_sync_disconnect">Disconnect</string>
+    <string name="note_sync_devices">Paired devices</string>
+    <string name="note_sync_no_devices">No paired devices</string>
+    <string name="note_sync_no_devices_desc">Scan the QR code in Obsidian to pair.</string>
+    <string name="note_sync_paired">Paired</string>
+    <string name="note_sync_forget">Forget</string>
+    <string name="note_sync_options">Options</string>
+    <string name="note_sync_auto_connect">Auto reconnect</string>
+    <string name="note_sync_background">Background sync</string>
+    <string name="note_sync_attachments">Sync attachments</string>
+    <string name="note_sync_history">Sync recovery history</string>
+    <string name="note_sync_conflict_summary" tools:ignore="PluralsCandidate">%1$d conflicts · %2$d modified · %3$d deleted</string>
+    <string name="note_sync_conflict_view">View</string>
+    <string name="note_sync_conflict_view_title">Conflict versions</string>
+    <string name="note_sync_conflict_local">This device</string>
+    <string name="note_sync_conflict_remote">Computer</string>
+    <string name="note_sync_conflict_deleted">(deleted)</string>
+    <string name="note_sync_conflict_unavailable">(version unavailable)</string>
+    <string name="note_sync_conflicts">Conflicts</string>
+    <string name="note_sync_no_conflicts">No unresolved conflicts</string>
+    <string name="note_sync_keep_all_local">Keep all local</string>
+    <string name="note_sync_keep_all_remote">Keep all from desktop</string>
+    <string name="note_sync_resolve_all_title">Resolve all conflicts?</string>
+    <string name="note_sync_resolve_all_body" tools:ignore="PluralsCandidate">Apply “%1$s” to %2$d conflicts? A safety backup is created for each.</string>
+    <string name="note_sync_resolve_all_done" tools:ignore="PluralsCandidate">Resolved %1$d conflicts</string>
+    <string name="note_sync_resolve_all_confirm">Resolve</string>
+    <string name="note_sync_keep_local">Keep local</string>
+    <string name="note_sync_keep_remote">Keep remote</string>
+    <string name="note_sync_keep_both">Keep both</string>
+    <string name="note_sync_conflict_failed">Could not resolve this conflict. Reconnect to the desktop and try again.</string>
+    <string name="note_sync_pair_device">Add device</string>
+    <string name="note_sync_scan_qr">Scan QR code</string>
+    <string name="note_sync_scan_desc">Show the pairing QR in Obsidian, then scan it here.</string>
+    <string name="note_sync_scan">Scan</string>
+    <string name="note_sync_scan_prompt">Scan the pairing QR shown in Obsidian</string>
+    <string name="note_sync_scan_invalid">Invalid pairing QR</string>
+    <string name="note_sync_scan_failed">Pairing failed: %1$s</string>
+    <string name="note_sync_camera_denied">Camera permission is required to scan the pairing QR</string>
+    <string name="note_rename_failed">Could not rename this note</string>
+    <string name="note_delete_failed">Could not delete this note</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_vault_folder">Vault folder</string>
+    <string name="settings_vault_folder_desc">%1$s · tasks/ + notes/ + checkins/ + account/</string>
+    <string name="settings_vault_app_storage">App storage</string>
+    <string name="settings_vault_reset">Use app storage</string>
+    <string name="settings_vault_restart_title">Restart required</string>
+    <string name="settings_vault_restart_message">FlareIns must close and reopen to use the new vault folder.</string>
+    <string name="settings_vault_restart_button">Close FlareIns</string>
+    <string name="settings_vault_failed">Could not use that folder. Choose a writable folder on this device.</string>
+    <string name="settings_backup_tasks_section">Tasks, check-ins and accounting</string>
+    <string name="settings_backup_tasks_export">Back up tasks, check-ins and accounting</string>
+    <string name="settings_backup_tasks_export_desc">Save tasks/, checkins/ and account/ as a zip. Notes are not included.</string>
+    <string name="settings_backup_tasks_restore">Merge tasks, check-ins and accounting</string>
+    <string name="settings_backup_tasks_restore_desc">Merge tasks, check-ins and accounting from a backup zip. Existing entries stay; same-name entries are updated; check-ins keep the larger count per day; accounting merges by record ID.</string>
+    <string name="settings_backup_all_section">Everything</string>
+    <string name="settings_backup_notes_restore">Restore notes from backup</string>
+    <string name="settings_backup_notes_restore_desc">Adds notes and attachments from a full backup. Existing files stay; different versions are saved as copies.</string>
+    <string name="settings_backup_notes_restore_confirm_title">Restore notes?</string>
+    <string name="settings_backup_notes_restore_confirm_message">Files from the backup will be added. Existing files stay; when a note differs, the backup version is saved beside it as a copy. A safety backup is written first.</string>
+    <string name="settings_backup_notes_skipped_title">Some backup entries were skipped</string>
+    <string name="settings_backup_notes_skipped_summary">Added %1$d · copies %2$d · unchanged %3$d · skipped %4$d</string>
+    <string name="settings_backup_notes_restored" tools:ignore="PluralsCandidate">Added %1$d files and %2$d restored copies</string>
+    <string name="settings_backup_all_export">Back up everything</string>
+    <string name="settings_backup_all_export_desc">Save tasks/, checkins/, account/ and notes/ in one zip.</string>
+    <string name="settings_backup_restore_action">Merge</string>
+    <string name="settings_backup_restore_confirm_title">Merge tasks, check-ins and accounting?</string>
+    <string name="settings_backup_restore_confirm_message">Tasks in the backup will update same-name tasks; check-ins keep the larger count per day; accounting keeps the current version of each record and adds backup-only records. Other entries stay. A safety copy is saved first; notes are untouched.</string>
+    <string name="settings_backup_conflicts_section">Merge conflicts</string>
+    <string name="settings_backup_conflicts_restore">Restore pre-merge versions</string>
+    <string name="settings_backup_conflicts_desc" tools:ignore="PluralsCandidate">%1$d tasks changed during the merge. Restore their previous versions?</string>
+    <string name="settings_backup_conflicts_discard">Discard</string>
+    <string name="settings_backup_conflicts_restored" tools:ignore="PluralsCandidate">Restored %1$d pre-merge task files</string>
+    <string name="settings_backup_merged_conflicts" tools:ignore="PluralsCandidate">Merged %1$d tasks, %2$d check-in projects and %3$d accounting entries; %4$d conflicts preserved</string>
+    <string name="settings_backup_restored" tools:ignore="PluralsCandidate">Merged %1$d task files, %2$d check-in projects and %3$d accounting entries</string>
+    <string name="settings_backup_restore_failed">Could not restore that backup</string>
+    <string name="settings_backup_cancel">Cancel</string>
+    <string name="scanner_title">Scan pairing QR</string>
+    <string name="scanner_inside_hint">Place the QR inside this window</string>
+    <string name="scanner_help">Keep the code inside the frame. The connection is local only.</string>
+    <string name="scanner_back">Back</string>
+    <string name="scanner_cancel">Cancel</string>
+    <string name="settings_backup_title">Backup &amp; export</string>
+    <string name="settings_backup_export_action">Export</string>
+    <string name="settings_backup_last">Last export</string>
+    <string name="settings_backup_done">Saved</string>
+    <string name="settings_backup_exported_count" tools:ignore="PluralsCandidate">Backup exported: %1$d files</string>
+    <string name="settings_backup_failed">Could not export the backup</string>
+    <string name="settings_backup_note">The zip contains tasks/, checkins/, account/, notes/ and a manifest. Task restore merges into the current tasks; check-ins keep the larger count per day; accounting merges by record ID; notes are never touched.</string>
+    <string name="settings_backup_row">Backup &amp; export</string>
+    <string name="settings_backup_row_desc">Save tasks, check-ins, accounting and notes as a zip</string>
+    <string name="settings_notes_sync">Notes sync</string>
+    <string name="settings_notes_sync_options">Pairing &amp; sync</string>
+    <string name="settings_notes_sync_device">Desktop</string>
+    <string name="settings_notes_sync_last">%1$s · %2$s</string>
+    <string name="settings_notes_sync_not_configured">Not configured</string>
+    <string name="settings_notes_sync_ready">Ready</string>
+    <string name="settings_notes_sync_ok">Synced</string>
+    <string name="settings_notes_sync_idle">Idle</string>
+    <string name="settings_reminders_title">Reminders</string>
+    <string name="settings_reminders_default_time">Default reminder time</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_about">About</string>
+    <string name="nav_settings">Settings</string>
+    <!-- One note per day (org-roam dailies). -->
+    <!-- Drawer section headers for saved searches and favorite notes. Written in normal case;
+         the app shows them in capitals. -->
+    <!-- Placeholder in the rename dialog's text field. -->
+    <!-- Drawer header, under the app name, in place of the notes folder path. -->
+    <!-- Drawer header: the notes folder is the top level of a storage volume. -->
+    <!-- Opening an .org file from another app (ui/GroveApp.kt). %1$s = the file's name, %2$s = the app name. -->
+    <!-- %1$s = the app name. -->
+    <!-- Leaving the whole-file view while the file has unsaved edits. -->
+
+    <!-- Snackbar after a capture saves into a new file. %1$s = the file's name. -->
+    <!-- First-run onboarding (ui/screens/OnboardingScreen.kt). -->
+    <string name="flareins_onboarding_tagline">Tasks and notes, together, on your phone.</string>
+    <string name="flareins_onboarding_recommended">Recommended</string>
+    <string name="flareins_onboarding_vault_title">Choose your vault</string>
+    <string name="flareins_onboarding_vault_desc">Tasks, notes, check-ins and accounting will live in tasks/, notes/, checkins/ and account/ inside this folder. Nothing is uploaded to a cloud.</string>
+    <string name="flareins_onboarding_choose">Choose a folder</string>
+    <string name="flareins_onboarding_use_app_storage">Use app storage</string>
+    <string name="flareins_onboarding_app_storage_desc">Keep everything inside FlareIns. You can change this later in Settings.</string>
+    <!-- Small tag next to the Syncthing setup card's title. -->
+    <!-- %1$s is the app name. -->
+
+    <!-- Drawer card for the running org clock: this label above the heading's title, with the time so far.
+         Written in normal case; the app shows it in capitals. -->
+    <!-- Button on the drawer's running-clock card: stop the clock and log the time. -->
+    <!-- Button on the drawer's running-clock card: stop the clock without logging any time. -->
+    <!-- Under the running clock's heading in the drawer card. %1$s is the file name ("tasks.org"),
+         %2$s the time of day the clock started ("12:08" or "12:08 PM"). -->
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_vault_change_title">Change vault folder?</string>
+    <string name="settings_vault_change_message">Current location: %1$s. Changing it will configure the new folder. FlareIns must close and reopen afterwards.</string>
+    <string name="settings_vault_change_confirm">Choose folder</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_status_searching">搜尋中</string>
+    <string name="sync_status_found_devices">找到 %1$d 台設備</string>
+    <string name="sync_status_code_expired">同步代碼已過期 — 輸入新代碼</string>
+    <string name="sync_status_offline">離線</string>
+    <string name="sync_status_offline_reason">離線：%1$s</string>
+    <string name="sync_status_retrying">重試%1$d/3</string>
+    <string name="sync_status_connection_lost">連線遺失：%1$s</string>
+    <string name="sync_status_waiting_confirmation">等待電腦確認</string>
+    <string name="sync_status_connected">已連線：%1$s</string>
+    <string name="sync_status_synced">已同步</string>
+    <string name="sync_status_conflicts">%1$d 衝突</string>
+    <string name="sync_status_history_failed">歷史記錄同步失敗：%1$s</string>
+    <string name="sync_status_gc_delayed">· GC延遲：未解決的衝突</string>
+    <string name="sync_status_gc_skipped">· GC 已跳過：%1$d 個保管庫問題</string>
+    <string name="sync_status_syncing">正在同步 %1$d/%2$d</string>
+    <string name="sync_history_syncing">同步歷史記錄：%1$s</string>
+    <string name="sync_error_code_mismatch">同步代碼不匹配</string>
+    <string name="sync_error_timeout">連線逾時</string>
+    <string name="sync_error_unavailable">電腦不可用</string>
+    <string name="sync_error_version_mismatch">協定版本不匹配</string>
+    <string name="sync_error_pairing_denied">設備配對被拒絕</string>
+    <string name="sync_error_pairing_timeout">等待設備確認超時</string>
+    <string name="sync_error_cancelled">取消</string>
+    <string name="sync_error_sync_failed">同步失敗</string>
+    <string name="sync_error_encryption">加密失敗</string>
+    <string name="sync_error_truncated">截斷的框架</string>
+</resources>

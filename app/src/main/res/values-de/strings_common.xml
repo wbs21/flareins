@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="action_rename">Umbenennen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_ok">Okay</string>
+    <string name="snack_marked_done_refiled">Als erledigt markiert. Neu abgelegt auf %1$s</string>
+    <string name="swipe_done">Fertig</string>
+    <string name="swipe_reveal">Enthüllen</string>
+    <string name="undo_file_changed">Die Datei wurde geändert, sodass dies nicht rückgängig gemacht werden konnte</string>
+    <string name="row_changed_not_applied">Diese Notiz wurde in ihrer Datei geändert, sodass nichts angewendet wurde. Versuchen Sie es erneut</string>
+</resources>

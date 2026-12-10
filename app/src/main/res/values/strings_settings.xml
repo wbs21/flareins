@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings > Sync, sync mode options (settings/Preferences.kt SyncMode). -->
+    <!-- Sync when the app is opened and when it's closed. -->
+    <!-- Sync every few minutes in the background. -->
+    <!-- Sync as soon as a file changes, with a foreground service. -->
+    <!-- Settings > Notebooks, sort order options (NotebookSortKey). Short: two share one segmented control. -->
+    <!-- Settings > Attachments, photo size options (AttachPhotoSize). Short: four share one segmented control. -->
+    <!-- Helper under the photo size control when Original is picked. HEIC and JPEG are image formats. -->
+    <!-- Helper under the photo size control. %1$d = pixels on the image's longer side, e.g. 1920. -->
+    <!-- Settings > Attachments, default inline image width (AttachImageWidth). Short: two share one segmented control. -->
+    <!-- The image scales to the width of the text column. -->
+    <!-- The image is shown at a set width in pixels. -->
+
+    <!-- Settings > Agenda, first day of the week (WeekStart). -->
+    <!-- The System default option with the day the phone's region starts weeks on. %1$s = weekday name, e.g. Monday. -->
+
+    <!-- Settings > Appearance theme picker (ui/components/Common.kt). The two tiles pick the
+         theme used in light mode and in dark mode. -->
+    <!-- Badge on the tile whose mode the phone is in right now. -->
+    <string name="settings_app_icon_restart">Restart the app for the icon change to take effect</string>
+    <!-- After "Not now" on the exact-alarm prompt. Names the screen path in Settings. -->
+    <string name="settings_exact_alarm_later_hint">You can turn this on later in Settings › Reminders › Exact timing.</string>
+
+    <!-- Settings > Backup, export and import results. -->
+    <!-- %1$s = the app name. -->
+    <!-- Location pickers opened from Settings: header and confirm buttons. -->
+    <!-- Settings hub: one row per settings page (title + one-line summary). Each title is also that page's top bar title. -->
+    <string name="settings_page_appearance_title">Look and Feel</string>
+    <string name="settings_page_capture_templates_title">Capture Templates</string>
+    <!-- TODO is an org-mode keyword; keep it as is. -->
+    <!-- Org clocking (time tracking, Emacs' org-clock). -->
+    <string name="settings_page_reminders_title">Reminders</string>
+    <!-- SCHEDULED and DEADLINE are org-mode keywords; keep them as is. -->
+    <!-- Org-roam style features. -->
+    <!-- "New badges" are the dots marking features the user hasn't seen yet. -->
+    <!-- Pill next to a settings page that may still change a lot. -->
+    <!-- Pill next to a settings page whose feature is an early preview. -->
+    <!-- Note at the top of a settings page whose feature is an early preview. -->
+    <!-- Settings search: placeholder in the search field at the top of the Settings hub. -->
+    <!-- Settings search: shown when nothing matches. %1$s = what the user typed. -->
+    <!-- Settings search: the result for the Backup page's Export and Import buttons. -->
+    <!-- Section headers on the Settings hub. Shown in capitals; write them in normal case. -->
+    <!-- About row. %1$s = version name, e.g. 1.16.0. -->
+    <string name="settings_about_version">Version %1$s</string>
+
+    <!-- Font size options (FontSizePreference), used for app, editor and widget text. Short: three share one segmented control. -->
+
+    <!-- Settings > Look and Feel. -->
+    <string name="settings_appearance_theme">Theme</string>
+    <!-- Theme mode options. Short: three share one segmented control. -->
+    <string name="settings_appearance_mode_light">Light</string>
+    <string name="settings_appearance_mode_dark">Dark</string>
+    <!-- Follow the phone's light/dark setting. -->
+    <string name="settings_appearance_mode_system">System</string>
+    <!-- %1$s = the app name. -->
+    <string name="settings_appearance_system_hint">%1$s switches between these when your phone changes between light and dark mode.</string>
+    <string name="settings_appearance_sync_icon">Sync App Icon with Theme</string>
+    <!-- %1$s = the app name. -->
+    <string name="settings_appearance_sync_icon_hint">Matches the theme in use. The icon changes the next time you leave %1$s.</string>
+    <string name="settings_appearance_text_size">Text size</string>
+    <string name="settings_appearance_text_size_hint">Applies across the whole app. Read and edit mode scale on top of this.</string>
+    <!-- Date language options (DateLocalePreference), shared by Settings > Look and Feel and Settings > Notes. -->
+    <string name="settings_appearance_date_language">Date language</string>
+    <string name="settings_appearance_date_language_hint">Language for dates shown in the app, such as Agenda headers, calendars, and read mode.</string>
+
+    <!-- Settings > Notebooks. -->
+    <!-- Display name options. Short: two share one segmented control. -->
+    <!-- Sort direction row label. -->
+    <!-- Sort direction options. Short: two share one segmented control. -->
+    <!-- .orgzlyignore is a file name; keep it as is. -->
+    <!-- .git, .stversions and .stfolder are folder names; keep them as is. -->
+    <!-- Settings > Notes. Section headers are shown in capitals; write them in normal case. -->
+    <!-- TODO is an org-mode keyword; keep it as is. -->
+    <!-- "|" is the literal separator character typed in the field. -->
+    <!-- Button: saves the keywords and rebuilds the search index. -->
+    <!-- "p." is the search operator for priority; keep it as is. -->
+    <!-- Priority option meaning no priority. Short: shares a segmented control with A, B, C. -->
+    <!-- SCHEDULED and DEADLINE are org-mode keywords; keep them as is. -->
+    <!-- The preface is the file-level #+KEY: lines at the top of an org file. -->
+    <!-- :PROPERTIES: is org-mode syntax; keep it as is. -->
+    <!-- ID is an org-mode property name; keep it as is. -->
+    <!-- CREATED is an org-mode property name; keep it as is. -->
+    <!-- Cursor options: on the heading line or in the body below it. Short: two share one segmented control. -->
+    <!-- ARCHIVE is an org-mode property and keyword name; keep it as is. -->
+    <!-- Shown instead of a location when none is picked yet. -->
+    <!-- Settings > Widget (home-screen Agenda widget). -->
+    <!-- Slider for how see-through the widget background is. -->
+    <!-- %1$d = percentage, 0 to 100. -->
+    <!-- Toggle: show each item's file name. -->
+    <!-- W/P/notes.org is an example path; keep it as is. -->
+    <!-- Toggle: show each item's tags. -->
+    <!-- Toggle: show each item's priority. -->
+    <!-- "+" is the widget's add button. -->
+    <!-- Capture template row in Settings > Capture Templates: delete confirmation. %1$s = template name. -->
+    <string name="settings_template_delete_title">Delete “%1$s”?</string>
+    <string name="settings_template_delete_body">This removes the capture template. Notes you already captured with it are not affected.</string>
+    <!-- Settings > Attachments. -->
+    <!-- Section headers are shown in capitals; write them in normal case. -->
+    <!-- org-attach is the Emacs package name; keep it as is. -->
+    <!-- %1$s = the org syntax "#+ATTR_ORG: :width", drawn in monospace. -->
+    <!-- Label next to the width stepper. -->
+    <!-- Accessibility labels of the width stepper's minus and plus buttons. -->
+    <!-- %1$d = width in pixels. -->
+    <!-- %1$s = the Emacs variable name org-attach-id-dir, drawn in monospace. -->
+    <!-- %1$s = attach/, %2$s = /attach/, %3$s = data/, all drawn in monospace. Without a leading / the folder sits next to each note; with one it is a single folder at the top of the vault. data/ is the old default folder. -->
+    <!-- %1$s = the Emacs variable name org-attach-auto-tag, drawn in monospace. -->
+    <!-- %1$s = the tag with colons, e.g. :ATTACH:; %2$s = the Emacs variable name org-attach-auto-tag. Both drawn in monospace. -->
+    <!-- Shown as the attachment tag when none is set. -->
+    <!-- Attachment folder validation errors. "/" and "\\" are path separators, ".." and "." the parent and current folder, "~" the home folder. -->
+    <!-- Sheet shown after the attachment folder changes from one next to each note (attach/) to one at the vault root (/attach/), when attachment folders next to notes were found. -->
+    <!-- %1$s = old folder (e.g. attach/), %2$s = new folder (e.g. /attach/), %3$s = "3 folders · 12 files · 4.1 MB". Flip the arrow for right-to-left languages. -->
+    <!-- %1$s = the new vault-root folder, e.g. /attach/, drawn in monospace. -->
+    <!-- Toast after the move. %1$s = the new vault-root folder, e.g. /attach/. -->
+    <string name="settings_attach_move_done">Attachments moved to %1$s.</string>
+    <!-- Toast after the move when some files couldn't go. %1$d = files left behind, %2$s = the new vault-root folder. -->
+    <plurals name="settings_attach_move_partial">
+        <item quantity="one">Attachments moved to %2$s. %1$d file stayed in its old folder.</item>
+        <item quantity="other">Attachments moved to %2$s. %1$d files stayed in their old folders.</item>
+    </plurals>
+    <string name="settings_attach_move_failed">Couldn\'t move the attachments. They\'re still in their old folders.</string>
+
+    <!-- Settings > Roam Features. -->
+    <!-- ID is an org-mode property name; keep it as is. -->
+    <!-- %1$d = line limit, e.g. 1000. :ID: is org-mode syntax; keep it as is. -->
+    <!-- Section header, shown in capitals; write it in normal case. -->
+    <!-- FilenamePattern is the name of the token syntax; %<%Y-%m-%d>.org is an example pattern. Keep both as is. -->
+    <!-- %1$s = the cursor placeholder %?. -->
+    <!-- Settings > Backup. -->
+    <!-- Settings > Backup section headers. Shown in capitals; write them in normal case. -->
+    <!-- Trailing value of the Backup folder row before a folder is picked. -->
+    <!-- %1$s = relative time from the system, e.g. "2 minutes ago" or "yesterday". -->
+    <!-- Tapping this line opens the folder picker. %1$s = app name. -->
+    <!-- Backup folder row while automatic backup is off and no folder was ever picked (the row can't be tapped). -->
+    <!-- Toast: the folder picker returned a folder, but Android refused to keep access to it. -->
+    <!-- Dialog when the picked backup folder already holds a backup that differs from this device. -->
+    <!-- %1$s = app name. -->
+    <!-- Dialog button: import the existing backup onto this device. -->
+    <!-- Dialog button: overwrite the existing backup file with this device's settings. -->
+    <!-- Import dialog: one checkbox per part of the backup file. -->
+    <!-- %1$s = saved search count, %2$s = Quick Start card count, e.g. "3 saved searches, 1 customized Quick Start card". -->
+    <!-- Settings > Sync. -->
+    <!-- The vault folder row. -->
+    <!-- Shown instead of a folder name when none is picked yet. -->
+    <!-- Interval options. %1$d = minutes. Very short: three share one segmented control. -->
+    <!-- Settings > Sharing. -->
+    <!-- %1$s = the app name. -->
+    <!-- Placement options. Short: two share one segmented control. -->
+    <!-- Placement description when the target is a file. %1$s = target file, e.g. inbox. -->
+    <!-- Placement description when the target is a heading. %1$s = target path, e.g. inbox › Projects; %2$s = settings_share_placement_first or _last, drawn in bold. -->
+    <!-- Settings > Reminders. SCHEDULED and DEADLINE are org-mode keywords; keep them as is. -->
+    <string name="settings_reminders_enable">Enable reminders</string>
+    <!-- <2026-10-30 Thu 09:00> is an example org timestamp; keep it as is. -->
+    <string name="settings_reminders_enable_hint">Notify at SCHEDULED and DEADLINE times, and at any active timestamp like %1$s</string>
+    <string name="settings_reminders_notify_me">Notify me</string>
+    <string name="settings_reminders_notify_me_hint">When a task with a specific time is due</string>
+    <string name="settings_reminders_untimed">Notify for tasks without a time</string>
+    <string name="settings_reminders_untimed_hint">A separate notification for each SCHEDULED, DEADLINE, or active timestamp on a day with no time of day</string>
+    <!-- Name of the daily summary notification. -->
+    <string name="settings_reminders_morning_brief">Morning Brief</string>
+    <string name="settings_reminders_morning_brief_hint">Organize your day</string>
+    <string name="settings_reminders_send_at">Send reminder at</string>
+    <string name="settings_reminders_send_at_hint">Time of day for the Morning Brief and any timeless SCHEDULED, DEADLINE, or active stamp</string>
+    <!-- Rows shown while a permission reminders need is off. -->
+    <string name="settings_reminders_access_notifications">Notifications</string>
+    <string name="settings_reminders_access_notifications_hint">Required for any reminder to appear</string>
+    <string name="settings_reminders_access_exact">Exact timing</string>
+    <string name="settings_reminders_access_exact_hint">Lets reminders fire at the exact minute. Without it, Android may delay them by up to an hour.</string>
+    <!-- Button: grants the permission. -->
+    <string name="settings_reminders_access_allow">Allow</string>
+
+    <!-- Settings > Agenda. -->
+    <!-- "Due soon" and "Today" name Agenda sections; -3d is org syntax, keep it as is. -->
+    <!-- Settings > What's New. -->
+    <!-- Pill on the release that is installed on this phone. -->
+    <!-- Settings > Capture Templates. -->
+    <string name="settings_templates_new">＋ New template</string>
+    <string name="settings_templates_notification">Capture from notification</string>
+
+    <!-- Settings > Widget live preview: sample task titles. -->
+    <!-- Sync log screen (ui/screens/SyncLogScreen.kt). -->
+    <!-- Button at the end of the sync log. %1$d is how many older entries aren't shown yet. -->
+    <!-- What's New dialog (ui/screens/WhatsNewDialog.kt): heading for changes not yet in a release.
+         The dialog title reuses settings_page_whats_new_title. -->
+    <!-- Settings › Clocking. Section headers are shown in capitals; write them in normal case. -->
+    <!-- Settings › Clocking. The two state pickers list the TODO keywords set in
+         Settings › Notes; those keywords are org syntax and never translated. -->
+    <!-- First choice in both state pickers: leave the heading's state as it is. -->
+    <!-- "0:00" is a clock duration in hours:minutes. -->
+    <!-- "Notebooks" is the app's main screen listing the user's .org files. -->
+    <!-- Settings › Clocking dropdown: where the running clock's card shows. -->
+    <!-- Settings › Clocking row, Android 16+ only. "Live Updates" is Android's name for promoted notifications (status-bar chip). -->
+    <!-- Trailing status on the Live Updates row while they're on; tapping still opens the system page. -->
+    <!-- Choice of settings_clock_card_placement: the card shows nowhere. -->
+    <!-- Choice of settings_clock_card_placement: a banner at the top of Notebooks only. -->
+    <!-- Choice of settings_clock_card_placement: the navigation drawer's card only. -->
+    <!-- Choice of settings_clock_card_placement: Notebooks banner and sidebar card. -->
+    <string name="settings_about_bloom">Open-source Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns is built on the open-source Bloom project.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_conflict_channel">同步衝突</string>
+    <string name="sync_conflict_notification_title">同步衝突</string>
+    <plurals name="sync_conflict_notification_text">
+        <item quantity="other">發現 %1$d 個同步衝突</item>
+    </plurals>
+    <string name="conflict_resolved">衝突已解決</string>
+</resources>

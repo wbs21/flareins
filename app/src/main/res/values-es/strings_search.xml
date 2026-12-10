@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_default_scheduled_today">Programado hoy</string>
+    <string name="search_default_all_todo">Todo TODO</string>
+    <string name="search_default_this_week">Esta semana</string>
+    <string name="search_result_summary">%1$s · %2$s</string>
+    <string name="search_scope_label">Alcance de la búsqueda:</string>
+    <string name="search_scope_headings">Encabezamientos</string>
+    <string name="search_scope_filenames">Nombres de archivos</string>
+    <string name="search_scope_both">Títulos, nombres de archivos</string>
+    <string name="search_result_summary_with_scope">%1$s · %2$s</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%d resultado</item>
+        <item quantity="other">%d resultados</item>
+        <item quantity="many">%d resultados</item>
+</plurals>
+    <plurals name="search_notebook_count">
+        <item quantity="one">%d cuaderno</item>
+        <item quantity="other">%d cuadernos</item>
+        <item quantity="many">%d cuadernos</item>
+</plurals>
+    <string name="search_save_name_hint">Nombra esta búsqueda</string>
+    <string name="search_save_as">Guardar como “%1$s”</string>
+    <string name="search_overwrite_title">¿Sobrescribir “%1$s”?</string>
+    <string name="search_overwrite_body">Esto reemplaza su consulta guardada con la búsqueda actual.</string>
+    <string name="search_overwrite_confirm">Sobrescribir</string>
+    <string name="search_advanced">Avanzado</string>
+    <string name="search_operators">Operadores</string>
+    <string name="search_op_and_token">espacio / Y</string>
+    <string name="search_op_and">Y: cada término debe coincidir</string>
+    <string name="search_op_or">cualquiera de los lados puede coincidir (se une más libremente que AND); cualquier caso</string>
+    <string name="search_op_group">términos de grupo; nido tan profundo como sea necesario</string>
+    <string name="search_op_not">NO: excluye en lugar de exigir; .(…) niega un grupo</string>
+    <string name="search_op_quote">cite un valor o frase: b.\"Mi cuaderno\", \"llamada telefónica\"</string>
+    <string name="search_op_sort">ordenar por PROP (b, t, s, d, e, c, cr, p, st); .o.PROP invierte</string>
+    <string name="search_op_tag">etiquetar en cualquier parte del encabezado / solo en este encabezado</string>
+    <string name="search_op_state">Palabra clave TODO (i.none = sin palabra clave)</string>
+    <string name="search_op_state_type">tipo de palabra clave: it.todo, it.done, it.none</string>
+    <string name="search_op_notebook">restringir a un cuaderno</string>
+    <string name="search_op_id">ID o CUSTOM_ID comienza con PREFIX (id.none = ninguno)</string>
+    <string name="search_op_priority">prioridad (p. cuenta la prioridad predeterminada) / establecida en el encabezado</string>
+    <string name="search_op_day">el DÍA o antes: hoy, tom, 3d, -1s, 1y… (s.hoy incluye vencidos)</string>
+    <string name="search_op_closed_event">cerrado / evento el DÍA (a. = e.)</string>
+    <string name="search_op_compare">comparar: eq, ne, lt, le, gt, ge (s.eq.today, c.ge.-1w)</string>
+    <string name="search_op_moment">un momento, tiempos comparados también: e.ge.now, d.2h, c.ge.-3h</string>
+    <string name="search_op_overdue_none">antes de hoy/sin fecha (s.vencido, d.ninguno)</string>
+    <string name="search_no_results_title">Nada coincide</string>
+    <string name="search_no_results_body">Afloje una sección en Filtros.</string>
+    <string name="search_open_filters">Abrir filtros</string>
+    <string name="search_section_quick_start">Inicio rápido</string>
+    <string name="search_section_saved">Búsquedas guardadas</string>
+    <plurals name="search_quick_overdue_meta">
+        <item quantity="one">%d pasado su fecha</item>
+        <item quantity="other">%d pasó su fecha</item>
+        <item quantity="many">%d pasó su fecha</item>
+</plurals>
+    <plurals name="search_quick_today_meta">
+        <item quantity="one">%d programado o vencido</item>
+        <item quantity="other">%d programado o vencido</item>
+        <item quantity="many">%d programado o vencido</item>
+</plurals>
+    <plurals name="search_quick_open_meta">
+        <item quantity="one">%d elemento TODO</item>
+        <item quantity="other">%d elementos TODO</item>
+        <item quantity="many">%d elementos TODO</item>
+</plurals>
+    <plurals name="search_quick_unscheduled_meta">
+        <item quantity="one">%d sin fecha</item>
+        <item quantity="other">%d sin fecha</item>
+        <item quantity="many">%d sin fecha</item>
+</plurals>
+    <string name="search_rename_title">Cambiar nombre de búsqueda</string>
+    <string name="search_rename_hint">Nombre</string>
+    <string name="search_swipe_state">Estado</string>
+    <string name="search_swipe_schedule">Horario</string>
+    <string name="search_file_match">coincidencia de archivos</string>
+    <plurals name="search_match_count">
+        <item quantity="one">%d coincidencia</item>
+        <item quantity="other">%d coincidencias</item>
+        <item quantity="many">%d coincidencias</item>
+</plurals>
+    <string name="search_notebook_name_match">Coincidencia de nombre de cuaderno</string>
+    <string name="search_notebook_level_match">Coincidencia a nivel de portátil</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-API-26 fallback: a 48dp vector with legacy launcher padding, the dark
+     theme background, and the note-lines F mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#25223A"
+        android:pathData="M14.8,4 H33.2 A10.8,10.8 0 0 1 44,14.8 V33.2 A10.8,10.8 0 0 1 33.2,44 H14.8 A10.8,10.8 0 0 1 4,33.2 V14.8 A10.8,10.8 0 0 1 14.8,4 Z" />
+    <path
+        android:fillColor="#EBA8A2"
+        android:pathData="M13.4,14.0 H32.6 A1.4,1.4 0 0 1 34,15.4 A1.4,1.4 0 0 1 32.6,16.8 H13.4 A1.4,1.4 0 0 1 12,15.4 A1.4,1.4 0 0 1 13.4,14.0 Z" />
+    <path
+        android:fillColor="#EBA8A2"
+        android:pathData="M13.4,19.8 H29.6 A1.4,1.4 0 0 1 31,21.2 A1.4,1.4 0 0 1 29.6,22.6 H13.4 A1.4,1.4 0 0 1 12,21.2 A1.4,1.4 0 0 1 13.4,19.8 Z" />
+    <path
+        android:fillColor="#EBA8A2"
+        android:pathData="M13.4,25.6 H22.6 A1.4,1.4 0 0 1 24,27.0 A1.4,1.4 0 0 1 22.6,28.400000000000002 H13.4 A1.4,1.4 0 0 1 12,27.0 A1.4,1.4 0 0 1 13.4,25.6 Z" />
+    <path
+        android:fillColor="#EBA8A2"
+        android:pathData="M13.4,31.4 H20.6 A1.4,1.4 0 0 1 22,32.8 A1.4,1.4 0 0 1 20.6,34.199999999999996 H13.4 A1.4,1.4 0 0 1 12,32.8 A1.4,1.4 0 0 1 13.4,31.4 Z" />
+</vector>

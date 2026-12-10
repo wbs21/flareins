@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Outline: a notebook's list of headings (ui/screens/OutlineScreen.kt). -->
+
+    <!-- Toasts after tapping the star / Fav swipe action on a heading. -->
+    <!-- Top bar while the outline is narrowed to one heading's subtree: tap to show the whole notebook again. -->
+    <!-- Subtitle under the notebook name while narrowed. %1$s = heading title. -->
+    <!-- Screen reader labels for the top-bar buttons. -->
+    <!-- Overflow menu. "View file" opens the whole .org file as one note. -->
+    <!-- Keywords are TODO states such as TODO and DONE. -->
+    <!-- Header of the collapsible box listing a file's #+KEY: lines (title, author...). Shown in capitals. -->
+    <!-- Empty notebook. "+" is the round add button at the bottom. -->
+    <!-- Swipe a heading to reveal these actions. Keep them very short (about 6 characters); they sit under an icon in a narrow button. -->
+    <!-- Change the heading's TODO state. -->
+    <!-- Add a short logbook note to the heading. -->
+    <!-- Add to / remove from favorites. -->
+    <!-- Show only this heading and its subtree. -->
+    <!-- Insert a new heading above / below this one, or as its child (sub-heading). -->
+    <!-- Move the heading to another notebook or under another heading. -->
+    <!-- Dialog from the Note swipe action: free text logged into the heading's LOGBOOK. -->
+
+    <!-- Selection bar (long-press headings). %d = number of selected headings. -->
+    <!-- Screen reader labels: promote = one level up (fewer stars), demote = one level down. -->
+    <!-- Delete confirmation for one heading. -->
+    <!-- Delete confirmation for several headings (always 2 or more). %d = count. -->
+    <!-- Refile picker title. %d = number of headings being moved. -->
+    <!-- Refile / location picker (ui/screens/RefileSheet.kt). -->
+    <!-- Breadcrumb hint after the notebook name before a heading is picked. -->
+    <!-- Breadcrumb for a location at a notebook's top level (not under any heading). -->
+    <!-- Quick action: move to the archive location set in Settings. -->
+    <!-- Quick action: the destination of the most recent refile. -->
+    <!-- Row atop the notebook list that creates a new .org file. -->
+    <!-- Example file name in the empty name field (".org" is added after it). -->
+    <!-- "work/ideas" is an example path; keep the slash. -->
+    <!-- Toasts after editing a heading's metadata. "→" reads "changed to". -->
+    <!-- %1$s = new TODO state (TODO, DONE...) or metadata_toast_none. -->
+    <!-- %1$s = new priority (#A, #B...) or metadata_toast_none. -->
+    <!-- No state / no priority. -->
+    <!-- Planning = the SCHEDULED / DEADLINE dates. -->
+    <!-- An org-mode ID property was created for the heading. Keep "org-id" as is. -->
+    <!-- Read mode (ui/screens/ReadNoteScreen.kt, ReadFileScreen.kt). -->
+    <!-- Screen reader label of the green save icon shown while the editor has unsaved changes. -->
+    <!-- Metadata sheet subtitle on text before the first heading: editing it first adds a heading above that text. -->
+    <!-- Long-press menu on a link. -->
+    <!-- Outline and read-mode messages from the document ViewModel (ui/vault/DocumentViewModel.kt). -->
+    <!-- Shown when a note's file can't be shown. -->
+    <!-- %1$s = file name, e.g. inbox.org. -->
+    <!-- Tapping a link failed. %1$s = the link target as written in the note. -->
+    <!-- %1$s = the link target or attachment file name that matched nothing. -->
+    <!-- The selected headings were cleared because their file changed on disk. -->
+    <!-- Toast: an Outline/Read edit was dropped because the open notebook's file was deleted or renamed outside the app (e.g. by a sync) since it was opened. -->
+    <!-- After the UNDO action. -->
+    <!-- Editing metadata on text before the first heading first inserts an empty heading above it. -->
+    <!-- Snackbars after reordering or deleting headings ("notes" = headings with their content).
+         _n: every selected heading moved; _partial: %1$d of the %2$d selected moved. -->
+    <!-- Promote = move a heading one level up (fewer stars). -->
+    <!-- Demote = move a heading one level down (more stars). -->
+    <!-- Toasts when a reorder can't happen. -->
+    <!-- Toasts after setting a heading's dates. %1$s = a short date, e.g. "Mon, Nov 23". -->
+    <!-- An event = an active timestamp in the heading's body. -->
+    <!-- %2$d = how many more event dates the heading has. -->
+    <!-- Snackbars after editing several selected headings at once. -->
+    <!-- %1$s = new TODO state or metadata_toast_none; %2$d = headings changed. -->
+    <!-- Some headings were also moved to their archive. %1$s = outline_bulk_state; %2$d = how many moved; %3$s = where. -->
+    <!-- Same, when they went to several places. -->
+    <!-- %1$s = new priority (#A...) or metadata_toast_none. -->
+    <!-- A LOGBOOK note was added to each heading. -->
+    <!-- Keep "org-id" as is. -->
+    <!-- Refile and archive messages. -->
+    <!-- %1$s = destination notebook (and heading). -->
+    <!-- %1$s = notebook name, %2$s = heading title or refile_top_level. "›" separates notebook and heading. -->
+    <!-- Backlinks bar and "References to" sheet (ui/components/LinkedReferencesBar.kt, LinkedReferencesSheet.kt). -->
+    <!-- Pill on the backlinks bar: mentions of this note's title that aren't links. -->
+    <!-- Sheet header above the note title. Shown in capitals. -->
+    <!-- Sheet tabs. %1$d = how many. -->
+</resources>

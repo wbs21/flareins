@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Metadata sheet (ui/editor/MetadataSheet.kt). -->
+<string name="metadata_untitled_heading">Überschrift ohne Titel</string>
+<string name="metadata_section_state">Staat</string>
+<string name="metadata_section_priority">Priorität</string>
+<string name="metadata_section_tags">Schlagworte</string>
+<string name="metadata_section_dates">Termine</string>
+<string name="metadata_none">keine</string>
+<string name="metadata_tag_search">Tag suchen oder erstellen</string>
+<string name="metadata_tag_create">Tag „%1$s“ erstellen</string>
+<string name="metadata_tag_remove_hint">Tippen Sie auf ein vorhandenes Tag, um es zu entfernen</string>
+<string name="metadata_add_note">Notiz hinzufügen</string>
+<string name="metadata_refile">Neu einreichen</string>
+<string name="metadata_favorite">Favorit</string>
+<string name="metadata_unfavorite">Favorit</string>
+<string name="metadata_generate_id">Org-ID generieren</string>
+<string name="metadata_copy_id">Ausweis kopieren</string>
+<string name="metadata_set_date">Datum festlegen…</string>
+<string name="metadata_multiple">mehrfach</string>
+</resources>

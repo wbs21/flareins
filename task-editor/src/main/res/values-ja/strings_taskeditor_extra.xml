@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="snack_marked_done">完了マークを付けました</string>
+    <string name="snack_marked_done_next">完了とマークされました。次の出現 %1$s</string>
+</resources>

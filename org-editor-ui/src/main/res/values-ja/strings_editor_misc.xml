@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor toolkit: picker search, attachments, empty states. -->
+<string name="attach_empty_file_no_id">まだ添付ファイルはありません。初めて添付するときに、%1$s によってこのファイルに :ID: が追加されます。</string>
+<string name="picker_search_placeholder">ファイルと見出しを検索する</string>
+<string name="picker_search_results_header">ファイルと見出し</string>
+<string name="picker_search_no_matches">一致しません</string>
+<string name="picker_search_file_crumb">ファイル</string>
+<string name="picker_search_heading_meta">見出し</string>
+</resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Captura con un solo toque en las notas de su organización</string>
+    <string name="ledger_widget_description">Libro mayor de agenda: tareas vencidas y próximas agrupadas por día</string>
+    <string name="clock_widget_label">Fichar entrada/salida</string>
+    <string name="clock_widget_description">El reloj de la organización en funcionamiento, con botones para marcar la salida o cancelar</string>
+    <string name="widget_capture_label">Capturar</string>
+    <string name="widget_capture_channel">Capturar acceso directo</string>
+    <string name="widget_capture_notification_text">Capturar una nota</string>
+    <string name="widget_view_agenda">Agenda</string>
+    <string name="widget_view_caret">▾</string>
+    <string name="widget_view_picker_title">Mostrar en widget</string>
+    <string name="widget_view_change">Cambiar vista de widget</string>
+    <string name="widget_view_current">Vista actual</string>
+    <string name="widget_open_agenda">Abrir agenda en %1$s</string>
+    <string name="widget_no_results">Sin resultados</string>
+    <string name="widget_load_more">+%1$d más</string>
+    <string name="widget_more_separator">·</string>
+    <string name="widget_view_all">ver todo</string>
+    <plurals name="widget_view_agenda_window">
+        <item quantity="one">Vencido + siguiente %1$d día</item>
+        <item quantity="other">Vencido + próximos %1$d días</item>
+        <item quantity="many">Vencido + próximos %1$d días</item>
+    </plurals>
+    <plurals name="widget_result_count">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="other">%1$d resultados</item>
+        <item quantity="many">%1$d resultados</item>
+    </plurals>
+    <string name="widget_agenda_subtitle">%1$s · %2$s</string>
+    <plurals name="widget_agenda_today_count">
+        <item quantity="one">%1$d hoy</item>
+        <item quantity="other">%1$d hoy</item>
+        <item quantity="many">%1$d hoy</item>
+    </plurals>
+    <plurals name="widget_agenda_window_count">
+        <item quantity="one">%1$d en %2$d día</item>
+        <item quantity="other">%1$d en %2$d días</item>
+        <item quantity="many">%1$d en %2$d días</item>
+    </plurals>
+    <string name="widget_day_today">Hoy · %1$s</string>
+    <string name="widget_day_tomorrow">Mañana · %1$s</string>
+    <string name="widget_quick_add_placeholder">¿Qué hay que hacer?</string>
+    <string name="widget_quick_add_date_today">hoy</string>
+    <string name="widget_quick_add_date_tomorrow">mañana</string>
+    <string name="widget_quick_add_date_weekend">este fin de semana</string>
+    <string name="widget_quick_add_date_next_week">La próxima semana</string>
+    <string name="widget_quick_add_date_none">sin fecha</string>
+    <string name="widget_quick_add_date_custom">Fecha personalizada…</string>
+    <string name="widget_quick_add_priority">Prioridad</string>
+    <string name="widget_quick_add_new_task">Nueva tarea</string>
+    <string name="widget_quick_add_added">Agregado a %1$s</string>
+    <string name="widget_quick_add_heading_missing">Título \"%1$s\" no encontrado. Agregado al final de %2$s</string>
+    <string name="widget_clock_not_clocked_in">No registrado</string>
+    <string name="widget_clock_out">Reloj de salida</string>
+    <string name="widget_clock_cancel">Cancelar</string>
+    <string name="widget_clock_cancel_description">Cancelar reloj</string>
+    <string name="quick_start_overdue">Vencido</string>
+    <string name="quick_start_today">hoy</string>
+    <string name="quick_start_open_tasks">Tareas abiertas</string>
+    <string name="quick_start_unscheduled">no programado</string>
+    <string name="agenda_section_overdue">Vencido</string>
+    <string name="agenda_empty_title">Nada programado</string>
+    <string name="capture_widget_label">Captura</string>
+    <string name="agenda_widget_label">Agenda</string>
+</resources>

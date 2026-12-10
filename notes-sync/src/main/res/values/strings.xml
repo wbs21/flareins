@@ -1,0 +1,28 @@
+<resources>
+    <string name="sync_status_searching">Searching</string>
+    <string name="sync_status_found_devices">Found %1$d device(s)</string>
+    <string name="sync_status_code_expired">Sync code expired — enter a new code</string>
+    <string name="sync_status_offline">Offline</string>
+    <string name="sync_status_offline_reason">Offline: %1$s</string>
+    <string name="sync_status_retrying">Retrying %1$d/3</string>
+    <string name="sync_status_connection_lost">Connection lost: %1$s</string>
+    <string name="sync_status_waiting_confirmation">Waiting for confirmation on computer</string>
+    <string name="sync_status_connected">Connected: %1$s</string>
+    <string name="sync_status_synced">Synced</string>
+    <string name="sync_status_conflicts">%1$d conflicts</string>
+    <string name="sync_status_history_failed">History sync failed: %1$s</string>
+    <string name="sync_status_gc_delayed"> · GC delayed: unresolved conflicts</string>
+    <string name="sync_status_gc_skipped"> · GC skipped: %1$d vault issues</string>
+    <string name="sync_status_syncing">Syncing %1$d/%2$d</string>
+    <string name="sync_history_syncing">Syncing history: %1$s</string>
+    <string name="sync_error_code_mismatch">Sync code mismatch</string>
+    <string name="sync_error_timeout">Connection timed out</string>
+    <string name="sync_error_unavailable">Computer unavailable</string>
+    <string name="sync_error_version_mismatch">Protocol version mismatch</string>
+    <string name="sync_error_pairing_denied">Device pairing was declined</string>
+    <string name="sync_error_pairing_timeout">Waiting for device confirmation timed out</string>
+    <string name="sync_error_cancelled">Cancelled</string>
+    <string name="sync_error_sync_failed">Sync failed</string>
+    <string name="sync_error_encryption">Encryption failed</string>
+    <string name="sync_error_truncated">Truncated frame</string>
+</resources>

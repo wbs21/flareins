@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">刪除</string>
+    <plurals name="count_headings">
+        <item quantity="other">%d 個標題</item>
+    </plurals>
+    <string name="document_no_vault">未配置同步資料夾</string>
+    <string name="document_not_found">找不到 %1$s</string>
+    <string name="document_open_failed">無法打開%1$s</string>
+    <string name="link_not_found">找不到“%1$s”</string>
+    <string name="link_open_failed">無法打開%1$s</string>
+    <string name="location_open_failed">無法打開%1$s</string>
+    <string name="metadata_toast_none">無</string>
+    <string name="metadata_toast_note_added">新增註釋</string>
+    <string name="metadata_toast_org_id_generated">產生的組織 ID</string>
+    <string name="metadata_toast_planning_updated">規劃已更新</string>
+    <string name="metadata_toast_priority">優先權 → %1$s</string>
+    <string name="metadata_toast_state">狀態 → %1$s</string>
+    <string name="nav_notebooks">筆記型電腦</string>
+    <plurals name="outline_bulk_dates">
+        <item quantity="other">%d 筆記上設定的日期</item>
+    </plurals>
+    <plurals name="outline_bulk_note_added">
+        <item quantity="other">註釋已添加到 %d 個註釋中</item>
+    </plurals>
+    <plurals name="outline_bulk_org_id">
+        <item quantity="other">為 %d 個筆記產生的組織 ID</item>
+    </plurals>
+    <plurals name="outline_bulk_priority">
+        <item quantity="other">優先權 → %2$d 筆記上的 %1$s</item>
+    </plurals>
+    <plurals name="outline_bulk_state">
+        <item quantity="other">%2$d 筆記上的狀態 → %1$s</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled">
+        <item quantity="other">%1$s。重新提交%2$d</item>
+    </plurals>
+    <plurals name="outline_bulk_state_refiled_to">
+        <item quantity="other">%1$s。已於 %2$d 重新提交至 %3$s</item>
+    </plurals>
+    <plurals name="outline_bulk_tags">
+        <item quantity="other">%d 筆記上的標籤已更新</item>
+    </plurals>
+    <string name="outline_delete_one_body">這將刪除標題及其下的所有內容。</string>
+    <string name="outline_delete_one_title">刪除此註釋？</string>
+    <plurals name="outline_deleted_n">
+        <item quantity="other">已刪除 %d 條筆記</item>
+    </plurals>
+    <plurals name="outline_deleted_partial">
+        <item quantity="other">已刪除 %1$d 筆記，共 %2$d 筆記</item>
+    </plurals>
+    <string name="outline_demote_blocked_many">無法降級：他們上面沒有可以降級的標題</string>
+    <string name="outline_demote_blocked_one">無法降級：其上方沒有可進入的標題</string>
+    <string name="outline_demoted">降職</string>
+    <plurals name="outline_demoted_n">
+        <item quantity="other">已降級 %d 筆記</item>
+    </plurals>
+    <plurals name="outline_demoted_partial">
+        <item quantity="other">已降級 %1$d 筆記，共 %2$d 筆記</item>
+    </plurals>
+    <string name="outline_edit_file_gone">此笔记本已被删除或移动到其他地方，因此未应用编辑</string>
+    <string name="outline_edit_stale">文件已更改，因此未套用編輯。再試一次</string>
+    <string name="outline_favorite_added">★ 已新增至收藏夾</string>
+    <string name="outline_favorite_removed">已刪除收藏夾</string>
+    <string name="outline_intro_heading_added">為此內容添加了空白標題</string>
+    <string name="outline_move_blocked">無法進一步移動</string>
+    <string name="outline_moved_down">下移</string>
+    <plurals name="outline_moved_down_n">
+        <item quantity="other">下移 %d 個音符</item>
+    </plurals>
+    <plurals name="outline_moved_down_partial">
+        <item quantity="other">下移了 %1$d 筆筆記（共 %2$d 個）</item>
+    </plurals>
+    <string name="outline_moved_up">向上移動</string>
+    <plurals name="outline_moved_up_n">
+        <item quantity="other">上移 %d 個註釋</item>
+    </plurals>
+    <plurals name="outline_moved_up_partial">
+        <item quantity="other">上移了 %1$d 筆筆記（共 %2$d 個）</item>
+    </plurals>
+    <string name="outline_note_deleted">註釋已刪除</string>
+    <string name="outline_promote_blocked">已經是頂級了</string>
+    <string name="outline_promoted">晉升</string>
+    <plurals name="outline_promoted_n">
+        <item quantity="other">已升級 %d 條筆記</item>
+    </plurals>
+    <plurals name="outline_promoted_partial">
+        <item quantity="other">升級了 %1$d 筆記，共 %2$d 筆記</item>
+    </plurals>
+    <string name="outline_selection_cleared">已清除选择：文件已在其他地方同步或更改</string>
+    <string name="outline_undone">未完成</string>
+    <string name="planning_toast_cleared">規劃已明確</string>
+    <string name="planning_toast_deadline">截止日期·%1$s</string>
+    <string name="planning_toast_deadline_cleared">截止日期已清除</string>
+    <string name="planning_toast_event">事件·%1$s</string>
+    <string name="planning_toast_event_more">事件·%1$s +%2$d</string>
+    <string name="planning_toast_scheduled">已安排·%1$s</string>
+    <string name="planning_toast_scheduled_cleared">預定清除</string>
+    <string name="read_copy_link">複製連結</string>
+    <string name="read_intro_metadata_target">簡介上方的新標題</string>
+    <string name="read_note_not_found">未找到註釋</string>
+    <string name="read_share_link">分享連結</string>
+    <string name="refile_dest_heading_missing">找不到目的地標題</string>
+    <string name="refile_into_own_subtree">無法重新歸檔到自己的子樹中</string>
+    <string name="refile_search_stale_heading">該標題已不存在</string>
+    <plurals name="refile_snack_archived_n_to">
+        <item quantity="other">已將 %1$d 筆筆記存檔至 %2$s</item>
+    </plurals>
+    <string name="refile_snack_archived_to">已存檔至%1$s</string>
+    <plurals name="refile_snack_refiled_n_to">
+        <item quantity="other">已將 %1$d 筆記重新歸檔至 %2$s</item>
+    </plurals>
+    <plurals name="refile_snack_refiled_n_under">
+        <item quantity="other">已將 %1$d 筆記重新歸檔至 %2$s › %3$s</item>
+    </plurals>
+    <string name="refile_snack_refiled_to">已重新提交至%1$s</string>
+    <string name="refile_snack_refiled_under">已重新提交至 %1$s › %2$s</string>
+    <string name="snack_marked_done_refiled">標記為完成。已重新提交至%1$s</string>
+    <string name="undo_file_changed">文件已更改，因此無法撤銷</string>
+</resources>

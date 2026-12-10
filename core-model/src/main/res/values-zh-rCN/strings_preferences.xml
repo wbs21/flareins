@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="agenda_group_by_date">日期</string>
+    <string name="agenda_group_by_file">文件</string>
+    <string name="agenda_group_by_priority">优先级</string>
+    <string name="agenda_group_by_tag">标签</string>
+    <string name="agenda_swipe_action_clock">开始 / 结束计时</string>
+    <string name="agenda_swipe_action_deadline">设置截止日期</string>
+    <string name="agenda_swipe_action_done">标记为完成</string>
+    <string name="agenda_swipe_action_schedule">设置排期</string>
+    <string name="reminders_event_starting_now">你的事件现在开始</string>
+    <string name="reminders_event_starts_day_1">此事件将在 1 天后开始</string>
+    <string name="reminders_event_starts_hour_1">此事件将在 1 小时后开始</string>
+    <string name="reminders_event_starts_min_10">此事件将在 10 分钟后开始</string>
+    <string name="reminders_event_starts_min_15">此事件将在 15 分钟后开始</string>
+    <string name="reminders_event_starts_min_30">此事件将在 30 分钟后开始</string>
+    <string name="reminders_event_starts_min_5">此事件将在 5 分钟后开始</string>
+    <string name="reminders_lead_at_time">事件当时</string>
+    <string name="reminders_lead_day_1">事件前 1 天</string>
+    <string name="reminders_lead_hour_1">事件前 1 小时</string>
+    <string name="reminders_lead_min_10">事件前 10 分钟</string>
+    <string name="reminders_lead_min_15">事件前 15 分钟</string>
+    <string name="reminders_lead_min_30">事件前 30 分钟</string>
+    <string name="reminders_lead_min_5">事件前 5 分钟</string>
+    <string name="reminders_task_due_day_1">你的任务将在 1 天后到期</string>
+    <string name="reminders_task_due_hour_1">你的任务将在 1 小时后到期</string>
+    <string name="reminders_task_due_min_10">你的任务将在 10 分钟后到期</string>
+    <string name="reminders_task_due_min_15">你的任务将在 15 分钟后到期</string>
+    <string name="reminders_task_due_min_30">你的任务将在 30 分钟后到期</string>
+    <string name="reminders_task_due_min_5">你的任务将在 5 分钟后到期</string>
+    <string name="reminders_task_due_now">你的任务已到期</string>
+    <string name="settings_clock_card_placement_both">两处</string>
+    <string name="settings_clock_card_placement_none">无</string>
+    <string name="settings_clock_card_placement_notebooks">笔记本</string>
+    <string name="settings_clock_card_placement_sidebar">侧边栏</string>
+    <string name="settings_date_locale_english">英语</string>
+    <string name="settings_date_locale_system">手机语言</string>
+    <string name="settings_notebooks_sort_alphabetical">按字母</string>
+    <string name="settings_notebooks_sort_last_modified">按修改时间</string>
+    <string name="settings_sync_mode_continuous">持续</string>
+    <string name="settings_sync_mode_manual">仅手动</string>
+    <string name="settings_sync_mode_on_open_close">打开/关闭时</string>
+    <string name="settings_sync_mode_periodic">定期</string>
+</resources>
