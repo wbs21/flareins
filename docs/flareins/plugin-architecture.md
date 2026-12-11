@@ -1,6 +1,8 @@
 # FlareIns Obsidian 插件架构
 
-本文记录 `plugin/` 的实际分层、依赖方向与兼容边界。Android 应用架构见
+> 注：插件源码已迁移到独立仓库 [`wbs21/FlareIns-Companion`](https://github.com/wbs21/FlareIns-Companion)。本文作为架构记录保留，文中的 `plugin/` 路径对应独立仓库根目录。
+
+本文记录插件的实际分层、依赖方向与兼容边界。Android 应用架构见
 [architecture.md](architecture.md)；本文只描述 Obsidian 插件，不把两端共享的
 LAN 协议误当成单侧实现细节。
 

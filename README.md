@@ -32,10 +32,11 @@ FlareIns 是一个以 **Bloom: Org-mode Notes & Tasks** 为底座二次开发的
 | `app/` | Android 应用（UI、任务、设置、Widget 等） |
 | `notes-engine/` | Markdown / frontmatter / 索引 / 双链引擎 |
 | `notes-sync/` | LAN 同步协议、文件传输、记录合并、冲突与恢复 |
-| `plugin/` | Obsidian Companion 插件（任务 / 打卡 / 记账视图与同步服务端） |
 | `contract/` | Android / TypeScript 共享的合并与协议测试向量 |
 | `macrobenchmark/` | 启动与性能基准 |
 | `docs/flareins/` | FlareIns UI 原型与实现清单 |
+
+Obsidian 插件已拆分到独立仓库：[`wbs21/FlareIns-Companion`](https://github.com/wbs21/FlareIns-Companion)。
 
 ## 同步与备份
 

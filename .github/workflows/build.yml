@@ -343,10 +343,7 @@ jobs:
               --notes "$NOTES"
           fi
 
-  # Layer-2 Compose UI tests. They need
-  # an emulator, so they run nightly on a schedule or on a manual "Run workflow"
-  # dispatch — never on the per-push regression net.
-  plugin:
+  protocol:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -355,27 +352,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: plugin/package-lock.json
 
-      - name: Install plugin dependencies
-        working-directory: plugin
-        run: npm ci
-
-      # Runs tsc, the record-merge contract vectors, the LAN protocol contract
-      # and the view/service/pairing suites. These are the only executable
-      # checks that the desktop side agrees with Android on sync semantics.
-      - name: Plugin tests
-        working-directory: plugin
-        run: npm test
-
-      # The Android and TypeScript protocol constants are code-generated from
+      # Android and plugin protocol constants are generated from
       # contract/lan-protocol-vectors.json. Regenerating must be a no-op.
-      - name: Check generated protocol mirrors
+      - name: Check generated protocol mirror
         run: |
           node scripts/gen-lan-protocol.mjs
           git diff --exit-code
 
+  # Layer-2 Compose UI tests. They need
+  # an emulator, so they run nightly on a schedule or on a manual "Run workflow"
+  # dispatch — never on the per-push regression net.
   ui-tests:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

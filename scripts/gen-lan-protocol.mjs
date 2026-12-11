@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Regenerates the LAN protocol constants for both peers from the shared
-// contract. Run from the repo root:
+// Regenerates the Android LAN protocol constants from the shared contract.
+// Run from the repo root:
 //
 //   node scripts/gen-lan-protocol.mjs
 //
-// `--check` compares the generated Kotlin/TypeScript mirrors and the Android
-// test fixture byte-for-byte with this contract, so neither peer can silently
-// drift to a different protocol definition.
+// `--check` compares the generated Kotlin mirror and the Android test fixture
+// byte-for-byte with this contract. The Obsidian plugin lives in its own
+// repository and owns its generated mirror.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -57,19 +57,10 @@ ${entries.map(({ name }) => `        CAPABILITY_${name},`).join("\n")}
 }
 `;
 
-const ts = `${header}
-export const GENERATED_PROTOCOL_VERSION = ${version};
-${entries.map(({ capability, name }) => `export const GENERATED_CAPABILITY_${name} = "${capability}";`).join("\n")}
-export const GENERATED_CAPABILITIES = [
-${entries.map(({ name }) => `  GENERATED_CAPABILITY_${name},`).join("\n")}
-] as const;
-`;
-
 const outputs = [
   [join(root, "notes-sync", "src", "main", "java", "com", "flareins", "app", "lan", "LanProtocolGenerated.kt"), kotlin],
-  [join(root, "plugin", "src", "lanProtocolGenerated.ts"), ts],
   // LanProtocolTest reads this classpath resource. Keep it identical to the
-  // shared contract so both peers are validated against the same vectors.
+  // shared contract so the Android peer is validated against it.
   [join(root, "notes-sync", "src", "test", "resources", "lan-protocol-vectors.json"), readFileSync(contractPath, "utf8")],
 ];
 

@@ -100,7 +100,7 @@ Vault/
 
 - **同步范围是整个 Vault**，不是只同步 `FlareIns/notes/`。`LanFileOps.manifest()`
   通过 `VaultPathPolicy` 列出所有可同步文件；`VaultPathPolicy` 是 Android 与
-  Obsidian 插件共享的规范（`plugin/src/vaultPolicy.ts` 必须同步修改）。
+  Obsidian 插件共享的规范（独立插件仓库中的 `src/vaultPolicy.ts` 必须同步修改）。
 - `.md` / `.org` / `.json` 以文本传输，其余按二进制；附件是否参与由同步设置决定。
 - **记录级合并**：`FlareIns/tasks`、`checkins`、`account` 下的 `.org` 先经
   `FlareRecordMerger` 合并记录，避免同一文件反复产生冲突副本；其余文件走
