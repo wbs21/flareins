@@ -151,10 +151,13 @@ class AppViewModelIntegrationTest {
     fun `createTaskHeading appends a blank TODO and marks it new`() = runTest {
         val vm = appVm()
         vm.createTaskHeading()
-        settleUntil { store.read("tasks.org").contains("* TODO") }
+        settleUntil { runCatching { store.read("tasks.org") }.getOrNull()?.contains("* TODO") == true }
+        val text = store.read("tasks.org")
+        assertTrue("new task gets a stable org ID", text.contains(":ID: "))
         val created = requireNotNull(vm.quickAddCreated.value)
         assertEquals("tasks.org", created.ref.fileName)
         assertTrue(created.ref.lineIndex >= 0)
+        assertNotNull("the created ref carries the same stable ID", created.ref.customId)
         assertTrue(created.isNew)
         assertTrue(created.titleFirst)
     }

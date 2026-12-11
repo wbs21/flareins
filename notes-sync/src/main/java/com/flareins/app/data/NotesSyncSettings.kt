@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.util.UUID
 
 /**
- * FlareIns' notes-only sync settings. Deliberately separate from Bloom's
+ * FlareIns' full-vault sync settings. Deliberately separate from Bloom's
  * task/DataStore settings: the sync subsystem can only see the notes vault and
  * the pairing state, never the task library.
  */
@@ -39,6 +39,20 @@ class NotesSyncSettings(context: Context) {
     var blockedDevices: Set<String>
         get() = prefs.getStringSet(KEY_BLOCKED_DEVICES, emptySet())?.toSet() ?: emptySet()
         set(value) { prefs.edit().putStringSet(KEY_BLOCKED_DEVICES, value).apply() }
+
+    /** Devices whose first full-vault sync the user has explicitly confirmed. */
+    var confirmedInitialSyncPeers: Set<String>
+        get() = prefs.getStringSet(KEY_CONFIRMED_INITIAL_SYNC, emptySet())?.toSet() ?: emptySet()
+        set(value) { prefs.edit().putStringSet(KEY_CONFIRMED_INITIAL_SYNC, value).apply() }
+
+    fun isInitialSyncConfirmed(peerName: String): Boolean =
+        confirmedInitialSyncPeers.any { it.equals(peerName, ignoreCase = true) }
+
+    fun confirmInitialSync(peerName: String) {
+        confirmedInitialSyncPeers = confirmedInitialSyncPeers
+            .filterNot { it.equals(peerName, ignoreCase = true) }
+            .toSet() + peerName
+    }
 
     var lastLanPeerName: String
         get() = prefs.getString(KEY_PEER_NAME, "") ?: ""
@@ -113,7 +127,7 @@ class NotesSyncSettings(context: Context) {
 
     /**
      * Permanent pairing keys indexed by desktop device name; one per paired
-     * desktop. Kept in this separate store so notes sync never touches Bloom's
+     * desktop. Kept in this separate store so vault sync never touches Bloom's
      * settings DataStore.
      */
     var lanPermanentKeys: Map<String, String>
@@ -178,6 +192,7 @@ class NotesSyncSettings(context: Context) {
         private const val KEY_SYNC_CODE_SET_AT = "syncCodeSetAt"
         private const val KEY_LAST_SYNC_GC_AT = "lastSyncGcAt"
         private const val KEY_BLOCKED_DEVICES = "blockedDevices"
+        private const val KEY_CONFIRMED_INITIAL_SYNC = "confirmedInitialSyncPeers"
         private const val KEY_PEER_NAME = "peerName"
         private const val KEY_PEER_HOST = "peerHost"
         private const val KEY_PEER_PORT = "peerPort"

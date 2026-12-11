@@ -688,4 +688,5 @@ sealed class LanError(message: String) : Exception(message) {
     data object PairingTimedOut : LanError("Waiting for device confirmation timed out")
     data object TimedOut : LanError("Timed out")
     data object Cancelled : LanError("Cancelled")
+    data object InitialSyncConfirmationRequired : LanError("Initial sync needs confirmation")
 }

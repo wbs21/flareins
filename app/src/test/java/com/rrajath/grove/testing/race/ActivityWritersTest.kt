@@ -140,7 +140,7 @@ class ActivityWritersTest {
             priority = null,
             date = null,
             settings = settings,
-            nextId = { error("IDs are off in this test") },
+            nextId = { "QUICK-ADD-ID" },
             now = { now },
             composeDispatcher = mainDispatcherRule.dispatcher,
         )
@@ -149,6 +149,7 @@ class ActivityWritersTest {
     fun `quick add waits for the vault lock`() = runTest {
         assertWaitsForVaultLock(vault, snapshot = { disk() }, act = { launch { quickAdd() } })
         assertTrue(disk().contains("** TODO Call Sam"))
+        assertTrue(disk().contains(":ID: QUICK-ADD-ID"))
     }
 
     @Test

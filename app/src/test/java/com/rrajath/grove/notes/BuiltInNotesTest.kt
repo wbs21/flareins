@@ -25,7 +25,8 @@ class BuiltInNotesTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private lateinit var engine: Engine
 
-    private val guidePath = "Obsidian-同步指南.md"
+    private val notesDir = "FlareIns/notes"
+    private val guidePath = "$notesDir/Obsidian-同步指南.md"
 
     @Before
     fun setUp() {
@@ -45,21 +46,21 @@ class BuiltInNotesTest {
 
     @Test
     fun `seeds the guide and its images once`() = runBlocking {
-        BuiltInNotes.ensureGuide(context, engine)
+        BuiltInNotes.ensureGuide(context, engine, notesDir)
 
         assertTrue(engine.vault.exists(guidePath))
-        assertTrue(engine.vault.read(guidePath).contains("![[attachments/flareins-guide/01-overview.png]]"))
+        assertTrue(engine.vault.read(guidePath).contains("![](attachments/flareins-guide/01-overview.png)"))
         for (name in listOf(
             "01-overview.png",
             "02-install-plugin.png",
             "03-pairing.png",
             "04-sync.png",
         )) {
-            assertTrue("missing $name", engine.vault.exists("attachments/flareins-guide/$name"))
+            assertTrue("missing $name", engine.vault.exists("$notesDir/attachments/flareins-guide/$name"))
         }
 
         engine.updateNote(guidePath, "my edited guide")
-        BuiltInNotes.ensureGuide(context, engine)
+        BuiltInNotes.ensureGuide(context, engine, notesDir)
 
         assertTrue(engine.vault.read(guidePath) == "my edited guide")
     }

@@ -15,8 +15,24 @@ lives in the Bloom source tree, not here.
 
 ## [Unreleased]
 
+### Added
+- Full-vault Obsidian sync: the phone now browses, edits and syncs the whole `Vault/`, while Flare data lives under `Vault/FlareIns/`.
+- Record-level task, check-in and accounting merges with stable ids, canonical-content hashes and shared tombstone journals.
+- Deterministic record merges on both Android and the Obsidian plugin, plus tombstone GC gated by peer knowledge and a 30-day grace period.
+- Explicit first-sync review with file counts and sample paths; the first sync never deletes.
+- Native Obsidian Tasks, Check-ins and Accounting views with add, edit, delete, search and filters.
+- Plugin server fallback record merge and hidden conflict copies under `.flareins/conflicts/`.
+- A real-device LAN test path using `adb reverse` and the standalone plugin server.
+
 ### Changed
+- Renamed the storage layout to `Vault/FlareIns/{tasks,checkins,account,notes}` and moved the notes engine root to the whole vault.
+- Flare backups are limited to `Vault/FlareIns/`; note attachments stay beside their notes.
+- The Obsidian plugin is now `flareins-vault` / **FlareIns** 1.2.0 with full-vault sync and views.
+- `.org` and `.json` files transfer as UTF-8 text instead of base64.
 - Accounting entries now use a Category instead of Purpose, support an optional Note, and statistics group only by Category. The entry editor is a bottom sheet like the task options, and recent categories sit directly under the category field. New check-in projects use the same bottom-sheet editor.
+
+### Removed
+- The old `flareins-companion` plugin id, its 0.8.6 zip, and notes-only sync assumptions. No data or protocol migration is provided.
 
 ## [1.1.0] - 2026-12-10
 

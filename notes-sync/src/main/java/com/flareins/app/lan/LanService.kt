@@ -7,12 +7,14 @@ import android.net.Network
 import android.net.NetworkRequest
 import android.os.Build
 import com.flareins.app.data.NotesSyncSettings
+import com.flareins.app.data.RecordBaseStore
 import com.flareins.app.data.SyncAuditStore
 import com.flareins.app.data.SyncMetaStore
 import com.flareins.app.data.VaultVerifier
 import com.flareins.app.notesync.R
 import com.flareins.app.lan.LanFileOps.Entry as LocalEntry
 import com.flareins.engine.Engine
+import com.flareins.engine.VaultPathPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -26,8 +28,22 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.util.Base64
 import java.util.UUID
+
+/** What the first full-vault sync is about to merge, shown before it runs. */
+data class FirstSyncPreview(
+    val peerName: String,
+    val localFiles: Int,
+    val remoteFiles: Int,
+    val localOnly: Int,
+    val remoteOnly: Int,
+    val modified: Int,
+    val localOnlySamples: List<String> = emptyList(),
+    val remoteOnlySamples: List<String> = emptyList(),
+    val modifiedSamples: List<String> = emptyList(),
+)
 
 /** Bidirectional, resumable LAN synchronization with visible conflict preservation. */
 @SuppressLint("ObsoleteSdkInt")
@@ -37,6 +53,7 @@ class LanService(
     private val settings: NotesSyncSettings,
     private val vaultGate: Mutex = Mutex(),
     private val persistenceScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val recordMerger: RecordMerger? = null,
 ) {
 
     private val engine: Engine get() = engineProvider()
@@ -53,6 +70,9 @@ class LanService(
         engineProvider = engineProvider,
         syncAttachments = { settings.syncAttachmentsEnabled },
     )
+    private val recordBase by lazy {
+        RecordBaseStore(File(files.stateRoot(), "record-base.json"))
+    }
     private val historySync by lazy {
         LanHistorySync(
             engineProvider = engineProvider,
@@ -131,6 +151,22 @@ class LanService(
     private val _lastSummary = MutableStateFlow<SyncSummary?>(null)
     val lastSummary: StateFlow<SyncSummary?> = _lastSummary.asStateFlow()
 
+    /** Non-null while the user must review and approve the first full sync. */
+    private val _firstSyncPreview = MutableStateFlow<FirstSyncPreview?>(null)
+    val firstSyncPreview: StateFlow<FirstSyncPreview?> = _firstSyncPreview.asStateFlow()
+
+    fun confirmInitialSync() {
+        val preview = _firstSyncPreview.value ?: return
+        settings.confirmInitialSync(preview.peerName)
+        _firstSyncPreview.value = null
+    }
+
+    fun cancelInitialSync() {
+        _firstSyncPreview.value = null
+        disconnectUnlocked()
+        startDiscovery()
+    }
+
     val isConnected: Boolean get() = connection != null
 
     init {
@@ -174,7 +210,7 @@ class LanService(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            recordSyncFailure(friendlyError(error))
+            recordSyncFailure(friendlyError(error), error)
             throw error
         }
     }
@@ -229,7 +265,7 @@ class LanService(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            recordSyncFailure(friendlyError(error))
+            recordSyncFailure(friendlyError(error), error)
             throw error
         }
     }
@@ -247,7 +283,7 @@ class LanService(
                 try {
                     retrySavedPeer()
                 } catch (error: Exception) {
-                    recordSyncFailure(friendlyError(error))
+                    recordSyncFailure(friendlyError(error), error)
                     throw error
                 }
             }
@@ -255,7 +291,7 @@ class LanService(
         try {
             retrySavedPeer()
         } catch (error: Exception) {
-            recordSyncFailure(friendlyError(error))
+            recordSyncFailure(friendlyError(error), error)
             throw error
         }
     }
@@ -341,7 +377,11 @@ class LanService(
                     error,
                 )
                 disconnectUnlocked()
-                if (error is LanError.HandshakeFailed) throw error
+                if (error is LanError.HandshakeFailed ||
+                    error is LanError.InitialSyncConfirmationRequired
+                ) {
+                    throw error
+                }
                 _status.value = text(R.string.sync_status_retrying, attempt + 1)
                 delay((1L shl attempt) * 1_000)
                 peer = refreshedPeer(peer)
@@ -470,6 +510,11 @@ class LanService(
         withContext(Dispatchers.IO) {
         val conn = connection ?: throw LanError.NotConnected
         val response = fetchFileList(conn)
+        val peerName = currentPeer?.name.orEmpty()
+        if (requiresInitialSyncConfirmation(peerName)) {
+            _firstSyncPreview.value = buildFirstSyncPreview(peerName, response)
+            throw LanError.InitialSyncConfirmationRequired
+        }
         val clockAware = conn.serverCapabilities.contains(LanProtocol.CAPABILITY_CLOCKS) &&
             response.entries.all { it.vc != null } &&
             response.tombstones.all { it.vc != null }
@@ -555,6 +600,43 @@ class LanService(
     }
 
     /**
+     * The first sync merges two independent vaults, so nothing is written until
+     * the user approves the preview. Later syncs skip this gate.
+     */
+    private fun requiresInitialSyncConfirmation(peerName: String): Boolean =
+        peerName.isNotBlank() && !settings.isInitialSyncConfirmed(peerName)
+
+    private fun buildFirstSyncPreview(
+        peerName: String,
+        list: Message.FileList,
+    ): FirstSyncPreview {
+        val local = files.manifest()
+        val remote = list.entries
+            .filter {
+                VaultPathPolicy.isSyncable(it.path) &&
+                    (settings.syncAttachmentsEnabled || !it.binary)
+            }
+            .associateBy { it.path }
+        val shared = local.keys intersect remote.keys
+        val localOnlyPaths = local.keys.filter { it !in remote }.sorted()
+        val remoteOnlyPaths = remote.keys.filter { it !in local }.sorted()
+        val modifiedPaths = shared
+            .filter { local.getValue(it).hash != remote.getValue(it).hash }
+            .sorted()
+        return FirstSyncPreview(
+            peerName = peerName,
+            localFiles = local.size,
+            remoteFiles = remote.size,
+            localOnly = localOnlyPaths.size,
+            remoteOnly = remoteOnlyPaths.size,
+            modified = modifiedPaths.size,
+            localOnlySamples = localOnlyPaths.take(6),
+            remoteOnlySamples = remoteOnlyPaths.take(6),
+            modifiedSamples = modifiedPaths.take(6),
+        )
+    }
+
+    /**
      * Causal sync for peers advertising clocks-v1. Version vectors decide the
      * winner; deletions are tombstones so a late manifest cannot resurrect them.
      * Falls back to the legacy baseHash flow for older peers.
@@ -567,30 +649,48 @@ class LanService(
 
             val localEntries = files.manifest()
             val localMetas = mutableMapOf<String, FileMeta>()
-            val remoteEntries = list.entries.associateBy { it.path }
-            val remoteTombstones = list.tombstones.associateBy { it.path }
+            val initialSync = state.loadBase().isEmpty()
+            val remoteEntries = list.entries.filter { VaultPathPolicy.isSyncable(it.path) }
+                .associateBy { it.path }
+            // First sync preserves both sides and never deletes. A tombstone is
+            // only meaningful once this device has a committed baseline.
+            val remoteTombstones = if (initialSync) {
+                emptyMap()
+            } else {
+                list.tombstones.filter { VaultPathPolicy.isSyncable(it.path) }
+                    .associateBy { it.path }
+            }
             val stored = metaStore.load()
-            val localTombstones = stored.metas.filterValues { it.isTombstone }.toMutableMap()
+            val localTombstones = if (initialSync) {
+                mutableMapOf()
+            } else {
+                stored.metas
+                    .filterValues { it.isTombstone && VaultPathPolicy.isSyncable(it.path) }
+                    .toMutableMap()
+            }
 
-            stored.metas.values
-                .filter { meta ->
-                    !meta.isTombstone &&
-                        meta.path !in localEntries &&
-                        (settings.syncAttachmentsEnabled || !meta.path.startsWith("attachments/"))
-                }
-                .forEach { missing ->
-                    val tombstone = FileMeta(
-                        path = missing.path,
-                        state = FileState.DELETED,
-                        vc = metaStore.nextClock(node),
-                        hash = "",
-                        size = 0L,
-                        updatedBy = node,
-                        updatedAt = now,
-                    )
-                    metaStore.set(tombstone)
-                    localTombstones[missing.path] = tombstone
-                }
+            if (!initialSync) {
+                stored.metas.values
+                    .filter { meta ->
+                        !meta.isTombstone &&
+                            meta.path !in localEntries &&
+                            VaultPathPolicy.isSyncable(meta.path) &&
+                            (settings.syncAttachmentsEnabled || VaultPathPolicy.isText(meta.path))
+                    }
+                    .forEach { missing ->
+                        val tombstone = FileMeta(
+                            path = missing.path,
+                            state = FileState.DELETED,
+                            vc = metaStore.nextClock(node),
+                            hash = "",
+                            size = 0L,
+                            updatedBy = node,
+                            updatedAt = now,
+                        )
+                        metaStore.set(tombstone)
+                        localTombstones[missing.path] = tombstone
+                    }
+            }
 
             for ((path, entry) in localEntries) {
                 val result = reconcileLocalMeta(
@@ -627,12 +727,41 @@ class LanService(
                 remoteEntries[path]?.let(::remoteMeta)
                     ?: remoteTombstones[path]?.let(::remoteMeta)
             }
+            val base = state.loadBase().toMutableMap()
+            // A peer that has never seen a tombstone journal must fetch it
+            // before the record merge, or its first upload could resurrect
+            // records that the other side already deleted.
+            recordMerger?.journalPaths()?.forEach { journal ->
+                val remote = remoteEntries[journal] ?: return@forEach
+                if (engine.vault.exists(journal)) return@forEach
+                val downloadedNow = runCatching { download(conn, remote) }.isSuccess
+                if (downloadedNow) {
+                    metaStore.set(remoteMeta(remote))
+                    base[journal] = remote.hash
+                }
+            }
+            val recordStats = mergeRecordFiles(
+                conn = conn,
+                paths = paths,
+                localEntries = localEntries,
+                remoteEntries = remoteEntries,
+                localMetas = localMetas,
+                localTombstones = localTombstones,
+                remoteMetas = remoteMetas,
+                base = base,
+                node = node,
+                now = now,
+            )
+            uploaded += recordStats.uploaded
+            downloaded += recordStats.downloaded
+            deleted += recordStats.deleted
             val decisions = paths.associateWith { path ->
+                if (path in recordStats.handled) return@associateWith null
                 val remote = remoteMetas[path] ?: return@associateWith null
                 decideSync(
                     localMetas[path] ?: localTombstones[path],
                     remote,
-                    state.loadBase()[path],
+                    base[path],
                 )
             }
             val causalDeletes = paths.filter { path ->
@@ -644,7 +773,6 @@ class LanService(
             val bulkDelete = causalDeletes.size >= BULK_DELETE_MIN_FILES &&
                 causalDeletes.size * 100 >= maxOf(localEntries.size, 1) * BULK_DELETE_PERCENT
             val protectedDeletes = if (bulkDelete) causalDeletes.toSet() else emptySet()
-            val base = state.loadBase().toMutableMap()
             files.snapshot(
                 paths.filter { path ->
                     decisions[path] == SyncDecision.ApplyRemote &&
@@ -659,7 +787,7 @@ class LanService(
                 val theirs = remoteMetas[path]
                 if (theirs == null) {
                     if (mine != null && !mine.isTombstone && entry != null) {
-                        val conflict = uploadOrChunk(conn, entry, null, vc = mine.vc)
+                        val conflict = uploadOrChunk(conn, entry, null, vc = mine.vc, base = base)
                         if (conflict == null) {
                             metaStore.set(mine)
                             uploaded++
@@ -697,6 +825,7 @@ class LanService(
                         if (mine != null) {
                             metaStore.set(mine.copy(vc = mine.vc.merge(theirs.vc)))
                         }
+                        base[path] = theirs.hash
                     }
                     SyncDecision.ApplyRemote -> {
                         val remote = remoteEntries[path]
@@ -707,6 +836,7 @@ class LanService(
                                     size = engine.vault.signature(path)?.size ?: 0L,
                                 ),
                             )
+                            base[path] = remote.hash
                             audit(path, "put", source = "peer", vc = theirs.vc, hash = theirs.hash)
                             downloaded++
                         } else {
@@ -727,7 +857,7 @@ class LanService(
                             )
                             if (deletedRemote) deleted++ else conflicts++
                         } else if (entry != null) {
-                            val conflict = uploadOrChunk(conn, entry, null, vc = winning.vc)
+                            val conflict = uploadOrChunk(conn, entry, null, vc = winning.vc, base = base)
                             if (conflict == null) {
                                 metaStore.set(winning)
                                 audit(path, "put", vc = winning.vc, hash = winning.hash)
@@ -787,8 +917,227 @@ class LanService(
             audit("sync", "sync", detail = "causal pass")
             updateActiveConflictState()
             state.saveBase(base)
+            if (recordMerger != null) {
+                val conflictPaths = state.loadConflicts()
+                    .filterNot { it.resolved }
+                    .mapTo(mutableSetOf()) { it.path }
+                (localEntries.keys + remoteEntries.keys).forEach { path ->
+                    if (!recordMerger.handles(path) || path in conflictPaths) return@forEach
+                    if (!engine.vault.exists(path)) return@forEach
+                    runCatching { engine.vault.read(path) }.getOrNull()
+                        ?.let { recordBase.save(path, it) }
+                }
+            }
             SyncSummary(uploaded, downloaded, deleted, conflicts)
         }
+
+    private data class RecordMergeStats(
+        val uploaded: Int = 0,
+        val downloaded: Int = 0,
+        val deleted: Int = 0,
+        val handled: Set<String> = emptySet(),
+    )
+
+    /**
+     * Task/check-in/account files are merged record by record before any
+     * file-level decision. The merged text is deterministic, so the client can
+     * publish it with a clock that dominates both sides and the desktop accepts
+     * it as the next version instead of creating a conflict copy.
+     *
+     * [RecordBaseStore] keeps the last synced text, which lets the record
+     * merger distinguish "new record" from "record deleted on the other side".
+     * A file tombstone on one side deletes the whole record file only when the
+     * other side still matches the baseline; a concurrent edit wins instead.
+     */
+    private suspend fun mergeRecordFiles(
+        conn: LanConnection,
+        paths: List<String>,
+        localEntries: Map<String, LocalEntry>,
+        remoteEntries: Map<String, FileEntry>,
+        localMetas: Map<String, FileMeta>,
+        localTombstones: Map<String, FileMeta>,
+        remoteMetas: Map<String, FileMeta?>,
+        base: MutableMap<String, String>,
+        node: String,
+        now: Long,
+    ): RecordMergeStats {
+        val merger = recordMerger ?: return RecordMergeStats()
+        var uploaded = 0
+        var downloaded = 0
+        var deleted = 0
+        val handled = mutableSetOf<String>()
+        for (path in paths) {
+            if (!merger.handles(path)) continue
+            val local = localEntries[path]
+            val remote = remoteEntries[path]
+            val mine = localMetas[path] ?: localTombstones[path]
+            val theirs = remoteMetas[path]
+
+            if (local != null && remote != null) {
+                if (local.hash == remote.hash) {
+                    runCatching { engine.vault.read(path) }.getOrNull()
+                        ?.let { recordBase.save(path, it) }
+                    continue
+                }
+                val response = fetchRecordContent(conn, remote) ?: continue
+                val localText = runCatching { engine.vault.read(path) }.getOrNull() ?: continue
+                val merged = runCatching {
+                    merger.merge(path, recordBase.load(path), localText, response)
+                }.getOrNull() ?: continue
+                val mergedBytes = merged.toByteArray(Charsets.UTF_8)
+                val mergedHash = files.sha256Hex(mergedBytes)
+                val mergedVc = (mine?.vc ?: VectorClock())
+                    .merge(theirs?.vc ?: VectorClock())
+                    .merge(metaStore.nextClock(node))
+                if (mergedHash != local.hash) {
+                    writeRecordText(path, merged)
+                    downloaded++
+                }
+                val meta = liveRecordMeta(path, mergedHash, mergedBytes.size.toLong(), mergedVc, node, now)
+                if (mergedHash == remote.hash) {
+                    metaStore.set(meta)
+                    base[path] = mergedHash
+                } else if (!uploadRecord(conn, path, mergedHash, mergedVc)) {
+                    continue
+                } else {
+                    metaStore.set(meta)
+                    base[path] = mergedHash
+                    uploaded++
+                }
+                recordBase.save(path, merged)
+                handled += path
+                continue
+            }
+
+            if (local != null && theirs?.isTombstone == true) {
+                // Remote deleted the file. An unchanged local file follows the
+                // deletion; a local edit wins and is published again.
+                if (base[path] == local.hash) {
+                    deleteLocal(path, base)
+                    recordBase.remove(path)
+                    deleted++
+                } else {
+                    val mergedVc = (mine?.vc ?: VectorClock())
+                        .merge(theirs.vc)
+                        .merge(metaStore.nextClock(node))
+                    if (!uploadRecord(conn, path, local.hash, mergedVc)) continue
+                    metaStore.set(
+                        liveRecordMeta(
+                            path,
+                            local.hash,
+                            engine.vault.signature(path)?.size ?: 0L,
+                            mergedVc,
+                            node,
+                            now,
+                        ),
+                    )
+                    base[path] = local.hash
+                    runCatching { engine.vault.read(path) }.getOrNull()
+                        ?.let { recordBase.save(path, it) }
+                    uploaded++
+                }
+                handled += path
+                continue
+            }
+
+            if (remote != null && mine?.isTombstone == true) {
+                // Local deleted the file. If the remote copy is unchanged the
+                // deletion propagates; otherwise the remote edit wins.
+                if (base[path] == remote.hash) {
+                    val removed = runCatching {
+                        deleteRemote(conn, path, base[path].orEmpty(), base, mine.vc)
+                    }.getOrDefault(false)
+                    if (removed) {
+                        recordBase.remove(path)
+                        deleted++
+                        handled += path
+                    }
+                } else {
+                    download(conn, remote, preserveLocalConflict = false)
+                    val mergedVc = mine.vc
+                        .merge(theirs?.vc ?: VectorClock())
+                        .merge(metaStore.nextClock(node))
+                    metaStore.set(
+                        liveRecordMeta(
+                            path,
+                            remote.hash,
+                            engine.vault.signature(path)?.size ?: 0L,
+                            mergedVc,
+                            node,
+                            now,
+                        ),
+                    )
+                    base[path] = remote.hash
+                    runCatching { engine.vault.read(path) }.getOrNull()
+                        ?.let { recordBase.save(path, it) }
+                    downloaded++
+                    handled += path
+                }
+            }
+        }
+        return RecordMergeStats(
+            uploaded = uploaded,
+            downloaded = downloaded,
+            deleted = deleted,
+            handled = handled,
+        )
+    }
+
+    private suspend fun fetchRecordContent(conn: LanConnection, remote: FileEntry): String? {
+        val response = runCatching {
+            conn.request(Message.FileRequest(remote.path), timeoutMs = 30_000)
+        }.getOrNull()
+        if (response !is Message.FileContent ||
+            response.path != remote.path ||
+            response.hash != remote.hash ||
+            response.encoding == "base64"
+        ) {
+            return null
+        }
+        return response.content
+    }
+
+    private fun liveRecordMeta(
+        path: String,
+        hash: String,
+        size: Long,
+        vc: VectorClock,
+        node: String,
+        now: Long,
+    ): FileMeta = FileMeta(
+        path = path,
+        state = FileState.LIVE,
+        vc = vc,
+        hash = hash,
+        size = size,
+        updatedBy = node,
+        updatedAt = now,
+    )
+
+    private suspend fun uploadRecord(
+        conn: LanConnection,
+        path: String,
+        hash: String,
+        vc: VectorClock,
+    ): Boolean {
+        val entry = LocalEntry(
+            path = path,
+            hash = hash,
+            mtime = engine.vault.signature(path)?.mtimeMs ?: System.currentTimeMillis(),
+            binary = false,
+        )
+        val conflict = try {
+            uploadOrChunk(conn, entry, null, vc = vc)
+        } catch (_: Exception) {
+            return false
+        }
+        return conflict == null
+    }
+
+    private fun writeRecordText(path: String, text: String) {
+        if (engine.vault.exists(path)) engine.updateNote(path, text)
+        else engine.createNote(path, text)
+    }
 
     /** Publishes a resolved conflict's dominating version to the connected peer. */
     suspend fun broadcastResolution(meta: FileMeta) {
@@ -802,7 +1151,8 @@ class LanService(
                     val signature = engine.vault.signature(meta.path)
                     if (signature != null) {
                         val bytes = engine.vault.readBytes(meta.path)
-                        val content = if (meta.path.endsWith(".md", true)) {
+                        val text = VaultPathPolicy.isText(meta.path)
+                        val content = if (text) {
                             String(bytes, Charsets.UTF_8)
                         } else {
                             Base64.getEncoder().encodeToString(bytes)
@@ -813,7 +1163,7 @@ class LanService(
                                 content = content,
                                 hash = meta.hash,
                                 mtime = signature.mtimeMs,
-                                encoding = if (meta.path.endsWith(".md", true)) "utf8" else "base64",
+                                encoding = if (text) "utf8" else "base64",
                                 vc = meta.vc,
                                 author = settings.lanClientId,
                             ),
@@ -829,12 +1179,14 @@ class LanService(
         entry: LocalEntry,
         baseHash: String?,
         vc: VectorClock? = null,
+        base: MutableMap<String, String>? = null,
     ): SyncConflictRecord? {
+        val effectiveBase = base ?: state.loadBase().toMutableMap()
         val bytes = engine.vault.readBytes(entry.path)
         if (bytes.size <= CHUNK_THRESHOLD ||
             !conn.serverCapabilities.contains(LanProtocol.CAPABILITY_CHUNKS)
         ) {
-            return upload(conn, entry, baseHash, base = state.loadBase().toMutableMap(), vc = vc)
+            return upload(conn, entry, baseHash, base = effectiveBase, vc = vc)
         }
         val transferId = UUID.randomUUID().toString()
         val total = (bytes.size + CHUNK_SIZE - 1) / CHUNK_SIZE
@@ -861,18 +1213,23 @@ class LanService(
             conn = conn,
             entry = entry,
             response = response,
-            base = state.loadBase().toMutableMap(),
+            base = effectiveBase,
         )
     }
 
 
     private fun applyRemoteRename(message: Message.FileRename) {
+        if (!VaultPathPolicy.isSyncable(message.from) || !VaultPathPolicy.isSyncable(message.to)) return
         if (!engine.vault.exists(message.from)) return
         if (engine.vault.exists(message.to)) return
-        val content = engine.vault.read(message.from)
-        val hash = files.sha256Hex(content.toByteArray(Charsets.UTF_8))
-        engine.createNote(message.to, content)
-        if (message.from.endsWith(".md")) engine.purgeNote(message.from)
+        val bytes = engine.vault.readBytes(message.from)
+        val hash = files.sha256Hex(bytes)
+        if (VaultPathPolicy.isMarkdown(message.to)) {
+            engine.createNote(message.to, String(bytes, Charsets.UTF_8))
+        } else {
+            engine.vault.writeBytes(ByteArrayInputStream(bytes), message.to)
+        }
+        if (VaultPathPolicy.isMarkdown(message.from)) engine.purgeNote(message.from)
         else engine.vault.remove(message.from)
         val clock = (message.vc ?: VectorClock()).merge(metaStore.nextClock(settings.lanClientId))
         metaStore.tombstone(message.from, clock, "peer", System.currentTimeMillis())
@@ -882,7 +1239,7 @@ class LanService(
                 state = FileState.LIVE,
                 vc = clock,
                 hash = hash,
-                size = content.toByteArray(Charsets.UTF_8).size.toLong(),
+                size = bytes.size.toLong(),
                 updatedBy = "peer",
                 updatedAt = System.currentTimeMillis(),
                 renamedFrom = message.from,
@@ -907,9 +1264,20 @@ class LanService(
         }
         val knowledge = state.peerKnowledge.values + state.ownClock
         val minVector = VectorClock.minimum(knowledge)
-        val removed = metaStore.collectTombstones(minVector, now - 30L * 24 * 60 * 60 * 1000)
+        val removed = metaStore.collectTombstones(
+            minVector,
+            now - RecordMerger.TOMBSTONE_GRACE_MS,
+        )
+        val oldestPeerSync = settings.lanDeviceSyncAt.values.minOrNull() ?: Long.MAX_VALUE
+        val recordRemoved = recordMerger?.collectTombstones(oldestPeerSync, now) ?: 0
         settings.lastSyncGcAt = now
-        if (removed > 0) audit("gc", "gc", detail = "collected $removed tombstones")
+        if (removed > 0 || recordRemoved > 0) {
+            audit(
+                "gc",
+                "gc",
+                detail = "collected $removed file and $recordRemoved record tombstones",
+            )
+        }
     }
 
     private fun audit(
@@ -1246,7 +1614,7 @@ class LanService(
             recordConflict(path, null, "delete-conflict", null, response.currentHash)
             download(
                 conn,
-                FileEntry(path, response.currentHash, System.currentTimeMillis(), !path.endsWith(".md")),
+                FileEntry(path, response.currentHash, System.currentTimeMillis(), !VaultPathPolicy.isMarkdown(path)),
                 preserveLocalConflict = false,
             )
             base[path] = response.currentHash
@@ -1259,7 +1627,7 @@ class LanService(
         if (engine.vault.exists(path)) {
             metaStore.tombstone(path, metaStore.nextClock(settings.lanClientId), settings.lanClientId, System.currentTimeMillis())
             files.trash(path)
-            if (path.endsWith(".md")) {
+            if (VaultPathPolicy.isMarkdown(path)) {
                 engine.purgeNote(path)
             } else {
                 engine.vault.remove(path)
@@ -1343,7 +1711,7 @@ class LanService(
             sourcePath = path,
             targetPath = conflictPath,
             content = engine.vault.readBytes(path),
-            encoding = if (path.endsWith(".md", ignoreCase = true)) "utf8" else "base64",
+            encoding = if (VaultPathPolicy.isText(path)) "utf8" else "base64",
         )
     }
 
@@ -1424,10 +1792,12 @@ class LanService(
         is LanError.EncryptionFailed -> text(R.string.sync_error_encryption)
         is LanError.TruncatedFrame -> text(R.string.sync_error_truncated)
         is LanError.Cancelled -> text(R.string.sync_error_cancelled)
+        is LanError.InitialSyncConfirmationRequired -> text(R.string.sync_error_initial_confirmation)
         else -> error.message ?: error.javaClass.simpleName
     }
 
-    private fun recordSyncFailure(message: String) {
+    private fun recordSyncFailure(message: String, error: Throwable? = null) {
+        if (error is LanError.InitialSyncConfirmationRequired) return
         settings.lanSyncMeta = LanSyncMeta(
             at = System.currentTimeMillis(),
             ok = false,

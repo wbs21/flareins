@@ -42,7 +42,9 @@ internal fun NavGraphBuilder.groveNotesGraph(
                     onNewNote = {
                         scope.launch {
                             val path = withContext(Dispatchers.IO) {
-                                runCatching { createNote(app.notesEngine) }.getOrNull()
+                                runCatching {
+                                    createNote(app.notesEngine, directory = app.notesDirRelative)
+                                }.getOrNull()
                             }
                             if (path != null) {
                                 navController.navigate(Routes.mdNote(path, edit = true, isNew = true))

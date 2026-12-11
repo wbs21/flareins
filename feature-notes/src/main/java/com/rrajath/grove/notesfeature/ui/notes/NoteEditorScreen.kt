@@ -168,7 +168,15 @@ fun NoteEditorScreen(
                     val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "-")
                     val input = context.contentResolver.openInputStream(uri)
                         ?: error("Cannot read image")
-                    val assetPath = "attachments/${System.currentTimeMillis()}-$safe"
+                    // Keep imports beside the note so Flare notes stay inside
+                    // FlareIns/notes/ and the attachment travels with them.
+                    val noteDirectory = path.substringBeforeLast('/', "")
+                    val attachmentDirectory = if (noteDirectory.isEmpty()) {
+                        "attachments"
+                    } else {
+                        "$noteDirectory/attachments"
+                    }
+                    val assetPath = "$attachmentDirectory/${System.currentTimeMillis()}-$safe"
                     // importAsset closes the stream; don't buffer the whole photo in RAM.
                     engine.importAsset(
                         input = input,

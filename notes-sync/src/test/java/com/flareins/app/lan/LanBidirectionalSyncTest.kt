@@ -57,6 +57,7 @@ class LanBidirectionalSyncTest {
 
         try {
             val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
             val first = service.connectAndSync(peer)
             assertEquals(0, first.deleted)
             assertTrue(engine.vault.exists(path))
@@ -65,6 +66,7 @@ class LanBidirectionalSyncTest {
             server.disconnectClient()
             Thread.sleep(100)
             remote.remove(path)
+            settings.confirmInitialSync(peer.name)
             val second = service.connectAndSync(peer)
 
             assertEquals(1, second.deleted)
@@ -118,6 +120,7 @@ class LanBidirectionalSyncTest {
 
         try {
             val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
             service.connectAndSync(peer)
             server.disconnectClient()
             Thread.sleep(100)
@@ -125,6 +128,7 @@ class LanBidirectionalSyncTest {
             // Desktop deletes while the phone edits the same file.
             remote.remove(path)
             engine.updateNote(path, "---\ntags: []\n---\nphone edit")
+            settings.confirmInitialSync(peer.name)
             val result = service.connectAndSync(peer)
 
             assertEquals(0, result.uploaded)
@@ -176,10 +180,13 @@ class LanBidirectionalSyncTest {
 
         try {
             val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
             service.connectAndSync(peer)
             server.disconnectClient()
             Thread.sleep(100)
             remote.clear()
+
+            settings.confirmInitialSync(peer.name)
 
             val result = service.connectAndSync(peer)
 
@@ -231,6 +238,7 @@ class LanBidirectionalSyncTest {
 
         try {
             val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
             val result = service.connectAndSync(peer)
             assertEquals(0, result.uploaded)
             assertTrue(remote.isEmpty())
@@ -273,6 +281,7 @@ class LanBidirectionalSyncTest {
         val service = LanService(context, { engine }, settings)
 
         try {
+            settings.confirmInitialSync("Test Desktop")
             service.connectAndSync(LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port))
             assertTrue(remote.containsKey("pages/note.md"))
             assertFalse(remote.containsKey("attachments/local.bin"))
@@ -325,6 +334,7 @@ class LanBidirectionalSyncTest {
         try {
             val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
             service.beginFirstConnectAttempt()
+            settings.confirmInitialSync(peer.name)
             val first = service.connectAndSync(peer)
             assertTrue(service.firstConnectDurationMs() in 1..60_000)
             assertEquals(1, first.uploaded)
@@ -345,6 +355,7 @@ class LanBidirectionalSyncTest {
 
             engine.updateNote("pages/shared.md", "---\ntags: []\n---\nlocal edit")
             remote["pages/shared.md"] = "---\ntags: []\n---\nremote edit"
+            settings.confirmInitialSync(peer.name)
             val second = service.connectAndSync(peer)
             assertEquals(1, second.conflicts)
             assertEquals("---\ntags: []\n---\nremote edit", engine.vault.read("pages/shared.md"))
@@ -399,6 +410,8 @@ class LanBidirectionalSyncTest {
             val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
             assertTrue(service.pairWith(peer))
 
+            settings.confirmInitialSync(peer.name)
+
             val summary = service.connectAndSync(peer)
             assertEquals(1, summary.uploaded)
             assertEquals(content, remote.getValue(path))
@@ -436,6 +449,7 @@ class LanBidirectionalSyncTest {
 
         try {
             val peer = LanDiscovery.Peer("Causal Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
             val initial = service.connectAndSync(peer)
             assertEquals(1, initial.uploaded)
             assertEquals("---\ntags: []\n---\nfirst", remote[path])
@@ -443,6 +457,7 @@ class LanBidirectionalSyncTest {
             server.disconnectClient()
             Thread.sleep(100)
             engine.updateNote(path, "---\ntags: []\n---\nsecond")
+            settings.confirmInitialSync(peer.name)
             val updated = service.connectAndSync(peer)
 
             assertEquals(1, updated.uploaded)
@@ -468,6 +483,7 @@ class LanBidirectionalSyncTest {
             server.disconnectClient()
             Thread.sleep(100)
             server.deleteAsCausal(path, server.nextClock(path, settings.lanClientId))
+            settings.confirmInitialSync(peer.name)
             val deleted = service.connectAndSync(peer)
 
             assertEquals(1, deleted.deleted)
@@ -510,6 +526,7 @@ class LanBidirectionalSyncTest {
         val peer = LanDiscovery.Peer("Capture Desktop", "127.0.0.1", server.port)
 
         try {
+            settings.confirmInitialSync(peer.name)
             service.connectAndSync(peer)
             server.disconnectClient()
             Thread.sleep(100)
@@ -518,6 +535,8 @@ class LanBidirectionalSyncTest {
             val remoteEdit = "---\ntags: []\n---\nremote edit"
             engine.updateNote(path, localEdit)
             server.putAsCausal(path, remoteEdit, server.nextClock(path, "desktop"))
+
+            settings.confirmInitialSync(peer.name)
 
             val summary = service.connectAndSync(peer)
             assertEquals(1, summary.conflicts)
@@ -566,6 +585,7 @@ class LanBidirectionalSyncTest {
         try {
             repeat(8) { index ->
                 engine.updateNote(path, "---\ntags: []\n---\nversion ${index + 1}")
+                settings.confirmInitialSync(peer.name)
                 val summary = service.connectAndSync(peer)
                 assertEquals(0, summary.conflicts)
                 assertEquals(
@@ -797,12 +817,14 @@ class LanBidirectionalSyncTest {
 
         try {
             val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
             service.connectAndSync(peer)
             server.disconnectClient()
             Thread.sleep(100)
 
             remote[path] = remoteEdit
             engine.updateNote(path, localEdit)
+            settings.confirmInitialSync(peer.name)
             val conflicted = service.connectAndSync(peer)
             assertEquals(1, conflicted.conflicts)
             val conflict = state.loadConflicts().single()
@@ -822,6 +844,7 @@ class LanBidirectionalSyncTest {
 
             server.disconnectClient()
             Thread.sleep(100)
+            settings.confirmInitialSync(peer.name)
             service.connectAndSync(peer)
 
             assertEquals(remoteEdit, remote[path])
@@ -832,6 +855,238 @@ class LanBidirectionalSyncTest {
             server.close()
             state.clearConflicts()
             state.saveBase(emptyMap())
+            engine.close()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun recordFilesMergeBeforeUploadAndDoNotCreateAConflictCopy() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val root = File(context.cacheDir, "record-merge-${System.nanoTime()}").apply { mkdirs() }
+        val engine = Engine(
+            vaultRoot = File(root, "vault"),
+            indexFile = File(root, "index/index.sqlite"),
+        )
+        val code = "record-merge-test"
+        val path = "FlareIns/tasks/inbox.org"
+        val original = "* TODO original\n"
+        engine.createNote(path, original)
+        val remote = mutableMapOf(path to original)
+        val server = TestSyncServer(code, remote, clockAware = true)
+        server.start()
+
+        val settings = NotesSyncSettings(context)
+        settings.syncCode = code
+        settings.lanFirstConnectStartedAt = 0
+        settings.lanFirstConnectDurationMs = 0
+        val state = LanSyncState(context)
+        state.saveBase(emptyMap())
+        state.clearConflicts()
+        val merger = object : RecordMerger {
+            override fun handles(path: String) = path == "FlareIns/tasks/inbox.org"
+            override fun merge(path: String, baseText: String?, aText: String, bText: String) = "merged record\n"
+        }
+        val service = LanService(
+            context = context,
+            engineProvider = { engine },
+            settings = settings,
+            recordMerger = merger,
+        )
+
+        try {
+            val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
+            service.connectAndSync(peer)
+            server.disconnectClient()
+            Thread.sleep(100)
+
+            engine.updateNote(path, "* TODO local edit\n")
+            server.putAsCausal(path, "* TODO remote edit\n", server.nextClock(path, "desktop"))
+            settings.confirmInitialSync(peer.name)
+            val summary = service.connectAndSync(peer)
+
+            assertEquals(0, summary.conflicts)
+            assertEquals("merged record\n", remote[path])
+            assertEquals("merged record\n", engine.vault.read(path))
+            assertTrue(state.loadConflicts().isEmpty())
+        } finally {
+            service.disconnect()
+            service.stopDiscovery()
+            server.close()
+            state.clearConflicts()
+            state.saveBase(emptyMap())
+            engine.close()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun unmodifiedRecordFileFollowsARemoteDelete() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val root = File(context.cacheDir, "record-delete-${System.nanoTime()}").apply { mkdirs() }
+        val engine = Engine(
+            vaultRoot = File(root, "vault"),
+            indexFile = File(root, "index/index.sqlite"),
+        )
+        val code = "record-delete-test"
+        val path = "FlareIns/checkins/reading.org"
+        val original = "#+TITLE: Reading\n* 2026-12\n- [2026-12-08]\n"
+        engine.createNote(path, original)
+        val remote = mutableMapOf(path to original)
+        val server = TestSyncServer(code, remote, clockAware = true)
+        server.start()
+
+        val settings = NotesSyncSettings(context)
+        settings.syncCode = code
+        settings.lanFirstConnectStartedAt = 0
+        settings.lanFirstConnectDurationMs = 0
+        val state = LanSyncState(context)
+        state.saveBase(emptyMap())
+        state.clearConflicts()
+        val merger = object : RecordMerger {
+            override fun handles(path: String) = path.startsWith("FlareIns/checkins/")
+            override fun merge(path: String, baseText: String?, aText: String, bText: String) = bText
+        }
+        val service = LanService(
+            context = context,
+            engineProvider = { engine },
+            settings = settings,
+            recordMerger = merger,
+        )
+
+        try {
+            val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
+            service.connectAndSync(peer)
+            server.disconnectClient()
+            Thread.sleep(100)
+
+            server.deleteAsCausal(path, server.nextClock(path, "desktop"))
+            settings.confirmInitialSync(peer.name)
+            val summary = service.connectAndSync(peer)
+
+            assertEquals(1, summary.deleted)
+            assertFalse(engine.vault.exists(path))
+        } finally {
+            service.disconnect()
+            service.stopDiscovery()
+            server.close()
+            state.clearConflicts()
+            state.saveBase(emptyMap())
+            engine.close()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun modifiedRecordFileSurvivesARemoteDelete() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val root = File(context.cacheDir, "record-delete-edit-${System.nanoTime()}").apply { mkdirs() }
+        val engine = Engine(
+            vaultRoot = File(root, "vault"),
+            indexFile = File(root, "index/index.sqlite"),
+        )
+        val code = "record-delete-edit-test"
+        val path = "FlareIns/checkins/reading.org"
+        val original = "#+TITLE: Reading\n* 2026-12\n- [2026-12-08]\n"
+        val edited = "#+TITLE: Reading\n* 2026-12\n- [2026-12-08]\n- [2026-12-07]\n"
+        engine.createNote(path, original)
+        val remote = mutableMapOf(path to original)
+        val server = TestSyncServer(code, remote, clockAware = true)
+        server.start()
+
+        val settings = NotesSyncSettings(context)
+        settings.syncCode = code
+        settings.lanFirstConnectStartedAt = 0
+        settings.lanFirstConnectDurationMs = 0
+        val state = LanSyncState(context)
+        state.saveBase(emptyMap())
+        state.clearConflicts()
+        val merger = object : RecordMerger {
+            override fun handles(path: String) = path.startsWith("FlareIns/checkins/")
+            override fun merge(path: String, baseText: String?, aText: String, bText: String) = bText
+        }
+        val service = LanService(
+            context = context,
+            engineProvider = { engine },
+            settings = settings,
+            recordMerger = merger,
+        )
+
+        try {
+            val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
+            service.connectAndSync(peer)
+            server.disconnectClient()
+            Thread.sleep(100)
+
+            server.deleteAsCausal(path, server.nextClock(path, "desktop"))
+            engine.updateNote(path, edited)
+            settings.confirmInitialSync(peer.name)
+            val summary = service.connectAndSync(peer)
+
+            assertEquals(0, summary.deleted)
+            assertTrue(engine.vault.exists(path))
+            assertEquals(edited, remote[path])
+        } finally {
+            service.disconnect()
+            service.stopDiscovery()
+            server.close()
+            state.clearConflicts()
+            state.saveBase(emptyMap())
+            engine.close()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun firstSyncNeedsConfirmationAndNeverDeletes() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val root = File(context.cacheDir, "first-sync-${System.nanoTime()}").apply { mkdirs() }
+        val engine = Engine(
+            vaultRoot = File(root, "vault"),
+            indexFile = File(root, "index/index.sqlite"),
+        )
+        val code = "first-sync-test"
+        val path = "pages/local.md"
+        val content = "# Local\nkeep me\n"
+        engine.createNote(path, content)
+        val remote = mutableMapOf<String, String>()
+        val server = TestSyncServer(code, remote, clockAware = true)
+        server.deleteAsCausal(path, VectorClock(mapOf("desktop" to 1L)))
+        server.start()
+
+        val settings = NotesSyncSettings(context)
+        settings.syncCode = code
+        settings.lanFirstConnectStartedAt = 0
+        settings.lanFirstConnectDurationMs = 0
+        val state = LanSyncState(context)
+        state.saveBase(emptyMap())
+        state.clearConflicts()
+        val service = LanService(context, { engine }, settings)
+
+        try {
+            val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            val blocked = runCatching { service.connectAndSync(peer) }.exceptionOrNull()
+            assertTrue(blocked is LanError.InitialSyncConfirmationRequired)
+            val preview = service.firstSyncPreview.value
+            assertEquals(1, preview?.localOnly)
+            assertEquals(0, preview?.remoteOnly)
+
+            service.confirmInitialSync()
+            val summary = service.connectAndSync(peer)
+
+            assertEquals(0, summary.deleted)
+            assertTrue(engine.vault.exists(path))
+            assertEquals(content, remote[path])
+        } finally {
+            service.disconnect()
+            service.stopDiscovery()
+            server.close()
+            state.clearConflicts()
+            state.saveBase(emptyMap())
+            settings.confirmedInitialSyncPeers = emptySet()
             engine.close()
             root.deleteRecursively()
         }

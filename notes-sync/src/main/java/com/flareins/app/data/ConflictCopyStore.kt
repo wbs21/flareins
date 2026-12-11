@@ -8,13 +8,14 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Conflict copies live beside their source note as <same-name>.json.
+ * Conflict copies live under `.flareins/conflicts/` as `<same-name>.json`.
  *
- * They are deliberately not Markdown: notes, search and the LAN manifest all
- * ignore them, while the recovery UI can still read the preserved content.
+ * The whole `.flareins/` tree is excluded from sync, search and file listing, so
+ * conflict bytes never loop back to the peer and never appear as user notes.
  */
 object ConflictCopyStore {
     private const val TYPE = "flareins-conflict"
+    private const val CONFLICT_ROOT = ".flareins/conflicts"
 
     data class Payload(
         val sourcePath: String,
@@ -29,7 +30,7 @@ object ConflictCopyStore {
         val text: String get() = String(content, Charsets.UTF_8)
     }
 
-    /** Same directory as the source, original name + conflict timestamp, `.json` extension. */
+    /** Hidden conflict directory path with the source's folder structure preserved. */
     fun pathFor(
         sourcePath: String,
         exists: (String) -> Boolean,
@@ -37,7 +38,10 @@ object ConflictCopyStore {
     ): String {
         val dot = sourcePath.lastIndexOf('.')
         val stem = if (dot > 0) sourcePath.substring(0, dot) else sourcePath
-        val base = "$stem-conflict-${stamp(createdAt)}"
+        val slash = stem.lastIndexOf('/')
+        val directory = if (slash >= 0) stem.substring(0, slash + 1) else ""
+        val name = if (slash >= 0) stem.substring(slash + 1) else stem
+        val base = "$CONFLICT_ROOT/$directory$name-conflict-${stamp(createdAt)}"
         var candidate = "$base.json"
         var suffix = 2
         while (exists(candidate)) {

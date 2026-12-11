@@ -12,6 +12,7 @@ import androidx.core.content.edit
 object VaultLocation {
     private const val PREFS = "flareins_vault_location"
     private const val KEY_ROOT = "root_uri"
+    private const val KEY_FLARE = "flare_doc_id"
     private const val KEY_TASKS = "tasks_doc_id"
     private const val KEY_NOTES = "notes_doc_id"
     private const val KEY_CHECKINS = "checkins_doc_id"
@@ -19,21 +20,25 @@ object VaultLocation {
 
     data class Stored(
         val root: Uri?,
+        /** The `FlareIns/` child that owns tasks, notes, check-ins and accounting. */
+        val flareDocId: String?,
         val tasksDocId: String?,
         val notesDocId: String?,
-        /** Null for vaults saved before check-ins moved into the SAF tree. */
         val checkinsDocId: String? = null,
-        /** Null for vaults saved before accounting moved into the SAF tree. */
         val accountDocId: String? = null,
     ) {
         val isCustom: Boolean
-            get() = root != null && !tasksDocId.isNullOrBlank() && !notesDocId.isNullOrBlank()
+            get() = root != null &&
+                !flareDocId.isNullOrBlank() &&
+                !tasksDocId.isNullOrBlank() &&
+                !notesDocId.isNullOrBlank()
     }
 
     fun load(context: Context): Stored {
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         return Stored(
             root = prefs.getString(KEY_ROOT, null)?.let(Uri::parse),
+            flareDocId = prefs.getString(KEY_FLARE, null),
             tasksDocId = prefs.getString(KEY_TASKS, null),
             notesDocId = prefs.getString(KEY_NOTES, null),
             checkinsDocId = prefs.getString(KEY_CHECKINS, null),
@@ -44,6 +49,7 @@ object VaultLocation {
     fun save(context: Context, roots: SafVaultRoots) {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
             putString(KEY_ROOT, roots.root.toString())
+            putString(KEY_FLARE, roots.flareDocId)
             putString(KEY_TASKS, roots.tasksDocId)
             putString(KEY_NOTES, roots.notesDocId)
             putString(KEY_CHECKINS, roots.checkinsDocId)

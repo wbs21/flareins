@@ -1,6 +1,6 @@
 {
   "name": "flareins-obsidian-plugin",
-  "version": "0.8.6",
+  "version": "1.2.0",
   "description": "FlareIns companion: encrypted LAN sync for Obsidian",
   "main": "main.js",
   "scripts": {
@@ -13,8 +13,10 @@
     "test:discovery": "esbuild e2e/discovery-tag.ts --bundle --platform=node --format=esm --outfile=.build/discovery-e2e.mjs && node .build/discovery-e2e.mjs",
     "test:key-id": "esbuild e2e/key-id.ts --bundle --platform=node --format=esm --outfile=.build/key-id-e2e.mjs && node .build/key-id-e2e.mjs",
     "device:server": "esbuild e2e/device-lan-server.ts --bundle --platform=node --format=esm --outfile=.build/device-lan-server.mjs && node .build/device-lan-server.mjs",
-    "test": "npm run build && npm run test:history && npm run test:preview && npm run test:mdns && npm run test:discovery && npm run test:key-id && npm run test:sync",
-    "version": "node version-bump.mjs && git add manifest.json versions.json"
+    "test": "npm run build && npm run test:history && npm run test:preview && npm run test:mdns && npm run test:discovery && npm run test:key-id && npm run test:merge && npm run test:views && npm run test:sync",
+    "version": "node version-bump.mjs && git add manifest.json versions.json",
+    "test:merge": "esbuild e2e/record-merge.ts --bundle --platform=node --format=esm --outfile=.build/record-merge-e2e.mjs && node .build/record-merge-e2e.mjs",
+    "test:views": "esbuild e2e/flare-views.ts --bundle --platform=node --format=esm --outfile=.build/flare-views-e2e.mjs && node .build/flare-views-e2e.mjs"
   },
   "keywords": [
     "obsidian",

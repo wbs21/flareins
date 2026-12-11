@@ -1,6 +1,7 @@
 // i18n: org syntax written to disk, never translate
 package com.rrajath.grove.checkinfeature.checkin
 
+import com.rrajath.grove.coreorg.org.CanonicalContent
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -91,5 +92,19 @@ object CheckinOrg {
         val backup = parse("backup.org", backupText)
         val current = parse(fileName, currentText)
         return if (backup.totalCount > current.totalCount) backupText else currentText
+    }
+
+    /**
+     * Deterministic sync merge: keep the version with more check-ins; on a tie
+     * choose the lexicographically smaller canonical-content hash. Swapping the
+     * arguments produces the same result.
+     */
+    fun mergeForSync(aText: String, bText: String): String {
+        val a = parse("a.org", aText)
+        val b = parse("b.org", bText)
+        if (a.totalCount != b.totalCount) {
+            return if (a.totalCount > b.totalCount) aText else bText
+        }
+        return CanonicalContent.sortedFirst(aText, bText)
     }
 }

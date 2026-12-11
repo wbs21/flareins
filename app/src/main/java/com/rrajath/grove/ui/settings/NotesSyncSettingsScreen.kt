@@ -91,6 +91,7 @@ fun NotesSyncSettingsScreen(
     val connected by service.connected.collectAsStateWithLifecycle()
     val conflictRecords by service.conflicts.collectAsStateWithLifecycle()
     val summary by service.lastSummary.collectAsStateWithLifecycle()
+    val firstSync by service.firstSyncPreview.collectAsStateWithLifecycle()
 
     var busy by remember { mutableStateOf(false) }
     var autoConnect by remember { mutableStateOf(settings.autoConnectEnabled) }
@@ -133,14 +134,15 @@ fun NotesSyncSettingsScreen(
                     service.connectAndSync(peer)
                 }
                 val ok = attempt.isSuccess
-                busy = false
                 val failure = attempt.exceptionOrNull()
-                if (!ok) {
+                val needsConfirmation = failure is LanError.InitialSyncConfirmationRequired
+                busy = false
+                if (!ok && !needsConfirmation) {
                     PairingTrace.failed(service.status.value, failure)
                 } else {
                     PairingTrace.connected(service.status.value)
                 }
-                if (ok) {
+                if (ok || needsConfirmation) {
                     // Pairing enables auto reconnect in the service.
                     autoConnect = settings.autoConnectEnabled
                 } else {
@@ -157,7 +159,7 @@ fun NotesSyncSettingsScreen(
                 val paired = !settings.permanentKeyFor(payload.name).isNullOrBlank()
                 // Keep the temporary code only when a legacy server paired
                 // successfully without issuing a permanent key.
-                if (paired || !ok) {
+                if (paired || (!ok && !needsConfirmation)) {
                     settings.syncCode = ""
                 }
             }
@@ -504,6 +506,79 @@ fun NotesSyncSettingsScreen(
             dismissButton = {
                 TextButton(onClick = { batchChoice = null }) {
                     Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+
+    firstSync?.let { preview ->
+        AlertDialog(
+            onDismissRequest = { if (!busy) service.cancelInitialSync() },
+            title = { Text(stringResource(R.string.note_sync_initial_title)) },
+            text = {
+                @Composable
+                fun sample(label: Int, total: Int, paths: List<String>) {
+                    if (paths.isEmpty()) return
+                    Text(
+                        stringResource(label, total),
+                        fontFamily = PlexMono,
+                        fontSize = 11.sp,
+                        color = c.ink3,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    Text(
+                        paths.joinToString("\n"),
+                        fontFamily = PlexMono,
+                        fontSize = 10.5.sp,
+                        color = c.ink2,
+                    )
+                }
+                Column {
+                    Text(
+                        stringResource(
+                            R.string.note_sync_initial_body,
+                            preview.localFiles,
+                            preview.remoteFiles,
+                            preview.peerName,
+                            preview.localOnly,
+                            preview.remoteOnly,
+                            preview.modified,
+                        ),
+                    )
+                    sample(
+                        R.string.note_sync_initial_local_sample,
+                        preview.localOnly,
+                        preview.localOnlySamples,
+                    )
+                    sample(
+                        R.string.note_sync_initial_remote_sample,
+                        preview.remoteOnly,
+                        preview.remoteOnlySamples,
+                    )
+                    sample(
+                        R.string.note_sync_initial_modified_sample,
+                        preview.modified,
+                        preview.modifiedSamples,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        service.confirmInitialSync()
+                        run { service.syncNow() }
+                    },
+                ) {
+                    Text(stringResource(R.string.note_sync_initial_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = { service.cancelInitialSync() },
+                ) {
+                    Text(stringResource(R.string.note_sync_initial_cancel))
                 }
             },
         )

@@ -26,7 +26,7 @@ class CheckinRepositorySafTest {
         val root = File(context.cacheDir, "saf-checkin-repo-${System.nanoTime()}").apply { mkdirs() }
         FakeDocumentsProvider.install(root)
         try {
-            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri())!!
+            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri(), "FlareIns")!!
             val store = SafFileStore(
                 context = context,
                 treeUri = roots.root,
@@ -38,7 +38,7 @@ class CheckinRepositorySafTest {
             val name = repo.create("Reading", "")
 
             assertEquals("Reading.org", name)
-            assertTrue(File(root, "checkins/Reading.org").isFile)
+            assertTrue(File(root, "FlareIns/checkins/Reading.org").isFile)
             assertEquals(listOf(name), repo.list().map { it.fileName })
         } finally {
             root.deleteRecursively()

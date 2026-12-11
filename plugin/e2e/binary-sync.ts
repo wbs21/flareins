@@ -31,6 +31,11 @@ import { LanServer } from "../src/lanServer.js";
 import { AuthRateLimiter } from "../src/rateLimiter.js";
 import { validateSyncCode } from "../src/syncCode.js";
 import { MAX_TRANSFER_FILE_BYTES, VaultSync } from "../src/vaultSync.js";
+import {
+  isExcludedVaultPath,
+  isMarkdownVaultPath,
+  isSyncableVaultPath,
+} from "../src/vaultPolicy.js";
 
 const syncCode = "binary-e2e-code";
 const port = Number(process.env.FLAREINS_E2E_PORT ?? 18185);
@@ -122,8 +127,20 @@ assert.equal(largeMessages.length, 1);
 assert.ok(largeMessages[0]?.type === "error" && largeMessages[0].detail.length === largeDetail.length);
 fs.mkdirSync(path.join(vault, "attachments"), { recursive: true });
 fs.mkdirSync(path.join(vault, "journals"), { recursive: true });
+fs.mkdirSync(path.join(vault, "Projects"), { recursive: true });
+fs.mkdirSync(path.join(vault, "Data"), { recursive: true });
+fs.mkdirSync(path.join(vault, ".obsidian"), { recursive: true });
 fs.writeFileSync(path.join(vault, "journals/2026-11-29.md"), "- hello ^abc123\n");
 fs.writeFileSync(path.join(vault, "attachments/sample.bin"), attachmentBytes);
+fs.writeFileSync(path.join(vault, "Projects/plan.md"), "# Plan\n");
+fs.writeFileSync(path.join(vault, "Data/table.csv"), "a,b\n");
+fs.writeFileSync(path.join(vault, ".obsidian/workspace.json"), "{}");
+assert.equal(isSyncableVaultPath("Projects/plan.md"), true);
+assert.equal(isSyncableVaultPath("Data/table.csv"), true);
+assert.equal(isExcludedVaultPath(".obsidian/workspace.json"), true);
+assert.equal(isExcludedVaultPath("Projects/.trash/old.md"), true);
+assert.equal(isMarkdownVaultPath("Projects/PLAN.MD"), true);
+assert.equal(isMarkdownVaultPath("Data/table.csv"), false);
 const outside = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-outside-"));
 fs.writeFileSync(path.join(outside, "secret.md"), "outside secret");
 let symlinkCreated = false;
@@ -266,6 +283,11 @@ try {
   const attachment = list.entries.find((entry) => entry.path === "attachments/sample.bin");
   assert.ok(attachment);
   assert.equal(attachment.binary, true);
+  assert.ok(list.entries.find((entry) => entry.path === "Projects/plan.md"));
+  const csv = list.entries.find((entry) => entry.path === "Data/table.csv");
+  assert.ok(csv);
+  assert.equal(csv.binary, true);
+  assert.equal(list.entries.some((entry) => entry.path.startsWith(".obsidian/")), false);
   if (symlinkCreated) {
     assert.equal(
       list.entries.some((entry) => entry.path === "attachments/secret-link.md"),
@@ -444,7 +466,7 @@ try {
   if (conflict.type !== "fileUploadResult") throw new Error("missing conflict result");
   assert.equal(conflict.accepted, false);
   assert.ok(conflict.conflictPath);
-  assert.match(conflict.conflictPath!, /^journals\/from-mobile-conflict-\d{8}-\d{6}\.json$/);
+  assert.match(conflict.conflictPath!, /^\.flareins\/conflicts\/journals\/from-mobile-conflict-\d{8}-\d{6}\.json$/);
   assert.equal(fs.readFileSync(path.join(vault, "journals/from-mobile.md"), "utf8"), replacementText);
   const conflictCopy = JSON.parse(fs.readFileSync(path.join(vault, conflict.conflictPath!), "utf8"));
   assert.equal(conflictCopy.type, "flareins-conflict");
@@ -512,6 +534,29 @@ try {
   assert.equal(concurrentUpload.type, "fileUploadResult");
   assert.ok(concurrentUpload.type === "fileUploadResult" && !concurrentUpload.accepted);
   assert.ok(concurrentUpload.conflictPath);
+
+  const recordPath = "FlareIns/tasks/inbox.org";
+  fs.mkdirSync(path.join(vault, "FlareIns/tasks"), { recursive: true });
+  fs.writeFileSync(path.join(vault, recordPath), "* TODO desktop task\n");
+  const recordList = await causal.request({ type: "requestFileList" });
+  assert.equal(recordList.type, "fileList");
+  const mobileTask = "* TODO mobile task\n";
+  const mobileTaskHash = createHash("sha256").update(mobileTask).digest("hex");
+  const mergedRecord = await causal.request({
+    type: "fileUpload",
+    path: recordPath,
+    content: mobileTask,
+    hash: mobileTaskHash,
+    mtime: Date.now(),
+    vc: { phone: 1 },
+  });
+  assert.equal(mergedRecord.type, "fileUploadResult");
+  if (mergedRecord.type !== "fileUploadResult") throw new Error("missing record merge result");
+  assert.equal(mergedRecord.accepted, true);
+  assert.equal(mergedRecord.conflictPath, undefined);
+  const mergedRecordText = fs.readFileSync(path.join(vault, recordPath), "utf8");
+  assert.ok(mergedRecordText.includes("desktop task"));
+  assert.ok(mergedRecordText.includes("mobile task"));
 
   const staleDelete = await causal.request({
     type: "fileDelete",

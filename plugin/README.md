@@ -1,11 +1,11 @@
-# FlareIns Companion
+# FlareIns
 
 > This is the canonical plugin source for this repository. Future plugin changes
 > are made here; `npm run build` regenerates `main.js` and the Windows bundle.
 
-FlareIns Companion is the desktop side of FlareIns LAN synchronization for Obsidian.
-It contains only the encrypted synchronization service. Search is intentionally
-disabled in this plugin; search remains a mobile-local responsibility.
+FlareIns is the desktop side of FlareIns for Obsidian. It contains the encrypted
+full-vault LAN sync service and native Tasks, Check-ins and Accounting views.
+Search stays on the phone; the plugin intentionally rejects search messages.
 
 ## Features
 
@@ -14,19 +14,19 @@ disabled in this plugin; search remains a mobile-local responsibility.
 - A remembered LAN port, with an OS-assigned free port as fallback
 - Per-address authentication rate limiting and trusted-device confirmation
 - HKDF-SHA256 session keys and AES-256-GCM framed messages
-- Markdown file list, hash comparison and incremental transfer
-- Bidirectional upload/download with baseline hash checks
+- Full-vault file sync, not just Markdown
+- Task, check-in and accounting record merges with stable ids
+- Shared record tombstones, first-sync confirmation and deterministic conflict handling
+- Native Tasks, Check-ins and Accounting views in the Obsidian sidebar
 - Heartbeat keepalive and file-level resume after disconnects
-- Attachment synchronization under `attachments/`
-- Attachment upload/delete requires the `attachments-v1` capability and encoding must match the target file type
-- Single-file transfer is capped at 64 MB; vault scanning and transfer reads use async filesystem I/O
-- Visible conflict copies instead of silent overwrites
+- Text transfer for Markdown, Org and JSON; binary attachments when enabled
+- Hidden conflict copies under `.flareins/conflicts/`
 - Deletion backups under the hidden `.flareins/sync-trash/` directory
 - Local-only operation with no account or cloud service
 
 ## QR pairing
 
-1. Open **Settings → FlareIns Companion → Show pairing QR**.
+1. Open **Settings → FlareIns → Show pairing QR**.
 2. The plugin picks a private LAN address, starts the server if needed, and
    generates a short-lived pairing code.
 3. In FlareIns on the phone: **Notes → Notes sync → Scan QR**.
@@ -34,8 +34,9 @@ disabled in this plugin; search remains a mobile-local responsibility.
    per-device permanent key and reconnects automatically on the same LAN.
 
 The QR contains `flareins://pair?v=1&host=…&port=…&name=…&code=…`. The code is
-valid for five minutes and is never the long-term credential. Devices paired
-before this change keep their permanent keys.
+valid for five minutes and is never the long-term credential. This 1.0 plugin
+uses the `flareins-vault` id and intentionally does not migrate old companion
+data.
 
 ## Protocol
 
@@ -47,7 +48,7 @@ before this change keep their permanent keys.
 | Messaging | hello / helloResponse / pairRequest / pairResult / ping / pong / requestFileList / fileList / fileRequest / fileContent / fileUpload / fileDelete / error |
 | Replay protection | `replay-v1`: per-connection nonces plus direction/sequence-bound AAD |
 | Large vaults | `paged-list-v1`: `requestFileListPaged` pages with a short-lived snapshot cursor |
-| Attachments | `attachments/` files are included when the client advertises `attachments-v1` |
+| Attachments | non-text files are included when the client advertises `attachments-v1` |
 | QR payload | `flareins://pair?v=1&host=<private IPv4>&port=<port>&name=<device>&code=<temporary code>` |
 
 ## Versioning
@@ -65,31 +66,26 @@ npm install
 npm run build
 ```
 
-Copy `main.js`, `manifest.json` and `versions.json` into:
+Copy `main.js`, `manifest.json`, `versions.json` and `styles.css` into:
 
 ```text
-<vault>/.obsidian/plugins/flareins-companion/
+<vault>/.obsidian/plugins/flareins-vault/
 ```
 
-Then enable **FlareIns Companion** under Community plugins.
+Then enable **FlareIns** under Community plugins.
 
 `npm run build` also produces a platform-neutral bundle named
-`flareins-companion-<version>.zip` in this directory; macOS and Windows use the
+`flareins-vault-<version>.zip` in this directory; macOS and Windows use the
 same files.
 
 ## End-to-end checks
 
 ```bash
-npx esbuild e2e/binary-sync.ts --bundle --platform=node --format=esm --outfile=/tmp/binary-e2e.mjs
-node /tmp/binary-e2e.mjs
-
-npx esbuild e2e/mdns-test.ts --bundle --platform=node --format=esm --outfile=/tmp/mdns-test.mjs
-node /tmp/mdns-test.mjs
+npm test
 ```
 
-The binary synchronization test covers handshake rejection, heartbeat, two-way
-upload, conflict-copy creation, atomic deletion, attachment transfer and older
-clients that do not declare the new capabilities.
+`npm test` covers protocol vectors, binary sync, record merges, record-merge parity,
+view data parsing and the existing mDNS/discovery/history checks.
 
 For a phone test on the same Wi-Fi network, start a standalone desktop peer:
 
@@ -99,6 +95,8 @@ npm run device:server
 
 Use connection code `devicelan4826` on the phone. The harness prints its
 temporary vault path and accepts the first phone without an Obsidian modal.
+For a real device test, run `adb reverse tcp:18190 tcp:18190` and point the
+phone at `127.0.0.1:18190` when using a USB-connected test device.
 
 ## Current scope
 

@@ -169,4 +169,86 @@ class TaskRecordMergeTest {
         val backup = "* TODO Buy milk\nDEADLINE: <2026-02-10 Tue>\n"
         assertEquals(backup, TaskRecordMerge.merge("", backup).text)
     }
+
+    @Test
+    fun `sync merge is commutative and picks the later business date`() {
+        val older = """
+            * TODO Buy milk
+            DEADLINE: <2026-01-10 Sat>
+            older body
+        """.trimIndent() + "\n"
+        val newer = """
+            * TODO Buy milk
+            DEADLINE: <2026-02-10 Tue>
+            newer body
+        """.trimIndent() + "\n"
+
+        val ab = TaskRecordMerge.mergeForSync(older, newer).text
+        val ba = TaskRecordMerge.mergeForSync(newer, older).text
+
+        assertEquals(ab, ba)
+        assertTrue(ab.contains("newer body"))
+        assertFalse(ab.contains("older body"))
+    }
+
+    @Test
+    fun `sync merge breaks a date tie by canonical content hash`() {
+        val a = "* TODO Buy milk\nalpha body\n"
+        val b = "* TODO Buy milk\nbeta body\n"
+
+        val ab = TaskRecordMerge.mergeForSync(a, b).text
+        val ba = TaskRecordMerge.mergeForSync(b, a).text
+
+        assertEquals(ab, ba)
+        val expected = if (CanonicalContent.sha256(a) <= CanonicalContent.sha256(b)) "alpha" else "beta"
+        assertTrue(ab.contains(expected))
+    }
+
+    @Test
+    fun `sync merge keeps records that exist on only one side`() {
+        val a = "* TODO Buy milk\n"
+        val b = "* TODO Walk\n"
+
+        val merged = TaskRecordMerge.mergeForSync(a, b).text
+
+        assertTrue(merged.contains("Buy milk"))
+        assertTrue(merged.contains("Walk"))
+        assertEquals(merged, TaskRecordMerge.mergeForSync(b, a).text)
+    }
+
+    @Test
+    fun `sync merge deletes a baselined record that is missing on the other side`() {
+        val base = "* TODO Buy milk\n"
+        val local = "* TODO Walk\n"
+        val remote = "* TODO Buy milk\n"
+
+        val merged = TaskRecordMerge.mergeForSync(base, local, remote).text
+
+        assertFalse(merged.contains("Buy milk"))
+        assertTrue(merged.contains("Walk"))
+    }
+
+    @Test
+    fun `sync merge lets a modified record survive the other side's deletion`() {
+        val base = "* TODO Buy milk\n"
+        val local = "* TODO Buy milk\nDEADLINE: <2026-02-10 Tue>\nlocal edit\n"
+        val remote = "* TODO Walk\n"
+
+        val merged = TaskRecordMerge.mergeForSync(base, local, remote).text
+
+        assertTrue(merged.contains("local edit"))
+        assertTrue(merged.contains("Walk"))
+    }
+
+    @Test
+    fun `sync merge keeps a remote edit when the local side deleted the record`() {
+        val base = "* TODO Buy milk\n"
+        val local = "* TODO Walk\n"
+        val remote = "* TODO Buy milk\nDEADLINE: <2026-02-10 Tue>\nremote edit\n"
+
+        val merged = TaskRecordMerge.mergeForSync(base, local, remote).text
+
+        assertTrue(merged.contains("remote edit"))
+        assertTrue(merged.contains("Walk"))
+    }
 }

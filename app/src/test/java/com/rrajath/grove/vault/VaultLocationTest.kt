@@ -29,6 +29,7 @@ class VaultLocationTest {
             context,
             SafVaultRoots(
                 root = root,
+                flareDocId = "primary:Documents/FlareIns",
                 tasksDocId = "primary:Documents/FlareIns/tasks",
                 notesDocId = "primary:Documents/FlareIns/notes",
                 checkinsDocId = "primary:Documents/FlareIns/checkins",
@@ -39,6 +40,7 @@ class VaultLocationTest {
         val stored = VaultLocation.load(context)
         assertTrue(stored.isCustom)
         assertEquals(root, stored.root)
+        assertEquals("primary:Documents/FlareIns", stored.flareDocId)
         assertEquals("primary:Documents/FlareIns/tasks", stored.tasksDocId)
         assertEquals("primary:Documents/FlareIns/notes", stored.notesDocId)
         assertEquals("primary:Documents/FlareIns/checkins", stored.checkinsDocId)
@@ -55,6 +57,7 @@ class VaultLocationTest {
             context,
             SafVaultRoots(
                 root = root,
+                flareDocId = "primary:Documents/FlareIns",
                 tasksDocId = "primary:Documents/FlareIns/tasks",
                 notesDocId = "primary:Documents/FlareIns/notes",
             ),
@@ -68,6 +71,7 @@ class VaultLocationTest {
         val empty = VaultLocation.load(context)
         assertFalse(empty.isCustom)
         assertNull(empty.root)
+        assertNull(empty.flareDocId)
         assertNull(empty.tasksDocId)
         assertNull(empty.notesDocId)
         assertNull(empty.checkinsDocId)

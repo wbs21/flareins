@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.rrajath.grove.GroveApplication
+import com.flareins.app.lan.LanError
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 
@@ -26,6 +27,9 @@ class NotesSyncWorker(
             Result.success()
         } catch (error: CancellationException) {
             throw error
+        } catch (_: LanError.InitialSyncConfirmationRequired) {
+            // Needs a foreground confirmation; retrying in the background cannot help.
+            Result.success()
         } catch (_: Exception) {
             Result.retry()
         }

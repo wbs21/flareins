@@ -10,7 +10,7 @@ FlareIns 现在把「笔记」作为首页。手机里的 Markdown 笔记可以�
 
 FlareIns Companion 已上架 Obsidian 社区插件市场，可以直接在 Obsidian 的社区插件里搜索安装。
 
-![[attachments/flareins-guide/01-overview.png]]
+![](attachments/flareins-guide/01-overview.png)
 
 ## 同步范围
 
@@ -30,7 +30,7 @@ FlareIns Companion 已上架 Obsidian 社区插件市场，可以直接在 Obsid
 3. 点击 **浏览**，搜索 **FlareIns Companion**。
 4. 安装后点击 **启用**。
 
-![[attachments/flareins-guide/02-install-plugin.png]]
+![](attachments/flareins-guide/02-install-plugin.png)
 
 插件已上架社区插件市场，不需要手动复制文件。若暂时搜不到，请先确认 Obsidian 已更新到 1.5 或更高版本，再刷新社区插件列表。
 
@@ -53,7 +53,7 @@ FlareIns Companion 已上架 Obsidian 社区插件市场，可以直接在 Obsid
 2. 点击 **Show pairing QR / 显示配对二维码**。
 3. 桌面会显示一个 5 分钟有效的二维码。
 
-![[attachments/flareins-guide/03-pairing.png]]
+![](attachments/flareins-guide/03-pairing.png)
 
 二维码只用于首次配对。配对成功后，手机会保存长期设备密钥，以后在同一局域网会自动重连。
 
@@ -73,7 +73,7 @@ FlareIns Companion 已上架 Obsidian 社区插件市场，可以直接在 Obsid
 
 同步是增量的：只传输有变化的文件，并在传输前比较哈希。
 
-![[attachments/flareins-guide/04-sync.png]]
+![](attachments/flareins-guide/04-sync.png)
 
 同步完成后，你可以在手机的“笔记同步”页面看到：
 

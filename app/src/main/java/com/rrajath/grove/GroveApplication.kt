@@ -148,58 +148,67 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
     override val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /**
-     * FlareIns keeps the two libraries physically separate under one vault root:
-     *
-     *   vault/tasks/  → Bloom's Org engine (local only)
-     *   vault/notes/  → FlareIns Markdown engine (LAN-synced)
-     *
-     * The task store is rooted at `tasks/`, so every existing Bloom task reader
-     * sees a vault containing only task files and can never walk `notes/`.
+     * The whole Obsidian mirror. Flare-owned data lives under [flareRoot], while
+     * the rest of the tree belongs to the user's Obsidian vault.
      */
     val vaultRoot: File by lazy { File(filesDir, "flareins/vault").apply { mkdirs() } }
-    val tasksRoot: File by lazy { File(vaultRoot, "tasks").apply { mkdirs() } }
-    val notesRoot: File by lazy { File(vaultRoot, "notes").apply { mkdirs() } }
-    val checkinsRoot: File by lazy { File(vaultRoot, "checkins").apply { mkdirs() } }
-    val accountRoot: File by lazy { File(vaultRoot, "account").apply { mkdirs() } }
+
+    private val vaultLayout: com.rrajath.grove.vault.FlareVaultLayout by lazy {
+        com.rrajath.grove.vault.FlareVaultLayout(vaultRoot, getString(R.string.app_name))
+            .also { it.createFlareDirs() }
+    }
+
+    val flareRoot: File get() = vaultLayout.flareRoot
+    val tasksRoot: File get() = vaultLayout.tasksRoot
+    val notesRoot: File get() = vaultLayout.notesRoot
+    val checkinsRoot: File get() = vaultLayout.checkinsRoot
+    val accountRoot: File get() = vaultLayout.accountRoot
+
+    /** Vault-relative directory for notes created by FlareIns, e.g. `FlareIns/notes`. */
+    val notesDirRelative: String
+        get() = "${vaultLayout.flareDirName}/${com.rrajath.grove.vault.FlareVaultLayout.NOTES_DIR}"
 
     /** The user-picked SAF vault, or null for the app-private default. */
     val vaultLocation: VaultLocation.Stored by lazy { VaultLocation.load(this) }
 
     /**
-     * Markdown note engine. The index lives outside the vault, as in FlareIns:
-     * it is a rebuildable cache, never the source of truth. Created lazily on
-     * first use; the shipped Obsidian guide is seeded once in the background.
+     * Markdown note engine rooted at the whole Obsidian vault, so the phone can
+     * browse and edit every folder, not just FlareIns' notes. The index lives
+     * outside the vault: it is a rebuildable cache, never the source of truth.
+     * Created lazily on first use; the shipped Obsidian guide is seeded under
+     * `FlareIns/notes/` once in the background.
      */
     val notesEngine: Engine by lazy {
-        val location = vaultLocation
-        val safRoot = location.root
-        val safNotesDoc = location.notesDocId
+        val safRoot = vaultLocation.root
         Engine(
-            vaultRoot = notesRoot,
+            vaultRoot = vaultRoot,
             indexFile = File(filesDir, "flareins/index/notes.sqlite"),
             deviceName = getString(R.string.app_name),
-            backend = if (safRoot != null && safNotesDoc != null) {
-                SafNoteVaultBackend(this, safRoot, safNotesDoc)
+            backend = if (safRoot != null) {
+                SafNoteVaultBackend(this, safRoot)
             } else {
                 null
             },
-            recoveryRoot = if (safRoot != null && safNotesDoc != null) {
+            recoveryRoot = if (safRoot != null) {
                 File(filesDir, "flareins/recovery")
             } else {
                 null
             },
         ).also { engine ->
-            appScope.launch { BuiltInNotes.ensureGuide(this@GroveApplication, engine) }
+            appScope.launch {
+                BuiltInNotes.ensureGuide(this@GroveApplication, engine, notesDirRelative)
+            }
         }
     }
 
-    /** Notes-only LAN sync state; deliberately separate from Bloom's task settings. */
+    /** Full-vault LAN sync state; deliberately separate from Bloom's task settings. */
     val notesSyncSettings: NotesSyncSettings by lazy { NotesSyncSettings(this) }
     private val notesSyncGate = Mutex()
 
     /**
-     * LAN synchronization over [notesRoot] only. It has no reference to the
-     * task vault, so its manifest and file operations cannot reach `tasks/`.
+     * LAN synchronization driven by the notes engine, which is rooted at the
+     * whole vault. Generic files use file-level conflict handling; Flare's
+     * task/check-in/account libraries go through [FlareRecordMerger] first.
      */
     val notesSync: LanService by lazy {
         LanService(
@@ -208,10 +217,14 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             settings = notesSyncSettings,
             vaultGate = notesSyncGate,
             persistenceScope = appScope,
+            recordMerger = com.rrajath.grove.vault.FlareRecordMerger(
+                vaultLayout.flareDirName,
+                engineProvider = { notesEngine },
+            ),
         )
     }
 
-    /** Conflict resolution for the notes sync (keep local / remote / both). */
+    /** Conflict resolution for file-level sync (keep local / remote / both). */
     val notesConflictManager: RecoveryManager by lazy {
         RecoveryManager(
             context = this,
@@ -342,6 +355,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             checkins = checkinsStore,
             account = accountStore,
             notes = { notesEngine },
+            notesDir = notesDirRelative,
         )
     }
 
@@ -541,33 +555,35 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
                 safRoot != null -> {
                     val docId = safCheckinsDocId
                         ?: location.checkinsDocId?.takeIf { it.isNotBlank() }
-                        ?: withContext(Dispatchers.IO) {
-                            SafVault.ensureChild(this@GroveApplication, safRoot, "checkins")
-                                ?.also { created ->
-                                    // A SAF vault saved before check-ins moved into
-                                    // the tree still has its projects in app storage.
-                                    val copied = if (location.checkinsDocId.isNullOrBlank()) {
-                                        runCatching {
-                                            VaultMigration.copyPrivateInto(
-                                                SafFileStore(
-                                                    context = this@GroveApplication,
-                                                    treeUri = safRoot,
-                                                    ignore = ignore,
-                                                    attachRoots = attachRoots,
-                                                    rootDocIdOverride = created,
-                                                ),
-                                                checkinsRoot,
-                                            )
-                                        }.isSuccess
-                                    } else {
-                                        true
+                        ?: location.flareDocId?.takeIf { it.isNotBlank() }?.let { flareDocId ->
+                            withContext(Dispatchers.IO) {
+                                SafVault.ensureChild(this@GroveApplication, safRoot, flareDocId, "checkins")
+                                    ?.also { created ->
+                                        // A SAF vault saved before check-ins moved into
+                                        // the tree still has its projects in app storage.
+                                        val copied = if (location.checkinsDocId.isNullOrBlank()) {
+                                            runCatching {
+                                                VaultMigration.copyPrivateInto(
+                                                    SafFileStore(
+                                                        context = this@GroveApplication,
+                                                        treeUri = safRoot,
+                                                        ignore = ignore,
+                                                        attachRoots = attachRoots,
+                                                        rootDocIdOverride = created,
+                                                    ),
+                                                    checkinsRoot,
+                                                )
+                                            }.isSuccess
+                                        } else {
+                                            true
+                                        }
+                                        // Persist only after a successful migration; a
+                                        // retry on the next launch can still copy.
+                                        if (copied) {
+                                            VaultLocation.saveCheckinsDocId(this@GroveApplication, created)
+                                        }
                                     }
-                                    // Persist only after a successful migration; a
-                                    // retry on the next launch can still copy.
-                                    if (copied) {
-                                        VaultLocation.saveCheckinsDocId(this@GroveApplication, created)
-                                    }
-                                }
+                            }
                         }
                     if (docId == null) {
                         // The SAF tree is unreadable; keep check-ins usable locally.
@@ -616,31 +632,33 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
                 safRoot != null -> {
                     val docId = safAccountDocId
                         ?: location.accountDocId?.takeIf { it.isNotBlank() }
-                        ?: withContext(Dispatchers.IO) {
-                            SafVault.ensureChild(this@GroveApplication, safRoot, "account")
-                                ?.also { created ->
-                                    // A SAF vault saved before accounting moved into
-                                    // the tree still has its book in app storage.
-                                    val copied = if (location.accountDocId.isNullOrBlank()) {
-                                        runCatching {
-                                            VaultMigration.copyPrivateInto(
-                                                SafFileStore(
-                                                    context = this@GroveApplication,
-                                                    treeUri = safRoot,
-                                                    ignore = ignore,
-                                                    attachRoots = attachRoots,
-                                                    rootDocIdOverride = created,
-                                                ),
-                                                accountRoot,
-                                            )
-                                        }.isSuccess
-                                    } else {
-                                        true
+                        ?: location.flareDocId?.takeIf { it.isNotBlank() }?.let { flareDocId ->
+                            withContext(Dispatchers.IO) {
+                                SafVault.ensureChild(this@GroveApplication, safRoot, flareDocId, "account")
+                                    ?.also { created ->
+                                        // A SAF vault saved before accounting moved into
+                                        // the tree still has its book in app storage.
+                                        val copied = if (location.accountDocId.isNullOrBlank()) {
+                                            runCatching {
+                                                VaultMigration.copyPrivateInto(
+                                                    SafFileStore(
+                                                        context = this@GroveApplication,
+                                                        treeUri = safRoot,
+                                                        ignore = ignore,
+                                                        attachRoots = attachRoots,
+                                                        rootDocIdOverride = created,
+                                                    ),
+                                                    accountRoot,
+                                                )
+                                            }.isSuccess
+                                        } else {
+                                            true
+                                        }
+                                        if (copied) {
+                                            VaultLocation.saveAccountDocId(this@GroveApplication, created)
+                                        }
                                     }
-                                    if (copied) {
-                                        VaultLocation.saveAccountDocId(this@GroveApplication, created)
-                                    }
-                                }
+                            }
                         }
                     if (docId == null) {
                         JvmFileStore(accountRoot, ignore, attachRoots = attachRoots)
@@ -998,7 +1016,7 @@ open class GroveApplication : Application(), SingletonImageLoader.Factory,
             runCatching { notesEngine.reconcile() }
         }
 
-        // Re-arm the optional notes-only background sync after app updates.
+        // Re-arm the optional full-vault background sync after app updates.
         com.rrajath.grove.notes.NotesSyncScheduler.configure(
             this,
             notesSyncSettings.lanBackgroundSyncEnabled,

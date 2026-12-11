@@ -25,4 +25,5 @@
     <string name="sync_error_sync_failed">Sync failed</string>
     <string name="sync_error_encryption">Encryption failed</string>
     <string name="sync_error_truncated">Truncated frame</string>
+    <string name="sync_error_initial_confirmation">Review the first sync before it starts</string>
 </resources>

@@ -32,7 +32,12 @@ class ShareReceiverActivity : ComponentActivity() {
             val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)
             app.appScope.launch {
                 val saved = runCatching {
-                    ShareToNotes.save(app.notesEngine, subject, text)
+                    ShareToNotes.save(
+                        app.notesEngine,
+                        subject,
+                        text,
+                        directory = app.notesDirRelative,
+                    )
                 }.isSuccess
                 withContext(Dispatchers.Main) {
                     Toast.makeText(

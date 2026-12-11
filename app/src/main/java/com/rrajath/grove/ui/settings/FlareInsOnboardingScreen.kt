@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -61,6 +62,7 @@ import kotlinx.coroutines.launch
 fun FlareInsOnboardingScreen(onDone: () -> Unit) {
     val c = MaterialTheme.grove
     val context = LocalContext.current
+    val resources = LocalResources.current
     val app = context.applicationContext as GroveApplication
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
@@ -81,7 +83,7 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
         }
         scope.launch {
             working = true
-            val roots = SafVault.prepare(context, uri)
+            val roots = SafVault.prepare(context, uri, resources.getString(R.string.app_name))
             val copied = roots != null &&
                 VaultMigration.privateToSaf(
                     context,
@@ -109,16 +111,17 @@ fun FlareInsOnboardingScreen(onDone: () -> Unit) {
             working = true
             val stored = VaultLocation.load(context)
             val root = stored.root
+            val flare = stored.flareDocId
             val tasks = stored.tasksDocId
             val notes = stored.notesDocId
-            val copied = if (root != null && tasks != null && notes != null) {
+            val copied = if (root != null && flare != null && tasks != null && notes != null) {
                 val checkins = stored.checkinsDocId
-                    ?: SafVault.ensureChild(context, root, "checkins")
+                    ?: SafVault.ensureChild(context, root, flare, "checkins")
                 val account = stored.accountDocId
-                    ?: SafVault.ensureChild(context, root, "account")
+                    ?: SafVault.ensureChild(context, root, flare, "account")
                 VaultMigration.safToPrivate(
                     context,
-                    SafVaultRoots(root, tasks, notes, checkins, account),
+                    SafVaultRoots(root, flare, tasks, notes, checkins, account),
                     app.tasksRoot,
                     app.notesRoot,
                     app.checkinsRoot,

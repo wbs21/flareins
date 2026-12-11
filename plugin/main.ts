@@ -17,6 +17,15 @@ import { resolvedDeviceName } from "./src/deviceName.js";
 import { selectLanAddress } from "./src/lanAddress.js";
 import { ExcalidrawPreviewGenerator, isExcalidrawPath } from "./src/excalidrawPreview.js";
 import { VaultSync } from "./src/vaultSync.js";
+import {
+  ACCOUNT_VIEW_TYPE,
+  CHECKINS_VIEW_TYPE,
+  FLARE_VIEW_TYPES,
+  FlareAccountView,
+  FlareCheckinsView,
+  FlareTasksView,
+  TASKS_VIEW_TYPE,
+} from "./src/flareViews.js";
 
 const AUTO_PORT = 0;
 const PAIRING_TTL_MS = 5 * 60 * 1000;
@@ -169,7 +178,7 @@ export default class FlareInsPlugin extends Plugin {
     try {
       const base = this.vaultRoot();
       if (base) {
-        const logPath = join(base, ".obsidian/plugins/flareins-companion/flareins.log");
+        const logPath = join(base, ".obsidian/plugins/flareins-vault/flareins.log");
         try {
           if (statSync(logPath).size > MAX_LOG_BYTES) {
             const previous = `${logPath}.1`;
@@ -202,6 +211,29 @@ export default class FlareInsPlugin extends Plugin {
     this.disposed = false;
     await this.loadSettings();
     this.addSettingTab(new FlareInsSettingTab(this));
+
+    this.registerView(TASKS_VIEW_TYPE, (leaf) => new FlareTasksView(leaf));
+    this.registerView(CHECKINS_VIEW_TYPE, (leaf) => new FlareCheckinsView(leaf));
+    this.registerView(ACCOUNT_VIEW_TYPE, (leaf) => new FlareAccountView(leaf));
+    this.addRibbonIcon("check-square", "Open FlareIns tasks", () => {
+      void this.activateView(TASKS_VIEW_TYPE);
+    });
+
+    this.addCommand({
+      id: "open-tasks-view",
+      name: "Open FlareIns tasks",
+      callback: () => void this.activateView(TASKS_VIEW_TYPE),
+    });
+    this.addCommand({
+      id: "open-checkins-view",
+      name: "Open FlareIns check-ins",
+      callback: () => void this.activateView(CHECKINS_VIEW_TYPE),
+    });
+    this.addCommand({
+      id: "open-account-view",
+      name: "Open FlareIns accounting",
+      callback: () => void this.activateView(ACCOUNT_VIEW_TYPE),
+    });
 
     this.addCommand({
       id: "start-lan",
@@ -279,11 +311,22 @@ export default class FlareInsPlugin extends Plugin {
     for (const timer of this.previewTimers.values()) window.clearTimeout(timer);
     this.previewTimers.clear();
     this.statusListeners.clear();
+    for (const type of FLARE_VIEW_TYPES) this.app.workspace.detachLeavesOfType(type);
     void this.stop();
   }
 
   lanStatus(): string {
     return this.status;
+  }
+
+  private async activateView(type: string): Promise<void> {
+    const workspace = this.app.workspace;
+    let leaf = workspace.getLeavesOfType(type)[0];
+    if (!leaf) {
+      leaf = workspace.getRightLeaf(false) ?? workspace.getLeaf(true);
+      await leaf.setViewState({ type, active: true });
+    }
+    workspace.revealLeaf(leaf);
   }
 
   onStatusChange(listener: (status: string) => void): () => void {

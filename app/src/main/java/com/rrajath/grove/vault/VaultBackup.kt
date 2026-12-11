@@ -51,11 +51,12 @@ object VaultBackup {
         notes: Engine,
         checkins: FileStore? = null,
         account: FileStore? = null,
+        notesDir: String = "",
     ): Result = withContext(Dispatchers.IO) {
         val output = context.contentResolver.openOutputStream(destination, "wt")
             ?: error("Cannot open backup destination")
         val result = try {
-            writeZip(output, tasks, notes, checkins, account)
+            writeZip(output, tasks, notes, checkins, account, notesDir)
         } finally {
             runCatching { output.close() }
         }
@@ -72,11 +73,13 @@ object VaultBackup {
         notes: Engine,
         checkins: FileStore? = null,
         account: FileStore? = null,
+        notesDir: String = "",
     ): Result {
         var taskCount = 0
         var checkinCount = 0
         var accountCount = 0
         var noteCount = 0
+        val notesPrefix = directoryPrefix(notesDir)
         ZipOutputStream(BufferedOutputStream(output)).use { zip ->
             if (tasks != null) {
                 for (entry in tasks.list()) {
@@ -113,8 +116,10 @@ object VaultBackup {
                 }
             }
             for (entry in notes.vault.listFiles()) {
+                val relative = entry.path.removePrefix(notesPrefix)
+                if (notesPrefix.isNotEmpty() && relative == entry.path) continue
                 val bytes = notes.vault.readBytes(entry.path)
-                zip.putNextEntry(ZipEntry("notes/${entry.path}"))
+                zip.putNextEntry(ZipEntry("notes/$relative"))
                 zip.write(bytes)
                 zip.closeEntry()
                 noteCount++
@@ -425,7 +430,12 @@ object VaultBackup {
      * existing file keeps its current content while the backup version is
      * written beside it as `name (restored ...).ext`.
      */
-    suspend fun restoreNotes(context: Context, source: Uri, notes: Engine): NotesRestoreResult =
+    suspend fun restoreNotes(
+        context: Context,
+        source: Uri,
+        notes: Engine,
+        notesDir: String = "",
+    ): NotesRestoreResult =
         withContext(Dispatchers.IO) {
             val input = context.contentResolver.openInputStream(source)
                 ?: error("Cannot open backup")
@@ -435,19 +445,22 @@ object VaultBackup {
                 // i18n: safety file name, not UI copy
                 "notes-before-restore-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.zip",
             ).also { file ->
-                file.outputStream().use { writeNotesZip(it, notes) }
+                file.outputStream().use { writeNotesZip(it, notes, notesDir) }
             }
             pruneSafetyBackups(directory, "notes-before-restore-")
-            input.use { restoreNotesZip(it, notes) }.copy(safetyBackup = safety)
+            input.use { restoreNotesZip(it, notes, notesDir) }.copy(safetyBackup = safety)
         }
 
     /** Testable notes-only zip writer, also used for the pre-restore safety copy. */
-    suspend fun writeNotesZip(output: java.io.OutputStream, notes: Engine): Int {
+    suspend fun writeNotesZip(output: java.io.OutputStream, notes: Engine, notesDir: String = ""): Int {
         var count = 0
+        val notesPrefix = directoryPrefix(notesDir)
         ZipOutputStream(BufferedOutputStream(output)).use { zip ->
             for (entry in notes.vault.listFiles()) {
+                val relative = entry.path.removePrefix(notesPrefix)
+                if (notesPrefix.isNotEmpty() && relative == entry.path) continue
                 val bytes = notes.vault.readBytes(entry.path)
-                zip.putNextEntry(ZipEntry("notes/${entry.path}"))
+                zip.putNextEntry(ZipEntry("notes/$relative"))
                 zip.write(bytes)
                 zip.closeEntry()
                 count++
@@ -457,28 +470,34 @@ object VaultBackup {
     }
 
     /** Testable core of [restoreNotes]; note paths are validated before writing. */
-    suspend fun restoreNotesZip(input: InputStream, notes: Engine): NotesRestoreResult {
+    suspend fun restoreNotesZip(
+        input: InputStream,
+        notes: Engine,
+        notesDir: String = "",
+    ): NotesRestoreResult {
         var added = 0
         var copied = 0
         var unchanged = 0
         var skipped = 0
         val skippedPaths = mutableListOf<String>()
         val stamp = SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date())
+        val notesPrefix = directoryPrefix(notesDir)
         ZipInputStream(input).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
                 if (entry.isDirectory) continue
                 if (!entry.name.startsWith("notes/")) continue
-                val relative = entry.name.removePrefix("notes/")
-                if (!isSafeRestorePath(relative)) {
+                val backupPath = entry.name.removePrefix("notes/")
+                if (!isSafeRestorePath(backupPath)) {
                     skipped++
-                    if (skippedPaths.size < 20) skippedPaths += relative
+                    if (skippedPaths.size < 20) skippedPaths += backupPath
                     continue
                 }
+                val relative = notesPrefix + backupPath
                 val bytes = runCatching { zip.readLimited(MAX_BACKUP_ENTRY_BYTES) }
                     .getOrElse {
                         skipped++
-                        if (skippedPaths.size < 20) skippedPaths += relative
+                        if (skippedPaths.size < 20) skippedPaths += backupPath
                         continue
                     }
                 runCatching {
@@ -495,13 +514,17 @@ object VaultBackup {
                     }
                 }.onFailure {
                     skipped++
-                    if (skippedPaths.size < 20) skippedPaths += relative
+                    if (skippedPaths.size < 20) skippedPaths += backupPath
                 }
             }
         }
         notes.reconcile()
         return NotesRestoreResult(added, copied, unchanged, skipped, skippedPaths)
     }
+
+    /** `""` for the vault root, otherwise a trailing slash so `removePrefix` is segment-safe. */
+    private fun directoryPrefix(directory: String): String =
+        directory.trim('/').let { if (it.isEmpty()) "" else "$it/" }
 
     private fun isSafeRestorePath(path: String): Boolean {
         if (path.isBlank() || path.startsWith("/") || path.contains('\\') || path.contains(':')) {

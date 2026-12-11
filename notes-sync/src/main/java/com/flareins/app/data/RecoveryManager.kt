@@ -9,6 +9,7 @@ import com.flareins.app.lan.SyncConflictRecord
 import com.flareins.app.lan.resolutionMeta
 import com.flareins.engine.Engine
 import com.flareins.engine.Symlinks
+import com.flareins.engine.VaultPathPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -363,7 +364,7 @@ class RecoveryManager(
     }.getOrNull()
 
     private fun writeContent(path: String, bytes: ByteArray) {
-        if (path.endsWith(".md", ignoreCase = true)) {
+        if (VaultPathPolicy.isMarkdown(path)) {
             val text = String(bytes, Charsets.UTF_8)
             if (engine.vault.exists(path)) engine.updateNote(path, text) else engine.createNote(path, text)
         } else {
@@ -373,7 +374,7 @@ class RecoveryManager(
 
     private fun removeLive(path: String) {
         if (!engine.vault.exists(path)) return
-        if (path.endsWith(".md", ignoreCase = true)) engine.purgeNote(path) else engine.vault.remove(path)
+        if (VaultPathPolicy.isMarkdown(path)) engine.purgeNote(path) else engine.vault.remove(path)
     }
 
     /** Visible sibling note, e.g. `foo (conflict 2026-12-06 2030).md`. */

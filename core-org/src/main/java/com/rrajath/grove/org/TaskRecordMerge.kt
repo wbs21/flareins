@@ -28,6 +28,154 @@ object TaskRecordMerge {
         val added: Int,
     )
 
+    /**
+     * Deterministic sync merge: newest business timestamp wins, then the
+     * canonical-content hash. Both arguments may be supplied in either order
+     * and produce byte-identical output, so two devices converge on one file.
+     * Records are emitted in a stable id/title order.
+     */
+    fun mergeForSync(aText: String, bText: String): Result =
+        mergeForSync(baseText = null, aText = aText, bText = bText)
+
+    /** Stable ids of the top-level records in [text]. */
+    fun recordIds(text: String): Set<String> =
+        if (text.isBlank()) {
+            emptySet()
+        } else {
+            OrgParser.parse(text).headlines
+                .filter { it.level == 1 }
+                .flatMap(::idsOf)
+                .toSet()
+        }
+
+    /**
+     * Three-way variant used during sync. Records absent from [baseText] are
+     * new and always kept. A record that matches the base on one side and is
+     * missing on the other was deleted there; a record that no longer matches
+     * the base was modified, and modification wins over deletion.
+     */
+    fun mergeForSync(
+        baseText: String?,
+        aText: String,
+        bText: String,
+        deletedIds: Set<String> = emptySet(),
+    ): Result {
+        val a = OrgParser.parse(aText)
+        val b = OrgParser.parse(bText)
+        val aRoots = a.headlines.filter { it.level == 1 }
+        val bRoots = b.headlines.filter { it.level == 1 }
+
+        val aRecords = syncRecords(a)
+        val bRecords = syncRecords(b)
+        val baseRecords = if (baseText.isNullOrBlank()) {
+            emptyMap()
+        } else {
+            syncRecords(OrgParser.parse(baseText))
+        }
+        val keys = (aRecords.keys + bRecords.keys + baseRecords.keys).sorted()
+        val merged = mutableListOf<SyncRecord>()
+        keys.forEach { key ->
+            val left = aRecords[key].orEmpty()
+            val right = bRecords[key].orEmpty()
+            val base = baseRecords[key].orEmpty()
+            val count = maxOf(left.size, right.size, base.size)
+            for (index in 0 until count) {
+                resolveSyncRecord(
+                    base = base.getOrNull(index),
+                    left = left.getOrNull(index),
+                    right = right.getOrNull(index),
+                )?.let { merged += it }
+            }
+        }
+        if (deletedIds.isNotEmpty()) {
+            merged.removeAll { record ->
+                record.key.startsWith("id:") && record.key.removePrefix("id:") in deletedIds
+            }
+        }
+        merged.sortWith(
+            compareBy<SyncRecord> { it.key }
+                .thenBy { CanonicalContent.sha256(it.text) },
+        )
+
+        val aHeader = preamble(a, aRoots)
+        val bHeader = preamble(b, bRoots)
+        val header = when {
+            aHeader.isBlank() -> CanonicalContent.normalize(bHeader)
+            bHeader.isBlank() -> CanonicalContent.normalize(aHeader)
+            else -> CanonicalContent.sortedFirst(aHeader + "\n", bHeader + "\n")
+        }
+        val body = merged.joinToString("\n\n") { it.text }
+        val out = listOf(header.trimEnd(), body)
+            .filter { it.isNotEmpty() }
+            .joinToString("\n\n")
+        return Result(
+            text = if (out.isEmpty()) out else "$out\n",
+            replaced = pairedCount(aRecords, bRecords),
+            added = merged.size - pairedCount(aRecords, bRecords),
+        )
+    }
+
+    private data class SyncRecord(
+        val key: String,
+        val text: String,
+        val latest: LocalDateTime?,
+    )
+
+    private fun syncRecords(doc: OrgDocument): Map<String, List<SyncRecord>> {
+        val result = linkedMapOf<String, MutableList<SyncRecord>>()
+        doc.headlines.filter { it.level == 1 }.forEach { headline ->
+            val id = idsOf(headline).firstOrNull()
+            val key = if (id != null) "id:$id" else "title:${titleKey(headline)}"
+            result.getOrPut(key) { mutableListOf() } += SyncRecord(
+                key = key,
+                text = CanonicalContent.normalize(subtreeText(doc, headline)).trimEnd(),
+                latest = latestTimestamp(doc, headline),
+            )
+        }
+        result.values.forEach { records ->
+            records.sortBy { CanonicalContent.sha256(it.text) }
+        }
+        return result
+    }
+
+    private fun resolveSyncRecord(
+        base: SyncRecord?,
+        left: SyncRecord?,
+        right: SyncRecord?,
+    ): SyncRecord? = when {
+        left != null && right != null -> when {
+            left.text == right.text -> left
+            base != null && left.text == base.text -> right
+            base != null && right.text == base.text -> left
+            else -> pickNewer(left, right)
+        }
+        left != null -> if (base != null && left.text == base.text) null else left
+        right != null -> if (base != null && right.text == base.text) null else right
+        else -> null
+    }
+
+    private fun pickNewer(a: SyncRecord, b: SyncRecord): SyncRecord = when {
+        a.text == b.text -> a
+        a.latest != null && b.latest == null -> a
+        b.latest != null && a.latest == null -> b
+        a.latest != null && b.latest != null && a.latest != b.latest ->
+            if (a.latest.isAfter(b.latest)) a else b
+        CanonicalContent.sha256(a.text) <= CanonicalContent.sha256(b.text) -> a
+        else -> b
+    }
+
+    private fun pairedCount(
+        a: Map<String, List<SyncRecord>>,
+        b: Map<String, List<SyncRecord>>,
+    ): Int = (a.keys + b.keys).sumOf { key ->
+        minOf(a[key].orEmpty().size, b[key].orEmpty().size)
+    }
+
+    private fun preamble(doc: OrgDocument, roots: List<OrgHeadline>): String {
+        val first = roots.firstOrNull()?.lineIndex ?: return ""
+        return doc.lines.subList(0, first).joinToString("\n")
+    }
+
     fun merge(currentText: String, backupText: String): Result {
         if (currentText.isBlank()) return Result(backupText, replaced = 0, added = 0)
 

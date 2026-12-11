@@ -34,7 +34,13 @@ object ShareToNotes {
      * for deterministic tests; the timestamp keeps rapid shares from colliding
      * while the display title still comes from the H1.
      */
-    fun save(engine: Engine, subject: String?, text: String, now: LocalDateTime = LocalDateTime.now()): String {
+    fun save(
+        engine: Engine,
+        subject: String?,
+        text: String,
+        now: LocalDateTime = LocalDateTime.now(),
+        directory: String = "",
+    ): String {
         val title = titleFor(subject, text)
         val body = text.trim()
         val content = buildString {
@@ -45,10 +51,11 @@ object ShareToNotes {
             if (body.isNotEmpty()) append(body).append('\n')
         }
         val stem = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss", Locale.US))
-        var path = "$stem-shared.md"
+        val prefix = directory.trim('/').let { if (it.isEmpty()) "" else "$it/" }
+        var path = "$prefix$stem-shared.md"
         var suffix = 2
         while (!engine.createNoteIfAbsent(path, content)) {
-            path = "$stem-shared-$suffix.md"
+            path = "$prefix$stem-shared-$suffix.md"
             suffix++
         }
         return path

@@ -19,6 +19,7 @@ import com.rrajath.grove.coreui.ui.components.clock.LiveClock
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.coreui.ui.vault.OutlineSnack
 import com.rrajath.grove.coredata.data.GroveDatabase
+import com.rrajath.grove.coreorg.org.OrgMutations
 import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.reminders.AlarmScheduler
 import com.rrajath.grove.reminders.ExactAlarmPrompt
@@ -246,27 +247,28 @@ class AppViewModel(
         viewModelScope.launch { settingsRepository.setDefaultNoteOpenMode(mode) }
 
     /**
-     * Tasks tab "+": append an empty TODO heading and let the host open it in the
-     * org editor. A never-titled heading is discarded by the editor's blank-
-     * heading path if the user backs out.
+     * Tasks tab "+": append an empty TODO heading with a stable ID and let the host
+     * open it in the org editor. A never-titled heading is discarded by the editor's
+     * blank-heading path if the user backs out.
      */
     fun createTaskHeading() = viewModelScope.launch(dispatchers.io) {
         val vault = vaultFlow.value ?: return@launch
         vault.withWriteLock {
             val fileName = GroveSettings.DEFAULT_TODO_FILE
             val existing = vault.open(fileName)?.text.orEmpty()
-            val entry = "* TODO "
-            val newText = if (existing.isBlank()) {
-                "$entry\n"
-            } else {
-                existing.trimEnd() + "\n\n" + entry + "\n"
-            }
+            val id = app.orgIdAllocator.next()
+            val base = OrgParser.parse(existing)
+            val (newText, lineIndex) = OrgMutations.newTopLevel(
+                base,
+                "",
+                OrgMutations.NewNoteOptions(keyword = "TODO", id = id),
+            )
             val parsed = OrgParser.parse(newText)
             val written = vault.save(fileName, newText, parsed)
             app.reindexNow(fileName, newText, parsed, written)
-            parsed.headlines.lastOrNull()?.let { created ->
+            parsed.headlines.firstOrNull { it.lineIndex == lineIndex }?.let { created ->
                 _quickAddCreated.value = CreatedTask(
-                    NoteRef(fileName, created.lineIndex),
+                    NoteRef(fileName, created.lineIndex, created.id),
                     isNew = true,
                     titleFirst = true,
                 )

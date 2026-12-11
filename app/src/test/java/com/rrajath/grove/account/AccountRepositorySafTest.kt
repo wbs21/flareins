@@ -27,7 +27,7 @@ class AccountRepositorySafTest {
         val root = File(context.cacheDir, "saf-account-repo-${System.nanoTime()}").apply { mkdirs() }
         FakeDocumentsProvider.install(root)
         try {
-            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri())!!
+            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri(), "FlareIns")!!
             val store = SafFileStore(
                 context = context,
                 treeUri = roots.root,
@@ -38,7 +38,7 @@ class AccountRepositorySafTest {
 
             repo.add(LocalDate.of(2026, 12, 8), 314, "早餐")
 
-            assertTrue(File(root, "account/account.org").isFile)
+            assertTrue(File(root, "FlareIns/account/account.org").isFile)
             assertEquals(1, repo.load().size)
         } finally {
             root.deleteRecursively()

@@ -31,6 +31,8 @@ import {
 import { MdnsAdvertiser } from "./mdnsAdvertiser.js";
 import { DiscoveryResponder } from "./discovery.js";
 import { MAX_TRANSFER_FILE_BYTES, VaultSync } from "./vaultSync.js";
+import { isSyncableVaultPath, isTextVaultPath } from "./vaultPolicy.js";
+import { mergeRecordFile } from "./recordMerge.js";
 import { AuthRateLimiter } from "./rateLimiter.js";
 import {
   MAX_RECOVERY_PATHS,
@@ -645,7 +647,7 @@ export class LanServer {
         vc: this.vc.meta(file.path)?.vc,
       }));
     const tombstones = this.vc.list()
-      .filter((meta) => meta.state === "deleted")
+      .filter((meta) => meta.state === "deleted" && isSyncableVaultPath(meta.path))
       .map((meta) => ({
         path: meta.path,
         hash: "",
@@ -806,7 +808,7 @@ export class LanServer {
           send({ type: "error", detail: "rename sync not supported by client" });
           break;
         }
-        if ((isAttachmentPath(message.from) || isAttachmentPath(message.to)) && !supportsAttachments) {
+        if ((isBinaryPath(message.from) || isBinaryPath(message.to)) && !supportsAttachments) {
           send({ type: "error", detail: "attachment sync not supported by client" });
           break;
         }
@@ -844,7 +846,7 @@ export class LanServer {
           send({ type: "error", detail: "chunked transfer not supported by client" });
           break;
         }
-        if (isAttachmentPath(message.path) && !supportsAttachments) {
+        if (isBinaryPath(message.path) && !supportsAttachments) {
           send({ type: "error", detail: "attachment sync not supported by client" });
           break;
         }
@@ -984,7 +986,7 @@ export class LanServer {
           send({ type: "error", detail: "bidirectional sync not supported by client" });
           break;
         }
-        if (isAttachmentPath(message.path) && !supportsAttachments) {
+        if (isBinaryPath(message.path) && !supportsAttachments) {
           send({ type: "error", detail: "attachment sync not supported by client" });
           break;
         }
@@ -1018,6 +1020,23 @@ export class LanServer {
           ? hash === currentHash || this.incomingWins(message.vc, local.vc)
           : (message.baseHash ?? null) === currentHash;
         if (!accepted) {
+          const merged = await this.mergeRecordUpload(
+            message.path,
+            message.encoding === "base64" ? null : message.content,
+          );
+          if (merged !== null) {
+            const mergedHash = createHash("sha256").update(merged, "utf8").digest("hex");
+            await this.sync.writeAtomicAsync(message.path, merged, message.mtime);
+            const mergedVc = this.vc.recordLocal(message.path, mergedHash);
+            send({
+              type: "fileUploadResult",
+              path: message.path,
+              accepted: true,
+              hash: mergedHash,
+              vc: mergedVc,
+            });
+            break;
+          }
           const conflictPath = (
             !message.vc ||
             compare(message.vc, local.vc ?? {}) !== "b-dominates"
@@ -1058,7 +1077,7 @@ export class LanServer {
           send({ type: "error", detail: "bidirectional sync not supported by client" });
           break;
         }
-        if (isAttachmentPath(message.path) && !supportsAttachments) {
+        if (isBinaryPath(message.path) && !supportsAttachments) {
           send({ type: "error", detail: "attachment sync not supported by client" });
           break;
         }
@@ -1202,6 +1221,14 @@ export class LanServer {
     }
   }
 
+  /** Merges a stale record upload instead of creating a file-level conflict. */
+  private async mergeRecordUpload(path: string, incoming: string | null): Promise<string | null> {
+    if (incoming === null) return null;
+    const current = await this.sync.readForTransferAsync(path, true);
+    if (!current || current.encoding !== "utf8") return null;
+    return mergeRecordFile(path, "FlareIns", null, current.content, incoming);
+  }
+
   private localCausalState(
     path: string,
     currentHash: string | null
@@ -1234,12 +1261,12 @@ function isPairingField(value: unknown, maxLength: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.length <= maxLength;
 }
 
-function isAttachmentPath(value: string): boolean {
-  return value.replace(/\\/g, "/").startsWith("attachments/");
+function isBinaryPath(value: string): boolean {
+  return !isTextVaultPath(value.replace(/\\/g, "/"));
 }
 
 function encodingMatchesPath(pathValue: string, encoding: string | undefined): boolean {
-  const binary = isAttachmentPath(pathValue) && !pathValue.toLowerCase().endsWith(".md");
+  const binary = isBinaryPath(pathValue);
   return binary ? encoding === "base64" : encoding === undefined || encoding === "utf8";
 }
 

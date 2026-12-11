@@ -4,6 +4,7 @@ import android.content.Context
 import com.flareins.app.data.ConflictCopyStore
 import com.flareins.app.data.SyncStateDirs
 import com.flareins.engine.Engine
+import com.flareins.engine.VaultPathPolicy
 import java.io.File
 import java.net.URLConnection
 import java.security.DigestInputStream
@@ -32,20 +33,24 @@ class LanFileOps(
 
     fun manifest(): Map<String, Entry> {
         val result = mutableMapOf<String, Entry>()
+        val includeBinary = syncAttachments()
         for (file in engine.vault.listFiles()) {
             val relative = file.path
-            val isNote = relative.endsWith(".md", ignoreCase = true)
-            val isAttachment = syncAttachments() && relative.startsWith("attachments/") &&
-                !ConflictCopyStore.isConflictJson(relative) {
+            if (!VaultPathPolicy.isSyncable(relative)) continue
+            val isText = VaultPathPolicy.isText(relative)
+            if (!isText && !includeBinary) continue
+            if (ConflictCopyStore.isConflictJson(relative) {
                     runCatching { engine.vault.read(it) }.getOrNull()
                 }
-            if (!isNote && !isAttachment) continue
+            ) {
+                continue
+            }
             val bytes = runCatching { engine.vault.readBytes(relative) }.getOrNull() ?: continue
             result[relative] = Entry(
                 path = relative,
                 hash = sha256Hex(bytes),
                 mtime = file.lastModified,
-                binary = !isNote,
+                binary = !isText,
             )
         }
         return result

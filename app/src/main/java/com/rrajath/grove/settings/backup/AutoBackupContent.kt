@@ -23,6 +23,8 @@ class VaultAutoBackupContent(
     private val checkins: StateFlow<FileStore?>,
     private val account: StateFlow<FileStore?>,
     private val notes: () -> Engine,
+    /** Vault-relative Flare notes directory; only that subtree is backed up. */
+    private val notesDir: String = "",
 ) : AutoBackupContent {
 
     override suspend fun encode(): ByteArray? = withContext(Dispatchers.IO) {
@@ -30,7 +32,7 @@ class VaultAutoBackupContent(
         val checkinStore = checkins.value ?: return@withContext null
         val accountStore = account.value ?: return@withContext null
         ByteArrayOutputStream().use { output ->
-            VaultBackup.writeZip(output, taskStore, notes(), checkinStore, accountStore)
+            VaultBackup.writeZip(output, taskStore, notes(), checkinStore, accountStore, notesDir)
             output.toByteArray()
         }
     }

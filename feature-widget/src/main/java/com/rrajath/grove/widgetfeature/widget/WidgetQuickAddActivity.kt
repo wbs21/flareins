@@ -424,7 +424,9 @@ suspend fun quickAddToFile(
     val notebook = target.fileName
     if (vault.open(notebook) == null) vault.createNotebook(notebook)
     val s = settings.settings.first()
-    val newId = if (s.addIdToNewNotes) nextId() else null
+    // A quick-added task always gets a stable ID: it is the identity sync uses
+    // when records move between devices.
+    val newId = nextId()
     val baseText = vault.open(notebook)?.text ?: ""
     val (text, headingFound) = withContext(composeDispatcher) {
         composeQuickAdd(

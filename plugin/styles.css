@@ -1,0 +1,16 @@
+.flareins-view {
+  overflow-y: auto;
+  font-family: var(--font-interface);
+}
+
+.flareins-view button {
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.flareins-view button:hover {
+  opacity: 0.78;
+}
+
+.flareins-view ::selection {
+  background: var(--text-selection);
+}

@@ -182,6 +182,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                     app.notesEngine,
                     checkins,
                     account,
+                    app.notesDirRelative,
                 )
             }
             working = false
@@ -214,7 +215,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         app.appScope.launch(Dispatchers.Main) {
             working = true
             val result = runCatching {
-                VaultBackup.restoreNotes(context, uri, app.notesEngine)
+                VaultBackup.restoreNotes(context, uri, app.notesEngine, app.notesDirRelative)
             }
             working = false
             result.onSuccess {

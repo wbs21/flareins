@@ -7,15 +7,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The user-picked tree plus the document ids of its `tasks/`, `notes/`,
- * `checkins/` and `account/` children. Each store keeps the original tree URI
- * (so the picker's persisted permission applies) and starts at its own child
- * document id. [checkinsDocId] and [accountDocId] are nullable for vaults saved
- * before those libraries moved into the SAF tree; the application creates and
- * persists them on first use.
+ * The user-picked tree plus the document ids of its Flare data subtree.
+ * [flareDocId] is the `FlareIns/` child; `tasks/`, `notes/`, `checkins/` and
+ * `account/` live below it. Each store keeps the original tree URI (so the
+ * picker's persisted permission applies) and starts at its own child id.
  */
 data class SafVaultRoots(
     val root: Uri,
+    val flareDocId: String,
     val tasksDocId: String,
     val notesDocId: String,
     val checkinsDocId: String? = null,
@@ -23,30 +22,32 @@ data class SafVaultRoots(
 )
 
 /**
- * Creates/uses `tasks/`, `notes/`, `checkins/` and `account/` inside a
- * user-picked tree and returns their document ids. A scoped [SafFileStore]
- * starts at one of those ids, so each store never walks the other subtrees.
+ * Creates/uses `FlareIns/{tasks,notes,checkins,account}` inside a user-picked
+ * tree and returns their document ids. A scoped [SafFileStore] starts at one of
+ * those ids, so each store never walks the other subtrees.
  */
 object SafVault {
     private const val MIME_DIR = DocumentsContract.Document.MIME_TYPE_DIR
 
-    suspend fun prepare(context: Context, root: Uri): SafVaultRoots? = withContext(Dispatchers.IO) {
-        runCatching {
-            val resolver = context.contentResolver
-            val rootDocId = DocumentsContract.getTreeDocumentId(root)
-            val tasks = childDocId(context, root, rootDocId, "tasks") ?: return@runCatching null
-            val notes = childDocId(context, root, rootDocId, "notes") ?: return@runCatching null
-            val checkins = childDocId(context, root, rootDocId, "checkins") ?: return@runCatching null
-            val account = childDocId(context, root, rootDocId, "account") ?: return@runCatching null
-            SafVaultRoots(
-                root = root,
-                tasksDocId = tasks,
-                notesDocId = notes,
-                checkinsDocId = checkins,
-                accountDocId = account,
-            )
-        }.getOrNull()
-    }
+    suspend fun prepare(context: Context, root: Uri, flareDirName: String): SafVaultRoots? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val rootDocId = DocumentsContract.getTreeDocumentId(root)
+                val flare = childDocId(context, root, rootDocId, flareDirName) ?: return@runCatching null
+                val tasks = childDocId(context, root, flare, "tasks") ?: return@runCatching null
+                val notes = childDocId(context, root, flare, "notes") ?: return@runCatching null
+                val checkins = childDocId(context, root, flare, "checkins") ?: return@runCatching null
+                val account = childDocId(context, root, flare, "account") ?: return@runCatching null
+                SafVaultRoots(
+                    root = root,
+                    flareDocId = flare,
+                    tasksDocId = tasks,
+                    notesDocId = notes,
+                    checkinsDocId = checkins,
+                    accountDocId = account,
+                )
+            }.getOrNull()
+        }
 
     /** Resolves or creates one child folder under an already-picked tree. */
     suspend fun ensureChild(context: Context, root: Uri, name: String): String? =
@@ -55,6 +56,12 @@ object SafVault {
                 val rootDocId = DocumentsContract.getTreeDocumentId(root)
                 childDocId(context, root, rootDocId, name)
             }.getOrNull()
+        }
+
+    /** Resolves or creates one child folder under an explicit parent document id. */
+    suspend fun ensureChild(context: Context, root: Uri, parentDocId: String, name: String): String? =
+        withContext(Dispatchers.IO) {
+            runCatching { childDocId(context, root, parentDocId, name) }.getOrNull()
         }
 
     fun displayName(uri: Uri?): String = displayPath(uri).substringAfterLast('/')

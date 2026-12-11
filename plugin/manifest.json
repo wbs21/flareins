@@ -1,9 +1,9 @@
 {
-  "id": "flareins-companion",
-  "name": "FlareIns Companion",
-  "version": "0.8.6",
+  "id": "flareins-vault",
+  "name": "FlareIns",
+  "version": "1.2.0",
   "minAppVersion": "1.5.0",
-  "description": "Encrypted LAN sync between Obsidian and FlareIns. Local only, no cloud.",
+  "description": "Full-vault Obsidian sync, tasks, check-ins and accounting for FlareIns.",
   "author": "FlareIns",
   "authorUrl": "",
   "isDesktopOnly": true

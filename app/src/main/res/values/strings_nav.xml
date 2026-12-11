@@ -41,6 +41,13 @@
     <string name="note_sync_keep_both">Keep both</string>
     <string name="note_sync_conflict_failed">Could not resolve this conflict. Reconnect to the desktop and try again.</string>
     <string name="note_sync_pair_device">Add device</string>
+    <string name="note_sync_initial_title">Start initial sync?</string>
+    <string name="note_sync_initial_body">Merge %1$d local files with %2$d files on %3$s?\n\nLocal only: %4$d\nDesktop only: %5$d\nChanged on both: %6$d\n\nThe first sync never deletes files.</string>
+    <string name="note_sync_initial_local_sample">Local only (%1$d)</string>
+    <string name="note_sync_initial_remote_sample">Desktop only (%1$d)</string>
+    <string name="note_sync_initial_modified_sample">Changed on both (%1$d)</string>
+    <string name="note_sync_initial_confirm">Start sync</string>
+    <string name="note_sync_initial_cancel">Cancel</string>
     <string name="note_sync_scan_qr">Scan QR code</string>
     <string name="note_sync_scan_desc">Show the pairing QR in Obsidian, then scan it here.</string>
     <string name="note_sync_scan">Scan</string>

@@ -1,6 +1,7 @@
 // i18n: org syntax written to disk, never translate
 package com.rrajath.grove.accountfeature.account
 
+import com.rrajath.grove.coreorg.org.CanonicalContent
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -142,6 +143,83 @@ object AccountOrg {
         parse(backupText).forEach { add(it) }
         return merged
     }
+
+    /**
+     * Deterministic sync merge: ids union, same-id records with different
+     * content keep the lexicographically smaller canonical-content hash, and
+     * equivalent records under different ids collapse to the smaller id.
+     * Swapping the arguments produces the same list.
+     */
+    fun mergeForSync(aText: String, bText: String): List<AccountRecord> =
+        mergeForSync(baseText = null, aText = aText, bText = bText)
+
+    /**
+     * Three-way variant used during sync. A record absent from the base is new
+     * and kept. A record matching the base on one side but missing on the other
+     * was deleted there. A record that changed on both sides falls back to the
+     * canonical-content hash.
+     */
+    /** Stable ids of all records in [text]. */
+    fun recordIds(text: String): Set<String> = parse(text).mapTo(mutableSetOf()) { it.id }
+
+    fun mergeForSync(
+        baseText: String?,
+        aText: String,
+        bText: String,
+        deletedIds: Set<String> = emptySet(),
+    ): List<AccountRecord> {
+        val base = baseText?.takeIf { it.isNotBlank() }
+            ?.let { parse(it).associateBy(AccountRecord::id) }
+            .orEmpty()
+        val local = parse(aText).associateBy(AccountRecord::id)
+        val remote = parse(bText).associateBy(AccountRecord::id)
+        val byId = mutableMapOf<String, AccountRecord>()
+        (base.keys + local.keys + remote.keys).forEach { id ->
+            val baseRecord = base[id]
+            val localRecord = local[id]
+            val remoteRecord = remote[id]
+            val chosen = when {
+                localRecord != null && remoteRecord != null -> when {
+                    localRecord.content() == remoteRecord.content() -> localRecord
+                    baseRecord != null && localRecord.content() == baseRecord.content() -> remoteRecord
+                    baseRecord != null && remoteRecord.content() == baseRecord.content() -> localRecord
+                    else -> pickDeterministic(localRecord, remoteRecord)
+                }
+                localRecord != null ->
+                    if (baseRecord != null && localRecord.content() == baseRecord.content()) null
+                    else localRecord
+                remoteRecord != null ->
+                    if (baseRecord != null && remoteRecord.content() == baseRecord.content()) null
+                    else remoteRecord
+                else -> null
+            }
+            if (chosen != null) byId[id] = chosen
+        }
+        val byContent = mutableMapOf<String, AccountRecord>()
+        byId.values.sortedBy { it.id }.forEach { record ->
+            val key = recordKey(record)
+            val existing = byContent[key]
+            if (existing == null || record.id < existing.id) byContent[key] = record
+        }
+        return byContent.values
+            .filterNot { it.id in deletedIds }
+            .sortedWith(compareByDescending<AccountRecord> { it.date }.thenBy { it.id })
+    }
+
+    fun mergeForSyncText(aText: String, bText: String): String = render(mergeForSync(aText, bText))
+
+    fun mergeForSyncText(
+        baseText: String?,
+        aText: String,
+        bText: String,
+        deletedIds: Set<String> = emptySet(),
+    ): String = render(mergeForSync(baseText, aText, bText, deletedIds))
+
+    private fun pickDeterministic(a: AccountRecord, b: AccountRecord): AccountRecord =
+        if (CanonicalContent.sha256(recordKey(a)) <= CanonicalContent.sha256(recordKey(b))) a else b
+
+    private fun recordKey(record: AccountRecord): String =
+        "${record.date}|${record.amountCents}|${record.category}|${record.note}"
 
     private data class RecordContent(
         val date: LocalDate,

@@ -8,6 +8,11 @@ import {
   replaceFileSync,
   safeExistingDirectory,
 } from "./pathSafety.js";
+import {
+  isSafeVaultPath,
+  isSyncableVaultPath,
+  isTextVaultPath,
+} from "./vaultPolicy.js";
 
 interface HashedFile extends FileEntry {
   absolute: string;
@@ -70,10 +75,9 @@ export class VaultSync {
           pendingDirectories.push(abs);
         } else {
           const relative = path.relative(this.root, abs).split(path.sep).join("/");
-          const binary = !relative.endsWith(".md");
-          if (!relative.endsWith(".md") && (!includeAttachments || !relative.startsWith("attachments/"))) {
-            continue;
-          }
+          if (!isSyncableVaultPath(relative)) continue;
+          const binary = !isTextVaultPath(relative);
+          if (binary && !includeAttachments) continue;
           if (relative.endsWith(".json") && CONFLICT_NAME.test(relative) && isConflictCopy(abs)) continue;
           try {
             const stat = fs.statSync(abs);
@@ -133,10 +137,9 @@ export class VaultSync {
           continue;
         }
         const relative = path.relative(this.root, abs).split(path.sep).join("/");
-        const binary = !relative.endsWith(".md");
-        if (!relative.endsWith(".md") && (!includeAttachments || !relative.startsWith("attachments/"))) {
-          continue;
-        }
+        if (!isSyncableVaultPath(relative)) continue;
+        const binary = !isTextVaultPath(relative);
+        if (binary && !includeAttachments) continue;
         if (relative.endsWith(".json") && CONFLICT_NAME.test(relative) && (await isConflictCopyAsync(abs))) continue;
         try {
           const stat = await fs.promises.stat(abs);
@@ -179,7 +182,8 @@ export class VaultSync {
   ): { content: string; encoding: "utf8" | "base64"; hash: string; mtime: number } | null {
     this.assertWritable(relative);
     const normalized = relative.replace(/\\/g, "/");
-    if (!includeAttachments && normalized.startsWith("attachments/")) return null;
+    if (!isSyncableVaultPath(normalized)) return null;
+    if (!includeAttachments && !isTextVaultPath(normalized)) return null;
     const absolute = this.resolve(relative);
     for (let attempt = 0; attempt < 2; attempt++) {
       let before: fs.Stats;
@@ -211,7 +215,7 @@ export class VaultSync {
           size: after.size,
           hash,
         });
-        const binary = !normalized.endsWith(".md");
+        const binary = !isTextVaultPath(normalized);
         return {
           content: binary ? bytes.toString("base64") : bytes.toString("utf8"),
           encoding: binary ? "base64" : "utf8",
@@ -229,7 +233,8 @@ export class VaultSync {
   ): Promise<{ content: string; encoding: "utf8" | "base64"; hash: string; mtime: number } | null> {
     this.assertWritable(relative);
     const normalized = relative.replace(/\\/g, "/");
-    if (!includeAttachments && normalized.startsWith("attachments/")) return null;
+    if (!isSyncableVaultPath(normalized)) return null;
+    if (!includeAttachments && !isTextVaultPath(normalized)) return null;
     const absolute = this.resolve(relative);
     for (let attempt = 0; attempt < 2; attempt++) {
       let before: fs.Stats;
@@ -261,7 +266,7 @@ export class VaultSync {
           size: after.size,
           hash,
         });
-        const binary = !normalized.endsWith(".md");
+        const binary = !isTextVaultPath(normalized);
         return {
           content: binary ? bytes.toString("base64") : bytes.toString("utf8"),
           encoding: binary ? "base64" : "utf8",
@@ -364,10 +369,10 @@ export class VaultSync {
     const dot = name.lastIndexOf(".");
     const stem = dot > 0 ? name.slice(0, dot) : name;
     const stamp = new Date(mtime ?? Date.now()).toISOString().replace(/[-:]/g, "").slice(0, 15).replace("T", "-");
-    let conflictPath = `${directory}${stem}-conflict-${stamp}.json`;
+    let conflictPath = `.flareins/conflicts/${directory}${stem}-conflict-${stamp}.json`;
     let suffix = 2;
     while (fs.existsSync(this.resolve(conflictPath))) {
-      conflictPath = `${directory}${stem}-conflict-${stamp}-${suffix++}.json`;
+      conflictPath = `.flareins/conflicts/${directory}${stem}-conflict-${stamp}-${suffix++}.json`;
     }
     const encoding = relative.toLowerCase().endsWith(".md") ? "utf8" : "base64";
     const payload = JSON.stringify({
@@ -407,7 +412,8 @@ export class VaultSync {
       const name = relative.slice(slash + 1);
       const dot = name.lastIndexOf(".");
       const stem = dot > 0 ? name.slice(0, dot) : name;
-      const absoluteDirectory = this.resolve(directory);
+      const sourceDirectory = directory === "." ? "" : `${directory}/`;
+      const absoluteDirectory = this.resolve(`.flareins/conflicts/${sourceDirectory}`);
       const prefix = `${stem}-conflict-`;
       const candidates = fs.readdirSync(absoluteDirectory)
         .filter((name) => name.startsWith(prefix) && name.endsWith(".json"))
@@ -448,7 +454,9 @@ export class VaultSync {
           const sourcePath = relative.replace(match[0], "");
           const content = fs.readFileSync(absolute);
           const target = this.conflictCopy(sourcePath, content, "migration", fs.statSync(absolute).mtimeMs);
-          fs.writeFileSync(this.resolve(target.conflictPath), target.payload, "utf8");
+          const targetFile = this.resolve(target.conflictPath);
+          ensureSafeDirectory(this.root, path.dirname(targetFile), "conflict");
+          fs.writeFileSync(targetFile, target.payload, "utf8");
           fs.unlinkSync(absolute);
           converted++;
         } catch {
@@ -543,13 +551,12 @@ export class VaultSync {
 
   private assertWritable(relative: string): void {
     const normalized = relative.replace(/\\/g, "/");
-    const parts = normalized.split("/").filter(Boolean);
-    const isConflictCopy = normalized.endsWith(".json") && /-conflict-\d{8}-\d{6}/.test(normalized);
-    if (
-      parts.length === 0 ||
-      parts.some((part) => part === ".." || part.startsWith(".")) ||
-      (!isConflictCopy && !normalized.endsWith(".md") && !normalized.startsWith("attachments/"))
-    ) {
+    // Conflict payloads live in the hidden store, never in the synced tree.
+    if (normalized.startsWith(".flareins/conflicts/")) {
+      if (!isSafeVaultPath(normalized)) throw new Error("path outside writable sync scope");
+      return;
+    }
+    if (!isSyncableVaultPath(normalized)) {
       throw new Error("path outside writable sync scope");
     }
   }

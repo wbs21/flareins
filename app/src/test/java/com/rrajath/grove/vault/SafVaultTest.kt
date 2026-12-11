@@ -21,18 +21,20 @@ class SafVaultTest {
     fun `ensureChild creates missing library folders in an existing vault`() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<GroveApplication>()
         val root = File(context.cacheDir, "saf-existing-vault-${System.nanoTime()}").apply { mkdirs() }
-        File(root, "tasks").mkdirs()
-        File(root, "notes").mkdirs()
+        File(root, "FlareIns/tasks").mkdirs()
+        File(root, "FlareIns/notes").mkdirs()
         FakeDocumentsProvider.install(root)
         try {
-            val checkins = SafVault.ensureChild(context, FakeDocumentsProvider.treeUri(), "checkins")
-            val account = SafVault.ensureChild(context, FakeDocumentsProvider.treeUri(), "account")
+            val flare = SafVault.ensureChild(context, FakeDocumentsProvider.treeUri(), "FlareIns")
+            assertNotNull(flare)
+            val checkins = SafVault.ensureChild(context, FakeDocumentsProvider.treeUri(), flare!!, "checkins")
+            val account = SafVault.ensureChild(context, FakeDocumentsProvider.treeUri(), flare, "account")
 
             assertNotNull(checkins)
-            assertEquals("${FakeDocumentsProvider.ROOT_ID}/checkins", checkins)
-            assertEquals("${FakeDocumentsProvider.ROOT_ID}/account", account)
-            assertTrue(File(root, "checkins").isDirectory)
-            assertTrue(File(root, "account").isDirectory)
+            assertEquals("${FakeDocumentsProvider.ROOT_ID}/FlareIns/checkins", checkins)
+            assertEquals("${FakeDocumentsProvider.ROOT_ID}/FlareIns/account", account)
+            assertTrue(File(root, "FlareIns/checkins").isDirectory)
+            assertTrue(File(root, "FlareIns/account").isDirectory)
         } finally {
             root.deleteRecursively()
         }
@@ -45,7 +47,7 @@ class SafVaultTest {
         val privateRoot = File(context.cacheDir, "private-checkin-migration-${System.nanoTime()}")
         FakeDocumentsProvider.install(root)
         try {
-            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri())!!
+            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri(), "FlareIns")!!
             val tasks = File(privateRoot, "tasks").apply { mkdirs() }
             val notes = File(privateRoot, "notes").apply { mkdirs() }
             val checkins = File(privateRoot, "checkins").apply { mkdirs() }
@@ -58,13 +60,13 @@ class SafVaultTest {
             assertTrue(
                 VaultMigration.privateToSaf(context, roots, tasks, notes, checkins, account),
             )
-            assertEquals("* TODO private\n", File(root, "tasks/inbox.org").readText())
-            assertEquals("# Hello\n", File(root, "notes/Hello.md").readText())
+            assertEquals("* TODO private\n", File(root, "FlareIns/tasks/inbox.org").readText())
+            assertEquals("# Hello\n", File(root, "FlareIns/notes/Hello.md").readText())
             assertEquals(
                 "#+TITLE: Reading\n- [2026-12-08]\n",
-                File(root, "checkins/reading.org").readText(),
+                File(root, "FlareIns/checkins/reading.org").readText(),
             )
-            assertEquals("#+TITLE: Account\n", File(root, "account/account.org").readText())
+            assertEquals("#+TITLE: Account\n", File(root, "FlareIns/account/account.org").readText())
 
             val restoredRoot = File(privateRoot, "restored")
             val restoredTasks = File(restoredRoot, "tasks")
@@ -100,16 +102,16 @@ class SafVaultTest {
         val root = File(context.cacheDir, "saf-vault-${System.nanoTime()}").apply { mkdirs() }
         FakeDocumentsProvider.install(root)
         try {
-            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri())
+            val roots = SafVault.prepare(context, FakeDocumentsProvider.treeUri(), "FlareIns")
             assertNotNull(roots)
-            assertEquals("${FakeDocumentsProvider.ROOT_ID}/tasks", roots!!.tasksDocId)
-            assertEquals("${FakeDocumentsProvider.ROOT_ID}/notes", roots.notesDocId)
-            assertEquals("${FakeDocumentsProvider.ROOT_ID}/checkins", roots.checkinsDocId)
-            assertEquals("${FakeDocumentsProvider.ROOT_ID}/account", roots.accountDocId)
-            assertTrue(File(root, "tasks").isDirectory)
-            assertTrue(File(root, "notes").isDirectory)
-            assertTrue(File(root, "checkins").isDirectory)
-            assertTrue(File(root, "account").isDirectory)
+            assertEquals("${FakeDocumentsProvider.ROOT_ID}/FlareIns/tasks", roots!!.tasksDocId)
+            assertEquals("${FakeDocumentsProvider.ROOT_ID}/FlareIns/notes", roots.notesDocId)
+            assertEquals("${FakeDocumentsProvider.ROOT_ID}/FlareIns/checkins", roots.checkinsDocId)
+            assertEquals("${FakeDocumentsProvider.ROOT_ID}/FlareIns/account", roots.accountDocId)
+            assertTrue(File(root, "FlareIns/tasks").isDirectory)
+            assertTrue(File(root, "FlareIns/notes").isDirectory)
+            assertTrue(File(root, "FlareIns/checkins").isDirectory)
+            assertTrue(File(root, "FlareIns/account").isDirectory)
 
             val tasks = SafFileStore(
                 context,
@@ -119,7 +121,7 @@ class SafVaultTest {
             )
             tasks.create("inbox.org")
             tasks.write("inbox.org", "* TODO scoped\n")
-            assertEquals("* TODO scoped\n", File(root, "tasks/inbox.org").readText())
+            assertEquals("* TODO scoped\n", File(root, "FlareIns/tasks/inbox.org").readText())
             assertTrue(tasks.list().none { it.name.startsWith("notes/") })
 
             val notes = SafNoteVaultBackend(context, roots.root, roots.notesDocId)
@@ -130,7 +132,7 @@ class SafVaultTest {
                 recoveryRoot = File(root, "recovery"),
             )
             engine.createNote("Hello.md", "# Hello\nbody")
-            assertEquals("# Hello\nbody", File(root, "notes/Hello.md").readText())
+            assertEquals("# Hello\nbody", File(root, "FlareIns/notes/Hello.md").readText())
             assertEquals(listOf("Hello.md"), engine.vault.listMarkdownFiles())
             val syncFiles = com.flareins.app.lan.LanFileOps(context, { engine }, { true })
             assertTrue(syncFiles.manifest().containsKey("Hello.md"))

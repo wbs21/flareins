@@ -109,14 +109,17 @@ class SyncMetaStore(context: Context) {
     }
 
     /**
-     * Tombstones are collected only when every peer has seen them (minVV) or
-     * after the grace period. Live files are never collected.
+     * Tombstones are collected only when every peer has seen them (minVV) and
+     * the grace period has passed. Live files are never collected. A peer that
+     * stays away longer than the grace period must do a full resync instead of
+     * relying on old tombstones.
      */
     fun collectTombstones(minKnowledge: VectorClock, graceCutoff: Long): Int {
         val state = load()
         val removed = state.metas.values.filter { meta ->
             meta.isTombstone &&
-                (meta.vc.leq(minKnowledge) || meta.updatedAt <= graceCutoff)
+                meta.vc.leq(minKnowledge) &&
+                meta.updatedAt <= graceCutoff
         }.map { it.path }.toSet()
         if (removed.isNotEmpty()) {
             save(state.copy(metas = state.metas.filterKeys { it !in removed }))

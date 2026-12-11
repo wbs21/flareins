@@ -1,5 +1,6 @@
 package com.rrajath.grove.checkinfeature.checkin
 
+import com.rrajath.grove.coreorg.org.CanonicalContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -133,5 +134,43 @@ class CheckinOrgTest {
         val merged = CheckinOrg.mergeByTotal(backup, current, "reading.org")
 
         assertEquals(current, merged)
+    }
+
+    @Test
+    fun `sync merge keeps the project with more check-ins in either argument order`() {
+        val fewer = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-07]
+        """.trimIndent()
+        val more = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-08]
+            - [2026-12-06]
+        """.trimIndent()
+
+        assertEquals(more, CheckinOrg.mergeForSync(fewer, more))
+        assertEquals(more, CheckinOrg.mergeForSync(more, fewer))
+    }
+
+    @Test
+    fun `sync merge breaks a count tie deterministically`() {
+        val a = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-07]
+        """.trimIndent()
+        val b = """
+            * 2026-12
+            - [2026-12-08]
+            - [2026-12-06]
+        """.trimIndent()
+
+        val ab = CheckinOrg.mergeForSync(a, b)
+        val ba = CheckinOrg.mergeForSync(b, a)
+
+        assertEquals(ab, ba)
+        assertEquals(CanonicalContent.sortedFirst(a, b), ab)
     }
 }
