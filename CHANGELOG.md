@@ -15,6 +15,8 @@ lives in the Bloom source tree, not here.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
 ### Added
 - Full-vault Obsidian sync: the phone now browses, edits and syncs the whole `Vault/`, while Flare data lives under `Vault/FlareIns/`.
 - Record-level task, check-in and accounting merges with stable ids, canonical-content hashes and shared tombstone journals.
