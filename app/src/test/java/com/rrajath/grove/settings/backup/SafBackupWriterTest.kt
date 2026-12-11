@@ -31,8 +31,8 @@ class SafBackupWriterTest {
 
     @Test
     fun `the file is named after the app, lowercased with dashes for spaces`() {
-        assertEquals("bloom-backup.zip", SafBackupWriter.fileNameFor("Bloom"))
-        assertEquals("bloom-debug-backup.zip", SafBackupWriter.fileNameFor("Bloom Debug"))
+        assertEquals("flareins-backup.zip", SafBackupWriter.fileNameFor("FlareIns"))
+        assertEquals("flareins-debug-backup.zip", SafBackupWriter.fileNameFor("FlareIns Debug"))
     }
 
     @Test
@@ -70,9 +70,9 @@ class SafBackupWriterTest {
 
     @Test
     fun `a renamed document from the provider is used as returned`() = runTest {
-        docs.createName = "bloom-debug-backup (1).zip"
+        docs.createName = "flareins-debug-backup (1).zip"
         assertTrue(writer.write(tree, bytes("x")).isSuccess)
-        assertEquals("bloom-debug-backup (1).zip", docs.names.values.single())
+        assertEquals("flareins-debug-backup (1).zip", docs.names.values.single())
         writer.write(tree, bytes("y"))
         assertEquals("y", docs.texts().values.single())
     }
@@ -113,25 +113,25 @@ class SafBackupWriterTest {
     @Test
     fun `versioned writes create timestamped files`() = runTest {
         assertTrue(writer.writeVersioned(tree, bytes("one"), 1_700_000_000_000L).isSuccess)
-        assertTrue(docs.names.values.single().matches(Regex("^bloom-debug-full-\\d{8}-\\d{6}\\.zip$")))
+        assertTrue(docs.names.values.single().matches(Regex("^flareins-debug-full-\\d{8}-\\d{6}\\.zip$")))
         assertEquals("one", docs.texts().values.single())
     }
 
     @Test
     fun `prune keeps only the newest matching backups`() = runTest {
-        docs.add("legacy", "bloom-debug-backup-20250101-000000.zip", "legacy", 50)
-        docs.add("old", "bloom-debug-full-20260101-000000.zip", "old", 100)
-        docs.add("mid", "bloom-debug-full-20260102-000000.zip", "mid", 200)
-        docs.add("new", "bloom-debug-full-20260103-000000.zip", "new", 300)
+        docs.add("legacy", "flareins-debug-backup-20250101-000000.zip", "legacy", 50)
+        docs.add("old", "flareins-debug-full-20260101-000000.zip", "old", 100)
+        docs.add("mid", "flareins-debug-full-20260102-000000.zip", "mid", 200)
+        docs.add("new", "flareins-debug-full-20260103-000000.zip", "new", 300)
         docs.add("other", "notes.zip", "other", 400)
 
         assertEquals(1, writer.pruneFull(tree, keep = 2))
         assertEquals(setOf("legacy", "mid", "new", "other"), docs.names.keys)
         assertEquals(
             setOf(
-                "bloom-debug-backup-20250101-000000.zip",
-                "bloom-debug-full-20260102-000000.zip",
-                "bloom-debug-full-20260103-000000.zip",
+                "flareins-debug-backup-20250101-000000.zip",
+                "flareins-debug-full-20260102-000000.zip",
+                "flareins-debug-full-20260103-000000.zip",
                 "notes.zip",
             ),
             docs.names.values.toSet(),
@@ -175,7 +175,7 @@ class SafBackupWriterTest {
     @Test
     fun `exists accepts a versioned backup`() = runTest {
         assertFalse(writer.exists(tree))
-        docs.add("v", "bloom-debug-backup-20260101-000000.zip", "x", 100)
+        docs.add("v", "flareins-debug-backup-20260101-000000.zip", "x", 100)
         assertTrue(writer.exists(tree))
     }
 
@@ -257,7 +257,7 @@ class SafBackupWriterTest {
     }
 
     private companion object {
-        const val NAME = "bloom-debug-backup.zip"
+        const val NAME = "flareins-debug-backup.zip"
     }
 
     @Test

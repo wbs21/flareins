@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate org-roam style test vaults for measuring Bloom's Roam features
+Generate org-roam style test vaults for measuring FlareIns Roam features
 (Backlinks bar: linked + unlinked references, full-text search, and the
 link suggestion strip) at different scales on a real device.
 
@@ -9,8 +9,8 @@ link suggestion strip) at different scales on a real device.
     scripts/gen-roam-perf-vault.py --count 7500         # any size
     scripts/gen-roam-perf-vault.py --scale 5k --push    # also copy to the device
 
-Each vault is a folder named BloomPerf-<N> under --out (default
-internal/perf-vaults/, gitignored), next to a BloomPerf-<N>.manifest.md that
+Each vault is a folder named FlareInsPerf-<N> under --out (default
+internal/perf-vaults/, gitignored), next to a FlareInsPerf-<N>.manifest.md that
 lists the probe notes and the exact counts to expect. The manifest sits
 outside the vault on purpose: inside it, its own text would show up as
 unlinked mentions of the probes.
@@ -29,7 +29,7 @@ Vault shape, matching what org-roam produces:
 The same --seed and scale always give the same notes; only the daily note
 dates move with the current date.
 
---push copies a vault to /sdcard/Download/BloomPerf-<N> over adb. It never
+--push copies a vault to /sdcard/Download/FlareInsPerf-<N> over adb. It never
 writes anywhere else and asks before touching the device.
 """
 
@@ -52,7 +52,7 @@ from pathlib import Path
 
 SCALES = {"500": 500, "2k": 2_000, "5k": 5_000, "10k": 10_000}
 REMOTE_PARENT = "/sdcard/Download"
-VAULT_PREFIX = "BloomPerf-"
+VAULT_PREFIX = "FlareInsPerf-"
 
 # Probe notes: (title, linked references, unlinked references). Each reference
 # sits in a different source file, so the Backlinks sheet shows exactly these

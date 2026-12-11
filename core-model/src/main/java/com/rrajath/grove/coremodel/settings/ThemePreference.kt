@@ -117,7 +117,7 @@ data class ThemeSelection(
 
         /**
          * Map a pre-mode single theme onto a selection that looks the same: the
-         * mode matching its family, the theme in that slot, the Bloom default in
+         * mode matching its family, the theme in that slot, the FlareIns default in
          * the other.
          */
         fun fromLegacy(theme: ThemePreference): ThemeSelection =
@@ -126,8 +126,9 @@ data class ThemeSelection(
 
         /**
          * Theme for an install that stored nothing yet. Fresh installs follow the
-         * phone with the Bloom pair; installs that finished onboarding before
-         * Bloom Light existed keep the Grove Light they have always seen.
+         * phone with the FlareIns pair; installs that finished onboarding before
+         * the current default light theme existed keep the Grove Light they have
+         * always seen.
          */
         fun defaultFor(onboardingDone: Boolean): ThemeSelection =
             if (onboardingDone) fromLegacy(ThemePreference.LIGHT) else ThemeSelection()

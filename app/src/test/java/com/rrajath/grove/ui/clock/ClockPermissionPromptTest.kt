@@ -56,7 +56,7 @@ class ClockPermissionPromptTest {
     fun `no hint twice`() = assertFalse(hint(settings = spent.copy(clockNotificationsOffHintShown = true)))
 
     @Test
-    fun `no hint when notifications work or are switched off in Bloom`() {
+    fun `no hint when notifications work or are switched off in FlareIns`() {
         assertFalse(hint(enabled = true))
         assertFalse(hint(settings = spent.copy(clockNotification = false)))
         assertFalse(hint(running = false))

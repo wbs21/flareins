@@ -49,14 +49,14 @@ class TranslationResourcesTest {
                 <string name="saved_to">Saved to %1${'$'}s</string>
                 <string name="moved">Moved %1${'$'}d notes to %2${'$'}s</string>
                 <plurals name="notes"><item quantity="one">%d note</item><item quantity="other">%d notes</item></plurals>
-                <string name="app_name" translatable="false">Bloom</string>
-                <string name="help">See https://bloom.rrajath.com</string>
+                <string name="app_name" translatable="false">FlareIns</string>
+                <string name="help">See https://flareins.example</string>
             """,
             "values-de" to """
                 <string name="saved_to">Gespeichert in %1${'$'}s</string>
                 <string name="moved">Nach %2${'$'}s verschoben: %1${'$'}d Notizen</string>
                 <plurals name="notes"><item quantity="one">Eine Notiz</item><item quantity="other">%d Notizen</item></plurals>
-                <string name="help">Siehe https://bloom.rrajath.com</string>
+                <string name="help">Siehe https://flareins.example</string>
             """,
         )
         assertEquals(emptyList<String>(), TranslationChecker(res).problems())
@@ -69,7 +69,7 @@ class TranslationResourcesTest {
                 <string name="saved_to">Saved to %1${'$'}s</string>
                 <string name="two_unnumbered">%s of %s</string>
                 <plurals name="notes"><item quantity="one">%d note</item><item quantity="other">%d notes</item></plurals>
-                <string name="app_name" translatable="false">Bloom</string>
+                <string name="app_name" translatable="false">FlareIns</string>
                 <string name="plain">Open</string>
             """,
             "values-fr" to """

@@ -83,7 +83,7 @@ class NoHardcodedUiStringsTest {
         val prose = listOf("Cancel", "Save changes?", "No notes yet", "Moved to \$target", "under heading", "Today")
         val notProse = listOf(
             "", "TODO", "SCHEDULED:", "inbox.org", "com.rrajath.grove", "yyyy-MM-dd", "%1\$s", "\$count",
-            "https://bloom.rrajath.com", "sync_mode", "SELECT * FROM notes WHERE a = 1", "  AND isDone = 0", "MMM d, yyyy", "h:mm a", "\n", " · ", "content://", "a", "CUSTOM_ID", "OK",
+            "https://flareins.example", "sync_mode", "SELECT * FROM notes WHERE a = 1", "  AND isDone = 0", "MMM d, yyyy", "h:mm a", "\n", " · ", "content://", "a", "CUSTOM_ID", "OK",
         )
         prose.forEach { assertTrue("should be prose: \"$it\"", isProseLike(it)) }
         notProse.forEach { assertTrue("should not be prose: \"$it\"", !isProseLike(it)) }

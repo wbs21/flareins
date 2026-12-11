@@ -7,15 +7,16 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The app was renamed from Grove to Bloom. User-visible text must take the name
- * from `R.string.app_name`, never a literal, so a future rename is a one-line
+ * The app is FlareIns. User-visible text must take the name from
+ * `R.string.app_name`, never a literal, so a future rename is a one-line
  * resource change.
  *
  * Code identifiers (`GroveApp`, `com.rrajath.grove`, `grove://`, `grove-index.db`)
- * intentionally keep the old name; the checks are case-sensitive and whole-word,
- * so only a capitalized "Grove" or "Bloom" inside a string literal, or "Grove" in a
- * string resource, fails. The "Grove Light"/"Grove Dark" and "Bloom Light"/"Bloom Dark"
- * theme names are theme names, not the app name, and are allowed by [allowedLiterals].
+ * intentionally keep their older names; the checks are case-sensitive and
+ * whole-word, so a capitalized app name inside a string literal, or "Grove" in a
+ * string resource, fails. The "Grove Light"/"Grove Dark" and
+ * "FlareIns Light"/"FlareIns Dark" theme names are theme names, not the app
+ * name, and are allowed by [allowedLiterals].
  */
 class NoHardcodedAppNameTest {
 
@@ -27,7 +28,10 @@ class NoHardcodedAppNameTest {
     private val anyName = Regex("""\b(Grove|Bloom|FlareIns)\b""")
 
     /** Exact literals that contain an app name on purpose. */
-    private val allowedLiterals = setOf("Grove Light", "Grove Dark", "Bloom Light", "Bloom Dark")
+    private val allowedLiterals = setOf(
+        "Grove Light", "Grove Dark",
+        "FlareIns Light", "FlareIns Dark",
+    )
 
     @Test
     fun `no Kotlin string literal names the app`() {
@@ -79,13 +83,13 @@ class NoHardcodedAppNameTest {
                     .map { (line, _, text) -> "${file.relativeTo(appDir)}:$line: \"$text\"" }
             }.toList()
         }
-        assertTrue("Old repo/docs URLs; use rrajath/bloom or bloom.rrajath.com:\n" + hits.joinToString("\n"), hits.isEmpty())
+        assertTrue("Old repo/docs URLs; use the current FlareIns URL:\n" + hits.joinToString("\n"), hits.isEmpty())
     }
 
     @Test
     fun `manifest labels never spell out the app name`() {
         val manifest = File(appDir, "src/main/AndroidManifest.xml").readText()
-        val literal = Regex("""android:label="[^"@]*\b(Grove|Bloom)\b[^"]*"""").findAll(manifest).map { it.value }.toList()
+        val literal = Regex("""android:label="[^"@]*\b(Grove|Bloom|FlareIns)\b[^"]*"""").findAll(manifest).map { it.value }.toList()
         assertTrue("Literal android:label values in the manifest:\n" + literal.joinToString("\n"), literal.isEmpty())
     }
 

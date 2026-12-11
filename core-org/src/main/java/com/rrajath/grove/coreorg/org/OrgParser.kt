@@ -68,7 +68,7 @@ data class OrgHeadline(
      * The active timestamps on the headline's dedicated timestamp line(s) — one
      * or more consecutive lines that are nothing but `<…>` stamps (and
      * whitespace), living right after the planning line and before any drawers,
-     * or directly below the drawers at the start of the body (where Bloom puts
+     * or directly below the drawers at the start of the body (where FlareIns puts
      * them when the heading has a `:PROPERTIES:` drawer, see
      * [OrgMutations.setActiveTimestamps]). This is the subset the tabbed Dates
      * editor manages; [activeTimestamps] additionally includes any stamp the
@@ -454,8 +454,8 @@ object OrgParser {
         }
 
         // Dedicated active-timestamp line(s) right after the planning line, before
-        // any drawers: where Bloom writes them when the heading has no
-        // :PROPERTIES: drawer. With one, Bloom writes them below the drawer run
+        // any drawers: where FlareIns writes them when the heading has no
+        // :PROPERTIES: drawer. With one, FlareIns writes them below the drawer run
         // instead (Org hides a property drawer that doesn't directly follow
         // the planning line); that layout is picked up further down, once the
         // drawer run has been scanned. Both positions are read, including

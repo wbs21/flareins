@@ -43,7 +43,7 @@ sealed interface VaultChange {
 /**
  * The one write lock for the whole vault, shared by every writer:
  *
- * - Bloom's org [com.rrajath.grove.coreorg.vault.Vault] (task editor, agenda,
+ * - FlareIns' org [com.rrajath.grove.coreorg.vault.Vault] (task editor, agenda,
  *   widget and notification actions),
  * - the notes engine's synchronous writes (editor saves, attachment moves),
  * - the notes engine's LAN sync ([com.flareins.app.lan.LanService]),

@@ -47,7 +47,7 @@ class ReminderClockInRefreshTest {
         advanceUntilIdle()
         assertEquals("nothing on the first look", emptyList<Any>(), reposted)
 
-        // Switched to Task B from Bloom, after Task B's reminder offered "open Bloom".
+        // Switched to Task B from FlareIns, after Task B's reminder offered "open FlareIns".
         running.value = listOf(clock("Task B"))
         advanceUntilIdle()
         // Task A: HIDDEN -> OPEN; Task B: OPEN -> HIDDEN; Task C isn't showing.

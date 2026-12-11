@@ -75,7 +75,7 @@ interface WidgetHost : AttachmentHost, PlanningDatesHost {
     /** An intent that opens the app's home screen. */
     fun mainIntent(): Intent
 
-    /** An intent that opens [uri] inside the app (a `bloom://` deep link). */
+    /** An intent that opens [uri] inside the app as a deep link. */
     fun mainIntent(uri: String): Intent
 
     fun clockActionIntent(context: Context, action: WidgetClockAction, clock: RunningClock): Intent

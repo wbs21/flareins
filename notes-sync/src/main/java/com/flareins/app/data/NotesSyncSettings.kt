@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.util.UUID
 
 /**
- * FlareIns' full-vault sync settings. Deliberately separate from Bloom's
+ * FlareIns' full-vault sync settings. Deliberately separate from the
  * task/DataStore settings: the sync subsystem can only see the notes vault and
  * the pairing state, never the task library.
  */
@@ -127,7 +127,7 @@ class NotesSyncSettings(context: Context) {
 
     /**
      * Permanent pairing keys indexed by desktop device name; one per paired
-     * desktop. Kept in this separate store so vault sync never touches Bloom's
+     * desktop. Kept in this separate store so vault sync never touches the
      * settings DataStore.
      */
     var lanPermanentKeys: Map<String, String>

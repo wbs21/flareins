@@ -10,10 +10,13 @@ controlled SemVer string (`major.minor.patch`) in `gradle.properties`.
 `versionCode` must equal `MAJOR*10000 + MINOR*100 + PATCH`; the build fails if
 it doesn't. `scripts/release.sh` bumps both.
 
-The full release history of the upstream Bloom project this app derives from
-lives in the Bloom source tree, not here.
+The full release history of the upstream project this app derives from
+lives in the upstream source tree, not here.
 
 ## [Unreleased]
+
+### Changed
+- The default light/dark themes are now shown as **FlareIns Light** and **FlareIns Dark**. Theme storage keys and launcher-icon aliases are unchanged for compatibility.
 
 ## [1.4.0] - 2026-12-11
 
@@ -94,4 +97,4 @@ lives in the Bloom source tree, not here.
 - Simplified the settings surface to storage, notes sync, reminders and appearance.
 
 ### Removed
-- The unreachable Bloom settings pages for notebooks, legacy sync and sync log, notes, agenda, clocking, widget, sharing, Roam, attachments, backup, bug report, tips, What's New and developer options.
+- The unreachable retired settings pages for notebooks, legacy sync and sync log, notes, agenda, clocking, widget, sharing, Roam, attachments, backup, bug report, tips, What's New and developer options.

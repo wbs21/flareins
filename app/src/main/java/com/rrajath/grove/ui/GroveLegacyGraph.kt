@@ -36,7 +36,7 @@ internal class GroveLegacyGraphDeps(
 
 /**
  * The task `.org` note editor. FlareIns opens it from the agenda's task detail
- * sheet; it is a plain read/edit surface with no Bloom Notebooks/Outline/Drawer
+ * sheet; it is a plain read/edit surface with no FlareIns Notebooks/Outline/Drawer
  * navigation around it.
  */
 internal fun NavGraphBuilder.groveLegacyGraph(

@@ -90,7 +90,7 @@ fun ProvideSheetToast(toast: OutlineToast?, content: @Composable () -> Unit) {
 }
 
 /**
- * Bloom's shared [ModalBottomSheet] wrapper: applies the standard `surface`
+ * FlareIns' shared [ModalBottomSheet] wrapper: applies the standard `surface`
  * fill and 24dp top corners, and automatically renders the active [GroveToast]
  * (from [toast] or [LocalSheetToast]) inside the sheet's own dialog window so
  * toasts triggered while any sheet is open always appear above it.

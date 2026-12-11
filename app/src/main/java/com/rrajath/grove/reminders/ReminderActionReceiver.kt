@@ -62,7 +62,7 @@ class ReminderActionReceiver : BroadcastReceiver() {
      * the reminder stays, re-posted quietly without its Clock in. A clock started
      * since the reminder was posted would need the switch dialog, which a
      * broadcast can't open, so the reminder is re-posted with Clock in opening
-     * Bloom instead, and a toast says to tap it again.
+     * FlareIns instead, and a toast says to tap it again.
      */
     private suspend fun clockIn(app: GroveApplication, context: Context, key: String) {
         val reminder = app.database.reminderDao().get(key) ?: return toast(context, R.string.reminders_toast_clock_in_not_found)

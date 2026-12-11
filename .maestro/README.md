@@ -2,7 +2,7 @@
 
 Status: **legacy, not runnable end-to-end against the current UI** — flows 03–05
 passed against a Pixel_9a AVD (API 35, AOSP keyboard) on 2026-09-07, before the
-FlareIns rewrite removed the Bloom Notebooks/Outline/Drawer screens. The shared
+FlareIns rewrite removed the FlareIns Notebooks/Outline/Drawer screens. The shared
 launcher still waits for the removed `notebooks_capture` test tag, so flows
 03–13 and the shell journeys 14–16 need rework before they can pass again. The
 table below records the original intent.
@@ -28,7 +28,7 @@ table below records the original intent.
 | `scripts/15-external-file-change.sh` | M6: open a note in Edit mode, push an external change to `reading-list.org` with `adb push`, save to trigger `stale_file_banner`, tap Reload, assert the external edit is loaded |
 | `scripts/16-reminder-clock-in.sh` | M6: push a timed TODO for the next minute (device clock), sync to arm `AlarmManager`, wait for `ReminderAlarmReceiver`, tap "Clock in" in the notification shade, assert `CLOCK:` on disk and `drawer_clock_card` in FlareIns |
 
-Flows 07–12 target Bloom's Notebooks, Outline, swipe panels and metadata sheet;
+Flows 07–12 target FlareIns' Notebooks, Outline, swipe panels and metadata sheet;
 those navigation surfaces were removed in the FlareIns rewrite, so the rows are
 kept as historical test intent rather than a current regression suite. Flow 14
 was updated to assert the new `FlareIns/notes/` path, but it still depends on the
@@ -289,7 +289,7 @@ there.
 - `MAESTRO_DRIVER_STARTUP_TIMEOUT=180000` for slow runner emulators.
 - Each level uploads its JUnit report plus `--test-output-dir` and
   `--debug-output` (failure screenshots, per-command JSON).
-- Flow 05's L22 `mailto:` step accepts either outcome: Bloom's "Couldn't open"
+- Flow 05's L22 `mailto:` step accepts either outcome: FlareIns' "Couldn't open"
   toast (no handler, newer images) or the OS fallback "Unsupported action"
   dialog (`com.android.fallback`, older images such as API 24).
 - To reproduce locally, use an AOSP `default` image AVD with the `pixel_6`

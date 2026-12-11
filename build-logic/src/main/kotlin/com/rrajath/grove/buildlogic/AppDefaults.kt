@@ -16,7 +16,7 @@ internal fun ApplicationExtension.applyFlareInsAppDefaults(project: Project) {
     // dependencies like androidx.datastore/androidx.sqlite-bundled) with the
     // same NDK, byte-for-byte — otherwise an unpinned/auto-selected NDK differs
     // between CI and F-Droid's build server, breaking F-Droid's reproducible
-    // comparison against the CI-published APK even though Bloom has no native
+    // comparison against the CI-published APK even though FlareIns has no native
     // source of its own. Keep in sync with fdroiddata's `ndk:` build entry.
     ndkVersion = "27.3.13750724"
 
@@ -44,7 +44,7 @@ internal fun ApplicationExtension.applyFlareInsAppDefaults(project: Project) {
 
     // Translations (Weblate). generateLocaleConfig writes android:localeConfig
     // from the values-xx folders (base language from res/resources.properties),
-    // so Android 13+ lists Bloom under Settings > System > Languages > App
+    // so Android 13+ lists FlareIns under Settings > System > Languages > App
     // languages.
     androidResources {
         generateLocaleConfig = true

@@ -102,7 +102,7 @@ private val NOTE_DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyy
  * notes engine, which preserves frontmatter exactly as typed and updates the
  * search index. Auto-saves after a short pause; Back and Preview flush first.
  *
- * Layout mirrors Bloom's note editor: a bare top bar, the source field with
+ * Layout mirrors FlareIns' note editor: a bare top bar, the source field with
  * Markdown syntax highlighting and a current-line band, the floating editor
  * menu, and the formatting toolbar pinned directly above the keyboard.
  */

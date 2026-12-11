@@ -73,7 +73,7 @@ import com.rrajath.grove.coreui.ui.util.backArrowGlyph
 import kotlinx.coroutines.launch
 
 /**
- * Notes-only LAN sync. The screen is a thin Bloom-styled shell over
+ * Notes-only LAN sync. The screen is a thin FlareIns-styled shell over
  * [LanService]; the service itself is rooted at `notes/` and has no path to
  * the task vault.
  */

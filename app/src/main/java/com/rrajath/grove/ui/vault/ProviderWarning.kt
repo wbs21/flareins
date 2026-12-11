@@ -33,8 +33,8 @@ import com.rrajath.grove.coreui.ui.theme.grove
 import com.rrajath.grove.vault.VaultProvider
 import kotlinx.coroutines.launch
 
-/** Docs section on folders served by cloud apps, opened by the Settings note's "Learn more". */
-const val PROVIDER_WARNING_DOCS_URL = "https://bloom.rrajath.com/features/sync/#folders-from-cloud-apps"
+/** FlareIns support page for folders served by cloud apps, opened by the Settings note's "Learn more". */
+const val PROVIDER_WARNING_DOCS_URL = "https://wbs21.github.io/flareins/support.html"
 
 /**
  * The name of the app serving [treeUri] (e.g. "Seafile"), or null when it can't be

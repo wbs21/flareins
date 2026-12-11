@@ -70,7 +70,7 @@ import com.rrajath.grove.coreui.ui.util.backArrowGlyph
 /**
  * FlareIns note search: Markdown bodies through the notes engine's FTS index,
  * plus a title/path/tag pass so short queries still find notes. Separate from
- * Bloom's Org search, which stays on the Tasks tab.
+ * FlareIns' Org search, which stays on the Tasks tab.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

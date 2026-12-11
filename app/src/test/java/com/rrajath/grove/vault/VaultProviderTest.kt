@@ -9,7 +9,7 @@ import org.junit.Test
 
 class VaultProviderTest {
     private val local = "content://com.android.externalstorage.documents/tree/primary%3ASync%2Forg"
-    private val seafile = "content://com.seafile.seadroid2.documents/tree/abc%3A%2Fbloom"
+    private val seafile = "content://com.seafile.seadroid2.documents/tree/abc%3A%2Fflareins"
     private val nextcloud = "content://org.nextcloud.documents/tree/1%2Fnotes"
 
     @Test

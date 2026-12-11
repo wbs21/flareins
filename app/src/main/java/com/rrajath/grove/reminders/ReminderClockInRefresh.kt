@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.runningFold
 /**
  * Keeps the Clock in action of reminder notifications still on screen in step
  * with the open clocks. A reminder's action is picked when it is posted
- * ([reminderClockIn]), so a clock started or stopped afterwards (from Bloom,
- * the widget, or the reminder's own "open Bloom" Clock in) left it stale: a
+ * ([reminderClockIn]), so a clock started or stopped afterwards (in the app,
+ * the widget, or the reminder's own Clock in action) left it stale: a
  * Clock in on the task that now runs, or one that would skip the switch dialog.
  * Each reminder whose action changes is re-posted quietly.
  */

@@ -68,7 +68,7 @@ internal class VaultGraph(private val root: AppGraph) {
     val vaultLocation: VaultLocation.Stored by lazy { VaultLocation.load(app) }
 
     /**
-     * The single write lock shared by Bloom's task [Vault] and the Flare LAN
+     * The single write lock shared by FlareIns' task [Vault] and the Flare LAN
      * sync. Both sides address the same `.org` files under `FlareIns/`, so a
      * second, independent lock would let them race.
      */

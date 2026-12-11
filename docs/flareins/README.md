@@ -1,6 +1,6 @@
 # FlareIns UI 演示
 
-Bloom 原生的 FlareIns 界面原型，用于确认交互与视觉方向，不包含应用代码。
+FlareIns 原生界面原型，用于确认交互与视觉方向，不包含应用代码。
 
 ## 文件
 
@@ -9,7 +9,7 @@ Bloom 原生的 FlareIns 界面原型，用于确认交互与视觉方向，不�
 | `index.html` | 设计集入口 |
 | `ui-demo.html` | 可点击的交互演示（推荐先看） |
 | `ui-mockups.html` | 8 张完整界面静态设计稿 |
-| `fonts/` | IBM Plex Sans / Serif / Mono，与 Bloom 应用一致 |
+| `fonts/` | IBM Plex Sans / Serif / Mono，与 FlareIns 应用一致 |
 
 直接用浏览器打开 `index.html` 即可。字体使用同目录副本，避免浏览器预览的跨目录限制。
 
@@ -25,11 +25,11 @@ Bloom 原生的 FlareIns 界面原型，用于确认交互与视觉方向，不�
 - 阅读页一键进编辑
 - 搜索标题 / 正文 / 标签
 - 设置页与「笔记同步」演示
-- Bloom Light / Dark 切换与重置
+- FlareIns Light / Dark 切换与重置
 
 ## 设计约束
 
-- 全部使用 Bloom 原生设计令牌：颜色、IBM Plex 字体、56dp 顶栏、分段控件、列表行、底部弹层。
+- 全部使用 FlareIns 原生设计令牌：颜色、IBM Plex 字体、56dp 顶栏、分段控件、列表行、底部弹层。
 - 任务与笔记在 UI 上分离：任务本地 `.org`，笔记 Obsidian 兼容 `.md`；LAN 同步覆盖整个 Vault（`FlareIns/tasks`、`FlareIns/checkins`、`FlareIns/account` 下的 `.org` 走记录级合并，其余文件走文件级冲突）。
 - 核心操作一键触达：启动进入笔记列表；添加任务、新建笔记、打开笔记、切换模块、搜索、设置均为 1 次点击。
 - 不引入新设计系统；只简化操作路径。

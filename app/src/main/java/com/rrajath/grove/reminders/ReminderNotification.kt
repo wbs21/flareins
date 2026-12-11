@@ -23,17 +23,17 @@ import com.rrajath.grove.ui.reminders.RescheduleActivity
 
 /**
  * How a reminder's "Clock in" action works, decided when it is posted: a
- * broadcast can't open Bloom (Android blocks notification trampolines), so
+ * broadcast can't open FlareIns (Android blocks notification trampolines), so
  * whether the tap needs the switch dialog has to be known up front.
  */
 internal enum class ReminderClockIn {
     /** Not a task, or its heading already holds the running clock. */
     HIDDEN,
 
-    /** No clock runs: clock in from the notification, Bloom stays closed. */
+    /** No clock runs: clock in from the notification, FlareIns stays closed. */
     DIRECT,
 
-    /** Another clock runs: open Bloom on the task, where the switch dialog asks first. */
+    /** Another clock runs: open FlareIns on the task, where the switch dialog asks first. */
     OPEN,
 }
 
@@ -189,7 +189,7 @@ object ReminderNotification {
 
     /**
      * "Clock in": a broadcast to [ReminderActionReceiver] when no clock runs,
-     * else the task opened in Bloom with its clock-in started, so the switch
+     * else the task opened in FlareIns with its clock-in started, so the switch
      * dialog asks before the running clock is closed.
      */
     private fun clockInAction(context: Context, reminder: ReminderEntity, mode: ReminderClockIn): PendingIntent? =

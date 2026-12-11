@@ -38,6 +38,4 @@
     <string name="settings_reminders_access_exact">Momento exacto</string>
     <string name="settings_reminders_access_exact_hint">Permite que los recordatorios se activen en el minuto exacto. Sin él, Android puede retrasarlos hasta una hora.</string>
     <string name="settings_reminders_access_allow">Permitir</string>
-    <string name="settings_about_bloom">Bloom de código abierto</string>
-    <string name="settings_about_bloom_desc">FlareIns se basa en el proyecto de código abierto Bloom.</string>
 </resources>

@@ -185,7 +185,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         destination = NewAnchors.SETTINGS_REMINDERS_UNTIMED,
     ),
     NewFeature(
-        // Settings § Look and Feel's theme picker gained Bloom Light and Bloom Dark.
+        // Settings § Look and Feel's theme picker gained FlareIns Light and FlareIns Dark.
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
         id = "bloom-themes",

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Checks Bloom's attachment-dir resolution against real Emacs org-attach.
+# Checks FlareIns' attachment-dir resolution against real Emacs org-attach.
 #
 # For every case in app/src/test/resources/attach/org-attach-cases.tsv, builds the
 # listed directories in a temp dir, runs (org-attach-dir-from-id ID 'existing)
 # under `emacs --batch`, and prints the case plus Emacs' answer (relative to the
 # org file's directory). The output is diffed against the committed golden file,
-# which AttachDirResolverGoldenTest replays against Bloom's resolver in `./gradlew test`.
+# which AttachDirResolverGoldenTest replays against FlareIns' resolver in `./gradlew test`.
 #
 # It also checks owner precedence: for every app/src/test/resources/attach/owner/*.org,
 # it opens the file, moves point to the `# point` line and runs
@@ -43,7 +43,7 @@ emacs --batch -Q "${load_path[@]}" --eval '
   (require (quote org))
   (require (quote org-attach))
   (let* ((cases-file (car command-line-args-left))
-         (tmp (make-temp-file "bloom-attach-" t)))
+         (tmp (make-temp-file "flareins-attach-" t)))
     (setq command-line-args-left nil)
     (with-temp-buffer
       (insert-file-contents cases-file)
@@ -68,7 +68,7 @@ emacs --batch -Q "${load_path[@]}" --eval '
   (require (quote org))
   (require (quote org-attach))
   (let* ((case-dir (car command-line-args-left))
-         (tmp (make-temp-file "bloom-attach-owner-" t))
+         (tmp (make-temp-file "flareins-attach-owner-" t))
          (notes (file-name-as-directory (expand-file-name "notes" tmp)))
          (org-attach-id-dir "data/")
          (org-attach-use-inheritance (quote selective))

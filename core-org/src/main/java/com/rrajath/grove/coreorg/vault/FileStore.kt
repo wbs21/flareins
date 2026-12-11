@@ -35,7 +35,7 @@ data class FileEntry(
 interface FileStore {
     /**
      * The process-wide write lock shared with every other component that writes
-     * this vault (Bloom's [Vault], LAN sync, feature repositories). Stores that
+     * this vault (FlareIns' [Vault], LAN sync, feature repositories). Stores that
      * are not part of a shared vault keep the default: their writer owns its own
      * lock.
      */

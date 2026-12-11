@@ -679,8 +679,8 @@ val GroveLighthouseColors = GroveColors(
     isDark = true,
 )
 
-// Bloom Light / Bloom Dark: the "Rosewater" pair (rosew-l / rosew-d) from
-// the Bloom App.dc.html design. `violet` maps from the design's --plum token.
+// FlareIns Light / FlareIns Dark: the "Rosewater" pair (rosew-l / rosew-d) from
+// the FlareIns design. `violet` maps from the design's --plum token.
 val GroveBloomLightColors = GroveColors(
     bg = Color(0xFFF8F3EE),
     surface = Color(0xFFFCF8F4),

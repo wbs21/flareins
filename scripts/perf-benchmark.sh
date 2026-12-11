@@ -149,7 +149,7 @@ mkdir -p "$OUT_DIR"
 
 # ---------- source tree ----------
 if [ "$MODE" = "commit" ]; then
-  WORK="$(mktemp -d "${TMPDIR:-/tmp}/bloom-perf.XXXXXX")"
+  WORK="$(mktemp -d "${TMPDIR:-/tmp}/flareins-perf.XXXXXX")"
   trap 'rm -rf "$WORK"' EXIT
   SRC="$WORK/src"
   mkdir -p "$SRC"

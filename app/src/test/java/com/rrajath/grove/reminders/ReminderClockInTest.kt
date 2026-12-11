@@ -31,7 +31,7 @@ class ReminderClockInTest {
     }
 
     @Test
-    fun `a task with another clock running opens Bloom for the switch dialog`() {
+    fun `a task with another clock running opens FlareIns for the switch dialog`() {
         assertEquals(ReminderClockIn.OPEN, reminderClockIn(reminder(), listOf(clock())))
     }
 

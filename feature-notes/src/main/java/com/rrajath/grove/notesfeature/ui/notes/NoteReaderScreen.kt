@@ -58,7 +58,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Obsidian-compatible Markdown reader with Bloom's top bar, typography and link counts. */
+/** Obsidian-compatible Markdown reader with FlareIns' top bar, typography and link counts. */
 @Composable
 fun NoteReaderScreen(
     engine: Engine,

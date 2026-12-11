@@ -435,7 +435,7 @@ class SafBackupWriter(
 
         /**
          * The backup among [entries]: [fileName] or a provider-renamed copy of it
-         * ("bloom-backup (1).zip", made when a create raced a stale listing), the most
+         * ("flareins-backup (1).zip", made when a create raced a stale listing), the most
          * recently modified first, an exact name winning a tie. Writes go to whichever doc
          * was resolved, so the newest one holds the latest backup.
          */
@@ -448,7 +448,7 @@ class SafBackupWriter(
                 .maxWithOrNull(compareBy<Entry>({ it.lastModified }, { it.name == fileName }))
         }
 
-        /** "Bloom" -> "bloom-backup.zip", "Bloom Debug" -> "bloom-debug-backup.zip". */
+        /** "FlareIns" -> "flareins-backup.zip", "FlareIns Debug" -> "flareins-debug-backup.zip". */
         fun fileNameFor(appName: String): String =
             appName.lowercase(java.util.Locale.ROOT).replace(' ', '-') + "-backup.zip" // i18n: file name suffix
         private const val TAG = "AutoBackup" // i18n: log tag

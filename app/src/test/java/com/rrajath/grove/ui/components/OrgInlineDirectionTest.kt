@@ -27,7 +27,7 @@ class OrgInlineDirectionTest {
     @Test
     fun `first strong character wins in mixed text`() {
         assertTrue(orgInlineStartsRtl("من از Emacs استفاده می‌کنم"))
-        assertFalse(orgInlineStartsRtl("Bloom یک برنامه است"))
+        assertFalse(orgInlineStartsRtl("FlareIns یک برنامه است"))
     }
 
     @Test

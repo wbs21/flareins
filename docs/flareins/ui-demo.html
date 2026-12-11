@@ -282,10 +282,10 @@
   <div>
     <div class="eyebrow">FLAREINS · INTERACTIVE HTML DEMO</div>
     <h1>FlareIns UI 演示</h1>
-    <p>可点击原型：加任务、勾完成、开详情、切笔记、阅读/编辑、搜索、设置、同步演示。全部使用 Bloom 原生设计令牌。</p>
+    <p>可点击原型：加任务、勾完成、开详情、切笔记、阅读/编辑、搜索、设置、同步演示。全部使用 FlareIns 原生设计令牌。</p>
   </div>
   <div class="demo-actions">
-    <button class="page-btn" id="themeBtn" type="button">Bloom Dark</button>
+    <button class="page-btn" id="themeBtn" type="button">FlareIns Dark</button>
     <button class="page-btn" id="resetBtn" type="button">重置演示</button>
   </div>
 </header>
@@ -460,7 +460,7 @@
 
           <div class="group-label">外观</div>
           <div class="group">
-            <button class="setting" id="themeRow"><span class="label">主题</span><span class="val" id="themeValue">Bloom Light</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
+            <button class="setting" id="themeRow"><span class="label">主题</span><span class="val" id="themeValue">FlareIns Light</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
             <button class="setting" data-toast="字号：标准"><span class="label">字号</span><span class="val">标准</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
           </div>
 
@@ -975,8 +975,8 @@
   function toggleTheme() {
     state.theme = state.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = state.theme;
-    $('#themeBtn').textContent = state.theme === 'light' ? 'Bloom Dark' : 'Bloom Light';
-    $('#themeValue').textContent = state.theme === 'light' ? 'Bloom Light' : 'Bloom Dark';
+    $('#themeBtn').textContent = state.theme === 'light' ? 'FlareIns Dark' : 'FlareIns Light';
+    $('#themeValue').textContent = state.theme === 'light' ? 'FlareIns Light' : 'FlareIns Dark';
   }
 
   function resetDemo() {

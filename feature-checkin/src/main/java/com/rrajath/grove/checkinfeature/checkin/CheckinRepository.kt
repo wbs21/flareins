@@ -11,7 +11,7 @@ import com.flareins.record.CheckinProject
  * File-backed check-in projects: one `.org` per project under `checkins/`.
  *
  * [mutex] defaults to the store's vault-wide write gate when the host shares
- * one (so check-ins cannot race LAN sync or Bloom's task writes), falling back
+ * one (so check-ins cannot race LAN sync or FlareIns' task writes), falling back
  * to the process-wide per-feature lock for standalone stores.
  */
 class CheckinRepository(

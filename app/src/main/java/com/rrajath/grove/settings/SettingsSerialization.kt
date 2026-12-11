@@ -96,7 +96,7 @@ data class SettingsExport(
     val version: Int = CURRENT_VERSION,
     /**
      * Pre-v11 single theme. Still written (as the theme the selection shows in
-     * light/dark mode) so an older Bloom importing this file gets a sensible
+     * light/dark mode) so an older app version importing this file gets a sensible
      * theme; on import it's used only when [themeMode] is absent.
      */
     val theme: String = ThemePreference.LIGHT.storageKey,

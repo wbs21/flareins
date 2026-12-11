@@ -3,10 +3,10 @@
 #
 # Seeds the debug vault, grants notification + exact-alarm permissions, pushes
 # a TODO task scheduled for the next whole minute (device clock), triggers sync
-# so ReminderReconciler arms a real AlarmManager alarm, backgrounds Bloom,
+# so ReminderReconciler arms a real AlarmManager alarm, backgrounds FlareIns,
 # waits for ReminderAlarmReceiver to post the notification, expands the shade,
 # taps "Clock in", asserts an open CLOCK: entry was written to the .org file,
-# and verifies the running clock card appears in Bloom's navigation drawer.
+# and verifies the running clock card appears in FlareIns' navigation drawer.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -74,7 +74,7 @@ EOF
 adb_emu push "$tmpfile" "$VAULT/$NOTE_FILE" >/dev/null
 
 # Sync so ReminderReconciler parses reminder-clock.org and arms AlarmManager.
-# Verify the alarm actually landed in AlarmManager before backgrounding Bloom;
+# Verify the alarm actually landed in AlarmManager before backgrounding FlareIns;
 # retry the pull-to-refresh once if the first swipe raced startup or missed.
 armed=0
 for attempt in 1 2; do
@@ -94,7 +94,7 @@ if [ "$armed" -ne 1 ]; then
 fi
 echo "PASS: ReminderAlarmReceiver armed in AlarmManager"
 
-# Background Bloom so the alarm fires and Clock in runs headlessly.
+# Background FlareIns so the alarm fires and Clock in runs headlessly.
 adb_emu shell input keyevent KEYCODE_HOME
 
 echo "Waiting for reminder notification to fire..."
@@ -131,6 +131,6 @@ done
 [ "$clocked" -eq 1 ] || die "open CLOCK: entry not written to $VAULT/$NOTE_FILE within 10s"
 echo "PASS: open CLOCK: entry written to $NOTE_FILE on disk"
 
-# Reopen Bloom without re-seeding and confirm the running clock appears in the drawer.
+# Reopen FlareIns without re-seeding and confirm the running clock appears in the drawer.
 run_maestro "$ROOT/subflows/reminder-verify-clock.yaml"
 echo "PASS: Journey 16 (reminder notification clock-in)"

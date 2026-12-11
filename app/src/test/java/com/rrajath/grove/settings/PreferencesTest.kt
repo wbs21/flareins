@@ -28,7 +28,7 @@ class PreferencesTest {
     }
 
     @Test
-    fun `unset theme follows the phone with the Bloom pair for fresh installs and stays Grove Light for onboarded ones`() {
+    fun `unset theme follows the phone with the FlareIns pair for fresh installs and stays Grove Light for onboarded ones`() {
         assertEquals(
             ThemeSelection(ThemeMode.SYSTEM, ThemePreference.BLOOMLIGHT, ThemePreference.BLOOMDARK),
             ThemeSelection.defaultFor(onboardingDone = false),
@@ -77,7 +77,7 @@ class PreferencesTest {
             ThemeSelection.fromStorage(mode, "chalk", "moss", legacyTheme = legacy, onboardingDone = onboarded)
         // Mode keys present: the legacy key is ignored.
         assertEquals(ThemeSelection(ThemeMode.SYSTEM, ThemePreference.CHALK, ThemePreference.MOSS), read("system", "tokyonight", true))
-        // Upgrade from a single theme: same look, Bloom default in the other slot.
+        // Upgrade from a single theme: same look, FlareIns default in the other slot.
         assertEquals(ThemeSelection.fromLegacy(ThemePreference.TOKYONIGHT), read(null, "tokyonight", true))
         // Nothing stored.
         assertEquals(ThemeSelection.defaultFor(onboardingDone = true), read(null, null, true))

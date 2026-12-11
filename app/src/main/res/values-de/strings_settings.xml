@@ -37,6 +37,4 @@
     <string name="settings_reminders_access_exact">Genaues Timing</string>
     <string name="settings_reminders_access_exact_hint">Lässt Erinnerungen genau im richtigen Moment auslösen. Ohne sie kann Android sie um bis zu eine Stunde verzögern.</string>
     <string name="settings_reminders_access_allow">Erlauben</string>
-    <string name="settings_about_bloom">Open-Source Bloom</string>
-    <string name="settings_about_bloom_desc">FlareIns basiert auf dem Open-Source-Projekt Bloom.</string>
 </resources>

@@ -12,7 +12,7 @@ import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.coreorg.org.runningClock
 
 /**
- * Bloom's clock edits against Org's own, byte for byte. Each case in
+ * FlareIns' clock edits against Org's own, byte for byte. Each case in
  * `golden/clock/` names its edits in `# ops:` / `# options:` header comments;
  * `scripts/clock-goldens.el` ran them through Org 9.8.10 (in [ZONE], C locale)
  * to write `NAME.expected.org`, and this test runs them through [OrgMutations].
@@ -74,7 +74,7 @@ class OrgClockGoldenTest {
     /**
      * Deviation E2, documented rather than matched: clocking in on a heading
      * whose clock is still open. Org with `org-clock-in-resume nil` (its
-     * default) writes a second open CLOCK line above the first; Bloom resumes
+     * default) writes a second open CLOCK line above the first; FlareIns resumes
      * the open line and changes nothing, so the file never holds two open
      * clocks on one heading.
      */
@@ -86,14 +86,14 @@ class OrgClockGoldenTest {
 
         val doc = OrgParser.parse(input, keywords)
         val result = OrgMutations.clockIn(doc, doc.headlines.single { it.title == "Task" }, time("2026-10-30T10:00"))
-        assertNull("Bloom resumes the open clock: nothing to write", result)
+        assertNull("FlareIns resumes the open clock: nothing to write", result)
         assertNotEquals(org, input)
     }
 
     /**
      * A documented deviation: clock in then cancel on the last heading of a file
      * with no trailing newline. Org's clock-in adds a newline at EOF that the
-     * cancel leaves behind; Bloom gives back the file byte for byte.
+     * cancel leaves behind; FlareIns gives back the file byte for byte.
      */
     @Test
     fun `cancel at the end of a file without a newline restores it, where Org adds one`() {

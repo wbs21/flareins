@@ -84,8 +84,8 @@ class SettingsAppearanceRobolectricTest {
     fun systemModeShowsBothThemesAndMarksTheOneInUse() {
         content()
         composeRule.onNodeWithText("System").assertExists()
-        composeRule.onNodeWithText("Bloom Light").assertExists()
-        composeRule.onNodeWithText("Bloom Dark").assertExists()
+        composeRule.onNodeWithText("FlareIns Light").assertExists()
+        composeRule.onNodeWithText("FlareIns Dark").assertExists()
         // The test runs in light mode, so only the light tile is in use.
         composeRule.onAllNodesWithText("In use").assertCountEquals(1)
     }
@@ -98,7 +98,7 @@ class SettingsAppearanceRobolectricTest {
             onSetLightTheme = { picked = it },
         )
         composeRule.onNodeWithText("In use").assertDoesNotExist()
-        composeRule.onNodeWithText("Bloom Light").performClick()
+        composeRule.onNodeWithText("FlareIns Light").performClick()
         composeRule.onNodeWithText("Chalk").assertExists()
         composeRule.onNodeWithText("Moss").assertDoesNotExist()
         composeRule.onNodeWithText("Chalk").performClick()
@@ -124,8 +124,8 @@ class SettingsAppearanceRobolectricTest {
         content()
         composeRule.onNodeWithText("System").assertDoesNotExist()
         composeRule.onNodeWithText("In use").assertDoesNotExist()
-        composeRule.onNodeWithText("Bloom Light").assertExists()
-        composeRule.onNodeWithText("Bloom Dark").assertDoesNotExist()
+        composeRule.onNodeWithText("FlareIns Light").assertExists()
+        composeRule.onNodeWithText("FlareIns Dark").assertDoesNotExist()
     }
 
     @Test

@@ -67,7 +67,7 @@ import java.time.LocalDateTime
 /**
  * Component-level Roborazzi screenshot tests covering the reusable primitives
  * specified in `internal-docs/DESIGN_SYSTEM.md` (tiles, chips, clock components,
- * breadcrumb, settings rows) across Bloom Light, Bloom Dark, and RTL.
+ * breadcrumb, settings rows) across FlareIns Light, FlareIns Dark, and RTL.
  *
  * Record goldens:  `./gradlew :app:recordRoborazziDebug`
  * Verify goldens:  `./gradlew :app:verifyRoborazziDebug`
@@ -279,7 +279,7 @@ class ComponentScreenshotTest(
     fun clock_cards_sidebar_and_notebooks() = capture("clock_cards_sidebar_and_notebooks") {
         val live = LiveClock(
             clock = RunningClock(
-                id = ClockId("projects/bloom.org", FIXED_CLOCK_START),
+                id = ClockId("projects/flareins.org", FIXED_CLOCK_START),
                 lineIndex = 4,
                 title = "Draft release notes for 1.12",
                 keyword = "TODO",

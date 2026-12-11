@@ -5,7 +5,7 @@ import java.net.URLEncoder
 /**
  * The app deep links the widgets open, built locally so this module doesn't
  * import `:app`'s `DeepLinks`/`Routes`. The paths and encoding match them
- * exactly (`bloom://agenda`, `bloom://search?q=…`, and the note route's
+ * exactly (the agenda, search, and note routes, including the note route's
  * `file@line` id), so the app's NavHost handles these unchanged.
  */
 object WidgetLinks {

@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * Every deep link the app emits (bloom://) resolves to its NavHost destination,
+ * Every deep link the app emits resolves to its NavHost destination,
  * and so does the same link under the legacy grove:// scheme, so shortcuts and
  * automations made before the rename keep working.
  */
@@ -38,7 +38,7 @@ class DeepLinksTest {
         destinations.filterValues { it.hasDeepLink(Uri.parse(uri)) }.keys.toList()
 
     @Test
-    fun `emitted links use the bloom scheme and resolve to their destination`() {
+    fun `emitted links use the app scheme and resolve to their destination`() {
         emitted.forEach { (uri, route) ->
             assertTrue(uri, uri.startsWith("bloom://"))
             assertEquals(uri, listOf(route), matching(uri))

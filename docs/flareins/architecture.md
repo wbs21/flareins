@@ -88,7 +88,7 @@ feature 都不依赖 `:core-data`；Room 实体/DAO 位于 `:core-data`，Room �
 | `:core-model` | 跨层纯 Kotlin 类型：`NoteKey`、设置模型、`VaultChange` | 只依赖 `:core-org`，不含 Android UI |
 | `:core-org` | Org 解析/变更、`OrgDocument`、`Vault`/`FileStore` 接口、`VaultGate`、`OutlineSnapshot`、Clock 模型 | 纯 Kotlin/JVM（无 Android 依赖），所有模块的共同底座 |
 | `:core-data` | Room 实体/DAO/数据库、`RoomNoteIndex`、`PropertyKeys` | 只被 `:app` 使用；`NoteKey` 是 core-model 类型的 typealias |
-| `:core-ui` | 主题、通用组件、图标、共享资源、`OutlineSnack` | 持有 Bloom 视觉体系 |
+| `:core-ui` | 主题、通用组件、图标、共享资源、`OutlineSnack` | 持有 FlareIns 视觉体系 |
 | `:core-agenda` | 议程行/分组/`AgendaIndex` 端口等纯展示模型 | 由 `:app` 的 `RoomAgendaIndex` 提供数据 |
 | `:attach` / `:attach-ui` | 附件规则、扫描、跟随重写与 UI | 不依赖 Room |
 | `:org-editor-ui` | 大纲/日期选择/refile 等共享编辑器 UI | 消费 `OutlineSnapshot` 与 `OutlineNotebook`，不认识 `core-data` |

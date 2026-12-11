@@ -98,7 +98,7 @@ data class OrgClock(
         /** The duration a closed CLOCK line ends in: `org-clock-out`'s `%2d:%02d` (` 1:15`, `12:05`). */
         fun cookie(minutes: Int): String = String.format(Locale.ROOT, "%2d:%02d", minutes / 60, minutes % 60)
 
-        /** `org-duration-from-minutes` in its `h:mm` format (`1:15`, `0:05`): how Bloom shows a total. */
+        /** `org-duration-from-minutes` in its `h:mm` format (`1:15`, `0:05`): how FlareIns shows a total. */
         fun hmm(minutes: Int): String = String.format(Locale.ROOT, "%d:%02d", minutes / 60, minutes % 60)
 
         /** A live session's `h:mm:ss` (`0:25:13`), for timers that tick each second. */
@@ -200,7 +200,7 @@ data class OrgClock(
  * What closing a clock does: `org-clock-out-when-done` ([whenDone], whether a
  * done transition clocks the heading out) and
  * `org-clock-out-remove-zero-time-clocks` ([removeZero]). The defaults are
- * Bloom's setting defaults; Emacs' own default for [removeZero] is off.
+ * FlareIns' setting defaults; Emacs' own default for [removeZero] is off.
  */
 /** The clocks in [h]'s own section (not its descendants'), in document order. */
 fun OrgDocument.clocks(h: OrgHeadline): List<OrgClock> = clockIndex[h.index]

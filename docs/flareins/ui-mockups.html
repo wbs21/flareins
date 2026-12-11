@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlareIns · Bloom 原生 UI 设计稿</title>
+<title>FlareIns 原生 UI 设计稿</title>
 <style>
   @font-face { font-family: 'IBM Plex Sans'; src: url('fonts/ibm_plex_sans_regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'IBM Plex Sans'; src: url('fonts/ibm_plex_sans_medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
@@ -316,12 +316,12 @@
 
 <header class="page-head">
   <div>
-    <div class="eyebrow">FLAREINS · UI MOCKUP · BLOOM NATIVE</div>
-    <h1>Bloom 原生界面设计稿</h1>
+    <div class="eyebrow">FLAREINS · UI MOCKUP · FLAREINS NATIVE</div>
+    <h1>FlareIns 原生界面设计稿</h1>
     <p>任务与笔记在 UI 上分离。笔记兼容 Obsidian，LAN 同步覆盖整个 Vault（任务、打卡、记账记录按记录级合并）。目标：核心操作一键触达，不经过多层列表与弹窗。</p>
   </div>
   <div class="page-actions">
-    <button class="page-btn" id="themeToggle" type="button">切换 Bloom Dark</button>
+    <button class="page-btn" id="themeToggle" type="button">切换 FlareIns Dark</button>
   </div>
 </header>
 
@@ -715,7 +715,7 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
 
           <div class="group-label">外观</div>
           <div class="group">
-            <div class="setting"><span class="label">主题</span><span class="val">Bloom Light</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+            <div class="setting"><span class="label">主题</span><span class="val">FlareIns Light</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
             <div class="setting"><span class="label">字号</span><span class="val">标准</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
           </div>
 
@@ -783,7 +783,7 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
 </main>
 
 <section class="footer-note">
-  <b>设计约束</b> · 全部界面使用 Bloom 原生设计令牌：Bloom Light/Dark、IBM Plex Sans/Serif/Mono、56dp 顶栏、分段控件、原生列表行与底部弹层。笔记默认阅读视图，点铅笔或行尾图标一键进编辑；任务页从顶部切换进入，底部输入框回车即保存。同步覆盖整个 <b>Vault</b>，任务、打卡、记账记录按记录级合并。
+  <b>设计约束</b> · 全部界面使用 FlareIns 原生设计令牌：FlareIns Light/Dark、IBM Plex Sans/Serif/Mono、56dp 顶栏、分段控件、原生列表行与底部弹层。笔记默认阅读视图，点铅笔或行尾图标一键进编辑；任务页从顶部切换进入，底部输入框回车即保存。同步覆盖整个 <b>Vault</b>，任务、打卡、记账记录按记录级合并。
 </section>
 
 <script>
@@ -792,7 +792,7 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
   btn.addEventListener('click', () => {
     const dark = root.dataset.theme === 'dark';
     root.dataset.theme = dark ? 'light' : 'dark';
-    btn.textContent = dark ? '切换 Bloom Dark' : '切换 Bloom Light';
+    btn.textContent = dark ? '切换 FlareIns Dark' : '切换 FlareIns Light';
   });
 </script>
 </body>

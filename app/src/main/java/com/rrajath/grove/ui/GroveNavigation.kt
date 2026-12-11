@@ -76,7 +76,7 @@ internal fun GroveNavigation(
 ) {
     val navController = rememberNavController()
     val activity = androidx.activity.compose.LocalActivity.current
-    // Set when a bloom://note deep link (widget, notification) arrives with no real
+    // Set when a note deep link (widget, notification) arrives with no real
     // prior navigation on the back stack. The target screen reads this to close by
     // finishing the Activity instead of popping onto HOME, which the user never
     // chose to visit.
@@ -122,7 +122,7 @@ internal fun GroveNavigation(
         )
     }
 
-    // Deep links (widgets, reminders and notification actions) launch bloom:// VIEW
+    // Deep links (widgets, reminders and notification actions) launch VIEW
     // intents; NavHost doesn't consume the hosting Activity's intent on its own, so
     // route it through here on both cold start and a warm-start onNewIntent (see
     // MainActivity).

@@ -45,7 +45,7 @@ class AppIconManagerTest {
         for (theme in ThemePreference.entries) {
             val themed = AppIconManager.markColor(enabled = true, theme = theme)
             if (theme != ThemePreference.BLOOMLIGHT && theme != ThemePreference.BLOOMDARK) {
-                // BLOOMLIGHT shares the old default mark; BLOOMDARK is the new
+                // The light variant shares the old default mark; the dark one is the new
                 // default. Every other theme must define its own, so a missing
                 // entry can't hide here.
                 assertTrue(

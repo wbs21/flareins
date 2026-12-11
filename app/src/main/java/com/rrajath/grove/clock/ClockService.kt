@@ -42,7 +42,7 @@ import com.rrajath.grove.coreorg.clock.RunningClock
  *
  * Running state is never stored here. [running] maps the index's open-clock
  * rows, which come from the `.org` files like everything else in it, so a clock
- * started in Emacs and synced in shows up the same as one started in Bloom.
+ * started in Emacs and synced in shows up the same as one started in FlareIns.
  * Each action runs under the vault's write lock ([Vault.withWriteLock]),
  * re-reads its files ([Vault.open]) instead of trusting a cached document,
  * saves them, and hands them to [reindex], so the index (and with it

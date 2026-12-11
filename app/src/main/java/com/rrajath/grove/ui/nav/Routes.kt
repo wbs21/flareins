@@ -27,7 +27,7 @@ object Routes {
     /** Full-screen accounting statistics. */
     const val ACCOUNT_STATS = "account/stats"
     const val SEARCH = "search?q={q}&notebook={notebook}"
-    /** FlareIns Markdown note search, separate from Bloom's Org task search. */
+    /** FlareIns Markdown note search, separate from the Org task search. */
     const val NOTES_SEARCH = "notes-search?q={q}"
     const val AGENDA = "agenda"
     const val SETTINGS = "settings"

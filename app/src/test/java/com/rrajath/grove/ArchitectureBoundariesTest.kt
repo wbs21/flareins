@@ -8,7 +8,7 @@ import java.io.File
 /**
  * Guards the FlareIns module split documented in docs/flareins:
  * the note engine/sync modules stay independent of the app, and note UI never
- * reaches into Bloom's task/org UI. These are source-level checks because the
+ * reaches into FlareIns' task/org UI. These are source-level checks because the
  * dependency direction is what keeps the two data models separable.
  */
 class ArchitectureBoundariesTest {
@@ -59,9 +59,9 @@ class ArchitectureBoundariesTest {
     }
 
     @Test
-    fun `note UI does not depend on Bloom task and org UI`() {
+    fun `note UI does not depend on FlareIns task and org UI`() {
         // Notes now live in :feature-notes. Shared editor chrome is in :core-ui;
-        // notes must not reach into Bloom's org/task or agenda UI.
+        // notes must not reach into FlareIns' org/task or agenda UI.
         val violations = imports(
             roots = listOf("feature-notes/src/main/java"),
             forbidden = {

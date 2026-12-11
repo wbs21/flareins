@@ -11,7 +11,7 @@ import com.flareins.record.AccountRecord
  * File-backed expenses: one `account.org` in the account store.
  *
  * [mutex] defaults to the store's vault-wide write gate when the host shares
- * one (so accounting cannot race LAN sync or Bloom's task writes), falling back
+ * one (so accounting cannot race LAN sync or FlareIns' task writes), falling back
  * to the process-wide per-feature lock for standalone stores.
  */
 class AccountRepository(

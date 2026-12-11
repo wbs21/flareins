@@ -52,7 +52,7 @@
             android:theme="@style/Theme.Grove"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|touchscreen|locale|layoutDirection|colorMode|fontWeightAdjustment|mcc|mnc">
-            <!-- bloom:// deep links (widget, notification, note shortcuts). grove:// is
+            <!-- The app's deep links (widget, notification, note shortcuts). grove:// is
                  the pre-rename scheme, kept so old pinned shortcuts and automations
                  keep working (ui/nav/DeepLinks.kt). -->
             <intent-filter>

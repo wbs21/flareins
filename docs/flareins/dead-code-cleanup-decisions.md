@@ -9,7 +9,7 @@
 | 单元 | 删除内容 |
 |---|---|
 | 整个 Capture 模块 | `feature-capture`、Capture 模板、Capture 编辑器/选择器、模板校验、分享入库、占位符 |
-| Capture 入口 | `bloom://capture`、`capture/{templateId}`、Capture Templates 设置页 |
+| Capture 入口 | Capture 深链、`capture/{templateId}`、Capture Templates 设置页 |
 | Capture 系统入口 | 速记通知、速记桌面组件、动态快捷方式、Capture 模板编辑器 |
 | Capture 备份字段 | `captureTemplates`、Capture 通知、分享目标等字段 |
 | 分享到 Inbox | 旧 `ShareIntake` 和 `inbox.org` 目标 |

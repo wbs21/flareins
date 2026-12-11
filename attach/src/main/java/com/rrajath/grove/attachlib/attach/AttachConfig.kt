@@ -4,7 +4,7 @@ import com.rrajath.grove.coreorg.attach.joinPath
 import com.rrajath.grove.coreorg.attach.normalizeVaultPath
 
 /**
- * How Bloom maps an org entry to its attachment directory. Mirrors the
+ * How FlareIns maps an org entry to its attachment directory. Mirrors the
  * org-attach variables Emacs reads; the defaults match Emacs's. The app's
  * current instance comes from [AttachConfigSource] (Settings § Attachments);
  * every resolver, lookup and lifecycle takes one explicitly

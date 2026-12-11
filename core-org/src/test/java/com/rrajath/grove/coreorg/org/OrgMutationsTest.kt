@@ -246,7 +246,7 @@ class OrgMutationsTest {
         val result = doneText("* TODO Trip\n<2026-10-29 Thu +1w>--<2026-10-30 Fri +1w>\n", "Trip")
         assertTrue(result, result.contains("<2026-11-05 Thu +1w>--<2026-11-06 Fri +1w>"))
         val opener = doneText("* TODO Trip\n<2026-10-29 Thu +1w>--<2026-10-30 Fri>\n", "Trip")
-        // A closer without its own repeater (how Bloom writes ranges) keeps the range length.
+        // A closer without its own repeater (how FlareIns writes ranges) keeps the range length.
         assertTrue(opener, opener.contains("<2026-11-05 Thu +1w>--<2026-11-06 Fri>"))
     }
 
@@ -1404,7 +1404,7 @@ class OrgMutationsTest {
 
     @Test
     fun `setActiveTimestamps moves a line written above PROPERTIES below the drawer run`() {
-        // The layout Bloom wrote before 1.18.0: Org can't see this drawer.
+        // The layout FlareIns wrote before 1.18.0: Org can't see this drawer.
         val d = OrgParser.parse(
             """
             * Event

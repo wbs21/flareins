@@ -16,7 +16,7 @@ internal class BackupGraph(private val root: AppGraph) {
 
     private val app get() = root.app
 
-    /** Writes `<app name>-backup.zip` (`bloom-backup.zip`) into the backup folder. */
+    /** Writes `<app name>-backup.zip` (`flareins-backup.zip`) into the backup folder. */
     val autoBackupWriter: SafBackupWriter by lazy {
         SafBackupWriter(
             SafBackupDocuments(app.contentResolver),

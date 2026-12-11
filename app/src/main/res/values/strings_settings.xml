@@ -179,6 +179,4 @@
     <!-- Choice of settings_clock_card_placement: a banner at the top of Notebooks only. -->
     <!-- Choice of settings_clock_card_placement: the navigation drawer's card only. -->
     <!-- Choice of settings_clock_card_placement: Notebooks banner and sidebar card. -->
-    <string name="settings_about_bloom">Open-source Bloom</string>
-    <string name="settings_about_bloom_desc">FlareIns is built on the open-source Bloom project.</string>
 </resources>

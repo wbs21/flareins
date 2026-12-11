@@ -67,7 +67,7 @@ internal class SyncGraph(private val root: AppGraph) {
         }
     }
 
-    /** Full-vault LAN sync state; deliberately separate from Bloom's task settings. */
+    /** Full-vault LAN sync state; deliberately separate from the task settings. */
     val notesSyncSettings: NotesSyncSettings by lazy { NotesSyncSettings(app) }
 
     /**
@@ -162,7 +162,7 @@ internal class SyncGraph(private val root: AppGraph) {
     /**
      * The single consumer of vault change events. Local writers reindex their
      * own file at the write site; a [VaultChange.Synced] means the peer
-     * changed files through the notes engine, so Bloom's Room index, reminders
+     * changed files through the notes engine, so FlareIns' Room index, reminders
      * and widgets have to catch up from disk. `syncNow` takes the same vault
      * lock as the sync that produced the event, so it runs after the sync has
      * released it.

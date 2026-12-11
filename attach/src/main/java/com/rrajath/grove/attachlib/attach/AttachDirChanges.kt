@@ -218,7 +218,7 @@ class AttachDirChangeDetector(
             }
             val to = resolver.writeDir(orgFile, now)
             if (to == null) {
-                // A `:DIR:` outside the vault: nowhere Bloom can move to.
+                // A `:DIR:` outside the vault: nowhere FlareIns can move to.
                 if (brokenFrom.add(from)) broken += order to AttachDirChange.Broken(now, orgFile, from)
                 continue
             }

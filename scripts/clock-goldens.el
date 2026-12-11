@@ -1,6 +1,6 @@
-;;; clock-goldens.el --- Regenerate Bloom's clocking goldens with Org itself  -*- lexical-binding: t; -*-
+;;; clock-goldens.el --- Regenerate FlareIns' clocking goldens with Org itself  -*- lexical-binding: t; -*-
 
-;; Bloom's clock edits (OrgMutations.clockIn / clockOut / cancelClock) are
+;; FlareIns' clock edits (OrgMutations.clockIn / clockOut / cancelClock) are
 ;; tested byte for byte against what Org writes for the same edits.  Each
 ;; app/src/test/resources/golden/clock/NAME.org carries its edits in header
 ;; comments, which both this script and OrgClockGoldenTest read:
