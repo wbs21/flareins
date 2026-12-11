@@ -6,33 +6,43 @@ tags: [flareins, obsidian, sync, guide]
 
 # FlareIns × Obsidian 同步指南
 
-FlareIns 现在把「笔记」作为首页。手机里的 Markdown 笔记可以通过局域网与 Obsidian 双向同步，不经过任何云服务。
+FlareIns 现在把「笔记」作为首页。手机与 Obsidian 可以通过局域网双向同步整个 Vault（笔记、任务、打卡、记账与附件），不经过任何云服务。
 
-FlareIns Companion 已上架 Obsidian 社区插件市场，可以直接在 Obsidian 的社区插件里搜索安装。
+FlareIns Companion 由独立仓库 [wbs21/FlareIns-Companion](https://github.com/wbs21/FlareIns-Companion) 维护；能搜到社区条目时可直接安装，搜不到时可按下面的步骤从 Release 手动安装。
 
 ![](attachments/flareins-guide/01-overview.png)
 
 ## 同步范围
 
-只有以下内容会进入 Obsidian：
+同步以整个 Vault 为根，手机与 Obsidian 看到的是同一份文件：
 
-- `notes/` 里的 Markdown 笔记
-- `attachments/` 里的图片与附件（需要在手机上开启“同步附件”）
+- `FlareIns/notes/` 里的 Markdown 笔记；
+- `FlareIns/tasks/`、`FlareIns/checkins/`、`FlareIns/account/` 里的任务、打卡与记账记录；
+- Vault 中的其他笔记与文件，以及按附件设置保存的图片和附件（图片附件需要开启“同步附件”）。
 
-任务、打卡、记账和个人设置不会同步到 Obsidian。
+任务、打卡与记账记录按记录级合并，避免同一文件反复产生冲突副本；其余文件按文件级同步，冲突会保留双份供你选择。个人设置不会同步。
 
 ## 1. 在 Obsidian 安装 FlareIns Companion
 
-要求：Obsidian 桌面版 1.5 或更高版本。
+要求：Obsidian 桌面版 1.7.2 或更高版本。
+
+如果你在社区插件里能搜到 **FlareIns Companion**：
 
 1. 打开 Obsidian，进入 **设置 → 第三方插件**。
 2. 关闭安全模式（如果 Obsidian 提示）。
 3. 点击 **浏览**，搜索 **FlareIns Companion**。
 4. 安装后点击 **启用**。
 
+如果暂时搜不到，从 [FlareIns-Companion Releases](https://github.com/wbs21/FlareIns-Companion/releases) 下载最新版本的 `main.js`、`manifest.json` 与 `styles.css`，手动安装：
+
+1. 退出 Obsidian。
+2. 在 `<你的 Vault>/.obsidian/plugins/` 下新建 `flareins-companion/` 目录（如果你改过配置文件夹名，请用实际名称）。
+3. 将上述三个文件复制到该目录。Release 不提供 zip；离线压缩包只能从插件源码运行 `npm run package` 自行生成。
+4. 重新打开 Obsidian，进入 **设置 → 第三方插件**，启用 **FlareIns Companion**。
+
 ![](attachments/flareins-guide/02-install-plugin.png)
 
-插件已上架社区插件市场，不需要手动复制文件。若暂时搜不到，请先确认 Obsidian 已更新到 1.5 或更高版本，再刷新社区插件列表。
+若暂时搜不到社区条目，请先确认 Obsidian 已更新到 1.7.2 或更高版本并刷新列表；仍搜不到时按上面的手动步骤安装。
 
 ## 2. 让手机和电脑在同一 Wi-Fi
 
@@ -84,9 +94,9 @@ FlareIns Companion 已上架 Obsidian 社区插件市场，可以直接在 Obsid
 
 ### 建议开启的选项
 
-- **自动连接**：同一局域网内自动寻找已配对电脑。
-- **后台同步**：切到后台后继续同步。
-- **同步附件**：同步 `attachments/` 中的图片和附件；不同步图片时，只有 Markdown 文本会传输。
+- **自动重连**：同一局域网内自动寻找已配对电脑。
+- **后台同步**：WorkManager 每小时尝试同步；默认关闭。
+- **同步附件**：同步图片与二进制附件（位置由附件设置决定）；关闭时只传输文本文件。
 - **同步恢复历史**：同步有限数量的历史快照，便于恢复旧版本。
 
 ## 6. 冲突与删除
@@ -96,7 +106,6 @@ FlareIns 不会静默覆盖冲突内容。
 - 两边同时修改同一个文件时，会生成独立的冲突副本。
 - 可以在手机上的“冲突”区域选择保留本地、保留远程，或逐个查看后处理。
 - 删除文件时，桌面端会在 `.flareins/sync-trash/` 保留删除备份。
-- 单个文件传输上限为 64 MB。
 
 ## 7. 安全说明
 
@@ -109,7 +118,7 @@ FlareIns 不会静默覆盖冲突内容。
 
 ### 搜不到 FlareIns Companion
 
-插件已上架社区插件市场。请先确认 Obsidian 版本不低于 1.5，并在 **第三方插件 → 浏览** 中刷新列表；仍搜不到时重启 Obsidian。
+请先确认 Obsidian 版本不低于 1.7.2，并在 **第三方插件 → 浏览** 中刷新列表；仍搜不到时重启 Obsidian，或按第 1 节的手动步骤安装。
 
 ### 二维码过期
 

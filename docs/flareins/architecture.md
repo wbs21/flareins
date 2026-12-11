@@ -8,27 +8,42 @@
 ## 1. 分层总览
 
 ```text
-          :app（Composition Root：Activity / Service / 手动 DI / SAF / Room 适配）
-            │  实现 Host 端口，向 feature 与 editor 模块注入服务
-            ▼
- :feature-notes  :feature-agenda  :feature-widget  :feature-checkin  :feature-account
-            │            │               │                │              │
-            ▼            ▼               ▼                ▼              ▼
-        :notes-engine  :core-agenda   :task-editor     :flare-record（打卡/记账共享记录层）
-            │            │               │                │
-            └────────────┴───────┬───────┴────────────────┘
-                                 ▼
-                 :org-editor-ui / :attach-ui / :core-ui
-                                 │
-                                 ▼
-                 :attach ── :core-data（Room 索引）
-                                 │
-                                 ▼
-                             :core-model（跨层类型）
-                                 │
-                                 ▼
-                       :core-org（纯 Kotlin/JVM，最底层）
+:app（唯一 Composition Root：Activity / Service / 手动 DI / SAF / Room 适配 /
+      Host 端口实现；负责把下面各层组合起来）
+
+  ├─ feature 层（彼此不依赖，只经 :app 注入的 Host 端口通信）
+  │    :feature-notes   → :notes-engine, :core-ui, :core-model
+  │    :feature-agenda  → :core-agenda, :task-editor, :attach, :org-editor-ui
+  │    :feature-checkin → :flare-record, :core-org, :core-ui
+  │    :feature-account → :flare-record, :core-org, :core-ui
+  │    :feature-widget  → :core-agenda, :attach-ui, :org-editor-ui
+  │
+  ├─ UI / 编辑器库
+  │    :task-editor    → :core-org, :core-model, :core-ui, :attach,
+  │                       :attach-ui, :org-editor-ui
+  │    :org-editor-ui  → :core-org, :core-model, :core-ui, :attach, :attach-ui
+  │    :attach-ui      → :attach, :core-ui, :core-model, :core-org
+  │    :core-ui        → :attach, :core-model, :core-org
+  │
+  ├─ 领域 / 同步
+  │    :notes-engine     （无项目依赖）
+  │    :notes-sync       → :notes-engine
+  │    :flare-record     → :core-org, :notes-engine, :notes-sync
+  │    :core-agenda      → :core-model, :core-org, :core-ui
+  │
+  ├─ 基础层
+  │    :attach           → :core-org, :core-model
+  │    :core-model       → :core-org
+  │    :core-org         （纯 Kotlin/JVM，无项目依赖）
+  │
+  └─ 适配侧支（仅 :app 使用，不进入 feature / 编辑器依赖链）
+       :core-data（Room 实体/DAO/数据库、RoomNoteIndex）
+       → :core-org, :core-model
 ```
+
+箭头 `A → B` 表示「A 依赖 B」。`task-editor`、`attach`、`core-ui` 与各
+feature 都不依赖 `:core-data`；Room 实体/DAO 位于 `:core-data`，Room 数据库
+装配与 SAF 适配由 `:app` 负责。
 
 规则（由 `app/src/test/.../ArchitectureBoundariesTest.kt` 与根项目的
 `verifyModuleGraph` 任务共同强制）：
@@ -40,8 +55,8 @@
    `core-agenda` 不依赖 `core-data` 或任何 feature。
 4. `feature-widget` 不依赖 `feature-agenda`、`task-editor`、`core-data`；
    Widget 的读写全部经 `WidgetHost`。
-5. 编辑器、议程、`core-ui`、`attach` 系列不依赖 `core-data`；Room 只出现在
-   `:app` 的适配器里。
+5. 编辑器、议程、`core-ui`、`attach` 系列不依赖 `core-data`；Room 实体/DAO
+   位于 `:core-data`，Room 数据库装配与 SAF 适配由 `:app` 负责。
 
 ### 应用对象图与启动编排
 
@@ -149,7 +164,8 @@ Vault/
   其余策略由 `flareins.app` 接管。
 - 根 `build.gradle.kts` 的 `verifyModuleGraph` 任务检查真实 Gradle 依赖边：
   只允许白名单内的模块依赖、拒绝环，并让所有子项目的 `check` 依赖它。
-  当前约束 17 个模块；改依赖前先跑 `./gradlew verifyModuleGraph`。
+  当前模块图约束 17 个产品模块；`:app` 为组合根，`:macrobenchmark` /
+  `:baselineprofile` 为工具模块。改依赖前先跑 `./gradlew verifyModuleGraph`。
 - LAN 协议由 `scripts/gen-lan-protocol.mjs` 生成，Android 与插件共享同一份
   协议常量；CI 会重新生成并校验。
 
@@ -166,10 +182,10 @@ Vault/
    fully-qualified 类**，且每个源文件目录都与声明的 `package` 对齐（0 处
    不一致）。新增文件必须让目录与包名一致。
 3. **大文件已完成第二轮拆分，仍可继续压缩**：`Engine` façade 678 行 +
-   `EngineBlockOps` 517 行 + `EngineTaskOps` / `EngineAssetOps` /
+   `EngineBlockOps` 516 行 + `EngineTaskOps` / `EngineAssetOps` /
    `EngineRecoveryOps`；`DocumentViewModel` 688 行 + `DocumentStructureOps` /
    `DocumentMetadataOps` / `DocumentBulkOps` / `DocumentRefileOps` 四个扩展
-   文件；`EditorViewModel` 358 行 + `EditorBufferSessionOps` /
+   文件；`EditorViewModel` 356 行 + `EditorBufferSessionOps` /
    `EditorSaveOps` / `EditorAttachmentArchiveOps`。进一步拆分应按状态所有权
    与锁边界单独设计，避免机械搬移。
 4. **`AppGraph` 已按领域拆分，`GroveApplication` 已变薄**：`AppGraph` 约

@@ -1,6 +1,6 @@
 # FlareIns Obsidian 插件架构
 
-> 注：插件源码已迁移到独立仓库 [`wbs21/FlareIns-Companion`](https://github.com/wbs21/FlareIns-Companion)。本文作为架构记录保留，文中的 `plugin/` 路径对应独立仓库根目录。
+> 注：插件源码已迁移到独立仓库 [`wbs21/FlareIns-Companion`](https://github.com/wbs21/FlareIns-Companion)。本文作为架构记录保留。
 
 本文记录插件的实际分层、依赖方向与兼容边界。Android 应用架构见
 [architecture.md](architecture.md)；本文只描述 Obsidian 插件，不把两端共享的
@@ -32,7 +32,7 @@ main.ts（Composition Root）
     │                         ├── LanConnections
     │                         ├── LanMessageRouter ── lanList/File/History routes
     │                         ├── VaultSync ── VaultHashIndex / VaultConflicts / VaultTrash
-    │                         ├── RecoveryStore ── RecoveryMetadata / RecoveryStorage / RecoveryEntries
+    │                         ├── RecoveryStore ── RecoveryMetadataStore / RecoveryStorage / RecoveryEntries
     │                         ├── VcStore
     │                         └── MdnsAdvertiser / DiscoveryResponder
     ├── PairingController ── PairingManager / QR modal
@@ -224,7 +224,9 @@ controller、LAN 或设置存储。新增共享 UI 应放到 `flareViewBase.ts`�
 - `manifest.json` 中的插件 id（`flareins-companion`）、版本、`isDesktopOnly`；
 - LAN `PROTOCOL_VERSION`、能力字符串、frame framing 和 AAD/replay 语义；
 - QR URL 格式、配对码 TTL、设备白名单字段；
-- `flareins-companion-1.3.1.zip` 的构建产物布局；
+- GitHub Release 资产固定为 `main.js`、`manifest.json`、`styles.css`；本地
+  `npm run package` 生成的 `flareins-companion-<version>.zip` 额外包含
+  `versions.json`、安装说明与许可文件；
 - `flareData.ts`、`flareViews.ts`、`settings.ts` 的既有公共导出；
 - Notice 文案与设置字段的持久化形状；
 - Android 与插件共享的 record merge 合同。
@@ -244,10 +246,11 @@ controller、LAN 或设置存储。新增共享 UI 应放到 `flareViewBase.ts`�
 - `test:history` / `test:sync`：LAN 历史与二进制/paged 同步；
 - `test:preview`：预览生成/删除，以及删除与在途读取的 revision 竞态；
 - `test:mdns` / `test:discovery` / `test:key-id`；
-- `test:merge` / `test:contract`：记录合并及 Android 跨语言一致性；
-- `test:protocol-mirror`：`contract/lan-protocol-vectors.json` 与 Kotlin/TS 生成
-  镜像、Android 测试 fixture 必须逐字节一致，插件不能单方面修改协议常量或
-  让双端测试使用不同向量；
+- `test:merge` / `test:contract`：记录合并及 Android 跨语言一致性；`test:sync`
+  还会读取 `contract/lan-protocol-vectors.json` 校验协议版本、能力与握手向量；
+- LAN 协议镜像由 Android 仓库的 `node scripts/gen-lan-protocol.mjs --check`
+  逐字节校验 Kotlin 生成文件与 Android 测试 fixture；插件不能单方面修改协议
+  常量或让双端测试使用不同向量；
 - `test:views` / `test:services`：Flare 数据解析、渲染和文件 service；
 - `test:pairing`：配对码与 QR URL。
 
@@ -269,8 +272,9 @@ controller、LAN 或设置存储。新增共享 UI 应放到 `flareViewBase.ts`�
 4. **记录解析器有意保留双实现**：view 解析与 merge 合同解析目标不同；若要统一，
    必须先证明 Android/插件跨语言 golden 不变。
 5. **协议不能由插件单方面演进**：Android 与插件共享 `contract/lan-protocol-vectors.json`。
-   任何字段或能力变更都必须先改合同并重新生成双端镜像，再跑
-   `test:protocol-mirror` 与 `test:contract`；`--check` 模式会在镜像漂移时直接失败。
+   任何字段或能力变更都必须先改合同并重新生成双端镜像，再跑 `npm run test:sync`、
+   `npm run test:contract` 与 Android 仓库的 `node scripts/gen-lan-protocol.mjs --check`；
+   镜像漂移时 `--check` 会直接失败。
 
 后续优化应优先保持当前入口和协议稳定，再做有独立测试护栏的垂直拆分。
 `flareData.ts`、`flareViews.ts`、`protocol.ts`、`settings.ts` 等公共入口在拆分

@@ -7,5 +7,5 @@ published metadata; the majority are Apache-2.0 or MIT.
 The bundled IBM Plex fonts are licensed under the SIL Open Font License 1.1.
 See `FONT_LICENSE_OFL.txt`.
 
-The Obsidian Companion plugin is a separate project licensed under MIT:
+The FlareIns Companion plugin is a separate project licensed under MIT:
 https://github.com/wbs21/FlareIns-Companion

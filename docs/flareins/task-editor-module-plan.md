@@ -1,15 +1,17 @@
 # `:task-editor` 模块迁移清单
 
+> **历史迁移记录，不是当前待办。**
+>
 > **状态（2026-12）：已落地，且比原计划更进一步。** `:task-editor` 已独立成模块，
-> Room 访问经 `:core-agenda`/`TaskIndex` 端口注入，`:task-editor` 与
-> `:org-editor-ui` 均**不再依赖 `:core-data`**；Room 只留在 `:app` 适配器
-> （`RoomTaskEditorIndex`、`RoomAgendaIndex`）。附件抽到 `:attach` / `:attach-ui`，
+> Room 访问经 `TaskEditorIndex` 端口注入（`:app` 的 `RoomTaskEditorIndex` 实现），`:task-editor` 与
+> `:org-editor-ui` 均**不再依赖 `:core-data`**；Room 实体/DAO/数据库位于 `:core-data`，
+> 数据库装配及 `RoomTaskEditorIndex`、`RoomAgendaIndex` 等 Room-backed 适配实现由 `:app` 负责。附件抽到 `:attach` / `:attach-ui`，
 > 共享 UI 抽到 `:core-ui`。下文的一期/二期矩阵保留为迁移历史，实际依赖以
 > [architecture.md](architecture.md) 为准。
 >
 > 目标：把「待办（`.org`）编辑器」从 `:app` 拆成独立 Android Library 模块。
 > 范围：`ui/editor/*`、`ui/screens/ReadNoteScreen.kt`、`ui/vault/DocumentViewModel.kt`（读写模式共用）、编辑器资源。
-> 不含：Markdown 笔记编辑器（`ui/notes/*`）与 Capture 编辑器。
+> 不含：Markdown 笔记编辑器（`ui/notes/*`）。
 
 ## 0. 结论
 
@@ -26,7 +28,7 @@
              └────────▶│  :core-data  │  Room/DAO/FileStore 端口（可选，先做接口）
                        └──────────────┘
 ┌────────────┴──────┐
-│       :app        │  实现 Host 端口、DI、导航、Capture/Widget/Activity
+│       :app        │  实现 Host 端口、DI、导航、Widget/Activity
 └───────────────────┘
 ```
 
@@ -55,7 +57,6 @@
 | `settings/` | 6 | `SettingsSource` 已在；`GroveSettings` 只读数据 |
 | `clock/` | 5 | `TaskClock` 端口 |
 | `ui/screens/` | 4 | `IconGlyph`/`NoteDialog` 已在 `SharedDialogs.kt`，迁 `:core-ui` |
-| `capture/` | 3 | `TemplateProvider` 端口 |
 | `sync/` | 1 | `SyncTrigger` 端口已在 |
 
 `EditorViewModel` 构造依赖：
@@ -68,7 +69,6 @@ class EditorViewModel(
     settings: SettingsSource,         // ✅ 已是接口
     keywords: StateFlow<OrgKeywords>,
     dispatchers: AppDispatchers,      // ← 迁 :core-org 或端口
-    templatesRepository: TemplatesRepository, // ← 需接口
     attachFollow: AttachmentFollow = None,
     attachDirMoves: AttachDirMoves = None,
     attachmentLifecycle: () -> AttachmentLifecycle? = { null },
@@ -99,7 +99,7 @@ app.attachConfigSource / app.attachmentFollow / app.attachmentLifecycle() / app.
 package com.rrajath.grove.taskeditor.port
 
 import androidx.lifecycle.Lifecycle
-import com.rrajath.grove.core.org.*
+import com.rrajath.grove.coreorg.org.*
 import com.rrajath.grove.taskeditor.model.TaskIndex
 import kotlinx.coroutines.flow.StateFlow
 
@@ -108,7 +108,6 @@ interface TaskEditorHost {
     val settings: SettingsSource
     val keywords: StateFlow<OrgKeywords>
     val sync: SyncTrigger
-    val templates: TemplateProvider
     val clock: TaskClock?          // null = 时钟关闭
     val attachments: AttachmentActions
     val lifecycle: Lifecycle       // ProcessLifecycleOwner.get().lifecycle
@@ -122,19 +121,6 @@ interface TaskEditorHost {
     fun openExternal(uri: android.net.Uri)
 }
 
-interface TemplateProvider {
-    val templates: StateFlow<List<CaptureTemplateLite>>
-}
-
-/** 只暴露编辑器用到的 capture 字段，避免模块依赖 capture 包。 */
-data class CaptureTemplateLite(
-    val id: String,
-    val name: String,
-    val kind: String,            // "PLAIN"
-    val targetFile: String,
-    val location: String,
-    val template: String,
-)
 
 interface TaskClock {
     val writes: kotlinx.coroutines.flow.Flow<ClockWrite>
@@ -223,35 +209,33 @@ include(":task-editor")
 
 ### `core-org/build.gradle.kts`
 
-`org/` 目前是纯 Kotlin + `java.time`，没有 `android.*` 引用。为与现有 `notes-engine` 保持一致、避免新增 JVM 插件，先用 Android Library：
+`org/` 是纯 Kotlin + `java.time`，没有 `android.*` 引用，因此 `:core-org` 采用
+**纯 Kotlin/JVM** 模块，而不是 Android Library：
 
 ```kotlin
 plugins {
-    alias(libs.plugins.android.library)
+    id("org.jetbrains.kotlin.jvm")
+    id("flareins.pinned-locale-tests")
 }
 
-android {
-    namespace = "com.rrajath.grove.core.org"
-    compileSdk { version = release(36) }
-    defaultConfig { minSdk = 23 }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    testOptions { unitTests.isIncludeAndroidResources = true }
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
 }
 
 dependencies {
-    implementation(libs.kotlinx.coroutines.android) // 传递依赖 coroutines-core
-    implementation(libs.kotlinx.collections.immutable)
+    api(libs.kotlinx.coroutines.core)
+    api(libs.kotlinx.collections.immutable)
     testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 ```
 
-> 如果更看重 JVM 测试速度，可在 `gradle/libs.versions.toml` 增加
-> `kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }`，
-> 再把 `core-org` 改成 `alias(libs.plugins.kotlin.jvm)` + `kotlin { jvmToolchain(17) }`。
+> 保持纯 JVM 可防止模块重新引入 Android 依赖；Android 消费者直接使用其 JVM jar。
 
 ### `core-ui/build.gradle.kts`
 
@@ -314,7 +298,11 @@ android {
 
 dependencies {
     implementation(project(":core-org"))
+    implementation(project(":core-model"))
     implementation(project(":core-ui"))
+    implementation(project(":attach"))
+    implementation(project(":attach-ui"))
+    implementation(project(":org-editor-ui"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -341,7 +329,11 @@ dependencies {
 ```kotlin
 dependencies {
     implementation(project(":core-org"))
+    implementation(project(":core-model"))
     implementation(project(":core-ui"))
+    implementation(project(":attach"))
+    implementation(project(":attach-ui"))
+    implementation(project(":org-editor-ui"))
     implementation(project(":task-editor"))
     // 其余保持
 }
@@ -401,42 +393,53 @@ dependencies {
 
 ## 5. `EditorViewModel.Factory` 迁移
 
-模块内不再 `import GroveApplication`：
+> **实际落地与一期草稿不同**：没有单一的 `TaskEditorHost`，而是拆成五个窄
+> 端口——`TaskEditorAppPort`、`TaskEditorClock`、`TaskEditorSettings`、
+> `TaskEditorIndex`、`TaskEditorAttachEnvironment`。工厂留在 `:app`
+> （`app/src/main/java/com/rrajath/grove/ui/TaskEditorFactories.kt`），因为
+> 只有组合根可以读 `GroveApplication`。
+
+模块内只认识端口（`task-editor/.../port/TaskEditorPorts.kt`）：
 
 ```kotlin
-// task-editor
-class EditorViewModel(...) : ViewModel() {
-    companion object {
-        fun factory(host: TaskEditorHost): ViewModelProvider.Factory = viewModelFactory {
-            EditorViewModel(
-                vaultFlow = host.vaultFlow,
-                sync = host.sync,
-                index = host.index,
-                settings = host.settings,
-                keywords = host.keywords,
-                dispatchers = host.dispatchers,
-                templates = host.templates,
-                attachFollow = host.attachments,
-                ...
-                clockService = host.clock,
-                appLifecycle = host.lifecycle,
-            )
-        }
-    }
+class DocumentViewModel(
+    vaultFlow: StateFlow<Vault?>,
+    sync: SyncTrigger,
+    index: TaskEditorIndex,
+    settings: TaskEditorSettings,
+    app: TaskEditorAppPort,
+    clock: TaskEditorClock,
+    ...
+) : ViewModel()
+
+val LocalTaskEditorAttachEnvironment =
+    staticCompositionLocalOf<TaskEditorAttachEnvironment?> { null }
+```
+
+`:app` 侧组合（节选）：
+
+```kotlin
+internal fun documentViewModelFactory(): ViewModelProvider.Factory = factory { app ->
+    DocumentViewModel(
+        vaultFlow = app.vault,
+        sync = app.syncManager,
+        index = RoomTaskEditorIndex(app.database),
+        settings = app.settingsRepository,
+        app = app,
+        clock = app.clockService.asTaskEditorClock(),
+        ...
+    )
 }
 ```
 
-`:app` 里：
-
-```kotlin
-val editorViewModel: EditorViewModel = viewModel(
-    factory = EditorViewModel.factory(app.taskEditorHost)
-)
-```
+`GroveApplication` 实现 `TaskEditorAppPort`；附件环境由
+`ui/TaskEditorAttachEnvironment.kt` 提供对应的 `CompositionLocal`。
 
 ---
 
 ## 6. 分步执行清单
+
+> 以下勾选状态是迁移当时的历史痕迹；未勾选项不代表当前仍有待办。
 
 ### 阶段 0：锁定边界（0.5 天）
 
@@ -465,12 +468,12 @@ val editorViewModel: EditorViewModel = viewModel(
 ### 阶段 3：`:task-editor` 骨架 + 端口（2–3 天）
 
 - [ ] 新建 `task-editor` 模块。
-- [ ] 添加 `port/` 接口：`TaskEditorHost`、`TaskIndex`、`TaskClock`、`AttachmentActions`、`EditorAppPort`。
+- [ ] 添加 `port/` 接口：`TaskEditorAppPort`、`TaskEditorClock`、`TaskEditorSettings`、`TaskEditorIndex`、`TaskEditorAttachEnvironment`。
 - [ ] 迁移 `ui/editor/*`、`ReadNoteScreen`、`DocumentViewModel`。
-- [ ] 用 `TaskIndex` 替换 `GroveDatabase`；用 `TaskClock` 替换 `ClockService`；用 `EditorAppPort` 替换 `GroveApplication`。
+- [ ] 用 `TaskEditorIndex` 替换 `GroveDatabase`；用 `TaskEditorClock` 替换 `ClockService`；用 `TaskEditorAppPort` 替换 `GroveApplication`。
 - [ ] 迁移编辑器资源。
-- [ ] `:app` 实现 `TaskEditorHost`（在 `GroveApplication` 或 DI 容器）。
-- [ ] `EditorViewModel.Factory` 改为 `factory(host)`。
+- [ ] `:app` 实现上述端口（在 `GroveApplication` 或 DI 容器）。
+- [ ] `EditorViewModel.Factory` 改为由 `:app` 的 `TaskEditorFactories.kt` 组装。
 
 ### 阶段 4：清理与验证（1–2 天）
 
@@ -480,11 +483,11 @@ val editorViewModel: EditorViewModel = viewModel(
 - [ ] 更新 Maestro/Roborazzi 路径。
 - [ ] `:app:testDebugUnitTest`、`:app:assembleDebug`、`:app:lintDebug` 全绿。
 
-### 阶段 5（可选，二期）：`:core-data` / `:attach`
+### 阶段 5（二期，后续已完成）：`:core-data` / `:attach`
 
-- [ ] 抽 `:core-data`：Room entities/DAO/database + vault 实现。
-- [ ] 抽 `:attach`：`attach/*` + `ui/attach/*`。
-- [ ] `:task-editor` 去掉端口适配器，直接依赖模块。
+- [x] 抽 `:core-data`：Room entities/DAO/database + vault 实现。
+- [x] 抽 `:attach`：`attach/*` + `ui/attach/*`。
+- [x] `:task-editor` 不再依赖 `:app` 内的附件实现，改为直接依赖 `:attach` / `:attach-ui`；Room 仍经 `TaskEditorIndex` 端口注入。
 
 ---
 
@@ -501,8 +504,21 @@ val editorViewModel: EditorViewModel = viewModel(
 
 ## 8. 验收标准
 
-- [ ] `:task-editor` 的 `src/main` 不再 import `com.rrajath.grove.GroveApplication`、`ui.agenda`、`ui.capture`、`ui.home`、`ui.checkin`、`ui.account`。
-- [ ] `:task-editor` 只依赖 `:core-org`、`:core-ui` 与 Compose/AndroidX。
-- [ ] `:app` 通过 `TaskEditorHost` 提供数据库、时钟、附件、模板、ID、reindex。
-- [ ] `:app:testDebugUnitTest`、`:app:assembleDebug`、`:app:lintDebug` 通过。
-- [ ] `ArchitectureBoundariesTest` 覆盖新边界。
+> 勾选项为按当前源码核实的结果；本次提交前已重新执行 Gradle 验证并全部通过。
+
+- [x] `:task-editor` 的 `src/main` 不再 import `GroveApplication`、
+  `ui.agenda`、`ui.home`、`ui.checkin`、`ui.account`（由
+  `ArchitectureBoundariesTest` 的 library→app 检查兜底）。
+- [x] `:task-editor` 仅依赖 `:core-org`、`:core-model`、`:core-ui`、`:attach`、
+  `:attach-ui`、`:org-editor-ui` 与 Compose/AndroidX（详见
+  [architecture.md](architecture.md)，并由 `verifyModuleGraph` 白名单强制）。
+- [x] `:app` 通过 `TaskEditorAppPort`、`TaskEditorClock`、`TaskEditorSettings`、
+  `TaskEditorIndex`、`TaskEditorAttachEnvironment` 提供作用域、时钟、设置、
+  Room 索引与附件环境；组合点在各 `*ViewModelFactory` 与
+  `ui/TaskEditorAttachEnvironment.kt`，不存在旧计划中的单一 `TaskEditorHost`。
+- [x] `ArchitectureBoundariesTest` 覆盖：library 不依赖 app-only 代码；
+  `:task-editor`/`:org-editor-ui`/`:core-ui`/`:attach*` 不依赖 `:core-data`；
+  feature 之间互不依赖；`core-org`/`core-model`/`core-agenda` 只指向更低层。
+- [x] 已运行 `./gradlew verifyModuleGraph` 与
+  `:app:testDebugUnitTest --tests "*ArchitectureBoundariesTest"`，均通过；
+  发布前再跑 `:app:assembleDebug` 与 `:app:lintDebug`。

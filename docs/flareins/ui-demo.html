@@ -291,8 +291,8 @@
 </header>
 
 <div class="demo-nav" id="demoNav">
-  <button class="jump on" data-jump="tasks">任务</button>
-  <button class="jump" data-jump="notes">笔记</button>
+  <button class="jump" data-jump="tasks">任务</button>
+  <button class="jump on" data-jump="notes">笔记</button>
   <button class="jump" data-jump="reader">阅读</button>
   <button class="jump" data-jump="editor">编辑</button>
   <button class="jump" data-jump="search">搜索</button>
@@ -307,7 +307,7 @@
     <div class="screen">
 
       <!-- ============ 任务 ============ -->
-      <section class="page active" data-page="tasks">
+      <section class="page" data-page="tasks">
         <div class="appbar">
           <div class="brand">FlareIns</div>
           <div class="segwrap"><div class="seg"><button class="opt on" data-nav="tasks">任务</button><button class="opt" data-nav="notes">笔记</button></div></div>
@@ -330,7 +330,7 @@
       </section>
 
       <!-- ============ 笔记列表 ============ -->
-      <section class="page" data-page="notes">
+      <section class="page active" data-page="notes">
         <div class="appbar">
           <div class="brand">FlareIns</div>
           <div class="segwrap"><div class="seg"><button class="opt" data-nav="tasks">任务</button><button class="opt on" data-nav="notes">笔记</button></div></div>
@@ -359,7 +359,7 @@
             <button class="iconbtn" id="readerMoreBtn" aria-label="更多"><svg class="ic"><use href="#i-more"/></svg></button>
           </div>
         </div>
-        <div class="editor-meta" id="readerPath">notes/</div>
+        <div class="editor-meta" id="readerPath">FlareIns/notes/</div>
         <div class="reader">
           <div class="props" id="readerProps"><span>属性</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
           <div class="read-title" id="readerTitle">笔记</div>
@@ -385,7 +385,7 @@
             <button class="iconbtn" id="editorMoreBtn" aria-label="更多"><svg class="ic"><use href="#i-more"/></svg></button>
           </div>
         </div>
-        <div class="editor-meta" id="editorPath">notes/</div>
+        <div class="editor-meta" id="editorPath">FlareIns/notes/</div>
         <div class="editor-wrap">
           <div class="gutter" id="editorGutter"></div>
           <textarea class="codeinput" id="editorText" spellcheck="false" autocomplete="off"></textarea>
@@ -440,15 +440,15 @@
         <div class="settings-scroll">
           <div class="group-label">存储</div>
           <div class="group">
-            <button class="setting" data-toast="笔记文件夹：notes/"><span class="label">笔记文件夹</span><span class="val">notes/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
-            <button class="setting" data-toast="任务文件夹：tasks/"><span class="label">任务文件夹</span><span class="val">tasks/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
+            <button class="setting" data-toast="笔记文件夹：FlareIns/notes/"><span class="label">笔记文件夹</span><span class="val">FlareIns/notes/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
+            <button class="setting" data-toast="任务文件夹：FlareIns/tasks/"><span class="label">任务文件夹</span><span class="val">FlareIns/tasks/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
           </div>
 
           <div class="group-label">笔记同步</div>
           <div class="group">
             <button class="setting" data-goto="sync"><span class="label">状态<div class="sub" id="settingsSyncSub">MacBook Pro · 局域网</div></span><span class="chip green">已连接</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
-            <div class="setting"><span class="label">自动同步</span><button class="switch on" data-switch aria-label="自动同步"></button></div>
-            <div class="setting"><span class="label">后台同步</span><button class="switch" data-switch aria-label="后台同步"></button></div>
+            <div class="setting"><span class="label">自动重连</span><button class="switch on" data-switch aria-label="自动重连"></button></div>
+            <div class="setting"><span class="label">后台同步<div class="sub">WorkManager · 每小时 · 默认关闭</div></span><button class="switch" data-switch aria-label="后台同步"></button></div>
             <button class="setting" data-toast="打开冲突与恢复（演示）"><span class="label">冲突</span><span class="chip red">1</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
           </div>
 
@@ -466,9 +466,9 @@
 
           <div class="group-label">关于</div>
           <div class="group">
-            <button class="setting" data-toast="FlareIns 1.0.0"><span class="label">版本</span><span class="val">1.0.0</span></button>
+            <button class="setting" data-toast="FlareIns 1.4.0"><span class="label">版本</span><span class="val">1.4.0</span></button>
           </div>
-          <div class="hint">任务仅保存在本机，不参与 LAN 同步。笔记同步只覆盖 notes/。</div>
+          <div class="hint">LAN 同步覆盖整个 Vault：FlareIns/tasks、checkins、account 下的 .org 走记录级合并，其余文件走文件级冲突。</div>
         </div>
       </section>
 
@@ -497,21 +497,21 @@
               <div class="meta"><div>MacBook Pro</div><div class="s">FlareIns Companion · 已信任</div></div>
               <span class="ok"><svg class="ic sm"><use href="#i-check"/></svg></span>
             </button>
-            <button class="device" data-toast="输入连接码配对（演示）">
+            <button class="device" data-toast="扫描二维码配对（演示）">
               <span class="ico"><svg class="ic sm"><use href="#i-plus"/></svg></span>
-              <div class="meta"><div>发现新设备</div><div class="s">输入连接码配对</div></div>
+              <div class="meta"><div>添加设备</div><div class="s">扫描二维码配对</div></div>
               <span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span>
             </button>
           </div>
 
           <div class="group-label">同步选项</div>
           <div class="group">
-            <div class="setting"><span class="label">自动同步</span><button class="switch on" data-switch aria-label="自动同步"></button></div>
-            <div class="setting"><span class="label">后台同步<div class="sub">WorkManager · 每小时</div></span><button class="switch" data-switch aria-label="后台同步"></button></div>
-            <div class="setting"><span class="label">同步附件<div class="sub">notes/attachments/</div></span><button class="switch on" data-switch aria-label="同步附件"></button></div>
+            <div class="setting"><span class="label">自动重连</span><button class="switch on" data-switch aria-label="自动重连"></button></div>
+            <div class="setting"><span class="label">后台同步<div class="sub">WorkManager · 每小时 · 默认关闭</div></span><button class="switch" data-switch aria-label="后台同步"></button></div>
+            <div class="setting"><span class="label">同步附件<div class="sub">按附件设置</div></span><button class="switch on" data-switch aria-label="同步附件"></button></div>
             <button class="setting" data-toast="打开冲突与恢复（演示）"><span class="label">冲突与恢复</span><span class="chip red">1</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></button>
           </div>
-          <div class="hint">只同步 notes/ 下的 Markdown 与附件。tasks/ 不会出现在同步清单中。</div>
+          <div class="hint">同步整个 Vault（不含 .obsidian、临时文件等）；FlareIns/tasks、checkins、account 下的 .org 走记录级合并。</div>
         </div>
       </section>
 
@@ -523,7 +523,7 @@
           <button class="check" id="sheetCheck" style="width:24px;height:24px;border-radius:7px;margin-top:2px" aria-label="完成"></button>
           <div style="flex:1;min-width:0">
             <input class="sheet-title-input" id="sheetTitle" autocomplete="off">
-            <div class="sheet-sub"><span class="chip red" id="sheetBadge">逾期</span><span>tasks/inbox.org</span></div>
+            <div class="sheet-sub"><span class="chip red" id="sheetBadge">逾期</span><span>FlareIns/tasks/tasks.org</span></div>
           </div>
           <button class="iconbtn small" id="sheetClose" aria-label="关闭"><svg class="ic sm"><use href="#i-more"/></svg></button>
         </div>
@@ -550,8 +550,8 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
   const state = {
-    screen: 'tasks',
-    returnScreen: 'tasks',
+    screen: 'notes',
+    returnScreen: 'notes',
     readerReturn: 'notes',
     theme: 'light',
     notes: [
@@ -561,8 +561,8 @@
         path: '项目/FlareIns.md',
         time: '10:24',
         tags: ['design', 'mobile'],
-        excerpt: '任务与笔记完全分离：任务是 tasks/*.org，笔记是 notes/*.md。同步只覆盖笔记。',
-        body: "---\ntitle: FlareIns 架构\ncreated: 2026-12-06\ntags: [design, mobile]\n---\n\n# FlareIns 架构\n\nFlareIns 把 **任务** 与 **笔记** 彻底分开：任务是 `tasks/*.org`，笔记是 `notes/*.md`。\n\n> [!note] 同步只覆盖笔记。任务永远本地。\n\n## 一键触达\n\n- 打开 App → 今天任务\n- 输入框 → 回车 → 新任务\n- 点笔记行 → 阅读；点铅笔 → 编辑\n\n- [x] 任务首页\n- [ ] 笔记列表\n- [ ] 同步设置\n\n相关：[[同步方案]] · [[交互规范]]\n\n#design #mobile"
+        excerpt: '任务与笔记在 UI 上分离：任务是 FlareIns/tasks/*.org，笔记是 FlareIns/notes/*.md。LAN 同步覆盖整个 Vault。',
+        body: "---\ntitle: FlareIns 架构\ncreated: 2026-12-06\ntags: [design, mobile]\n---\n\n# FlareIns 架构\n\nFlareIns 把 **任务** 与 **笔记** 在 UI 上分开：任务是 `FlareIns/tasks/*.org`，笔记是 `FlareIns/notes/*.md`。\n\n> [!note] LAN 同步覆盖整个 Vault；任务、打卡、记账记录按记录级合并。\n\n## 一键触达\n\n- 打开 App → 笔记列表\n- 输入框 → 回车 → 新任务\n- 点笔记行 → 阅读；点铅笔 → 编辑\n\n- [x] 任务页\n- [ ] 笔记列表\n- [ ] 同步设置\n\n相关：[[同步方案]] · [[交互规范]]\n\n#design #mobile"
       },
       {
         id: 'n2',
@@ -570,8 +570,8 @@
         path: '项目/同步.md',
         time: '09:10',
         tags: ['design', 'sync'],
-        excerpt: 'LAN 加密同步，向量时钟解决冲突；任务永远本地。',
-        body: "# 同步方案\n\n笔记通过局域网加密同步，任务永远本地。\n\n## 协议\n\n- mDNS/UDP 发现\n- HKDF-SHA256 + AES-256-GCM\n- 向量时钟 + 墓碑\n- 冲突保留本地 / 远端 / 两者\n\n> [!warning] 只同步 notes/，不要同步 tasks/。\n\n相关：[[FlareIns 架构]]\n\n#design #sync"
+        excerpt: 'LAN 加密同步，向量时钟解决冲突；任务、打卡、记账记录按记录级合并。',
+        body: "# 同步方案\n\n整个 Vault 通过局域网加密同步；任务、打卡、记账记录按记录级合并。\n\n## 协议\n\n- mDNS/UDP 发现\n- HKDF-SHA256 + AES-256-GCM\n- 向量时钟 + 墓碑\n- 冲突保留本地 / 远端 / 两者\n\n> [!warning] 同步覆盖整个 Vault；FlareIns/tasks、checkins、account 走记录级合并。\n\n相关：[[FlareIns 架构]]\n\n#design #sync"
       },
       {
         id: 'n3',
@@ -579,8 +579,8 @@
         path: '日记/2026-12-05.md',
         time: '18:40',
         tags: ['work'],
-        excerpt: '本周重点：一键添加、笔记列表、仅笔记同步。',
-        body: "# 周会记录\n\n本周重点：\n\n- 一键添加任务\n- 笔记列表扁平化\n- 仅笔记同步\n\n- [x] 顶部导航\n- [x] 任务输入框\n- [ ] 同步设置\n\n#work"
+        excerpt: '本周重点：一键添加、笔记列表、全 Vault 同步。',
+        body: "# 周会记录\n\n本周重点：\n\n- 一键添加任务\n- 笔记列表扁平化\n- 全 Vault 同步\n\n- [x] 顶部导航\n- [x] 任务输入框\n- [ ] 同步设置\n\n#work"
       },
       {
         id: 'n4',
@@ -807,7 +807,7 @@
     state.composerDate = null;
     $('#composerDate').classList.remove('on');
     renderTasks();
-    toast('已添加到 tasks/inbox.org');
+    toast('已添加到 FlareIns/tasks/tasks.org');
   }
 
   function renderNotes() {
@@ -871,7 +871,7 @@
       state.currentNoteId = null;
       state.editorDraft = {
         id: 'n' + Date.now(),
-        path: 'notes/未命名笔记.md',
+        path: 'FlareIns/notes/未命名笔记.md',
         body: '# 未命名笔记\n\n',
         isNew: true
       };
@@ -998,7 +998,7 @@
     closeTaskSheet();
     renderTasks();
     renderNotes();
-    go('tasks');
+    go('notes');
     toast('演示已重置');
   }
 
@@ -1148,7 +1148,7 @@
   });
 
   // settings
-  $('#settingsBackBtn').addEventListener('click', () => go(state.returnScreen || 'tasks'));
+  $('#settingsBackBtn').addEventListener('click', () => go(state.returnScreen || 'notes'));
   $('#themeRow').addEventListener('click', toggleTheme);
 
   // sync
@@ -1170,7 +1170,7 @@
       btn.style.opacity = '1';
       $('#syncLast').textContent = '上次同步 刚刚';
       $('#settingsSyncSub').textContent = 'MacBook Pro · 刚刚同步';
-      toast('笔记已同步 · ↑1 ↓0');
+      toast('同步完成 · ↑1 ↓0');
     }, 900);
   });
 

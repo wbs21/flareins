@@ -318,7 +318,7 @@
   <div>
     <div class="eyebrow">FLAREINS · UI MOCKUP · BLOOM NATIVE</div>
     <h1>Bloom 原生界面设计稿</h1>
-    <p>任务与笔记彻底分离。任务本地，笔记兼容 Obsidian，仅笔记走 LAN 同步。目标：核心操作一键触达，不经过多层列表与弹窗。</p>
+    <p>任务与笔记在 UI 上分离。笔记兼容 Obsidian，LAN 同步覆盖整个 Vault（任务、打卡、记账记录按记录级合并）。目标：核心操作一键触达，不经过多层列表与弹窗。</p>
   </div>
   <div class="page-actions">
     <button class="page-btn" id="themeToggle" type="button">切换 Bloom Dark</button>
@@ -326,7 +326,7 @@
 </header>
 
 <div class="legend">
-  <span><b>0 次</b> 启动即达今天任务</span>
+  <span><b>0 次</b> 启动进入笔记列表</span>
   <span><b>1 次</b> 添加任务 / 新建笔记 / 打开笔记 / 切换模块 / 搜索 / 设置</span>
   <span><b>1 次</b> 点行尾铅笔直接编辑</span>
   <span><b>1 次</b> 任务行勾选完成</span>
@@ -334,9 +334,9 @@
 
 <main class="grid">
 
-  <!-- 1. 任务首页 -->
+  <!-- 1. 任务页 -->
   <section class="frame">
-    <div class="frame-label"><span class="num">01</span><span class="name">任务首页</span><span class="note">启动即达 · 底部输入</span></div>
+    <div class="frame-label"><span class="num">01</span><span class="name">任务页</span><span class="note">议程 · 底部输入</span></div>
     <div class="phone">
       <div class="island"></div>
       <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
@@ -444,7 +444,7 @@
             <div class="check" style="width:24px;height:24px;border-radius:7px;margin-top:2px"></div>
             <div style="flex:1">
               <div class="sheet-title">交房租</div>
-              <div class="sheet-sub"><span class="chip red">逾期 5 天</span><span>tasks/inbox.org</span></div>
+              <div class="sheet-sub"><span class="chip red">逾期 5 天</span><span>FlareIns/tasks/tasks.org</span></div>
             </div>
             <span class="iconbtn small"><svg class="ic sm"><use href="#i-more"/></svg></span>
           </div>
@@ -489,13 +489,13 @@
         <div class="section">今天</div>
         <div class="note-row">
           <div class="note-title">FlareIns 架构</div>
-          <div class="note-ex">任务与笔记完全分离：任务是 tasks/*.org，笔记是 notes/*.md。同步只覆盖笔记。</div>
+          <div class="note-ex">任务与笔记在 UI 上分离：任务是 FlareIns/tasks/*.org，笔记是 FlareIns/notes/*.md。LAN 同步覆盖整个 Vault。</div>
           <div class="note-meta"><span>项目/FlareIns.md</span><span>·</span><span>10:24</span></div>
           <span class="note-edit"><svg class="ic sm"><use href="#i-edit"/></svg></span>
         </div>
         <div class="note-row">
           <div class="note-title">同步方案</div>
-          <div class="note-ex">LAN 加密同步，向量时钟解决冲突；任务永远本地。</div>
+          <div class="note-ex">LAN 加密同步，向量时钟解决冲突；任务、打卡、记账记录按记录级合并。</div>
           <div class="note-meta"><span>项目/同步.md</span><span>·</span><span>09:10</span><span class="chip accent" style="padding:1px 5px">#design</span></div>
           <span class="note-edit"><svg class="ic sm"><use href="#i-edit"/></svg></span>
         </div>
@@ -503,7 +503,7 @@
         <div class="section">昨天</div>
         <div class="note-row">
           <div class="note-title">周会记录</div>
-          <div class="note-ex">本周重点：一键添加、笔记列表、仅笔记同步。</div>
+          <div class="note-ex">本周重点：一键添加、笔记列表、全 Vault 同步。</div>
           <div class="note-meta"><span>日记/2026-12-05.md</span><span>·</span><span>18:40</span><span class="chip" style="padding:1px 5px">#work</span></div>
           <span class="note-edit"><svg class="ic sm"><use href="#i-edit"/></svg></span>
         </div>
@@ -544,15 +544,15 @@
           <div class="props"><span>属性</span><span class="chip">title</span><span class="chip">created</span><span class="chip">tags</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
           <div class="read-title">FlareIns 架构</div>
           <div class="read-body">
-            <p>FlareIns 把任务与笔记彻底分开：任务是 <code>tasks/*.org</code>，笔记是 <code>notes/*.md</code>。</p>
-            <div class="callout"><b>Note</b> · 同步只覆盖笔记。任务永远本地。</div>
+            <p>FlareIns 把任务与笔记在 UI 上分开：任务是 <code>FlareIns/tasks/*.org</code>，笔记是 <code>FlareIns/notes/*.md</code>。</p>
+            <div class="callout"><b>Note</b> · 同步覆盖整个 Vault。任务、打卡、记账记录按记录级合并。</div>
             <h2>一键触达</h2>
             <ul>
-              <li>打开 App → 今天任务</li>
+              <li>打开 App → 笔记列表</li>
               <li>输入框 → 回车 → 新任务</li>
               <li>点笔记行 → 阅读；点铅笔 → 编辑</li>
             </ul>
-            <div class="md-task done"><span class="box on"></span><span>任务首页</span></div>
+            <div class="md-task done"><span class="box on"></span><span>任务页</span></div>
             <div class="md-task"><span class="box"></span><span>笔记列表</span></div>
             <div class="md-task"><span class="box"></span><span>同步设置</span></div>
             <p style="margin-top:12px">相关：<span class="wl">[[同步方案]]</span> · <span class="wl">[[交互规范]]</span></p>
@@ -600,12 +600,12 @@
 
 <span class="tok-head"># FlareIns 架构</span>
 
-FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold">**笔记**</span> 彻底分开。
+FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold">**笔记**</span> 在 UI 上分开。
 
-- 任务：<span class="tok-code">`tasks/*.org`</span>
-- 笔记：<span class="tok-code">`notes/*.md`</span>
+- 任务：<span class="tok-code">FlareIns/tasks/*.org</span>
+- 笔记：<span class="tok-code">FlareIns/notes/*.md</span>
 
-<span class="tok-dim">> [!note] 同步只覆盖笔记。</span>
+<span class="tok-dim">> [!note] 同步覆盖整个 Vault。</span>
 
 相关：<span class="tok-link">[[同步方案]]</span><span class="caret"></span></div>
         </div>
@@ -656,12 +656,12 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
         <div style="padding:2px 16px 8px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink3)">6 条结果</div>
         <div class="result">
           <div class="rt">FlareIns <mark>架构</mark></div>
-          <div class="rx">任务与笔记完全分离：任务是 tasks/*.org，笔记是 notes/*.md。</div>
+          <div class="rx">任务与笔记在 UI 上分离：任务是 FlareIns/tasks/*.org，笔记是 FlareIns/notes/*.md。</div>
           <div class="rm">项目/FlareIns.md</div>
         </div>
         <div class="result">
           <div class="rt">同步<mark>架构</mark></div>
-          <div class="rx">LAN 加密同步，向量时钟解决冲突；任务永远本地。</div>
+          <div class="rx">LAN 加密同步，向量时钟解决冲突；任务、打卡、记账记录按记录级合并。</div>
           <div class="rm">项目/同步.md</div>
         </div>
         <div class="result">
@@ -695,14 +695,14 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
         <div class="settings-scroll">
           <div class="group-label">存储</div>
           <div class="group">
-            <div class="setting"><span class="label">笔记文件夹</span><span class="val">notes/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
-            <div class="setting"><span class="label">任务文件夹</span><span class="val">tasks/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+            <div class="setting"><span class="label">笔记文件夹</span><span class="val">FlareIns/notes/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
+            <div class="setting"><span class="label">任务文件夹</span><span class="val">FlareIns/tasks/</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
           </div>
 
           <div class="group-label">笔记同步</div>
           <div class="group">
             <div class="setting"><span class="label">状态<div class="sub">MacBook Pro · 局域网</div></span><span class="chip green">已连接</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
-            <div class="setting"><span class="label">自动同步</span><span class="switch on"></span></div>
+            <div class="setting"><span class="label">自动重连</span><span class="switch on"></span></div>
             <div class="setting"><span class="label">后台同步</span><span class="switch"></span></div>
             <div class="setting"><span class="label">冲突</span><span class="chip red">1</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
           </div>
@@ -721,9 +721,9 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
 
           <div class="group-label">关于</div>
           <div class="group">
-            <div class="setting"><span class="label">版本</span><span class="val">1.0.0</span></div>
+            <div class="setting"><span class="label">版本</span><span class="val">1.4.0</span></div>
           </div>
-          <div class="hint">任务仅保存在本机，不参与 LAN 同步。笔记同步只覆盖 notes/。</div>
+          <div class="hint">LAN 同步覆盖整个 Vault；FlareIns/tasks、checkins、account 下的 .org 走记录级合并，其余文件走文件级冲突。</div>
         </div>
       </div>
       <div class="homebar"></div>
@@ -732,7 +732,7 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
 
   <!-- 8. 笔记同步 -->
   <section class="frame">
-    <div class="frame-label"><span class="num">08</span><span class="name">笔记同步</span><span class="note">仅 notes · 任务不同步</span></div>
+    <div class="frame-label"><span class="num">08</span><span class="name">笔记同步</span><span class="note">整个 Vault · 记录级 + 文件级</span></div>
     <div class="phone">
       <div class="island"></div>
       <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp; ▮</span></div>
@@ -762,19 +762,19 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
           </div>
           <div class="device">
             <span class="ico"><svg class="ic sm"><use href="#i-plus"/></svg></span>
-            <div class="meta"><div>发现新设备</div><div class="s">输入连接码配对</div></div>
+            <div class="meta"><div>添加设备</div><div class="s">扫描二维码配对</div></div>
             <span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span>
           </div>
         </div>
 
         <div class="group-label">同步选项</div>
         <div class="group">
-          <div class="setting"><span class="label">自动同步</span><span class="switch on"></span></div>
-          <div class="setting"><span class="label">后台同步<div class="sub">WorkManager · 每小时</div></span><span class="switch"></span></div>
-          <div class="setting"><span class="label">同步附件<div class="sub">notes/attachments/</div></span><span class="switch on"></span></div>
+          <div class="setting"><span class="label">自动重连</span><span class="switch on"></span></div>
+          <div class="setting"><span class="label">后台同步<div class="sub">WorkManager · 每小时 · 默认关闭</div></span><span class="switch"></span></div>
+          <div class="setting"><span class="label">同步附件<div class="sub">按附件设置</div></span><span class="switch on"></span></div>
           <div class="setting"><span class="label">冲突与恢复</span><span class="chip red">1</span><span class="chev"><svg class="ic xs"><use href="#i-chev"/></svg></span></div>
         </div>
-        <div class="hint">只同步 notes/ 下的 Markdown 与附件。tasks/ 不会出现在同步清单中。</div>
+        <div class="hint">同步整个 Vault（不含 .obsidian、临时文件等）；FlareIns/tasks、checkins、account 下的 .org 走记录级合并。</div>
       </div>
       <div class="homebar"></div>
     </div>
@@ -783,7 +783,7 @@ FlareIns 把 <span class="tok-bold">**任务**</span> 与 <span class="tok-bold"
 </main>
 
 <section class="footer-note">
-  <b>设计约束</b> · 全部界面使用 Bloom 原生设计令牌：Bloom Light/Dark、IBM Plex Sans/Serif/Mono、56dp 顶栏、分段控件、原生列表行与底部弹层。笔记默认阅读视图，点铅笔或行尾图标一键进编辑；任务首页启动即达，底部输入框回车即保存。同步仅覆盖 <b>notes/</b>，任务完全本地。
+  <b>设计约束</b> · 全部界面使用 Bloom 原生设计令牌：Bloom Light/Dark、IBM Plex Sans/Serif/Mono、56dp 顶栏、分段控件、原生列表行与底部弹层。笔记默认阅读视图，点铅笔或行尾图标一键进编辑；任务页从顶部切换进入，底部输入框回车即保存。同步覆盖整个 <b>Vault</b>，任务、打卡、记账记录按记录级合并。
 </section>
 
 <script>

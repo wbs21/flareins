@@ -14,7 +14,7 @@
 | Capture 备份字段 | `captureTemplates`、Capture 通知、分享目标等字段 |
 | 分享到 Inbox | 旧 `ShareIntake` 和 `inbox.org` 目标 |
 
-分享现在由 `ShareReceiverActivity` 直接新建 Notes Markdown 笔记。
+分享现在由 `ShareReceiverActivity` 在 `FlareIns/notes/` 下直接新建 Markdown 笔记。
 
 ### 无入口死代码
 

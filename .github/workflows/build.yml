@@ -242,16 +242,14 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew bundleRelease
 
-      # CI-only APK naming: bloom-<RELEASE_TAG>-<variant>.apk (e.g.
-      # bloom-v1.2.3-release.apk). RELEASE_TAG is the pushed tag for a tag
+      # CI-only APK naming: flareins-<RELEASE_TAG>-<variant>.apk (e.g.
+      # flareins-v1.2.3-release.apk). RELEASE_TAG is the pushed tag for a tag
       # release and v$VERSION otherwise, so the file name always matches the
       # GitHub Release it lands in. Local Gradle builds keep AGP's default
       # app-<variant>.apk names. The release APK is app-release-unsigned.apk
       # when no keystore secret is set; it gets the same name either way.
-      # The AAB (release path only) is named bloom-<RELEASE_TAG>-release.aab
-      # (e.g. bloom-v1.2.3-release.aab), the same tag form as the APKs.
-      # Releases up to v1.10.0 used grove-* names (and a "v"-less AAB name);
-      # F-Droid's metadata pins those old builds to their old asset names.
+      # The AAB (release path only) is named flareins-<RELEASE_TAG>-release.aab
+      # (e.g. flareins-v1.2.3-release.aab), the same tag form as the APKs.
       - name: Rename APKs and AAB
         run: |
           set -euo pipefail
@@ -263,7 +261,7 @@ jobs:
               echo "::error::Expected exactly one $VARIANT APK, found: ${APKS[*]}"
               exit 1
             fi
-            mv "${APKS[0]}" "$DIR/bloom-$RELEASE_TAG-$VARIANT.apk"
+            mv "${APKS[0]}" "$DIR/flareins-$RELEASE_TAG-$VARIANT.apk"
           done
           ls app/build/outputs/apk/*/*.apk
           BUNDLE_DIR="app/build/outputs/bundle/release"
@@ -273,7 +271,7 @@ jobs:
               echo "::error::Expected exactly one release AAB, found: ${AABS[*]}"
               exit 1
             fi
-            mv "${AABS[0]}" "$BUNDLE_DIR/bloom-$RELEASE_TAG-release.aab"
+            mv "${AABS[0]}" "$BUNDLE_DIR/flareins-$RELEASE_TAG-release.aab"
             ls "$BUNDLE_DIR"/*.aab
           fi
 
@@ -325,8 +323,8 @@ jobs:
           TAG="$RELEASE_TAG"
           TITLE="$RELEASE_TAG"
           NOTES="$(printf '%s\n\n_Commit: %s_' "$RELEASE_NOTES" "${GITHUB_SHA:0:7}")"
-          # APKs were renamed to bloom-<RELEASE_TAG>-<variant>.apk and the AAB to
-          # bloom-<RELEASE_TAG>-release.aab by "Rename APKs and AAB" above.
+          # APKs were renamed to flareins-<RELEASE_TAG>-<variant>.apk and the AAB to
+          # flareins-<RELEASE_TAG>-release.aab by "Rename APKs and AAB" above.
           # The AAB is attached too so a signed one is available to upload to Play Console
           # without a separate local build.
           ASSETS=$(ls app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab)

@@ -74,11 +74,11 @@
 <div class="wrap">
   <div class="eyebrow">FLAREINS · UI SPEC SET</div>
   <h1>FlareIns UI 设计集</h1>
-  <p class="lead">Bloom 原生视觉，任务与笔记完全分离。所有页面使用 Bloom Light/Dark 设计令牌与 IBM Plex 字体；核心操作一键触达，笔记同步只覆盖 notes/。</p>
+  <p class="lead">Bloom 原生视觉，任务与笔记在 UI 上分离。所有页面使用 Bloom Light/Dark 设计令牌与 IBM Plex 字体；核心操作一键触达，LAN 同步覆盖整个 Vault：<code>FlareIns/tasks</code>、<code>checkins</code>、<code>account</code> 下的 <code>.org</code> 记录按记录级合并，其余文件按文件级冲突处理。</p>
   <div class="meta">
-    <span>任务：本地 org</span>
+    <span>任务：FlareIns/tasks/*.org</span>
     <span>笔记：Obsidian 兼容 md</span>
-    <span>同步：仅 notes</span>
+    <span>同步：整个 Vault</span>
     <span>导航：顶部任务 / 笔记</span>
   </div>
 
@@ -99,10 +99,10 @@
     <a class="card" href="ui-mockups.html">
       <div class="tag">STATIC SPEC</div>
       <h2>静态设计稿</h2>
-      <p>8 张完整界面规范：任务首页、任务详情、笔记列表、阅读、编辑、搜索、设置、笔记同步。</p>
+      <p>8 张完整界面规范：任务页、任务详情、笔记列表、阅读、编辑、搜索、设置、笔记同步。</p>
       <div class="preview reader">
         <div class="t">FlareIns 架构</div>
-        <div class="p">任务与笔记完全分离：任务是 <span class="hl">tasks/*.org</span>，笔记是 <span class="hl">notes/*.md</span>。<br>同步只覆盖笔记。任务永远本地。</div>
+        <div class="p">任务与笔记在 UI 上分离：任务是 <span class="hl">FlareIns/tasks/*.org</span>，笔记是 <span class="hl">FlareIns/notes/*.md</span>。<br>LAN 同步覆盖整个 Vault。</div>
       </div>
       <div class="go">查看设计稿 →</div>
     </a>
@@ -111,7 +111,7 @@
   <section class="spec">
     <h3>一键触达标准</h3>
     <div class="spec-grid">
-      <div class="spec-item"><b>0</b><span>启动即达今天任务</span></div>
+      <div class="spec-item"><b>0</b><span>启动进入笔记列表</span></div>
       <div class="spec-item"><b>1</b><span>添加任务 / 新建笔记</span></div>
       <div class="spec-item"><b>1</b><span>打开笔记 / 切模块</span></div>
       <div class="spec-item"><b>1</b><span>搜索 / 设置 / 完成</span></div>
