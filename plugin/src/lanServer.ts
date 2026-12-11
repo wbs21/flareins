@@ -34,6 +34,7 @@ import { MAX_TRANSFER_FILE_BYTES, VaultSync } from "./vaultSync.js";
 import { isSyncableVaultPath, isTextVaultPath } from "./vaultPolicy.js";
 import { mergeRecordFile } from "./recordMerge.js";
 import { AuthRateLimiter } from "./rateLimiter.js";
+import { t } from "./i18n.js";
 import {
   MAX_RECOVERY_PATHS,
   MAX_RECOVERY_SNAPSHOT_BYTES,
@@ -172,7 +173,7 @@ export class LanServer {
     const server = net.createServer((socket) => this.handle(socket));
     this.server = server;
     server.on("error", (error) => {
-      this.options.onChange?.(`Server error: ${error.message}`);
+      this.options.onChange?.(t("status.serverError", { error: error.message }));
     });
     try {
       await new Promise<void>((resolve, reject) => {
@@ -197,7 +198,7 @@ export class LanServer {
       );
       const discoveryReady = await this.discovery.start();
       const suffix = mdnsReady || discoveryReady ? "" : " (discovery unavailable)";
-      this.options.onChange?.(`Listening on ${actualPort}${suffix}`);
+      this.options.onChange?.(t("status.listening", { port: `${actualPort}${suffix}` }));
     } catch (error) {
       this.advertiser?.stop();
       this.advertiser = null;
@@ -235,7 +236,7 @@ export class LanServer {
         });
       });
     }
-    this.options.onChange?.("Stopped");
+    this.options.onChange?.(t("status.stopped"));
   }
 
   get fileCount(): number {

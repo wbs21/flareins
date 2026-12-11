@@ -4,11 +4,15 @@ import {
   newAccountId,
   parseAccount,
   parseCheckin,
+  checkinBestStreak,
+  checkinStreak,
   parseTasks,
   renderAccount,
   renderCheckin,
+  renderTask,
   deleteTask,
   toggleTaskStatus,
+  updateTask,
   updateTaskTitle,
   withCheckinToday,
 } from "../src/flareData.js";
@@ -42,6 +46,20 @@ const withoutTask = deleteTask(taskText, 0);
 assert.doesNotMatch(withoutTask, /Buy milk/);
 assert.match(withoutTask, /Ship release/);
 
+const draft = {
+  title: "New task",
+  priority: "A",
+  scheduled: "2026-12-12",
+  deadline: "2026-12-15",
+  tags: ["home", "errand"],
+};
+const created = renderTask(draft, "task-9");
+assert.match(created, /^\* TODO \[#A\] New task :home:errand:/m);
+assert.match(created, /SCHEDULED: <2026-12-12>/);
+const edited = updateTask(created, 0, { ...draft, title: "Renamed", deadline: "2026-12-20" });
+assert.match(edited, /^\* TODO \[#A\] Renamed :home:errand:/m);
+assert.match(edited, /DEADLINE: <2026-12-20>/);
+
 const checkinText = [
   "#+TITLE: Reading",
   "#+DESCRIPTION: 30 minutes",
@@ -59,6 +77,8 @@ assert.equal(checkin.total, 2);
 const checked = withCheckinToday(checkinText, "2026-12-11");
 assert.equal(parseCheckin("reading.org", checked).total, 3);
 assert.equal(withCheckinToday(checked, "2026-12-11"), checked);
+assert.equal(checkinStreak(["2026-12-11", "2026-12-10", "2026-12-09"], "2026-12-11"), 3);
+assert.equal(checkinBestStreak(["2026-12-01", "2026-12-02", "2026-12-05", "2026-12-06", "2026-12-07"]), 3);
 
 const renderedCheckin = renderCheckin({
   title: "Exercise",

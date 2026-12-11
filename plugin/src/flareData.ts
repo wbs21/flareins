@@ -22,9 +22,18 @@ export interface TaskItem {
   keyword: string;
   title: string;
   done: boolean;
+  priority?: string;
   scheduled?: string;
   deadline?: string;
   closed?: string;
+  tags: string[];
+}
+
+export interface TaskDraft {
+  title: string;
+  priority?: string;
+  scheduled?: string;
+  deadline?: string;
   tags: string[];
 }
 
@@ -104,6 +113,8 @@ export function parseTasks(file: string, text: string): TaskItem[] {
       tags = tagMatch[1].split(":").filter(Boolean);
       rest = rest.slice(0, tagMatch.index).trimEnd();
     }
+    const priorityMatch = TASK_PRIORITY.exec(rest);
+    const priority = priorityMatch?.[0]?.match(/\[#([A-Za-z])\]/)?.[1];
     rest = rest.replace(TASK_PRIORITY, "");
     const first = rest.split(/\s+/).filter(Boolean)[0] ?? "";
     const keyword = first.toUpperCase();
@@ -116,6 +127,7 @@ export function parseTasks(file: string, text: string): TaskItem[] {
       keyword,
       title: title.length > 0 ? title : "(untitled)",
       done: DONE_KEYWORDS.has(keyword),
+      priority,
       scheduled: planningValue(planning, "SCHEDULED"),
       deadline: planningValue(planning, "DEADLINE"),
       closed: planningValue(planning, "CLOSED"),
@@ -128,6 +140,95 @@ export function parseTasks(file: string, text: string): TaskItem[] {
 function planningValue(line: string, key: string): string | undefined {
   const match = new RegExp(`${key}:\\s*[<\\[]([^>\\]]+)[>\\]]`).exec(line);
   return match?.[1]?.replace(/\s+\w{3}$/, "").trim() || undefined;
+}
+
+export function newTaskId(existing: Set<string> = new Set()): string {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const id = Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+    if (!existing.has(id)) return id;
+  }
+  return Date.now().toString(16).slice(-8);
+}
+
+export function renderTask(draft: TaskDraft, id: string, keyword = "TODO"): string {
+  const priority = draft.priority ? ` [#${draft.priority}]` : "";
+  const tags = draft.tags.length > 0 ? ` :${draft.tags.join(":")}:` : "";
+  const lines = [`* ${keyword}${priority} ${draft.title.trim()}${tags}`];
+  const planning = [
+    draft.scheduled ? `SCHEDULED: <${draft.scheduled}>` : null,
+    draft.deadline ? `DEADLINE: <${draft.deadline}>` : null,
+  ].filter(Boolean).join(" ");
+  if (planning.length > 0) lines.push(planning);
+  lines.push(":PROPERTIES:", `:ID: ${id}`, ":END:", "");
+  return lines.join("\n");
+}
+
+/** Updates title, priority, tags and planning dates without touching the body. */
+export function updateTask(text: string, lineIndex: number, draft: TaskDraft): string {
+  const lines = text.split("\n");
+  const line = lines[lineIndex];
+  if (line === undefined) return text;
+  const heading = /^(\*+)[ \t]+(\S+)(.*)$/.exec(line);
+  if (!heading) return text;
+  const priority = draft.priority ? ` [#${draft.priority}]` : "";
+  const tags = draft.tags.length > 0 ? ` :${draft.tags.join(":")}:` : "";
+  lines[lineIndex] = `${heading[1]} ${heading[2]}${priority} ${draft.title.trim()}${tags}`;
+
+  let planningIndex = lineIndex + 1;
+  const planning = lines[planningIndex] ?? "";
+  const hasPlanning = /^(SCHEDULED|DEADLINE|CLOSED):/.test(planning);
+  const existingClosed = /CLOSED:\s*[<\[][^>\]]+[>\]]/.exec(planning)?.[0];
+  const parts = [
+    draft.scheduled ? `SCHEDULED: <${draft.scheduled}>` : null,
+    draft.deadline ? `DEADLINE: <${draft.deadline}>` : null,
+    existingClosed ?? null,
+  ].filter(Boolean);
+  if (hasPlanning) {
+    if (parts.length > 0) lines[planningIndex] = parts.join(" ");
+    else lines.splice(planningIndex, 1);
+  } else if (parts.length > 0) {
+    lines.splice(planningIndex, 0, parts.join(" "));
+  }
+  return lines.join("\n");
+}
+
+export function checkinStreak(dates: string[], today = localDate()): number {
+  const set = new Set(dates);
+  let cursor = set.has(today) ? today : shiftDate(today, -1);
+  if (!set.has(cursor)) return 0;
+  let count = 0;
+  while (set.has(cursor)) {
+    count++;
+    cursor = shiftDate(cursor, -1);
+  }
+  return count;
+}
+
+export function checkinBestStreak(dates: string[]): number {
+  const days = [...new Set(dates)].sort();
+  let best = 0;
+  let run = 0;
+  let previous: string | null = null;
+  for (const day of days) {
+    if (previous !== null && shiftDate(previous, 1) === day) run++;
+    else run = 1;
+    if (run > best) best = run;
+    previous = day;
+  }
+  return best;
+}
+
+export function shiftDate(date: string, delta: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  const value = new Date(year, month - 1, day);
+  value.setDate(value.getDate() + delta);
+  return localDate(value);
+}
+
+export function shiftMonth(month: string, delta: number): string {
+  const [year, m] = month.split("-").map(Number);
+  const value = new Date(year, m - 1 + delta, 1);
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}`;
 }
 
 /** Toggles TODO/DONE on one top-level heading and adds/removes CLOSED. */

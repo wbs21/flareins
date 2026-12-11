@@ -1,7 +1,7 @@
 {
   "id": "flareins-vault",
   "name": "FlareIns",
-  "version": "1.2.0",
+  "version": "1.3.1",
   "minAppVersion": "1.5.0",
   "description": "Full-vault Obsidian sync, tasks, check-ins and accounting for FlareIns.",
   "author": "FlareIns",

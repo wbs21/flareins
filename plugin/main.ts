@@ -1,4 +1,5 @@
-import { App, Modal, Notice, Plugin, Setting } from "obsidian";
+import { App, Modal, Notice, Plugin, Setting, addIcon } from "obsidian";
+import { t } from "./src/i18n.js";
 import QRCode from "qrcode/lib/browser";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, renameSync, rmSync, statSync } from "node:fs";
@@ -58,20 +59,20 @@ class PairingApprovalModal extends Modal {
   }
 
   onOpen(): void {
-    this.titleEl.setText("Confirm FlareIns device");
+    this.titleEl.setText(t("pair.confirmTitle"));
     this.contentEl.createEl("p", {
-      text: `${this.request.deviceName} (${this.request.host}) wants to sync this vault.`,
+      text: t("pair.wantsSync", { device: this.request.deviceName, host: this.request.host }),
     });
     this.contentEl.createEl("p", {
-      text: "Only approve if you started this connection from your own device.",
+      text: t("pair.onlyApprove"),
     });
     new Setting(this.contentEl)
       .addButton((button) =>
-        button.setButtonText("Deny").onClick(() => this.finish(false))
+        button.setButtonText(t("pair.deny")).onClick(() => this.finish(false))
       )
       .addButton((button) =>
         button
-          .setButtonText("Approve device")
+          .setButtonText(t("pair.approve"))
           .setCta()
           .onClick(() => this.finish(true))
       );
@@ -112,9 +113,9 @@ class PairingQrModal extends Modal {
   private async render(): Promise<void> {
     const { contentEl } = this;
     contentEl.empty();
-    contentEl.createEl("h2", { text: "Pair a phone" });
+    contentEl.createEl("h2", { text: t("pair.title") });
     contentEl.createEl("p", {
-      text: "Open FlareIns → Notes sync → Scan QR. This code expires in 5 minutes.",
+      text: t("pair.instructions"),
     });
     let svg = "";
     try {
@@ -125,7 +126,7 @@ class PairingQrModal extends Modal {
         errorCorrectionLevel: "M",
       });
     } catch (error) {
-      contentEl.createEl("p", { text: `Could not render the QR code: ${String(error)}` });
+      contentEl.createEl("p", { text: t("pair.qrError", { error: String(error) }) });
       return;
     }
     if (this.closed) return;
@@ -133,9 +134,9 @@ class PairingQrModal extends Modal {
     image.innerHTML = svg;
     contentEl.createEl("p", { text: `${this.host}:${this.port} · ${this.device}` });
     new Setting(contentEl).addButton((button) =>
-      button.setButtonText("Copy pairing link").onClick(async () => {
+      button.setButtonText(t("pair.copyLink")).onClick(async () => {
         await navigator.clipboard.writeText(this.url);
-        new Notice("Pairing link copied");
+        new Notice(t("pair.linkCopied"));
       })
     );
   }
@@ -166,7 +167,7 @@ export default class FlareInsPlugin extends Plugin {
   private pairingGeneration = 0;
   private stopping = false;
   private disposed = false;
-  private status = "Idle";
+  private status = t("status.idle");
   private pairingQrModal: PairingQrModal | null = null;
   private pairingCodeTimer: number | undefined;
   private pairingQrBusy = false;
@@ -215,44 +216,50 @@ export default class FlareInsPlugin extends Plugin {
     this.registerView(TASKS_VIEW_TYPE, (leaf) => new FlareTasksView(leaf));
     this.registerView(CHECKINS_VIEW_TYPE, (leaf) => new FlareCheckinsView(leaf));
     this.registerView(ACCOUNT_VIEW_TYPE, (leaf) => new FlareAccountView(leaf));
-    this.addRibbonIcon("check-square", "Open FlareIns tasks", () => {
+    // A block capital F matches the FlareIns identity better than a generic
+    // Lucide glyph. The content is the inner SVG, as Obsidian expects.
+    addIcon(
+      "flareins-letter-f",
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="currentColor" d="M28 12h48v14H44v17h27v14H44v31H28z"/></svg>',
+    );
+    this.addRibbonIcon("flareins-letter-f", "Open FlareIns tasks", () => {
       void this.activateView(TASKS_VIEW_TYPE);
     });
 
     this.addCommand({
       id: "open-tasks-view",
-      name: "Open FlareIns tasks",
+      name: t("command.openTasks"),
       callback: () => void this.activateView(TASKS_VIEW_TYPE),
     });
     this.addCommand({
       id: "open-checkins-view",
-      name: "Open FlareIns check-ins",
+      name: t("command.openCheckins"),
       callback: () => void this.activateView(CHECKINS_VIEW_TYPE),
     });
     this.addCommand({
       id: "open-account-view",
-      name: "Open FlareIns accounting",
+      name: t("command.openAccounting"),
       callback: () => void this.activateView(ACCOUNT_VIEW_TYPE),
     });
 
     this.addCommand({
       id: "start-lan",
-      name: "Start FlareIns LAN companion",
+      name: t("command.startLan"),
       callback: () => void this.start().catch((error) => this.reportError("start LAN server", error)),
     });
     this.addCommand({
       id: "show-pairing-qr",
-      name: "Show pairing QR code",
+      name: t("command.showQr"),
       callback: () => void this.openPairingQr(),
     });
     this.addCommand({
       id: "stop-lan",
-      name: "Stop FlareIns LAN companion",
+      name: t("command.stopLan"),
       callback: () => this.stop(),
     });
     this.addCommand({
       id: "generate-excalidraw-previews",
-      name: "Generate Excalidraw SVG previews",
+      name: t("command.generatePreviews"),
       callback: () => void this.refreshExcalidrawPreviews(),
     });
 
@@ -288,7 +295,7 @@ export default class FlareInsPlugin extends Plugin {
     }
 
     if (this.settings.autoStart && (this.settings.syncCode || this.settings.pairedDevices.some((d) => !!d.permanentKey))) {
-      this.updateStatus("Waiting for workspace");
+      this.updateStatus(t("status.waitingWorkspace"));
       this.app.workspace.onLayoutReady(() => {
         if (this.disposed) return;
         void this.start().catch((error) => this.reportError("auto-start LAN server", error));
@@ -352,7 +359,7 @@ export default class FlareInsPlugin extends Plugin {
     const host = selectLanAddress();
     this.debugLog(`openPairingQr host=${host ?? "none"}`);
     if (!host) {
-      new Notice("FlareIns: no private LAN address found. Check Wi-Fi or Ethernet.");
+      new Notice(t("pair.noAddress"));
       return;
     }
     this.clearPairingCode(true);
@@ -372,7 +379,7 @@ export default class FlareInsPlugin extends Plugin {
     const port = this.lan?.port ?? 0;
     if (!port) {
       this.clearPairingCode(true);
-      new Notice("FlareIns: LAN server is not listening");
+      new Notice(t("pair.notListening"));
       return;
     }
     const device = resolvedDeviceName(this.settings.deviceName);
@@ -390,7 +397,7 @@ export default class FlareInsPlugin extends Plugin {
     modal.open();
     this.pairingCodeTimer = window.setTimeout(() => {
       this.clearPairingCode(true);
-      new Notice("FlareIns: pairing code expired");
+      new Notice(t("pair.expiredShort"));
     }, PAIRING_TTL_MS);
   }
 
@@ -416,16 +423,16 @@ export default class FlareInsPlugin extends Plugin {
       const codeError = validateSyncCode(this.settings.syncCode);
       const hasPairedKeys = this.settings.pairedDevices.some((device) => !!device.permanentKey);
       if (isSyncCodeExpired(this.settings) && !hasPairedKeys) {
-        new Notice("FlareIns: pairing code expired — show a new QR");
+        new Notice(t("pair.expired"));
         return;
       }
       if (codeError && !hasPairedKeys) {
-        new Notice("FlareIns: use Show pairing QR to pair a phone");
+        new Notice(t("pair.useQr"));
         return;
       }
       const vaultRoot = this.vaultRoot();
       if (!vaultRoot) {
-        new Notice("FlareIns: cannot resolve vault path");
+        new Notice(t("pair.noVault"));
         return;
       }
 
@@ -482,7 +489,7 @@ export default class FlareInsPlugin extends Plugin {
             this.settings.lanPort = lan.port;
             void this.saveSettings().catch((error) => this.reportSettingsError(error));
           }
-          new Notice(`FlareIns LAN listening on ${lan.port}`);
+          new Notice(t("pair.listening", { port: lan.port }));
           return;
         } catch (error) {
           lastError = error;
@@ -494,7 +501,7 @@ export default class FlareInsPlugin extends Plugin {
           }
         }
       }
-      throw lastError ?? new Error("LAN server failed to start");
+      throw lastError ?? new Error(t("pair.serverFailed"));
     });
   }
 
@@ -506,7 +513,7 @@ export default class FlareInsPlugin extends Plugin {
         const lan = this.lan;
         this.lan = null;
         if (lan) await lan.stop();
-        this.updateStatus("Stopped");
+        this.updateStatus(t("status.stopped"));
       } finally {
         this.stopping = false;
       }
@@ -526,8 +533,8 @@ export default class FlareInsPlugin extends Plugin {
 
   private reportError(action: string, error: unknown): void {
     const message = String((error as Error).message ?? error);
-    this.updateStatus(`Stopped: ${message}`);
-    new Notice(`FlareIns: failed to ${action}: ${message}`);
+    this.updateStatus(t("status.stoppedReason", { reason: message }));
+    new Notice(t("error.failedTo", { action, message }));
     console.warn(`FlareIns: failed to ${action}`, error);
   }
 
@@ -640,7 +647,7 @@ export default class FlareInsPlugin extends Plugin {
           ];
           try {
             await this.persistSettings();
-            new Notice("FlareIns device approved");
+            new Notice(t("pair.deviceApproved"));
           } catch (error) {
             this.settings.pairedDevices = previousDevices;
             this.reportError("save paired device", error);
@@ -745,20 +752,20 @@ export default class FlareInsPlugin extends Plugin {
     if (!this.lan) return;
     const hasPairedKeys = this.settings.pairedDevices.some((device) => !!device.permanentKey);
     if (!hasPairedKeys && validateSyncCode(this.settings.syncCode)) {
-      this.updateStatus("Pairing is idle; show a pairing QR to connect a phone");
+      this.updateStatus(t("pair.idle"));
       return;
     }
     await this.stop();
     try {
       await this.start();
     } catch (error) {
-      this.updateStatus(`Stopped: ${String((error as Error).message ?? error)}`);
+      this.updateStatus(t("status.stoppedReason", { reason: String((error as Error).message ?? error) }));
       new Notice(`FlareIns: ${String((error as Error).message ?? error)}`);
     }
   }
 
   private reportSettingsError(error: unknown): void {
     console.warn("FlareIns: failed to save settings", error);
-    new Notice(`FlareIns: failed to save settings: ${String((error as Error).message ?? error)}`);
+    new Notice(t("error.saveSettings", { message: String((error as Error).message ?? error) }));
   }
 }

@@ -15,6 +15,19 @@ lives in the Bloom source tree, not here.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-11
+
+### Added
+- Obsidian plugin localization: English, Simplified Chinese, Traditional Chinese, Japanese, German, Spanish and French, following the Obsidian language setting.
+- A FlareIns sidebar icon with a custom capital F.
+- Obsidian Tasks view: quick add, priority, scheduled/deadline dates, tags, grouped Overdue/Today/Upcoming lists.
+- Obsidian Check-ins view: streak and best-streak stats plus an 84-day heatmap.
+- Obsidian Accounting view: month navigation, category bars, six-month trend and per-month records.
+
+### Changed
+- Rebuilt all three Obsidian views with Obsidian-native tabs, cards, empty states and theme-aware CSS.
+- The FlareIns sidebar icon now opens the Tasks view directly; check-ins and accounting remain available from the view tabs and command palette.
+
 ## [1.2.0] - 2026-12-11
 
 ### Added

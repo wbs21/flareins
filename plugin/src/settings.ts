@@ -1,5 +1,6 @@
 import { Notice, PluginSettingTab, Setting } from "obsidian";
 import type FlareInsPlugin from "../main.js";
+import { t } from "./i18n.js";
 
 export interface PairedDevice {
   clientId: string;
@@ -56,21 +57,21 @@ export class FlareInsSettingTab extends PluginSettingTab {
     containerEl.empty();
 
     new Setting(containerEl)
-      .setName("Pair a phone")
-      .setDesc("Show a QR code. Scan it in FlareIns → Notes sync. The code expires in 5 minutes.")
+      .setName(t("settings.pairPhone"))
+      .setDesc(t("settings.pairDesc"))
       .addButton((button) =>
         button
-          .setButtonText("Show pairing QR")
+          .setButtonText(t("settings.showQr"))
           .setCta()
           .onClick(() => void this.plugin.openPairingQr())
       );
 
     new Setting(containerEl)
-      .setName("Device name")
-      .setDesc("Name shown on the phone during nearby device discovery.")
+      .setName(t("settings.deviceName"))
+      .setDesc(t("settings.deviceNameDesc"))
       .addText((text) =>
         text
-          .setPlaceholder("computer hostname")
+          .setPlaceholder(t("settings.hostname"))
           .setValue(this.plugin.settings.deviceName)
           .onChange((value) => {
             this.plugin.settings.deviceName = value;
@@ -79,8 +80,8 @@ export class FlareInsSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName("Auto-start on load")
-      .setDesc("Start the LAN server when Obsidian opens, including after QR pairing.")
+      .setName(t("settings.autoStart"))
+      .setDesc(t("settings.autoStartDesc"))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.autoStart).onChange(async (value) => {
           this.plugin.settings.autoStart = value;
@@ -89,8 +90,8 @@ export class FlareInsSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName("Sync recovery history")
-      .setDesc("Share bounded page snapshots with the paired phone. Takes effect on the next connection.")
+      .setName(t("settings.history"))
+      .setDesc(t("settings.historyDesc"))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.syncRecoveryHistory).onChange(async (value) => {
           this.plugin.settings.syncRecoveryHistory = value;
@@ -99,8 +100,8 @@ export class FlareInsSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName("Generate Excalidraw SVG previews")
-      .setDesc("Store lightweight SVG previews under attachments/excalidraw-previews.")
+      .setName(t("settings.excalidraw"))
+      .setDesc(t("settings.excalidrawDesc"))
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.generateExcalidrawPreviews).onChange(async (value) => {
           this.plugin.settings.generateExcalidrawPreviews = value;
@@ -111,15 +112,15 @@ export class FlareInsSettingTab extends PluginSettingTab {
 
     if (this.plugin.settings.pairedDevices.length > 0) {
       new Setting(containerEl)
-        .setName("Paired devices")
-        .setDesc(`${this.plugin.settings.pairedDevices.length} confirmed device(s)`);
+        .setName(t("settings.pairedDevices"))
+        .setDesc(t("settings.pairedCount", { count: this.plugin.settings.pairedDevices.length }));
       for (const device of this.plugin.settings.pairedDevices) {
         new Setting(containerEl)
           .setName(device.deviceName)
           .setDesc(device.host)
           .addButton((button) =>
             button
-              .setButtonText("Remove")
+              .setButtonText(t("settings.remove"))
               .setWarning()
               .onClick(async () => {
                 const previousDevices = this.plugin.settings.pairedDevices;
@@ -143,11 +144,11 @@ export class FlareInsSettingTab extends PluginSettingTab {
 
     if (this.plugin.settings.blockedDevices.length > 0) {
       new Setting(containerEl)
-        .setName("Blocked devices")
-        .setDesc("Removed devices must pair again with a new QR code.");
+        .setName(t("settings.blockedDevices"))
+        .setDesc(t("settings.blockedDesc"));
       for (const id of [...this.plugin.settings.blockedDevices]) {
         new Setting(containerEl).setName(id).addButton((button) =>
-          button.setButtonText("Unblock").onClick(async () => {
+          button.setButtonText(t("settings.unblock")).onClick(async () => {
             this.plugin.settings.blockedDevices = this.plugin.settings.blockedDevices
               .filter((item) => item !== id);
             await this.plugin.saveSettings();
@@ -158,7 +159,7 @@ export class FlareInsSettingTab extends PluginSettingTab {
       }
     }
 
-    const status = new Setting(containerEl).setName("Status").setDesc(this.plugin.lanStatus());
+    const status = new Setting(containerEl).setName(t("settings.status")).setDesc(this.plugin.lanStatus());
     this.removeStatusListener = this.plugin.onStatusChange((value) => status.setDesc(value));
   }
 
