@@ -15,7 +15,16 @@ lives in the Bloom source tree, not here.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-11
+
+### Added
+- Vault backup catalog and restore flow with selectable restore points.
+- Search filter panel and result views.
+- Startup tasks for deferred initialization and clock-start recovery.
+
 ### Changed
+- Modularized the codebase: attachment, agenda and Flare record code moved into dedicated modules, and the document/editor engines and LAN sync pipeline were split into smaller components.
+- The Obsidian plugin now lives in its own repository, `wbs21/FlareIns-Companion`; plugin releases are versioned independently.
 - Restored the Obsidian plugin identity to `flareins-companion` / **FlareIns Companion**.
 - Renamed the distribution bundle to `flareins-companion-<version>.zip` and moved diagnostics to the companion plugin folder.
 
