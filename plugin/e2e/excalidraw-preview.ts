@@ -3,8 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import LZString from "lz-string";
+import type { App } from "obsidian";
 import { ExcalidrawPreviewGenerator, previewPathFor } from "../src/excalidrawPreview.js";
 import { decompressFromBase64Bounded } from "../src/boundedLz.js";
+import {
+  type PreviewGenerator,
+  PreviewController,
+} from "../src/previewController.js";
 
 const vault = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-excalidraw-"));
 const sourcePath = "Excalidraw/preview-test.excalidraw.md";
@@ -85,7 +90,70 @@ assert.match(svg, /<polyline/);
 assert.match(svg, /rotate\(90 /);
 assert.match(svg, /fill="context-stroke"/);
 
-generator.delete(sourcePath);
+await generator.delete(sourcePath);
 assert.equal(fs.existsSync(path.join(vault, preview!)), false);
 fs.rmSync(vault, { recursive: true, force: true });
+
+// Delete must win over an in-flight read: the stale generation task is skipped
+// by revision, and cleanup still runs after that task settles.
+const raceVault = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-preview-race-"));
+const raceSource = "Excalidraw/race.excalidraw.md";
+const racePreview = previewPathFor(raceSource);
+const racePreviewAbsolute = path.join(raceVault, racePreview);
+fs.mkdirSync(path.dirname(racePreviewAbsolute), { recursive: true });
+fs.writeFileSync(racePreviewAbsolute, "<svg/>", "utf8");
+
+globalThis.window = globalThis as unknown as Window & typeof globalThis;
+
+let readStartedResolve!: () => void;
+const readStarted = new Promise<void>((resolve) => { readStartedResolve = resolve; });
+let releaseRead!: (content: string) => void;
+const readResult = new Promise<string>((resolve) => { releaseRead = resolve; });
+
+let generateCalls = 0;
+let deleteCalls = 0;
+let cleanupDone!: () => void;
+const cleanup = new Promise<void>((resolve) => { cleanupDone = resolve; });
+const realGenerator = new ExcalidrawPreviewGenerator(raceVault);
+const spyGenerator: PreviewGenerator = {
+  generate: async (filePath, content) => {
+    generateCalls++;
+    return realGenerator.generate(filePath, content);
+  },
+  delete: async (filePath) => {
+    deleteCalls++;
+    await realGenerator.delete(filePath);
+    cleanupDone();
+  },
+};
+
+const controller = new PreviewController({
+  app: {
+    vault: {
+      getMarkdownFiles: () => [],
+      adapter: {
+        read: (filePath: string) => {
+          assert.equal(filePath, raceSource);
+          readStartedResolve();
+          return readResult;
+        },
+      },
+    },
+  } as unknown as App,
+  enabled: () => true,
+  generator: spyGenerator,
+});
+
+controller.schedule(raceSource, true);
+await readStarted;
+controller.delete(raceSource);
+releaseRead(markdown);
+await cleanup;
+await new Promise((resolve) => setTimeout(resolve, 20));
+
+assert.equal(generateCalls, 0, "a deleted file must not be regenerated");
+assert.equal(deleteCalls, 1, "cleanup must run exactly once after the read settles");
+assert.equal(fs.existsSync(racePreviewAbsolute), false, "stale preview must be removed");
+controller.dispose();
+fs.rmSync(raceVault, { recursive: true, force: true });
 console.log("Excalidraw SVG preview checks passed");

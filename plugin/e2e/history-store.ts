@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { LanServer } from "../src/lanServer.js";
+import type { LanRouteContext } from "../src/lanHandshake.js";
+import { ChunkTransferStore } from "../src/lanTransfers.js";
 import { MAX_RECOVERY_SNAPSHOT_BYTES, RecoveryStore } from "../src/recoveryStore.js";
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "flareins-history-e2e-"));
@@ -50,30 +52,40 @@ const server = new LanServer({
   pairing: { isTrusted: () => true, requestApproval: async () => true },
 });
 const route = (server as unknown as {
-  route: (message: unknown, send: (m: unknown) => void, a: boolean, b: boolean, h: boolean) => Promise<void>;
+  route: (message: unknown, send: (m: unknown) => void, context: LanRouteContext) => Promise<void>;
 }).route.bind(server);
 
 const replies: Array<Record<string, unknown>> = [];
 const send = (message: unknown) => replies.push(message as Record<string, unknown>);
+const context = (supportsHistory: boolean): LanRouteContext => ({
+  supportsAttachments: false,
+  supportsBidirectional: true,
+  supportsHistory,
+  clientDeviceName: "Test Phone",
+  supportsRename: true,
+  supportsChunks: true,
+  supportsPagedList: true,
+  transfers: new ChunkTransferStore(),
+});
 
-await route({ type: "requestHistoryPaths" }, send, false, true, true);
+await route({ type: "requestHistoryPaths" }, send, context(true));
 assert.equal(replies[0]?.type, "historyPaths");
 assert.ok((replies[0]?.paths as string[]).includes(page));
 
 replies.length = 0;
-await route({ type: "historyRequest", path: page, limit: 20 }, send, false, true, true);
+await route({ type: "historyRequest", path: page, limit: 20 }, send, context(true));
 assert.equal(replies[0]?.type, "historyList");
 assert.equal((replies[0]?.entries as Array<{ hash: string }>)[0]?.hash, hash);
 
 replies.length = 0;
-await route({ type: "historyFetch", path: page, id: imported.id }, send, false, true, true);
+await route({ type: "historyFetch", path: page, id: imported.id }, send, context(true));
 assert.equal(replies[0]?.type, "historyContent");
 assert.equal(replies[0]?.content, content);
 assert.equal(replies[0]?.sourceId, "phone-123");
 
 replies.length = 0;
 await assert.rejects(
-  route({ type: "historyPush", snapshots: [] }, send, false, true, false),
+  route({ type: "historyPush", snapshots: [] }, send, context(false)),
   /history sync is disabled/,
   "history must be rejected when the client lacks the capability"
 );

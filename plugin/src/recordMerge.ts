@@ -1,4 +1,5 @@
 import { canonicalHash, canonicalSortedFirst, normalizeContent } from "./canonicalContent.js";
+import { formatAmount, normalizeCategory } from "./accountData.js";
 
 /**
  * Deterministic record merges shared with the Android client. The sync server
@@ -27,6 +28,7 @@ export function mergeRecordFile(
   baseText: string | null,
   aText: string,
   bText: string,
+  deletedIds: Set<string> = new Set(),
 ): string | null {
   const tasksPrefix = `${flareDirName}/tasks/`;
   const checkinsPrefix = `${flareDirName}/checkins/`;
@@ -37,18 +39,23 @@ export function mergeRecordFile(
     return mergeTombstoneJournal(aText, bText);
   }
   if (path.startsWith(tasksPrefix) && path.toLowerCase().endsWith(".org")) {
-    return mergeTasks(baseText, aText, bText);
+    return mergeTasks(baseText, aText, bText, deletedIds);
   }
   if (path.startsWith(checkinsPrefix) && path.toLowerCase().endsWith(".org")) {
     return mergeCheckins(aText, bText);
   }
   if (path === accountFile) {
-    return renderAccount(mergeAccount(baseText, aText, bText));
+    return renderAccount(mergeAccount(baseText, aText, bText, deletedIds));
   }
   return null;
 }
 
-function mergeTasks(baseText: string | null, aText: string, bText: string): string {
+function mergeTasks(
+  baseText: string | null,
+  aText: string,
+  bText: string,
+  deletedIds: Set<string>,
+): string {
   const a = taskRecords(aText);
   const b = taskRecords(bText);
   const base = baseText?.trim() ? taskRecords(baseText) : new Map<string, TaskRecord[]>();
@@ -65,7 +72,9 @@ function mergeTasks(baseText: string | null, aText: string, bText: string): stri
       if (chosen) merged.push(chosen);
     }
   }
-  merged.sort((left, right) =>
+  const visible = merged.filter((record) =>
+    !(record.key.startsWith("id:") && deletedIds.has(record.key.slice(3))));
+  visible.sort((left, right) =>
     left.key.localeCompare(right.key) || canonicalHash(left.text).localeCompare(canonicalHash(right.text)));
 
   const aHeader = taskHeader(aText);
@@ -75,7 +84,7 @@ function mergeTasks(baseText: string | null, aText: string, bText: string): stri
     : bHeader.trim().length === 0
       ? normalizeContent(aHeader)
       : canonicalSortedFirst(`${aHeader}\n`, `${bHeader}\n`);
-  const body = merged.map((record) => record.text).join("\n\n");
+  const body = visible.map((record) => record.text).join("\n\n");
   const out = [header.trimEnd(), body].filter((part) => part.length > 0).join("\n\n");
   return out.length === 0 ? out : `${out}\n`;
 }
@@ -208,6 +217,7 @@ function mergeAccount(
   baseText: string | null,
   aText: string,
   bText: string,
+  deletedIds: Set<string>,
 ): AccountRecord[] {
   const base = mapAccount(baseText ?? "");
   const local = mapAccount(aText);
@@ -237,8 +247,9 @@ function mergeAccount(
     const existing = byContent.get(key);
     if (!existing || record.id < existing.id) byContent.set(key, record);
   }
-  return [...byContent.values()].sort((a, b) =>
-    b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  return [...byContent.values()]
+    .filter((record) => !deletedIds.has(record.id))
+    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 }
 
 function mapAccount(text: string): Map<string, AccountRecord> {
@@ -306,18 +317,6 @@ function parseAmountCents(raw: string): number | null {
   if (!Number.isFinite(value) || value <= 0) return null;
   const cents = Math.round(value * 100);
   return cents > 0 ? cents : null;
-}
-
-function formatAmount(cents: number): string {
-  return (cents / 100).toFixed(2);
-}
-
-function normalizeCategory(raw: string): string {
-  const trimmed = raw.replace(/^[\s:：\u00a0\u2007\u202f\u3000]+|[\s:：\u00a0\u2007\u202f\u3000]+$/g, "");
-  const joined = trimmed.replace(/[\s:：\u00a0\u2007\u202f\u3000]+/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 24);
-  return joined.length > 0 ? joined : "uncategorized";
 }
 
 function normalizeNote(raw: string): string {

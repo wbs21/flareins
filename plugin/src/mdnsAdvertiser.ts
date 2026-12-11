@@ -3,6 +3,7 @@ import os from "node:os";
 import { selectLanAddress } from "./lanAddress.js";
 import { SERVICE_DOMAIN, SERVICE_TYPE } from "./protocol.js";
 import { resolvedDeviceName } from "./deviceName.js";
+import { UdpRateLimiter } from "./udpRateLimiter.js";
 
 const MDNS_ADDR = "224.0.0.251";
 const MDNS_PORT = 5353;
@@ -120,6 +121,7 @@ export class MdnsAdvertiser {
   private readonly hostname: string;
   private readonly serviceName: string;
   private readonly serviceTypeDiscovery = `_services._dns-sd._udp.${SERVICE_DOMAIN}`;
+  private readonly rateLimiter = new UdpRateLimiter(200, 10_000);
 
   constructor(
     private readonly port: number,
@@ -146,7 +148,7 @@ export class MdnsAdvertiser {
       if (this.socket === sock) this.socket = null;
       try { sock.close(); } catch {}
     });
-    sock.on("message", (msg) => this.handle(msg, sock));
+    sock.on("message", (msg, remote) => this.handle(msg, remote.address, sock));
     this.socket = sock;
     return await new Promise<boolean>((resolve) => {
       let settled = false;
@@ -225,9 +227,9 @@ export class MdnsAdvertiser {
     return Buffer.concat([header, ...parts]);
   }
 
-  private handle(msg: Buffer, sock: dgram.Socket): void {
+  private handle(msg: Buffer, source: string, sock: dgram.Socket): void {
     try {
-      if (msg.length < 12) return;
+      if (msg.length < 12 || !this.rateLimiter.allow(source)) return;
       const flags = msg.readUInt16BE(2);
       if ((flags & 0x8000) !== 0 || ((flags >> 11) & 0xf) !== 0) return;
       const { questions } = parseQuestions(msg);

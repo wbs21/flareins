@@ -584,7 +584,7 @@ export function t(key: MessageKey, values?: Record<string, string | number>): st
   let text = dictionary[key] ?? en[key];
   if (values) {
     for (const [name, value] of Object.entries(values)) {
-      text = text.replace(new RegExp(`\\{${name}\\}`, "g"), String(value));
+      text = text.split(`{${name}}`).join(String(value));
     }
   }
   return text;

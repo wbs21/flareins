@@ -102,11 +102,11 @@ export class ExcalidrawPreviewGenerator {
     return previewPath;
   }
 
-  delete(relativePath: string): void {
+  async delete(relativePath: string): Promise<void> {
     if (!isExcalidrawPath(relativePath)) return;
     try {
       const preview = this.resolve(previewPathFor(relativePath));
-      if (fs.existsSync(preview)) fs.unlinkSync(preview);
+      await fs.promises.unlink(preview);
     } catch {
       // Preview cleanup is best effort.
     }

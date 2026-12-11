@@ -7,6 +7,9 @@ FlareIns is the desktop side of FlareIns for Obsidian. It contains the encrypted
 full-vault LAN sync service and native Tasks, Check-ins and Accounting views.
 Search stays on the phone; the plugin intentionally rejects search messages.
 
+Architecture and module boundaries are documented in
+[`docs/flareins/plugin-architecture.md`](../docs/flareins/plugin-architecture.md).
+
 ## Features
 
 - Bonjour/mDNS and LocalSend-style UDP device discovery

@@ -1,6 +1,7 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { VectorClock } from "./protocol.js";
+import { replaceFileSync } from "./pathSafety.js";
 
 interface Stored {
   metas: Record<string, { vc: VectorClock; state: "live" | "deleted"; hash: string }>;
@@ -75,18 +76,19 @@ export class VcStore {
       this.saveTimer = null;
     }
     if (!this.dirty) return;
-    this.dirty = false;
     this.save();
+    this.dirty = false;
   }
 
   private save(): void {
-    const temp = `${this.file}.tmp`;
+    const temporary = `${this.file}.${process.pid}.tmp`;
     mkdirSyncSafe(dirname(this.file));
-    writeFileSync(temp, JSON.stringify(this.state), "utf8");
     try {
-      renameSync(temp, this.file);
-    } catch {
-      writeFileSync(this.file, JSON.stringify(this.state), "utf8");
+      writeFileSync(temporary, JSON.stringify(this.state), "utf8");
+      replaceFileSync(temporary, this.file);
+    } catch (error) {
+      try { unlinkSync(temporary); } catch {}
+      throw error;
     }
   }
 

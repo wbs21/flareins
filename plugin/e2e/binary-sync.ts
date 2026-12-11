@@ -735,7 +735,7 @@ try {
 
   const serverInternals = server as unknown as {
     rateLimiter: AuthRateLimiter;
-    sockets: Set<net.Socket>;
+    connections: { size: number };
   };
   for (let i = 0; i < 5; i++) serverInternals.rateLimiter.recordFailure("127.0.0.1");
   for (let i = 0; i < 3; i++) {
@@ -744,7 +744,7 @@ try {
     await new Promise<void>((resolve) => blocked.once("close", resolve));
   }
   await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.equal(serverInternals.sockets.size, 0);
+  assert.equal(serverInternals.connections.size, 0);
 
   const lingering = net.createConnection({ host: "127.0.0.1", port });
   await new Promise<void>((resolve, reject) => {

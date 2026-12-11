@@ -1,57 +1,43 @@
 import { Notice, PluginSettingTab, Setting } from "obsidian";
-import type FlareInsPlugin from "../main.js";
+import type { App, Plugin } from "obsidian";
 import { t } from "./i18n.js";
 
-export interface PairedDevice {
-  clientId: string;
-  deviceName: string;
-  host: string;
-  approvedAt: number;
-  /** Assigned at first approval; makes discovery and trust survive code expiry. */
-  permanentKey?: string;
-}
+import {
+  DEFAULT_SETTINGS,
+  isSyncCodeExpired,
+  type FlareInsSettings,
+  type PairedDevice,
+} from "./settingsSchema.js";
 
-export interface FlareInsSettings {
-  deviceName: string;
-  syncCode: string;
-  autoStart: boolean;
-  syncRecoveryHistory: boolean;
-  generateExcalidrawPreviews: boolean;
-  pairedDevices: PairedDevice[];
-  /** Epoch millis; 0 means the code never expires (legacy installs). */
-  syncCodeIssuedAt: number;
-  syncCodeExpiresAt: number;
-  /** Last TCP port the LAN server listened on; reused for reconnects. */
-  lanPort: number;
-  blockedDevices: string[];
-}
+export {
+  DEFAULT_SETTINGS,
+  isSyncCodeExpired,
+  type FlareInsSettings,
+  type PairedDevice,
+} from "./settingsSchema.js";
 
-export const DEFAULT_SETTINGS: FlareInsSettings = {
-  deviceName: "",
-  syncCode: "",
-  autoStart: true,
-  syncRecoveryHistory: false,
-  generateExcalidrawPreviews: true,
-  pairedDevices: [],
-  syncCodeIssuedAt: 0,
-  syncCodeExpiresAt: 0,
-  lanPort: 0,
-  blockedDevices: [],
-};
-
-export function isSyncCodeExpired(settings: FlareInsSettings, now = Date.now()): boolean {
-  return settings.syncCodeExpiresAt > 0 && now >= settings.syncCodeExpiresAt;
+/** Narrow contract between the settings UI and the plugin composition root. */
+export interface FlareInsSettingsHost {
+  readonly app: App;
+  getSettings(): FlareInsSettings;
+  openPairingQr(): Promise<void>;
+  scheduleSettingsSave(restartLan?: boolean): void;
+  saveSettings(restartLan?: boolean): Promise<void>;
+  refreshExcalidrawPreviews(): Promise<void>;
+  lanStatus(): string;
+  onStatusChange(listener: (status: string) => void): () => void;
 }
 
 export class FlareInsSettingTab extends PluginSettingTab {
   private removeStatusListener: (() => void) | undefined;
 
-  constructor(private readonly plugin: FlareInsPlugin) {
-    super(plugin.app, plugin);
+  constructor(plugin: Plugin, private readonly host: FlareInsSettingsHost) {
+    super(host.app, plugin);
   }
 
   display(): void {
     const { containerEl } = this;
+    const settings = this.host.getSettings();
     this.removeStatusListener?.();
     this.removeStatusListener = undefined;
     containerEl.empty();
@@ -63,7 +49,7 @@ export class FlareInsSettingTab extends PluginSettingTab {
         button
           .setButtonText(t("settings.showQr"))
           .setCta()
-          .onClick(() => void this.plugin.openPairingQr())
+          .onClick(() => void this.host.openPairingQr())
       );
 
     new Setting(containerEl)
@@ -72,10 +58,10 @@ export class FlareInsSettingTab extends PluginSettingTab {
       .addText((text) =>
         text
           .setPlaceholder(t("settings.hostname"))
-          .setValue(this.plugin.settings.deviceName)
+          .setValue(settings.deviceName)
           .onChange((value) => {
-            this.plugin.settings.deviceName = value;
-            this.plugin.scheduleSettingsSave(true);
+            settings.deviceName = value;
+            this.host.scheduleSettingsSave(true);
           })
       );
 
@@ -83,9 +69,9 @@ export class FlareInsSettingTab extends PluginSettingTab {
       .setName(t("settings.autoStart"))
       .setDesc(t("settings.autoStartDesc"))
       .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.autoStart).onChange(async (value) => {
-          this.plugin.settings.autoStart = value;
-          await this.plugin.saveSettings();
+        toggle.setValue(settings.autoStart).onChange(async (value) => {
+          settings.autoStart = value;
+          await this.host.saveSettings();
         })
       );
 
@@ -93,9 +79,9 @@ export class FlareInsSettingTab extends PluginSettingTab {
       .setName(t("settings.history"))
       .setDesc(t("settings.historyDesc"))
       .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.syncRecoveryHistory).onChange(async (value) => {
-          this.plugin.settings.syncRecoveryHistory = value;
-          await this.plugin.saveSettings(true);
+        toggle.setValue(settings.syncRecoveryHistory).onChange(async (value) => {
+          settings.syncRecoveryHistory = value;
+          await this.host.saveSettings(true);
         })
       );
 
@@ -103,18 +89,18 @@ export class FlareInsSettingTab extends PluginSettingTab {
       .setName(t("settings.excalidraw"))
       .setDesc(t("settings.excalidrawDesc"))
       .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.generateExcalidrawPreviews).onChange(async (value) => {
-          this.plugin.settings.generateExcalidrawPreviews = value;
-          await this.plugin.saveSettings();
-          if (value) void this.plugin.refreshExcalidrawPreviews();
+        toggle.setValue(settings.generateExcalidrawPreviews).onChange(async (value) => {
+          settings.generateExcalidrawPreviews = value;
+          await this.host.saveSettings();
+          if (value) void this.host.refreshExcalidrawPreviews();
         })
       );
 
-    if (this.plugin.settings.pairedDevices.length > 0) {
+    if (settings.pairedDevices.length > 0) {
       new Setting(containerEl)
         .setName(t("settings.pairedDevices"))
-        .setDesc(t("settings.pairedCount", { count: this.plugin.settings.pairedDevices.length }));
-      for (const device of this.plugin.settings.pairedDevices) {
+        .setDesc(t("settings.pairedCount", { count: settings.pairedDevices.length }));
+      for (const device of settings.pairedDevices) {
         new Setting(containerEl)
           .setName(device.deviceName)
           .setDesc(device.host)
@@ -123,18 +109,17 @@ export class FlareInsSettingTab extends PluginSettingTab {
               .setButtonText(t("settings.remove"))
               .setWarning()
               .onClick(async () => {
-                const previousDevices = this.plugin.settings.pairedDevices;
-                const previousBlocked = this.plugin.settings.blockedDevices;
-                this.plugin.settings.pairedDevices = this.plugin.settings.pairedDevices
+                const previousDevices = settings.pairedDevices.map((item) => ({ ...item }));
+                const previousBlocked = [...settings.blockedDevices];
+                settings.pairedDevices = settings.pairedDevices
                   .filter((item) => item.clientId !== device.clientId);
-                this.plugin.settings.blockedDevices = [...previousBlocked, device.clientId];
+                settings.blockedDevices = [...previousBlocked, device.clientId];
                 try {
-                  await this.plugin.saveSettings();
-                  this.plugin.scheduleSettingsSave(true);
+                  await this.host.saveSettings(true);
                   this.display();
                 } catch (error) {
-                  this.plugin.settings.pairedDevices = previousDevices;
-                  this.plugin.settings.blockedDevices = previousBlocked;
+                  settings.pairedDevices = previousDevices;
+                  settings.blockedDevices = previousBlocked;
                   new Notice(`FlareIns: failed to save paired devices: ${String((error as Error).message ?? error)}`);
                 }
               })
@@ -142,25 +127,30 @@ export class FlareInsSettingTab extends PluginSettingTab {
       }
     }
 
-    if (this.plugin.settings.blockedDevices.length > 0) {
+    if (settings.blockedDevices.length > 0) {
       new Setting(containerEl)
         .setName(t("settings.blockedDevices"))
         .setDesc(t("settings.blockedDesc"));
-      for (const id of [...this.plugin.settings.blockedDevices]) {
+      for (const id of [...settings.blockedDevices]) {
         new Setting(containerEl).setName(id).addButton((button) =>
           button.setButtonText(t("settings.unblock")).onClick(async () => {
-            this.plugin.settings.blockedDevices = this.plugin.settings.blockedDevices
+            const previousBlocked = [...settings.blockedDevices];
+            settings.blockedDevices = settings.blockedDevices
               .filter((item) => item !== id);
-            await this.plugin.saveSettings();
-            this.plugin.scheduleSettingsSave(true);
-            this.display();
+            try {
+              await this.host.saveSettings(true);
+              this.display();
+            } catch (error) {
+              settings.blockedDevices = previousBlocked;
+              new Notice(`FlareIns: failed to save blocked devices: ${String((error as Error).message ?? error)}`);
+            }
           })
         );
       }
     }
 
-    const status = new Setting(containerEl).setName(t("settings.status")).setDesc(this.plugin.lanStatus());
-    this.removeStatusListener = this.plugin.onStatusChange((value) => status.setDesc(value));
+    const status = new Setting(containerEl).setName(t("settings.status")).setDesc(this.host.lanStatus());
+    this.removeStatusListener = this.host.onStatusChange((value) => status.setDesc(value));
   }
 
   hide(): void {
