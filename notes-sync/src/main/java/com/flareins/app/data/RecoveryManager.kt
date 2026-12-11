@@ -9,6 +9,7 @@ import com.flareins.app.lan.SyncConflictRecord
 import com.flareins.app.lan.resolutionMeta
 import com.flareins.engine.Engine
 import com.flareins.engine.Symlinks
+import com.flareins.engine.VaultWriteLock
 import com.flareins.engine.VaultPathPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,7 @@ class RecoveryManager(
      */
     private val onConflictRemoteContent: suspend (SyncConflictRecord) -> ByteArray? = { null },
     private val nodeId: () -> String = { "android" },
-    private val vaultGate: Mutex? = null,
+    private val vaultGate: VaultWriteLock? = null,
 ) {
     private val appContext = context.applicationContext
     private val engine: Engine get() = engineProvider()

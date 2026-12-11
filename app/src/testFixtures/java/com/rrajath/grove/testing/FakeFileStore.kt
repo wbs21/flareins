@@ -34,6 +34,14 @@ class FakeFileStore(
 
     private val files = HashMap<String, Node>()
     private val mutex = Mutex()
+
+    /**
+     * The shared write gate exposed to feature repositories, mirroring the real
+     * store. Deliberately a different [Mutex] from [mutex]: [mutex] guards this
+     * fake's maps, while this one is the vault-wide writer lock some repositories
+     * take before calling into the store.
+     */
+    override val writeMutex: Mutex = Mutex()
     private var clock = 0L
 
     init {
@@ -145,7 +153,7 @@ class FakeFileStore(
 
     override suspend fun moveDir(src: String, dstParent: String): Boolean = unsupported()
 
-    override suspend fun contentUri(name: String): Uri? = null
+    override suspend fun contentUri(name: String): String? = null
 
     override fun dropRawSnapshots() {}
 

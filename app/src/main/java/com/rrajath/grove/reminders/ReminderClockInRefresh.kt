@@ -2,7 +2,7 @@ package com.rrajath.grove.reminders
 
 import android.app.NotificationManager
 import android.content.Context
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coredata.data.ReminderEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged

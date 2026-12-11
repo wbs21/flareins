@@ -9,10 +9,10 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.R
-import com.rrajath.grove.coremodel.clock.ClockResult
+import com.rrajath.grove.coreorg.clock.ClockResult
 import com.rrajath.grove.clock.ClockService
-import com.rrajath.grove.coremodel.clock.FileWrite
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.FileWrite
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.taskeditor.ui.clock.ClockAction
 import com.rrajath.grove.taskeditor.ui.clock.ClockActions
 import com.rrajath.grove.coreui.ui.components.clock.LiveClock
@@ -48,7 +48,6 @@ import com.rrajath.grove.ui.vault.NotebookItem
 import com.rrajath.grove.orgeditorui.ui.vault.RefileNotebook
 import com.rrajath.grove.orgeditorui.ui.vault.RefileUiState
 import com.rrajath.grove.ui.vault.allFolderDirs
-import com.rrajath.grove.orgeditorui.ui.vault.loadRefileSearchIndex
 import com.rrajath.grove.orgeditorui.ui.vault.withSearchHit
 import com.rrajath.grove.orgeditorui.ui.vault.headlineAtLine
 import com.rrajath.grove.coreorg.vault.Vault

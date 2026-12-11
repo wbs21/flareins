@@ -7,7 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.attachlib.attach.AttachConfig
 import com.rrajath.grove.attachlib.attach.AttachmentCopyManager
-import com.rrajath.grove.coredata.data.IndexedAttachOwner
+import com.rrajath.grove.coreorg.attach.IndexedAttachOwner
 import com.rrajath.grove.taskeditor.port.LocalTaskEditorAttachEnvironment
 import com.rrajath.grove.taskeditor.port.TaskEditorAttachEnvironment
 import com.rrajath.grove.coreorg.vault.FileStore

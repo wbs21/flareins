@@ -1,7 +1,7 @@
 package com.rrajath.grove.widgetfeature.widget
 
 import androidx.annotation.StringRes
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaRow
+import com.rrajath.grove.coreagenda.AgendaRow
 import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.widgetfeature.R

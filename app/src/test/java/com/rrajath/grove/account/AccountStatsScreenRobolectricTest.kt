@@ -6,8 +6,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.rrajath.grove.accountfeature.account.AccountOrg
-import com.rrajath.grove.accountfeature.account.AccountRecord
+import com.flareins.record.AccountOrg
+import com.flareins.record.AccountRecord
 import com.rrajath.grove.accountfeature.account.AccountStatsScreen
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.coreui.ui.theme.GroveTheme

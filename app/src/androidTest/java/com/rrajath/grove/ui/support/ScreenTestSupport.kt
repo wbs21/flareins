@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.support
 
+import com.rrajath.grove.ui.RoomTaskEditorIndex
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -93,7 +94,7 @@ class ScreenTestEnv(
         vaultFlow = vaultFlow,
         keywordsFlow = keywords,
         sync = sync,
-        database = database,
+        index = RoomTaskEditorIndex(database),
         settings = settingsRepository,
         dispatchers = dispatchers,
         app = app,
@@ -103,7 +104,7 @@ class ScreenTestEnv(
     fun editorViewModel() = EditorViewModel(
         vaultFlow = vaultFlow,
         sync = sync,
-        database = database,
+        index = RoomTaskEditorIndex(database),
         settings = fakeSettings,
         keywords = keywords,
         dispatchers = dispatchers,
@@ -112,7 +113,7 @@ class ScreenTestEnv(
     fun agendaViewModel() = com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel(
         settings = settingsRepository,
         keywordsFlow = keywords,
-        database = database,
+        index = com.rrajath.grove.ui.agenda.RoomAgendaIndex(database),
         vaultFlow = vaultFlow,
         sync = sync,
         dispatchers = dispatchers,

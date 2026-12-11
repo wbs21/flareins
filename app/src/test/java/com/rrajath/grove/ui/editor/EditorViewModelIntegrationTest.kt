@@ -1,5 +1,8 @@
 package com.rrajath.grove.ui.editor
 
+import com.rrajath.grove.taskeditor.ui.editor.*
+
+import com.rrajath.grove.ui.RoomTaskEditorIndex
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.R as TaskEditorR
 import kotlinx.coroutines.test.advanceTimeBy
@@ -66,7 +69,7 @@ class EditorViewModelIntegrationTest {
     private fun editor(attachDirMoves: AttachDirMoves = AttachDirMoves.None) = EditorViewModel(
         vaultFlow = vaultFlow,
         sync = sync,
-        database = db,
+        index = RoomTaskEditorIndex(db),
         settings = settings,
         keywords = keywords,
         dispatchers = mainDispatcherRule.appDispatchers,

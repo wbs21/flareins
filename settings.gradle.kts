@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -28,10 +29,12 @@ include(":macrobenchmark")
 include(":baselineprofile")
 include(":notes-engine")
 include(":notes-sync")
+include(":flare-record")
 include(":core-org")
 include(":core-model")
 include(":core-data")
 include(":core-ui")
+include(":core-agenda")
 include(":attach")
 include(":attach-ui")
 include(":org-editor-ui")

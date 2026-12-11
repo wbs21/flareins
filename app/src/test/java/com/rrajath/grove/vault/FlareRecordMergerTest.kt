@@ -1,6 +1,7 @@
 package com.rrajath.grove.vault
 
 import com.flareins.engine.Engine
+import com.flareins.record.FlareRecordMerger
 import com.rrajath.grove.testing.TestGroveApplication
 import org.junit.After
 import org.junit.Assert.assertEquals

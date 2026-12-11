@@ -1,5 +1,8 @@
 package com.rrajath.grove.testing.race
 
+import com.rrajath.grove.taskeditor.ui.editor.*
+
+import com.rrajath.grove.ui.RoomTaskEditorIndex
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
@@ -23,13 +26,14 @@ import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.ui.vault.DocumentUiState
 import com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel
+import com.rrajath.grove.taskeditor.ui.vault.*
 import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import com.rrajath.grove.vault.FakeDocumentsProvider
 import com.rrajath.grove.coreorg.vault.FileStore
 import com.rrajath.grove.vault.LineEndingFileStore
 import com.rrajath.grove.vault.SafFileStore
 import com.rrajath.grove.coreorg.vault.Vault
-import com.rrajath.grove.widgetfeature.widget.markLedgerRowDone
+import com.rrajath.grove.ui.markLedgerRowDone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -174,7 +178,7 @@ class ExternalWriterTest(private val backend: Backend) {
     private fun editor() = EditorViewModel(
         vaultFlow = vaultFlow,
         sync = sync,
-        database = db,
+        index = RoomTaskEditorIndex(db),
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,
@@ -186,7 +190,7 @@ class ExternalWriterTest(private val backend: Backend) {
             vaultFlow = vaultFlow,
             keywordsFlow = MutableStateFlow(keywords),
             sync = sync,
-            database = db,
+            index = RoomTaskEditorIndex(db),
             settings = settingsRepository,
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,

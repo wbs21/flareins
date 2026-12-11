@@ -14,6 +14,7 @@ import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.coreorg.org.OrgTimestamp
 import com.rrajath.grove.coreorg.org.PlanningKind
+import com.rrajath.grove.coreagenda.repeaterKind
 import com.rrajath.grove.settings.SettingsRepository
 import com.rrajath.grove.testing.FakeFileStore
 import com.rrajath.grove.testing.FakeSyncTrigger
@@ -127,7 +128,7 @@ class AgendaViewModelIntegrationTest {
         return AgendaViewModel(
             settings = settingsRepository,
             keywordsFlow = keywords,
-            database = db,
+            index = RoomAgendaIndex(db),
             vaultFlow = vaultFlow,
             sync = sync,
             dispatchers = mainDispatcherRule.appDispatchers,
@@ -523,7 +524,7 @@ class AgendaViewModelIntegrationTest {
         val vm = AgendaViewModel(
             settings = settingsRepository,
             keywordsFlow = keywords,
-            database = db,
+            index = RoomAgendaIndex(db),
             vaultFlow = vaultFlow,
             sync = sync,
             dispatchers = mainDispatcherRule.appDispatchers,

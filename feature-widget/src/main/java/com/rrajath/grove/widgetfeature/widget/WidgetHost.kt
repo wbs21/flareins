@@ -5,8 +5,7 @@ import android.content.Intent
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.rrajath.grove.attachlib.attach.AttachmentHost
 import com.rrajath.grove.attachlib.attach.FileRewrite
-import com.rrajath.grove.coredata.data.GroveDatabase
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.coremodel.settings.SettingsSource
 import com.rrajath.grove.coremodel.settings.ThemePreference
@@ -46,7 +45,6 @@ interface WidgetSearchPort {
  */
 interface WidgetHost : AttachmentHost, PlanningDatesHost {
     val settings: SettingsSource
-    val database: GroveDatabase
     val keywords: StateFlow<OrgKeywords>
     val savedSearches: Flow<List<WidgetSavedSearch>>
     val systemNightMode: StateFlow<Boolean>
@@ -54,6 +52,25 @@ interface WidgetHost : AttachmentHost, PlanningDatesHost {
     val vault: StateFlow<Vault?>
     val appScope: CoroutineScope
     val search: WidgetSearchPort
+
+    /** Rows the ledger keeps in memory, already mapped out of the Room index. */
+    val plannedNotes: Flow<List<NoteMeta>>
+
+    /** A cold-start snapshot for the first widget frame. */
+    suspend fun plannedNotesNow(): List<NoteMeta>
+
+    /**
+     * Marks a ledger row done (or advances its keyword-less repeater) under the
+     * vault write lock. Implemented in `:app` so the widget does not link to the
+     * task editor's archive policy.
+     */
+    suspend fun markLedgerRowDone(
+        fileName: String,
+        lineIndex: Int,
+        title: String?,
+        planningKind: String?,
+        activeDate: String?,
+    ): LedgerDoneWrite?
 
     /** An intent that opens the app's home screen. */
     fun mainIntent(): Intent

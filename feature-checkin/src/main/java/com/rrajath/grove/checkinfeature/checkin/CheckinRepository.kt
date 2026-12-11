@@ -4,9 +4,20 @@ import com.rrajath.grove.coreorg.vault.FileStore
 import java.time.LocalDate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.flareins.record.CheckinOrg
+import com.flareins.record.CheckinProject
 
-/** File-backed check-in projects: one `.org` per project under `checkins/`. */
-class CheckinRepository(private val store: FileStore) {
+/**
+ * File-backed check-in projects: one `.org` per project under `checkins/`.
+ *
+ * [mutex] defaults to the store's vault-wide write gate when the host shares
+ * one (so check-ins cannot race LAN sync or Bloom's task writes), falling back
+ * to the process-wide per-feature lock for standalone stores.
+ */
+class CheckinRepository(
+    private val store: FileStore,
+    private val mutex: Mutex = store.writeMutex ?: sharedMutex,
+) {
 
     suspend fun list(): List<CheckinProject> = mutex.withLock { listUnlocked() }
 
@@ -119,8 +130,8 @@ class CheckinRepository(private val store: FileStore) {
         }
 
     private companion object {
-        /** Shared across list and detail repositories so edits to one file serialize. */
-        val mutex = Mutex()
+        /** Shared across standalone repositories so edits to one file serialize. */
+        val sharedMutex = Mutex()
     }
 
     private fun sanitize(title: String): String {

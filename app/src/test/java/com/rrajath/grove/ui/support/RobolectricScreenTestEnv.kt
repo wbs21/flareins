@@ -1,5 +1,7 @@
 package com.rrajath.grove.ui.support
 
+import com.rrajath.grove.ui.RoomTaskEditorIndex
+import com.rrajath.grove.ui.agenda.RoomAgendaIndex
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
@@ -90,7 +92,7 @@ class RobolectricScreenTestEnv(
         vaultFlow = vaultFlow,
         keywordsFlow = keywords,
         sync = sync,
-        database = database,
+        index = RoomTaskEditorIndex(database),
         settings = settingsRepository,
         dispatchers = dispatchers,
         app = app,
@@ -100,7 +102,7 @@ class RobolectricScreenTestEnv(
     fun editorViewModel() = EditorViewModel(
         vaultFlow = vaultFlow,
         sync = sync,
-        database = database,
+        index = RoomTaskEditorIndex(database),
         settings = fakeSettings,
         keywords = keywords,
         dispatchers = dispatchers,
@@ -109,7 +111,7 @@ class RobolectricScreenTestEnv(
     fun agendaViewModel() = AgendaViewModel(
         settings = settingsRepository,
         keywordsFlow = keywords,
-        database = database,
+        index = RoomAgendaIndex(database),
         vaultFlow = vaultFlow,
         sync = sync,
         dispatchers = dispatchers,

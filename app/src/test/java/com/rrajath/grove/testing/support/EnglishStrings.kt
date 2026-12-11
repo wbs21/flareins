@@ -65,6 +65,7 @@ private object EnglishStrings {
         modulePath("task-editor/src/main/res/values"),
         modulePath("feature-notes/src/main/res/values"),
         modulePath("feature-agenda/src/main/res/values"),
+        modulePath("core-agenda/src/main/res/values"),
         modulePath("feature-widget/src/main/res/values"),
         modulePath("feature-checkin/src/main/res/values"),
         modulePath("feature-account/src/main/res/values"),

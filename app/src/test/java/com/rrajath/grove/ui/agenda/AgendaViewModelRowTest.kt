@@ -1,6 +1,7 @@
 package com.rrajath.grove.ui.agenda
 
-import com.rrajath.grove.agendafeature.ui.agenda.*
+import com.rrajath.grove.coreagenda.*
+import com.rrajath.grove.coreagenda.AgendaRows.row
 
 import com.rrajath.grove.testing.support.english
 
@@ -19,7 +20,7 @@ import java.time.LocalDate
  * Regression coverage for tag inheritance in the agenda: a heading's row must
  * show its own tags *and* every ancestor's tags (org-mode tag inheritance),
  * not just its own. [com.rrajath.grove.org.OrgParserTest] already locks in
- * `OrgDocument.inheritedTags` itself; this locks in that [AgendaViewModel.row]
+ * `OrgDocument.inheritedTags` itself; this locks in that [AgendaRows.row]
  * actually renders that field rather than the headline's own-only tags.
  */
 class AgendaViewModelRowTest {
@@ -73,7 +74,7 @@ class AgendaViewModelRowTest {
             scheduled = "<2025-06-11 Wed>",
         )
 
-        val row = AgendaViewModel.row(meta, today, showDate = false, p = GroveSettings())
+        val row = AgendaRows.row(meta, today, showDate = false, p = GroveSettings())
 
         val tagChip = row.meta.single { it.tone == AgendaMetaTone.TAG }
         assertEquals(":service:maintenance:", tagChip.text.english())
@@ -88,7 +89,7 @@ class AgendaViewModelRowTest {
             scheduled = "<2025-06-11 Wed>",
         )
 
-        val row = AgendaViewModel.row(meta, today, showDate = false, p = GroveSettings())
+        val row = AgendaRows.row(meta, today, showDate = false, p = GroveSettings())
 
         val tagChip = row.meta.single { it.tone == AgendaMetaTone.TAG }
         assertEquals(":urgent:", tagChip.text.english())
@@ -99,7 +100,7 @@ class AgendaViewModelRowTest {
         val meta = note(title = "Team offsite", tags = emptyList(), inheritedTags = emptyList())
         val ts = OrgTimestamp.parse("<2025-06-13 Fri 09:00-17:00>")!!
 
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             meta, today, showDate = false, p = GroveSettings(),
             activeTs = ts, eventDay = LocalDate.of(2025, 6, 13),
         )
@@ -117,14 +118,14 @@ class AgendaViewModelRowTest {
         val ts = OrgTimestamp.parse("<2025-06-13 Fri>")!!
 
         // Under a day section (eventDay set): the header names the day, so no chip.
-        val grouped = AgendaViewModel.row(
+        val grouped = AgendaRows.row(
             meta, today, showDate = false, p = GroveSettings(),
             activeTs = ts, eventDay = LocalDate.of(2025, 6, 13),
         )
         assertTrue(grouped.meta.none { it.tone == AgendaMetaTone.EVENT })
 
         // No day section (eventDay null): the row carries the day itself.
-        val loose = AgendaViewModel.row(meta, today, showDate = false, p = GroveSettings(), activeTs = ts)
+        val loose = AgendaRows.row(meta, today, showDate = false, p = GroveSettings(), activeTs = ts)
         assertEquals("Friday", loose.meta.single { it.tone == AgendaMetaTone.EVENT }.text.english())
     }
 
@@ -136,7 +137,7 @@ class AgendaViewModelRowTest {
         val ts = OrgTimestamp(date = LocalDate.of(2025, 6, 10), rangeEnd = LocalDate.of(2025, 6, 12))
         val todayInRange = LocalDate.of(2025, 6, 12)
 
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             meta, todayInRange, showDate = false, p = GroveSettings(agendaShowTimestamps = true),
             activeTs = ts, eventDay = todayInRange,
         )
@@ -149,21 +150,21 @@ class AgendaViewModelRowTest {
         val ts = OrgTimestamp.parse("<2025-06-13 Fri>")!!
         val eventDay = LocalDate.of(2025, 6, 13)
 
-        val event = AgendaViewModel.row(
+        val event = AgendaRows.row(
             note("Team offsite", emptyList(), emptyList(), keyword = null),
             today, showDate = false, p = GroveSettings(), activeTs = ts, eventDay = eventDay,
         )
         assertTrue(event.isEvent)
 
         // Same heading, but it carries a keyword: still a task.
-        val keyworded = AgendaViewModel.row(
+        val keyworded = AgendaRows.row(
             note("Review PR", emptyList(), emptyList(), keyword = "NEXT"),
             today, showDate = false, p = GroveSettings(), activeTs = ts, eventDay = eventDay,
         )
         assertEquals(false, keyworded.isEvent)
 
         // A scheduled heading with no keyword is also an event: nothing to complete.
-        val scheduled = AgendaViewModel.row(
+        val scheduled = AgendaRows.row(
             note("Just scheduled", emptyList(), emptyList(), scheduled = "<2025-06-11 Wed>", keyword = null),
             today, showDate = false, p = GroveSettings(),
         )
@@ -172,7 +173,7 @@ class AgendaViewModelRowTest {
 
     @Test
     fun `repeaterKind and hasDoneAffordance for a keyword-less repeating SCHEDULED row`() {
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             note("Take out compost", emptyList(), emptyList(), scheduled = "<2025-06-09 Mon +1w>", keyword = null),
             today, showDate = false, p = GroveSettings(),
         )
@@ -183,7 +184,7 @@ class AgendaViewModelRowTest {
 
     @Test
     fun `repeaterKind and hasDoneAffordance for a keyword-less repeating DEADLINE row`() {
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             note("Renew passport", emptyList(), emptyList(), deadline = "<2025-06-20 Fri +1y>", keyword = null),
             today, showDate = false, p = GroveSettings(),
         )
@@ -194,7 +195,7 @@ class AgendaViewModelRowTest {
     @Test
     fun `repeaterKind and hasDoneAffordance for a keyword-less repeating bare active row`() {
         val ts = OrgTimestamp.parse("<2025-06-13 Fri +1w>")!!
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             note("Standup", emptyList(), emptyList(), keyword = null),
             today, showDate = false, p = GroveSettings(),
             activeTs = ts, eventDay = LocalDate.of(2025, 6, 13),
@@ -206,7 +207,7 @@ class AgendaViewModelRowTest {
     @Test
     fun `repeaterKind is null and hasDoneAffordance is false for a plain keyword-less event`() {
         val ts = OrgTimestamp.parse("<2025-06-13 Fri>")!!
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             note("Team offsite", emptyList(), emptyList(), keyword = null),
             today, showDate = false, p = GroveSettings(),
             activeTs = ts, eventDay = LocalDate.of(2025, 6, 13),
@@ -217,7 +218,7 @@ class AgendaViewModelRowTest {
 
     @Test
     fun `repeaterKind is null for a keyworded task even when its SCHEDULED repeats`() {
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             note("Water plants", emptyList(), emptyList(), scheduled = "<2025-06-09 Mon +1w>", keyword = "TODO"),
             today, showDate = false, p = GroveSettings(),
         )
@@ -230,7 +231,7 @@ class AgendaViewModelRowTest {
     fun `agendaShowTimestamps is off by default, so a scheduled row under a day section shows no date chip`() {
         val meta = note(title = "Standalone task", tags = emptyList(), inheritedTags = emptyList(), scheduled = "<2025-06-11 Wed>")
 
-        val row = AgendaViewModel.row(meta, today, showDate = false, p = GroveSettings())
+        val row = AgendaRows.row(meta, today, showDate = false, p = GroveSettings())
 
         assertTrue(row.meta.none { it.tone == AgendaMetaTone.NORMAL || it.tone == AgendaMetaTone.DANGER })
     }
@@ -239,7 +240,7 @@ class AgendaViewModelRowTest {
     fun `agendaShowTimestamps adds the scheduled date chip even under a day section`() {
         val meta = note(title = "Standalone task", tags = emptyList(), inheritedTags = emptyList(), scheduled = "<2025-06-11 Wed>")
 
-        val row = AgendaViewModel.row(meta, today, showDate = false, p = GroveSettings(agendaShowTimestamps = true))
+        val row = AgendaRows.row(meta, today, showDate = false, p = GroveSettings(agendaShowTimestamps = true))
 
         val chip = row.meta.single { it.tone == AgendaMetaTone.NORMAL }
         assertEquals("Today", chip.text.english())
@@ -253,7 +254,7 @@ class AgendaViewModelRowTest {
             scheduled = "<2025-06-11 Wed>", deadline = "<2025-06-13 Fri>",
         )
 
-        val row = AgendaViewModel.row(meta, today, showDate = false, p = GroveSettings(agendaShowTimestamps = true))
+        val row = AgendaRows.row(meta, today, showDate = false, p = GroveSettings(agendaShowTimestamps = true))
 
         val scheduledChip = row.meta.single { it.tone == AgendaMetaTone.NORMAL }
         assertEquals("Today", scheduledChip.text.english())
@@ -267,7 +268,7 @@ class AgendaViewModelRowTest {
     fun `agendaShowTimestamps leaves a deadline-only row's chip untouched, with no icon`() {
         val meta = note(title = "Deadline only", tags = emptyList(), inheritedTags = emptyList(), deadline = "<2025-06-20 Fri>")
 
-        val row = AgendaViewModel.row(meta, today, showDate = false, p = GroveSettings(agendaShowTimestamps = true))
+        val row = AgendaRows.row(meta, today, showDate = false, p = GroveSettings(agendaShowTimestamps = true))
 
         val chip = row.meta.single { it.tone == AgendaMetaTone.DANGER }
         assertEquals("⚑ due", chip.text.english())
@@ -279,7 +280,7 @@ class AgendaViewModelRowTest {
         val meta = note(title = "Team offsite", tags = emptyList(), inheritedTags = emptyList())
         val ts = OrgTimestamp.parse("<2025-06-13 Fri>")!!
 
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             meta, today, showDate = false, p = GroveSettings(agendaShowTimestamps = true),
             activeTs = ts, eventDay = LocalDate.of(2025, 6, 13),
         )
@@ -296,7 +297,7 @@ class AgendaViewModelRowTest {
 
     @Test
     fun `a carried-over row shows a calm calendar ago chip, never red`() {
-        val row = AgendaViewModel.row(plain(scheduled = "<2025-06-09 Mon>"), today, showDate = false, p = GroveSettings())
+        val row = AgendaRows.row(plain(scheduled = "<2025-06-09 Mon>"), today, showDate = false, p = GroveSettings())
 
         val chip = row.meta.single()
         assertEquals("2d ago", chip.text.english())
@@ -306,7 +307,7 @@ class AgendaViewModelRowTest {
 
     @Test
     fun `a carried-over row with a deadline ahead shows how far off it is`() {
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             plain(scheduled = "<2025-06-09 Mon>", deadline = "<2025-06-14 Sat>"), today, showDate = false, p = GroveSettings(),
         )
 
@@ -316,7 +317,7 @@ class AgendaViewModelRowTest {
 
     @Test
     fun `a carried-over row with a deadline today says due`() {
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             plain(scheduled = "<2025-06-09 Mon>", deadline = "<2025-06-11 Wed>"), today, showDate = false, p = GroveSettings(),
         )
 
@@ -325,7 +326,7 @@ class AgendaViewModelRowTest {
 
     @Test
     fun `a missed deadline row reads late with the scheduled date as a muted calendar chip`() {
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             plain(scheduled = "<2025-06-05 Thu>", deadline = "<2025-06-09 Mon>"), today, showDate = true, p = GroveSettings(),
         )
 
@@ -338,7 +339,7 @@ class AgendaViewModelRowTest {
 
     @Test
     fun `a deadline-only missed row reads late with no scheduled chip`() {
-        val row = AgendaViewModel.row(plain(deadline = "<2025-06-08 Sun>"), today, showDate = true, p = GroveSettings())
+        val row = AgendaRows.row(plain(deadline = "<2025-06-08 Sun>"), today, showDate = true, p = GroveSettings())
 
         assertEquals(listOf("⚑ Jun 8 · 3d late"), row.meta.map { it.text.english() })
     }

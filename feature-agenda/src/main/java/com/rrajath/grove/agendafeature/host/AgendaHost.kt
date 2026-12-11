@@ -1,12 +1,12 @@
 package com.rrajath.grove.agendafeature.host
 
 import com.rrajath.grove.attachlib.attach.AttachmentFollow
-import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coremodel.AppDispatchers
-import com.rrajath.grove.coremodel.clock.ClockFix
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.ClockResult
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreagenda.AgendaIndex
+import com.rrajath.grove.coreorg.clock.ClockFix
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.ClockResult
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coremodel.settings.AgendaGrouping
 import com.rrajath.grove.coremodel.settings.AgendaStateFilter
 import com.rrajath.grove.coremodel.settings.SettingsSource
@@ -58,7 +58,7 @@ interface AgendaClock {
 interface AgendaHost {
     val settings: AgendaSettings
     val keywords: StateFlow<OrgKeywords>
-    val database: GroveDatabase
+    val index: AgendaIndex
     val vault: StateFlow<Vault?>
     val sync: SyncTrigger
     val dispatchers: AppDispatchers

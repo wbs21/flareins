@@ -1,6 +1,6 @@
 package com.rrajath.grove.attach
 
-import com.rrajath.grove.coredata.data.IndexedAttachOwner
+import com.rrajath.grove.coreorg.attach.IndexedAttachOwner
 import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.vault.JvmFileStore
 import kotlinx.coroutines.test.runTest

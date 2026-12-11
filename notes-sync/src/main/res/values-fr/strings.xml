@@ -26,4 +26,5 @@
     <string name="sync_error_sync_failed">La synchronisation a échoué</string>
     <string name="sync_error_encryption">Le cryptage a échoué</string>
     <string name="sync_error_truncated">Cadre tronqué</string>
+    <string name="sync_error_initial_confirmation">Vérifiez la première synchronisation avant qu’elle ne commence</string>
 </resources>

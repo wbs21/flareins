@@ -21,7 +21,11 @@ import org.junit.Test
 class AutoBackupManagerTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val enabled = GroveSettings(autoBackupEnabled = true, autoBackupTreeUri = "content://tree/backup")
+    private val enabled = GroveSettings(
+        autoBackupEnabled = true,
+        autoBackupTreeUri = "content://tree/backup",
+        autoBackupLastFullAt = 1L,
+    )
 
     private val settings = MutableStateFlow(enabled)
     private var content = "backup-1".toByteArray()
@@ -35,12 +39,29 @@ class AutoBackupManagerTest {
             else it.copy(autoBackupLastSuccessAt = at, autoBackupLastHash = hash, autoBackupLastError = false)
         }
 
-        override suspend fun recordAutoBackupFailure(treeUri: String) = settings.update {
-            if (it.autoBackupTreeUri != treeUri) it else it.copy(autoBackupLastError = true, autoBackupLastHash = null)
+        override suspend fun recordAutoBackupFullSuccess(treeUri: String, at: Long, hash: String) = settings.update {
+            if (it.autoBackupTreeUri != treeUri) it
+            else it.copy(
+                autoBackupLastFullAt = at,
+                autoBackupLastSuccessAt = at,
+                autoBackupLastHash = hash,
+                autoBackupLastError = false,
+            )
+        }
+
+        override suspend fun recordAutoBackupFailure(treeUri: String, message: String?) = settings.update {
+            if (it.autoBackupTreeUri != treeUri) it
+            else it.copy(
+                autoBackupLastError = true,
+                autoBackupLastErrorMessage = message,
+                autoBackupLastHash = null,
+            )
         }
     }
 
-    private fun TestScope.manager(contentSource: AutoBackupContent = AutoBackupContent { content }): AutoBackupManager {
+    private fun encoded(bytes: ByteArray) = AutoBackupFile(bytes, AutoBackupManager.sha256(bytes))
+
+    private fun TestScope.manager(contentSource: AutoBackupContent = AutoBackupContent { encoded(content) }): AutoBackupManager {
         val m = AutoBackupManager(
             scope = backgroundScope,
             settings = object : SettingsSource { override val settings = this@AutoBackupManagerTest.settings },
@@ -86,6 +107,34 @@ class AutoBackupManagerTest {
     }
 
     @Test
+    fun `incremental streaming avoids building a zip when the writer supports it`() = runTest(dispatcher) {
+        settings.value = enabled.copy(autoBackupLastFullAt = now, autoBackupFullIntervalDays = 90)
+        writer.streamIncremental = true
+        val entries = mutableListOf<String>()
+        var signature = "streamed-1"
+        val streamed = object : AutoBackupContent {
+            override suspend fun encode(): AutoBackupFile = error("encode must not run")
+            override suspend fun signature(): String = signature
+            override suspend fun streamEntries(visit: BackupEntryVisitor): Boolean {
+                entries += "tasks/inbox.org"
+                visit("tasks/inbox.org", "streamed".toByteArray())
+                return true
+            }
+        }
+        val m = manager(contentSource = streamed)
+        settle()
+        writer.writes.clear()
+        entries.clear()
+        signature = "streamed-2"
+        now += 2L * 24L * 60L * 60L * 1000L
+        m.backupIfDue()
+        settle()
+        assertEquals(listOf("tasks/inbox.org"), entries)
+        assertEquals(1, writer.writes.size)
+        assertArrayEquals("streamed".toByteArray(), writer.writes.single().second)
+    }
+
+    @Test
     fun `a one-day interval is not due after an hour`() = runTest(dispatcher) {
         settings.value = enabled.copy(autoBackupIntervalDays = 1, autoBackupLastSuccessAt = 1_000L)
         manager()
@@ -102,6 +151,14 @@ class AutoBackupManagerTest {
         assertArrayEquals(content, writer.writes.single().second)
         assertEquals(1_000L, settings.value.autoBackupLastSuccessAt)
         assertEquals(AutoBackupManager.sha256(writer.writes.single().second), settings.value.autoBackupLastHash)
+    }
+
+    @Test
+    fun `a write prunes to the configured retention`() = runTest(dispatcher) {
+        settings.value = enabled.copy(autoBackupRetentionCount = 5)
+        manager()
+        settle()
+        assertEquals(listOf("content://tree/backup" to 5), writer.prunes)
     }
 
     @Test
@@ -207,6 +264,7 @@ class AutoBackupManagerTest {
         val m = manager()
         settle()
         assertTrue(settings.value.autoBackupLastError)
+        assertEquals("boom", settings.value.autoBackupLastErrorMessage)
         assertEquals(1, writer.attempts)
 
         writer.fail = false
@@ -252,15 +310,42 @@ class AutoBackupManagerTest {
 
     private class FakeBackupWriter : BackupWriter {
         val writes = mutableListOf<Pair<String, ByteArray>>()
+        val prunes = mutableListOf<Pair<String, Int>>()
         var attempts = 0
         var fail = false
         var present = true
+        var streamIncremental = false
         override suspend fun write(treeUri: String, bytes: ByteArray): Result<Unit> {
             attempts++
             if (fail) return Result.failure(java.io.IOException("boom"))
             writes += treeUri to bytes
             present = true
             return Result.success(Unit)
+        }
+
+        override suspend fun writeIncremental(treeUri: String, zipBytes: ByteArray, at: Long): Result<Unit> =
+            write(treeUri, zipBytes)
+
+        override suspend fun writeIncrementalStreamed(
+            treeUri: String,
+            at: Long,
+            entries: suspend (BackupEntryVisitor) -> Boolean,
+        ): Result<Unit>? {
+            if (!streamIncremental) return null
+            val output = java.io.ByteArrayOutputStream()
+            val consumed = entries { _, bytes -> output.write(bytes) }
+            if (!consumed) return Result.failure(java.io.IOException("no content"))
+            return write(treeUri, output.toByteArray())
+        }
+
+        override suspend fun pruneFull(treeUri: String, keep: Int): Int {
+            prunes += treeUri to keep
+            return 0
+        }
+
+        override suspend fun pruneIncremental(treeUri: String, keep: Int): Int {
+            prunes += treeUri to keep
+            return 0
         }
 
         override suspend fun exists(treeUri: String) = present

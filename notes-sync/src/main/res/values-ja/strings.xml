@@ -26,4 +26,5 @@
     <string name="sync_error_sync_failed">同期に失敗しました</string>
     <string name="sync_error_encryption">暗号化に失敗しました</string>
     <string name="sync_error_truncated">切り取られたフレーム</string>
+    <string name="sync_error_initial_confirmation">最初の同期を開始する前に確認してください</string>
 </resources>

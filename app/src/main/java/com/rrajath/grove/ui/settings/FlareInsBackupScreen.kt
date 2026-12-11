@@ -22,9 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -52,15 +53,21 @@ import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
 import com.rrajath.grove.coreui.ui.theme.grove
 import com.rrajath.grove.coreui.ui.util.backArrowGlyph
+import com.rrajath.grove.settings.backup.BackupPoint
+import com.rrajath.grove.settings.backup.BackupPointHealth
+import com.rrajath.grove.settings.backup.BackupPointKind
+import com.rrajath.grove.settings.backup.RestorePlan
+import com.rrajath.grove.settings.backup.VaultRestoreService
 import com.rrajath.grove.vault.VaultBackup
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * Local tasks backup/restore plus an optional full zip. Notes already have LAN
@@ -73,14 +80,47 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
     val resources = LocalResources.current
     val app = context.applicationContext as GroveApplication
     var working by remember { mutableStateOf(false) }
-    var lastExport by remember { mutableLongStateOf(VaultBackup.lastExportAt(context)) }
     var pendingRestore by remember { mutableStateOf<Uri?>(null) }
     var pendingNotesRestore by remember { mutableStateOf<Uri?>(null) }
+    var pendingAutoRestore by remember { mutableStateOf<RestorePlan?>(null) }
+    var restorePoints by remember { mutableStateOf<List<BackupPoint>>(emptyList()) }
+    var restorePointsError by remember { mutableStateOf(false) }
+    var restorePointsReload by remember { mutableIntStateOf(0) }
+    var pointHealth by remember { mutableStateOf<Map<String, BackupPointHealth>>(emptyMap()) }
+    var selectedRestoreIndex by remember { mutableIntStateOf(0) }
     var restoreDetail by remember { mutableStateOf<VaultBackup.NotesRestoreResult?>(null) }
     var conflictBatch by remember { mutableStateOf(VaultBackup.lastConflictBatch(context)) }
     val settings by app.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = GroveSettings())
     val scope = rememberCoroutineScope()
     var pendingAutoBackupEnable by remember { mutableStateOf(false) }
+
+    LaunchedEffect(settings.autoBackupTreeUri, settings.autoBackupLastSuccessAt, restorePointsReload) {
+        val tree = settings.autoBackupTreeUri
+        if (tree.isNullOrBlank()) {
+            restorePoints = emptyList()
+            restorePointsError = false
+        } else {
+            val loaded = withContext(Dispatchers.IO) {
+                runCatching { app.backupCatalog.points(tree) }
+            }
+            restorePoints = loaded.getOrDefault(emptyList())
+            restorePointsError = loaded.isFailure
+        }
+        selectedRestoreIndex = 0
+        pointHealth = emptyMap()
+    }
+
+    LaunchedEffect(restorePoints, settings.autoBackupTreeUri) {
+        val tree = settings.autoBackupTreeUri
+        pointHealth = if (tree.isNullOrBlank() || restorePoints.isEmpty()) {
+            emptyMap()
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching { app.backupCatalog.health(tree, restorePoints) }
+                    .getOrDefault(emptyMap())
+            }
+        }
+    }
 
     val autoBackupFolderPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree(),
@@ -131,7 +171,23 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         stringResource(R.string.settings_backup_auto_week_4),
     )
     val selectedAutoBackupInterval = autoBackupIntervals.indexOf(settings.autoBackupIntervalDays)
+        .takeIf { it >= 0 } ?: 0
+    val autoBackupFullIntervals = listOf(10, 20, 30, 60, 90)
+    val autoBackupFullIntervalLabels = autoBackupFullIntervals.map { days ->
+        resources.getString(R.string.settings_backup_auto_days, days)
+    }
+    val selectedFullInterval = autoBackupFullIntervals.indexOf(settings.autoBackupFullIntervalDays)
         .takeIf { it >= 0 } ?: 2
+    val fullRetentionCounts = (1..100).toList()
+    val fullRetentionLabels = fullRetentionCounts.map { count ->
+        resources.getString(R.string.settings_backup_auto_retention_item, count)
+    }
+    val selectedFullRetention = settings.autoBackupFullRetentionCount.coerceIn(1, 100) - 1
+    val autoBackupRetentionCounts = (1..100).toList()
+    val autoBackupRetentionLabels = autoBackupRetentionCounts.map { count ->
+        resources.getString(R.string.settings_backup_auto_retention_item, count)
+    }
+    val selectedAutoBackupRetention = settings.autoBackupRetentionCount.coerceIn(1, 100) - 1
 
     suspend fun currentTasks() = withTimeoutOrNull(5_000) { app.fileStore.filterNotNull().first() }
 
@@ -139,64 +195,16 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
 
     suspend fun currentAccount() = withTimeoutOrNull(5_000) { app.accountStore.filterNotNull().first() }
 
-    val createTasksBackup = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip"),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        app.appScope.launch(Dispatchers.Main) {
-            working = true
-            val result = runCatching {
-                val tasks = currentTasks() ?: error("Tasks are not ready")
-                val checkins = currentCheckins() ?: error("Check-ins are not ready")
-                val account = currentAccount() ?: error("Accounting is not ready")
-                VaultBackup.exportTasks(context, uri, tasks, checkins, account)
-            }
-            working = false
-            result.onSuccess { count ->
-                lastExport = VaultBackup.lastExportAt(context)
-                Toast.makeText(
-                    context,
-                    resources.getString(R.string.settings_backup_exported_count, count),
-                    Toast.LENGTH_LONG,
-                ).show()
-            }.onFailure {
-                Toast.makeText(context, R.string.settings_backup_failed, Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-
-    val createFullBackup = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip"),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        app.appScope.launch(Dispatchers.Main) {
-            working = true
-            val result = runCatching {
-                val tasks = currentTasks() ?: error("Tasks are not ready")
-                val checkins = currentCheckins() ?: error("Check-ins are not ready")
-                val account = currentAccount() ?: error("Accounting is not ready")
-                VaultBackup.export(
-                    context,
-                    uri,
-                    tasks,
-                    app.notesEngine,
-                    checkins,
-                    account,
-                    app.notesDirRelative,
-                )
-            }
-            working = false
-            result.onSuccess {
-                lastExport = VaultBackup.lastExportAt(context)
-                Toast.makeText(
-                    context,
-                    resources.getString(R.string.settings_backup_exported_count, it.files),
-                    Toast.LENGTH_LONG,
-                ).show()
-            }.onFailure {
-                Toast.makeText(context, R.string.settings_backup_failed, Toast.LENGTH_LONG).show()
-            }
-        }
+    val restoreService = remember(app, context) {
+        VaultRestoreService(
+            tasks = { currentTasks() },
+            checkins = { currentCheckins() },
+            account = { currentAccount() },
+            notes = { app.notesEngine },
+            notesDir = { app.notesDirRelative },
+            safetyDirectory = File(context.filesDir, "flareins/backups"),
+            vaultGate = app.vaultGate,
+        )
     }
 
     val pickRestore = rememberLauncherForActivityResult(
@@ -215,7 +223,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         app.appScope.launch(Dispatchers.Main) {
             working = true
             val result = runCatching {
-                VaultBackup.restoreNotes(context, uri, app.notesEngine, app.notesDirRelative)
+                restoreService.restoreNotes(context, uri)
             }
             working = false
             result.onSuccess {
@@ -248,14 +256,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         app.appScope.launch(Dispatchers.Main) {
             working = true
             val result = runCatching {
-                val tasks = currentTasks() ?: error("Tasks are not ready")
-                VaultBackup.restoreTasks(
-                    context,
-                    uri,
-                    tasks,
-                    currentCheckins(),
-                    currentAccount(),
-                )
+                restoreService.restoreManual(context, uri)
             }
             working = false
             result.onSuccess {
@@ -281,6 +282,39 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                     },
                     Toast.LENGTH_LONG,
                 ).show()
+            }.onFailure {
+                Toast.makeText(context, R.string.settings_backup_restore_failed, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    fun restorePlan(plan: RestorePlan) {
+        app.appScope.launch(Dispatchers.Main) {
+            working = true
+            val result = withContext(Dispatchers.IO) {
+                runCatching { restoreService.restorePlan(plan) }
+            }
+            working = false
+            result.onSuccess { restored ->
+                conflictBatch = VaultBackup.lastConflictBatch(context)
+                app.syncManager.requestSync("automatic backup restored")
+                val message = if (restored.conflicts > 0) {
+                    resources.getString(
+                        R.string.settings_backup_merged_conflicts,
+                        restored.tasks,
+                        restored.checkins,
+                        restored.account,
+                        restored.conflicts,
+                    )
+                } else {
+                    resources.getString(
+                        R.string.settings_backup_restored,
+                        restored.tasks,
+                        restored.checkins,
+                        restored.account,
+                    )
+                }
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             }.onFailure {
                 Toast.makeText(context, R.string.settings_backup_restore_failed, Toast.LENGTH_LONG).show()
             }
@@ -387,6 +421,99 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                         )
                     }
                     RowDivider()
+                    Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
+                        Text(
+                            stringResource(R.string.settings_backup_auto_full_interval),
+                            fontFamily = PlexSans,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.5.sp,
+                            color = c.ink,
+                        )
+                        Text(
+                            stringResource(R.string.settings_backup_auto_full_interval_desc),
+                            fontFamily = PlexSans,
+                            fontSize = 12.sp,
+                            color = c.ink2,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                        DropdownPicker(
+                            options = autoBackupFullIntervalLabels,
+                            selectedIndex = selectedFullInterval,
+                            onSelect = { index ->
+                                scope.launch {
+                                    app.settingsRepository.setAutoBackupFullIntervalDays(
+                                        autoBackupFullIntervals[index],
+                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                        )
+                    }
+                    RowDivider()
+                    Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
+                        Text(
+                            stringResource(R.string.settings_backup_auto_retention),
+                            fontFamily = PlexSans,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.5.sp,
+                            color = c.ink,
+                        )
+                        Text(
+                            stringResource(R.string.settings_backup_auto_retention_desc),
+                            fontFamily = PlexSans,
+                            fontSize = 12.sp,
+                            color = c.ink2,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                        DropdownPicker(
+                            options = autoBackupRetentionLabels,
+                            selectedIndex = selectedAutoBackupRetention,
+                            onSelect = { index ->
+                                scope.launch {
+                                    app.settingsRepository.setAutoBackupRetentionCount(
+                                        autoBackupRetentionCounts[index],
+                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                        )
+                    }
+                    RowDivider()
+                    Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
+                        Text(
+                            stringResource(R.string.settings_backup_auto_full_retention),
+                            fontFamily = PlexSans,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.5.sp,
+                            color = c.ink,
+                        )
+                        Text(
+                            stringResource(R.string.settings_backup_auto_full_retention_desc),
+                            fontFamily = PlexSans,
+                            fontSize = 12.sp,
+                            color = c.ink2,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                        DropdownPicker(
+                            options = fullRetentionLabels,
+                            selectedIndex = selectedFullRetention,
+                            onSelect = { index ->
+                                scope.launch {
+                                    app.settingsRepository.setAutoBackupFullRetentionCount(
+                                        fullRetentionCounts[index],
+                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                        )
+                    }
+                    RowDivider()
                     val last = settings.autoBackupLastSuccessAt
                     SettingsRow(
                         label = stringResource(R.string.settings_backup_auto_last),
@@ -403,21 +530,154 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                             }
                         },
                     )
+                    if (settings.autoBackupLastError) {
+                        RowDivider()
+                        SettingsRow(
+                            label = stringResource(R.string.settings_backup_auto_error),
+                            description = settings.autoBackupLastErrorMessage
+                                ?.takeIf { it.isNotBlank() }
+                                ?: stringResource(R.string.settings_backup_auto_error_desc),
+                            trailing = {},
+                        )
+                    }
+                    if (settings.autoBackupTreeUri != null) {
+                        RowDivider()
+                        SettingsRow(
+                            label = stringResource(R.string.settings_backup_auto_now),
+                            description = stringResource(R.string.settings_backup_auto_now_desc),
+                            trailing = {
+                                TextButton(
+                                    enabled = !working,
+                                    onClick = {
+                                        working = true
+                                        scope.launch {
+                                            app.autoBackupManager.flush(force = true)
+                                            working = false
+                                        }
+                                    },
+                                ) {
+                                    Text(
+                                        stringResource(R.string.settings_backup_auto_now_action),
+                                        color = c.accent,
+                                    )
+                                }
+                            },
+                        )
+                    }
                 }
             }
 
-            SectionLabel(stringResource(R.string.settings_backup_tasks_section))
+            SectionLabel(stringResource(R.string.settings_backup_restore_point))
             SettingsGroup {
-                SettingsRow(
-                    label = stringResource(R.string.settings_backup_tasks_export),
-                    description = stringResource(R.string.settings_backup_tasks_export_desc),
-                    onClick = if (working) null else ({ createTasksBackup.launch(tasksName()) }),
-                    trailing = {
-                        TextButton(onClick = { createTasksBackup.launch(tasksName()) }, enabled = !working) {
-                            Text(stringResource(R.string.settings_backup_export_action), color = c.accent)
+                if (restorePoints.isEmpty()) {
+                    SettingsRow(
+                        label = stringResource(
+                            if (restorePointsError) {
+                                R.string.settings_backup_restore_point_unreadable
+                            } else {
+                                R.string.settings_backup_restore_point_none
+                            },
+                        ),
+                        description = stringResource(
+                            if (restorePointsError) {
+                                R.string.settings_backup_restore_point_unreadable_desc
+                            } else {
+                                R.string.settings_backup_restore_point_none_desc
+                            },
+                        ),
+                        trailing = {
+                            if (restorePointsError) {
+                                TextButton(onClick = { restorePointsReload++ }) {
+                                    Text(
+                                        stringResource(R.string.settings_backup_restore_point_retry),
+                                        color = c.accent,
+                                    )
+                                }
+                            }
+                        },
+                    )
+                } else {
+                    Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
+                        Text(
+                            stringResource(
+                                R.string.settings_backup_restore_point_summary,
+                                restorePoints.count { it.kind == BackupPointKind.FULL },
+                                restorePoints.count { it.kind == BackupPointKind.INCREMENTAL },
+                            ),
+                            fontFamily = PlexMono,
+                            fontSize = 11.sp,
+                            color = c.ink3,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                        val labels = restorePoints.map { point ->
+                            val kind = resources.getString(
+                                if (point.kind == BackupPointKind.FULL) {
+                                    R.string.settings_backup_restore_point_full
+                                } else {
+                                    R.string.settings_backup_restore_point_incremental
+                                },
+                            )
+                            val time = DateUtils.getRelativeTimeSpanString(
+                                point.createdAt,
+                                System.currentTimeMillis(),
+                                DateUtils.MINUTE_IN_MILLIS,
+                            ).toString()
+                            val absolute = DateFormat.getDateTimeInstance(
+                                DateFormat.SHORT,
+                                DateFormat.SHORT,
+                            ).format(Date(point.createdAt))
+                            val health = when (pointHealth[point.id]) {
+                                BackupPointHealth.MISSING ->
+                                    " · ${resources.getString(R.string.settings_backup_restore_point_missing)}"
+                                BackupPointHealth.AVAILABLE ->
+                                    " · ${resources.getString(R.string.settings_backup_restore_point_available)}"
+                                else -> ""
+                            }
+                            "$kind · $absolute · $time$health"
                         }
-                    },
-                )
+                        DropdownPicker(
+                            options = labels,
+                            selectedIndex = selectedRestoreIndex.coerceIn(0, labels.lastIndex),
+                            onSelect = { selectedRestoreIndex = it },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        TextButton(
+                            enabled = !working,
+                            onClick = {
+                                val point = restorePoints.getOrNull(selectedRestoreIndex) ?: return@TextButton
+                                val tree = settings.autoBackupTreeUri ?: return@TextButton
+                                scope.launch {
+                                    val plan = withContext(Dispatchers.IO) {
+                                        app.backupCatalog.prepare(
+                                            tree,
+                                            point,
+                                            File(context.cacheDir, "flareins-restore"),
+                                        )
+                                    }
+                                    if (plan.complete) {
+                                        pendingAutoRestore = plan
+                                    } else {
+                                        plan.archive.delete()
+                                        Toast.makeText(
+                                            context,
+                                            R.string.settings_backup_restore_failed,
+                                            Toast.LENGTH_LONG,
+                                        ).show()
+                                    }
+                                }
+                            },
+                        ) {
+                            Text(
+                                stringResource(R.string.settings_backup_restore_point_action),
+                                color = c.accent,
+                            )
+                        }
+                    }
+                }
+            }
+
+            SectionLabel(stringResource(R.string.settings_backup_restore_section))
+            SettingsGroup {
                 SettingsRow(
                     label = stringResource(R.string.settings_backup_tasks_restore),
                     description = stringResource(R.string.settings_backup_tasks_restore_desc),
@@ -431,31 +691,7 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
                         }
                     },
                 )
-                if (lastExport > 0L) {
-                    SettingsRow(
-                        label = stringResource(R.string.settings_backup_last),
-                        description = DateUtils.getRelativeTimeSpanString(
-                            lastExport,
-                            System.currentTimeMillis(),
-                            DateUtils.MINUTE_IN_MILLIS,
-                        ).toString(),
-                        trailing = { Pill(stringResource(R.string.settings_backup_done), c.green, c.greenSoft) },
-                    )
-                }
-            }
-
-            SectionLabel(stringResource(R.string.settings_backup_all_section))
-            SettingsGroup {
-                SettingsRow(
-                    label = stringResource(R.string.settings_backup_all_export),
-                    description = stringResource(R.string.settings_backup_all_export_desc),
-                    onClick = if (working) null else ({ createFullBackup.launch(fullName()) }),
-                    trailing = {
-                        TextButton(onClick = { createFullBackup.launch(fullName()) }, enabled = !working) {
-                            Text(stringResource(R.string.settings_backup_export_action), color = c.accent)
-                        }
-                    },
-                )
+                RowDivider()
                 SettingsRow(
                     label = stringResource(R.string.settings_backup_notes_restore),
                     description = stringResource(R.string.settings_backup_notes_restore_desc),
@@ -604,6 +840,55 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         )
     }
 
+    pendingAutoRestore?.let { plan ->
+        AlertDialog(
+            onDismissRequest = {
+                if (!working) {
+                    plan.archive.delete()
+                    pendingAutoRestore = null
+                }
+            },
+            title = { Text(stringResource(R.string.settings_backup_restore_point_confirm_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.settings_backup_restore_point_confirm_message))
+                    Text(
+                        stringResource(
+                            R.string.settings_backup_restore_point_counts,
+                            plan.tasks,
+                            plan.checkins,
+                            plan.account,
+                            plan.notes,
+                        ),
+                        fontFamily = PlexMono,
+                        fontSize = 11.sp,
+                        color = c.ink3,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !working,
+                    onClick = {
+                        pendingAutoRestore = null
+                        restorePlan(plan)
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_backup_restore_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    plan.archive.delete()
+                    pendingAutoRestore = null
+                }) {
+                    Text(stringResource(R.string.settings_backup_cancel))
+                }
+            },
+        )
+    }
+
     if (pendingRestore != null) {
         AlertDialog(
             onDismissRequest = { if (!working) pendingRestore = null },
@@ -629,11 +914,3 @@ fun FlareInsBackupScreen(onBack: () -> Unit) {
         )
     }
 }
-
-private fun tasksName(): String =
-    // i18n: file name, not UI copy
-    "flareins-tasks-checkins-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.zip"
-
-private fun fullName(): String =
-    // i18n: file name, not UI copy
-    "flareins-backup-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.zip"

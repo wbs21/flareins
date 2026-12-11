@@ -1,5 +1,8 @@
 package com.rrajath.grove.testing.lifecycle
 
+import com.rrajath.grove.taskeditor.ui.editor.*
+
+import com.rrajath.grove.ui.RoomTaskEditorIndex
 import android.app.Application
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -73,7 +76,7 @@ class EditorProcessDeathTest {
                 EditorViewModel(
                     vaultFlow = vaultFlow,
                     sync = FakeSyncTrigger(),
-                    database = db,
+                    index = RoomTaskEditorIndex(db),
                     settings = settings,
                     keywords = MutableStateFlow(OrgKeywords.DEFAULT),
                     dispatchers = mainDispatcherRule.appDispatchers,

@@ -27,12 +27,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Duration
 import java.time.LocalDateTime
-import com.rrajath.grove.coremodel.clock.ClockFix
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.ClockResult
-import com.rrajath.grove.coremodel.clock.ClockStartSeconds
-import com.rrajath.grove.coremodel.clock.FileWrite
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.ClockFix
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.ClockResult
+import com.rrajath.grove.coreorg.clock.ClockStartSeconds
+import com.rrajath.grove.coreorg.clock.FileWrite
+import com.rrajath.grove.coreorg.clock.RunningClock
 
 /**
  * Every clock edit goes through here, so one running clock per vault holds the

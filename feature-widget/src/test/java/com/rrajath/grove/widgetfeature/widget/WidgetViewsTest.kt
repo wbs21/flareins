@@ -2,7 +2,7 @@ package com.rrajath.grove.widgetfeature.widget
 
 import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaMetaTone
+import com.rrajath.grove.coreagenda.AgendaMetaTone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

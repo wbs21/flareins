@@ -48,7 +48,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.rrajath.grove.widgetfeature.R
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
 import com.rrajath.grove.coreui.ui.theme.GroveColors
 import com.rrajath.grove.coreui.ui.theme.groveColorsFor

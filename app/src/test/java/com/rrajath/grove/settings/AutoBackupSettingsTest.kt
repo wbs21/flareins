@@ -50,10 +50,15 @@ class AutoBackupSettingsTest {
     fun `defaults are off with no folder, status or hash`() {
         val s = current()
         assertFalse(s.autoBackupEnabled)
-        assertEquals(7, s.autoBackupIntervalDays)
+        assertEquals(1, s.autoBackupIntervalDays)
+        assertEquals(60, s.autoBackupRetentionCount)
+        assertEquals(30, s.autoBackupFullIntervalDays)
+        assertEquals(10, s.autoBackupFullRetentionCount)
+        assertNull(s.autoBackupLastFullAt)
         assertNull(s.autoBackupTreeUri)
         assertNull(s.autoBackupLastSuccessAt)
         assertFalse(s.autoBackupLastError)
+        assertNull(s.autoBackupLastErrorMessage)
         assertNull(s.autoBackupLastHash)
     }
 
@@ -70,6 +75,18 @@ class AutoBackupSettingsTest {
     }
 
     @Test
+    fun `retention persists and is clamped to one to one hundred`() = runBlocking {
+        repo.setAutoBackupRetentionCount(5)
+        assertEquals(5, after { it.autoBackupRetentionCount == 5 }.autoBackupRetentionCount)
+
+        repo.setAutoBackupRetentionCount(0)
+        assertEquals(1, after { it.autoBackupRetentionCount == 1 }.autoBackupRetentionCount)
+
+        repo.setAutoBackupRetentionCount(500)
+        assertEquals(100, after { it.autoBackupRetentionCount == 100 }.autoBackupRetentionCount)
+    }
+
+    @Test
     fun `toggle and folder persist`() = runBlocking {
         repo.setAutoBackupEnabled(true)
         repo.setAutoBackupTreeUri("content://tree/backup")
@@ -81,14 +98,17 @@ class AutoBackupSettingsTest {
     @Test
     fun `a success records time and hash and clears the error`() = runBlocking {
         repo.setAutoBackupTreeUri(TREE)
-        repo.recordAutoBackupFailure(TREE)
-        assertTrue(after { it.autoBackupLastError }.autoBackupLastError)
+        repo.recordAutoBackupFailure(TREE, "disk full")
+        val failed = after { it.autoBackupLastError }
+        assertTrue(failed.autoBackupLastError)
+        assertEquals("disk full", failed.autoBackupLastErrorMessage)
 
         repo.recordAutoBackupSuccess(TREE, at = 1234L, hash = "abc")
         val s = after { it.autoBackupLastSuccessAt != null }
         assertEquals(1234L, s.autoBackupLastSuccessAt)
         assertEquals("abc", s.autoBackupLastHash)
         assertFalse(s.autoBackupLastError)
+        assertNull(s.autoBackupLastErrorMessage)
     }
 
     @Test

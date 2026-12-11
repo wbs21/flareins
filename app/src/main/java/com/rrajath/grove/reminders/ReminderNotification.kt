@@ -11,7 +11,7 @@ import androidx.core.net.toUri
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.MainActivity
 import com.rrajath.grove.R
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coredata.data.ReminderEntity
 import com.rrajath.grove.icon.NotificationAppearance
 import com.rrajath.grove.coreorg.org.warningCookieDays

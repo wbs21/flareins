@@ -12,7 +12,7 @@ import com.rrajath.grove.ui.search.SearchScreen
 
 internal fun NavGraphBuilder.groveMiscGraph(
     navController: androidx.navigation.NavHostController,
-    runningClock: com.rrajath.grove.coremodel.clock.RunningClock?,
+    runningClock: com.rrajath.grove.coreorg.clock.RunningClock?,
 ) {
             screen(
                 Routes.REMINDER,

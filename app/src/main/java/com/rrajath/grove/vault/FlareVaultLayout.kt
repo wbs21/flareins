@@ -49,11 +49,11 @@ data class FlareVaultLayout(
     }
 
     companion object {
-        const val TASKS_DIR = "tasks"
-        const val CHECKINS_DIR = "checkins"
-        const val ACCOUNT_DIR = "account"
-        const val NOTES_DIR = "notes"
-        const val ATTACHMENTS_DIR = "attachments"
+        const val TASKS_DIR = com.flareins.record.FlareDirs.TASKS
+        const val CHECKINS_DIR = com.flareins.record.FlareDirs.CHECKINS
+        const val ACCOUNT_DIR = com.flareins.record.FlareDirs.ACCOUNT
+        const val NOTES_DIR = com.flareins.record.FlareDirs.NOTES
+        const val ATTACHMENTS_DIR = com.flareins.record.FlareDirs.ATTACHMENTS
     }
 }
 

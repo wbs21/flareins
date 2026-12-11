@@ -1,10 +1,8 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose)
+    id("flareins.feature")
     alias(libs.plugins.kotlin.serialization)
 }
 
-apply(from = rootProject.file("gradle/feature-module.gradle"))
 
 android {
     namespace = "com.rrajath.grove.widgetfeature"
@@ -13,12 +11,6 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
-            all {
-                // Same pinned locale as the :app suite, so date/month names are stable.
-                it.systemProperty("user.language", "en")
-                it.systemProperty("user.country", "US")
-                it.systemProperty("user.script", "Latn")
-            }
         }
     }
 }
@@ -27,13 +19,11 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core-org"))
     implementation(project(":core-model"))
-    implementation(project(":core-data"))
     implementation(project(":core-ui"))
+    implementation(project(":core-agenda"))
     implementation(project(":attach"))
     implementation(project(":attach-ui"))
     implementation(project(":org-editor-ui"))
-    implementation(project(":feature-agenda"))
-    implementation(project(":task-editor"))
 
     implementation(libs.androidx.core.ktx)
     implementation(platform(libs.androidx.compose.bom))
@@ -48,8 +38,6 @@ dependencies {
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
-    // GroveDatabase's Room supertypes must be on the compile classpath.
-    implementation(libs.androidx.room.runtime)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

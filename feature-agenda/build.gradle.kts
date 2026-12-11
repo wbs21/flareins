@@ -1,9 +1,7 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose)
+    id("flareins.feature")
 }
 
-apply(from = rootProject.file("gradle/feature-module.gradle"))
 
 android {
     namespace = "com.rrajath.grove.agendafeature"
@@ -12,13 +10,6 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
-            all {
-                // Same pinned locale as the :app suite, so date/weekday
-                // formatting in the bucket tests is stable on every machine.
-                it.systemProperty("user.language", "en")
-                it.systemProperty("user.country", "US")
-                it.systemProperty("user.script", "Latn")
-            }
         }
     }
 }
@@ -27,8 +18,8 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core-org"))
     implementation(project(":core-model"))
-    implementation(project(":core-data"))
     implementation(project(":core-ui"))
+    implementation(project(":core-agenda"))
     implementation(project(":attach"))
     implementation(project(":org-editor-ui"))
     // The row's clock actions/dialogs and note-ref links are shared with the editor.
@@ -49,8 +40,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.collections.immutable)
-    // GroveDatabase's Room supertypes must be on the compile classpath.
-    implementation(libs.androidx.room.runtime)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

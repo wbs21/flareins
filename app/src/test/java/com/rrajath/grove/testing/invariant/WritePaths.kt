@@ -298,7 +298,7 @@ object WritePaths {
                 d.headlines.firstOrNull { it.lineIndex == heading.lineIndex }?.let { d.clocks(it) }
             }?.firstOrNull { it.isRunning }?.start ?: return@WritePath skip()
             service.clockOut(
-                com.rrajath.grove.coremodel.clock.ClockId(PathRun.FILE, running),
+                com.rrajath.grove.coreorg.clock.ClockId(PathRun.FILE, running),
                 at = PathRun.NOW.plusMinutes(30), lineHint = heading.lineIndex,
             )
             expect(PathRun.FILE, Expect.Within(section()))
@@ -312,7 +312,7 @@ object WritePaths {
             val running = vault.open(PathRun.FILE)?.let { d ->
                 d.headlines.firstOrNull { it.lineIndex == heading.lineIndex }?.let { d.clocks(it) }
             }?.firstOrNull { it.isRunning }?.start ?: return@WritePath skip()
-            service.cancel(com.rrajath.grove.coremodel.clock.ClockId(PathRun.FILE, running), lineHint = heading.lineIndex)
+            service.cancel(com.rrajath.grove.coreorg.clock.ClockId(PathRun.FILE, running), lineHint = heading.lineIndex)
             // Resuming a clock the heading already had, then cancelling it, drops that clock too.
             expect(PathRun.FILE, if (reshapes) Expect.Within(section()) else Expect.Unchanged)
         },

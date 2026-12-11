@@ -1,10 +1,10 @@
 package com.rrajath.grove.vault
 
 import com.flareins.engine.Engine
-import com.rrajath.grove.accountfeature.account.AccountOrg
-import com.rrajath.grove.accountfeature.account.AccountRecord
-import com.rrajath.grove.checkinfeature.checkin.CheckinOrg
-import com.rrajath.grove.checkinfeature.checkin.CheckinProject
+import com.flareins.record.AccountOrg
+import com.flareins.record.AccountRecord
+import com.flareins.record.CheckinOrg
+import com.flareins.record.CheckinProject
 import com.rrajath.grove.testing.TestGroveApplication
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals

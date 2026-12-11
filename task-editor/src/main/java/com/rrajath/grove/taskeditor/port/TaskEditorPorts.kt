@@ -6,16 +6,19 @@ import com.rrajath.grove.attachlib.attach.AttachmentFollow
 import com.rrajath.grove.attachlib.attach.AttachmentIntents
 import com.rrajath.grove.attachlib.attach.AttachmentLifecycle
 import com.rrajath.grove.attachlib.attach.AttachmentCopyManager
-import com.rrajath.grove.coredata.data.IndexedAttachOwner
-import com.rrajath.grove.coremodel.clock.ClockFix
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.ClockResult
-import com.rrajath.grove.coremodel.clock.FileWrite
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.attach.IndexedAttachOwner
+import com.rrajath.grove.coreorg.clock.ClockFix
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.ClockResult
+import com.rrajath.grove.coreorg.clock.FileWrite
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coreorg.org.OrgDocument
 import com.rrajath.grove.coremodel.settings.SettingsSource
 import com.rrajath.grove.coreorg.vault.FileStore
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.rrajath.grove.coreorg.vault.Notebook
+import com.rrajath.grove.orgeditorui.ui.editor.LinkSearchItem
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 
@@ -88,3 +91,32 @@ interface TaskEditorAttachEnvironment {
 }
 
 val LocalTaskEditorAttachEnvironment = staticCompositionLocalOf<TaskEditorAttachEnvironment?> { null }
+
+/** One indexed heading location, without exposing the Room row type. */
+data class TaskNoteLocation(val fileName: String, val lineIndex: Int)
+
+/**
+ * Read-only index queries the task editor view models need. `:app` implements
+ * this over Room; the module no longer sees `GroveDatabase` or a DAO, so the
+ * view models can be tested with a small fake and a schema change cannot reach
+ * into UI code.
+ */
+interface TaskEditorIndex {
+    suspend fun allTagStrings(): List<String>
+
+    suspend fun notebooks(): List<Notebook>
+
+    suspend fun noteLocationByOrgId(id: String): TaskNoteLocation?
+
+    suspend fun noteLocationByCustomId(customId: String): TaskNoteLocation?
+
+    suspend fun notebookByOrgId(id: String): String?
+
+    suspend fun propertyKeyCounts(): Map<String, Int>
+
+    /** Notebooks and headings for the link picker, from one consistent snapshot. */
+    suspend fun linkPickerSearchIndex(): ImmutableList<LinkSearchItem>
+
+    /** Search rows for the refile/location picker. */
+    suspend fun refileSearchIndex(): ImmutableList<LinkSearchItem>
+}

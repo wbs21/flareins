@@ -13,7 +13,7 @@ import com.rrajath.grove.ui.factory
 internal class AppAgendaHost(private val app: GroveApplication) : AgendaHost {
     override val settings get() = app.settingsRepository
     override val keywords get() = app.keywords
-    override val database get() = app.database
+    override val index get() = RoomAgendaIndex(app.database)
     override val vault get() = app.vault
     override val sync get() = app.syncManager
     override val dispatchers get() = app.dispatchers
@@ -30,7 +30,7 @@ val AgendaViewModelFactory: ViewModelProvider.Factory = factory { app ->
     AgendaViewModel(
         settings = host.settings,
         keywordsFlow = host.keywords,
-        database = host.database,
+        index = host.index,
         vaultFlow = host.vault,
         sync = host.sync,
         dispatchers = host.dispatchers,

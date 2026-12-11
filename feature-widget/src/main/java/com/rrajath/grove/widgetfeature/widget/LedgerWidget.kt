@@ -24,7 +24,6 @@ import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
-import com.rrajath.grove.coredata.data.PlannedNoteRow
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -60,24 +59,21 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.rrajath.grove.widgetfeature.R
-import com.rrajath.grove.coredata.data.toNoteMeta
 import com.rrajath.grove.coreorg.org.PlanningKind
 import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaMeta
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaMetaTone
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaRow
-import com.rrajath.grove.agendafeature.ui.agenda.agendaPriorityColor
-import com.rrajath.grove.agendafeature.ui.agenda.hasDoneAffordance
-import com.rrajath.grove.agendafeature.ui.agenda.metaColor
-import com.rrajath.grove.agendafeature.ui.agenda.repeaterKind
+import com.rrajath.grove.coreagenda.AgendaMeta
+import com.rrajath.grove.coreagenda.AgendaMetaTone
+import com.rrajath.grove.coreagenda.AgendaRow
+import com.rrajath.grove.coreagenda.agendaPriorityColor
+import com.rrajath.grove.coreagenda.hasDoneAffordance
+import com.rrajath.grove.coreagenda.metaColor
+import com.rrajath.grove.coreagenda.repeaterKind
 import com.rrajath.grove.coreui.ui.components.orgInlinePlainText
 import com.rrajath.grove.coreui.ui.theme.GroveColors
 import com.rrajath.grove.coreui.ui.theme.groveColorsFor
 import com.rrajath.grove.coreui.ui.theme.systemDarkThemeSupported
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 
 /**
@@ -191,7 +187,7 @@ class LedgerWidget : GlanceAppWidget() {
             app.keywords.value.active,
             names,
         )
-        val initialNotes = if (initialSelection == null) app.database.indexDao().plannedNotes().first() else emptyList()
+        val initialNotes = if (initialSelection == null) app.plannedNotesNow() else emptyList()
         val initialResults = initialSelection?.let { WidgetSearch.runSafely(app, it.query, initialSettings.defaultPriority) }
 
         provideContent {
@@ -277,11 +273,11 @@ private fun AgendaView(
     app: WidgetHost,
     chrome: WidgetChrome,
     settings: GroveSettings,
-    initialNotes: List<PlannedNoteRow>,
+    initialNotes: List<com.rrajath.grove.coremodel.search.NoteMeta>,
     today: LocalDate,
     pages: Map<String, Int>,
 ) {
-    val notes by app.database.indexDao().plannedNotes().collectAsState(initial = initialNotes)
+    val notes by app.plannedNotes.collectAsState(initial = initialNotes)
     val windowDays = settings.agendaWidgetDaysAhead
     // Bucketing walks every planned note's SCHEDULED/DEADLINE timestamp
     // (OrgTimestamp.parse). A single unparseable one used to take the
@@ -298,7 +294,7 @@ private fun AgendaView(
     // touches neither notes nor these fields.
     val sections = remember(notes, WidgetPrefs(settings), today) {
         try {
-            val openNotes = notes.map { it.toNoteMeta() }.filter { !it.isDoneKeyword }
+            val openNotes = notes.filter { !it.isDoneKeyword }
             LedgerBuckets.build(openNotes, today, windowDays, settings)
         } catch (e: Exception) {
             Log.e(TAG, "failed to build ledger sections; showing empty widget", e)
@@ -760,9 +756,9 @@ private val ACTIVE_DATE_KEY = ActionParameters.Key<String>("activeDate")
 
 /**
  * The widget's circle tap. For a keyword-less row ([AgendaRow.repeaterKind] set) this
- * is [com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel.advanceRepeater]'s clean path: just
+ * is [the Agenda screen's advance-repeater path]'s clean path: just
  * advance [PLANNING_KIND_KEY]/[ACTIVE_DATE_KEY]'s timestamp, no keyword/LOGBOOK/archive
- * involved. Otherwise it's [com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel.toggleDone]'s
+ * involved. Otherwise it's [the Agenda screen's toggle-done path]'s
  * semantics (a repeating TODO advances its repeater instead of gaining a done keyword,
  * so it's never auto-archived; a non-recurring done item is auto-archived when Settings
  * has it enabled) but with no undo — the row simply drops out of the widget's next render.
@@ -772,20 +768,14 @@ open class MarkDoneAction : ActionCallback {
         val fileName = parameters[FILE_NAME_KEY] ?: return run { Log.w(TAG, "no fileName parameter") }
         val lineIndex = parameters[LINE_INDEX_KEY] ?: return run { Log.w(TAG, "no lineIndex parameter") }
         val app = context.widgetHostOrNull() ?: return
-        // app.vault is a StateFlow seeded null until the settings DataStore read
-        // completes; a widget tap can easily revive a process Android had killed
-        // in the background (same race reindexNow's doc comment calls out), so
-        // reading .value synchronously here would silently no-op on a cold start.
-        val vault = withTimeoutOrNull(5_000) { app.vault.filterNotNull().first() }
-            ?: return run { Log.w(TAG, "vault still null after 5s; giving up on $fileName:$lineIndex") }
-        val written = markLedgerRowDone(
-            vault,
-            fileName,
-            lineIndex,
+        // The host owns the vault cold-start wait and the task-editor write
+        // policy, so the widget never links to either implementation.
+        val written = app.markLedgerRowDone(
+            fileName = fileName,
+            lineIndex = lineIndex,
             title = parameters[TITLE_KEY],
             planningKind = parameters[PLANNING_KIND_KEY]?.takeIf { it.isNotEmpty() },
             activeDate = parameters[ACTIVE_DATE_KEY]?.takeIf { it.isNotEmpty() },
-            settings = app.settings,
         ) ?: return
         for ((file, text) in written.reindex) {
             app.reindexNow(file, text)

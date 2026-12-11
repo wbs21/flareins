@@ -11,8 +11,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDateTime
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.RunningClock
 
 /** [ClockSurfaces] without the Application: what it hands the notification and widget. */
 @OptIn(ExperimentalCoroutinesApi::class)

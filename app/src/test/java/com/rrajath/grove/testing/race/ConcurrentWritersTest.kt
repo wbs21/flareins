@@ -1,11 +1,14 @@
 package com.rrajath.grove.testing.race
 
+import com.rrajath.grove.taskeditor.ui.editor.*
+
+import com.rrajath.grove.ui.RoomTaskEditorIndex
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.taskeditor.R as TaskEditorR
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.ClockResult
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.ClockResult
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coredata.data.ReminderEntity
 import com.rrajath.grove.coreorg.org.OrgKeywords
@@ -28,9 +31,10 @@ import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.ui.vault.DocumentUiState
 import com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel
+import com.rrajath.grove.taskeditor.ui.vault.*
 import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import com.rrajath.grove.coreorg.vault.Vault
-import com.rrajath.grove.widgetfeature.widget.markLedgerRowDone
+import com.rrajath.grove.ui.markLedgerRowDone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -110,7 +114,7 @@ class ConcurrentWritersTest {
     private fun editor() = EditorViewModel(
         vaultFlow = vaultFlow,
         sync = sync,
-        database = db,
+        index = RoomTaskEditorIndex(db),
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,
@@ -122,7 +126,7 @@ class ConcurrentWritersTest {
             vaultFlow = vaultFlow,
             keywordsFlow = MutableStateFlow(keywords),
             sync = sync,
-            database = db,
+            index = RoomTaskEditorIndex(db),
             settings = settingsRepository,
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,

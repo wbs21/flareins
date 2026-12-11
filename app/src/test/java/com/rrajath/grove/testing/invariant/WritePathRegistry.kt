@@ -77,7 +77,16 @@ object WritePathRegistry {
             tests = listOf("SearchViewModelIntegrationTest"),
         ),
         WriteSite(
-            "ui/editor/EditorViewModel.kt", calls = 7,
+            "ui/editor/EditorAttachmentArchiveOps.kt", calls = 2,
+            tests = listOf("EditorViewModelIntegrationTest"),
+        ),
+        WriteSite(
+            "ui/editor/EditorBufferSessionOps.kt", calls = 3,
+            harness = listOf("state: next keyword", "state: done with auto-archive to another file"),
+            tests = listOf("EditorViewModelIntegrationTest"),
+        ),
+        WriteSite(
+            "ui/editor/EditorSaveOps.kt", calls = 2,
             harness = listOf(
                 "editor: save an unchanged subtree", "editor: save an edited subtree",
                 "editor: save unchanged heading drawers", "editor: save unchanged file regions",
@@ -86,7 +95,26 @@ object WritePathRegistry {
             tests = listOf("EditorViewModelIntegrationTest", "ConcurrentWritersTest", "ExternalWriterTest", "EditorProcessDeathTest"),
         ),
         WriteSite(
-            "ui/vault/DocumentViewModel.kt", calls = 7,
+            "ui/vault/DocumentBulkOps.kt", calls = 1,
+            harness = listOf("state: bulk done on every heading"),
+            tests = listOf("DocumentViewModelIntegrationTest"),
+        ),
+        WriteSite(
+            "ui/vault/DocumentMetadataOps.kt", calls = 1,
+            harness = listOf("state: mark done", "state: done with auto-archive to another file"),
+            tests = listOf("DocumentViewModelIntegrationTest"),
+        ),
+        WriteSite(
+            "ui/vault/DocumentRefileOps.kt", calls = 3,
+            harness = listOf("refile: within the file", "refile: to another file"),
+            tests = listOf("DocumentViewModelIntegrationTest"),
+        ),
+        WriteSite(
+            "ui/vault/DocumentStructureOps.kt", calls = 1,
+            tests = listOf("DocumentViewModelIntegrationTest"),
+        ),
+        WriteSite(
+            "ui/vault/DocumentViewModel.kt", calls = 1,
             harness = listOf(
                 "subtree: delete", "subtree: move up", "subtree: move down", "subtree: promote", "subtree: demote",
                 "refile: within the file", "refile: to another file", "note: new child", "note: sibling above",
@@ -115,8 +143,12 @@ object WritePathRegistry {
             tests = listOf("UndoRestoreTest"),
         ),
         WriteSite(
-            "widget/LedgerMarkDone.kt", calls = 4,
-            harness = listOf("state: mark done"),
+            "ui/WidgetLedgerMutation.kt", calls = 4,
+            harness = listOf(
+                "state: mark done",
+                "state: done with auto-archive to another file",
+                "repeater: advance planning",
+            ),
             tests = listOf("ConcurrentWritersTest", "ExternalWriterTest"),
         ),
         WriteSite(

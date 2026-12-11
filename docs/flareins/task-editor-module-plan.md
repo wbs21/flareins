@@ -1,5 +1,12 @@
 # `:task-editor` 模块迁移清单
 
+> **状态（2026-12）：已落地，且比原计划更进一步。** `:task-editor` 已独立成模块，
+> Room 访问经 `:core-agenda`/`TaskIndex` 端口注入，`:task-editor` 与
+> `:org-editor-ui` 均**不再依赖 `:core-data`**；Room 只留在 `:app` 适配器
+> （`RoomTaskEditorIndex`、`RoomAgendaIndex`）。附件抽到 `:attach` / `:attach-ui`，
+> 共享 UI 抽到 `:core-ui`。下文的一期/二期矩阵保留为迁移历史，实际依赖以
+> [architecture.md](architecture.md) 为准。
+>
 > 目标：把「待办（`.org`）编辑器」从 `:app` 拆成独立 Android Library 模块。
 > 范围：`ui/editor/*`、`ui/screens/ReadNoteScreen.kt`、`ui/vault/DocumentViewModel.kt`（读写模式共用）、编辑器资源。
 > 不含：Markdown 笔记编辑器（`ui/notes/*`）与 Capture 编辑器。

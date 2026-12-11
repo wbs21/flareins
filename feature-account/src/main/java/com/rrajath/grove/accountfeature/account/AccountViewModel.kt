@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.flareins.record.AccountRecord
 
 data class AccountState(
     val records: List<AccountRecord> = emptyList(),

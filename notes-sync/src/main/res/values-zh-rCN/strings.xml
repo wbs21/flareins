@@ -25,4 +25,5 @@
     <string name="sync_error_sync_failed">同步失败</string>
     <string name="sync_error_encryption">加密失败</string>
     <string name="sync_error_truncated">帧数据不完整</string>
+    <string name="sync_error_initial_confirmation">开始前请检查首次同步</string>
 </resources>

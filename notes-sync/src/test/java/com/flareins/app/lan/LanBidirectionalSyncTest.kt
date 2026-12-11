@@ -4,6 +4,9 @@ import com.flareins.app.data.NotesSyncSettings
 import com.flareins.app.data.RecoveryManager
 import com.flareins.engine.Engine
 import kotlinx.coroutines.runBlocking
+import com.flareins.engine.VaultWriteLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -1091,4 +1094,65 @@ class LanBidirectionalSyncTest {
             root.deleteRecursively()
         }
     }
+    @Test
+    fun syncCallbackRunsAfterTheVaultGateIsReleased() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val root = File(context.cacheDir, "sync-callback-${System.nanoTime()}").apply { mkdirs() }
+        val engine = Engine(
+            vaultRoot = File(root, "vault"),
+            indexFile = File(root, "index/index.sqlite"),
+        )
+        val code = "sync-callback-test"
+        val path = "pages/hello.md"
+        val content = "---\ntags: []\n---\nhello"
+        val remote = mutableMapOf(path to content)
+        val server = TestSyncServer(code, remote, clockAware = true)
+        server.start()
+
+        val settings = NotesSyncSettings(context)
+        settings.syncCode = code
+        settings.lanFirstConnectStartedAt = 0
+        settings.lanFirstConnectDurationMs = 0
+        val state = LanSyncState(context)
+        state.saveBase(emptyMap())
+        state.clearConflicts()
+        val gateMutex = Mutex()
+        val gate = object : VaultWriteLock {
+            override suspend fun <T> withLock(block: suspend () -> T): T =
+                gateMutex.withLock { block() }
+
+            override fun <T> withLockBlocking(block: () -> T): T =
+                runBlocking { gateMutex.withLock { block() } }
+        }
+        var callbackRan = false
+        var gateHeldDuringCallback = true
+        val service = LanService(
+            context = context,
+            engineProvider = { engine },
+            settings = settings,
+            vaultGate = gate,
+            onVaultSynced = {
+                callbackRan = true
+                gateHeldDuringCallback = gateMutex.isLocked
+            },
+        )
+
+        try {
+            val peer = LanDiscovery.Peer("Test Desktop", "127.0.0.1", server.port)
+            settings.confirmInitialSync(peer.name)
+            service.connectAndSync(peer)
+
+            assertTrue(callbackRan)
+            assertFalse("discarded-state refresh must not re-enter the write lock", gateHeldDuringCallback)
+        } finally {
+            service.disconnect()
+            service.stopDiscovery()
+            server.close()
+            state.clearConflicts()
+            state.saveBase(emptyMap())
+            engine.close()
+            root.deleteRecursively()
+        }
+    }
+
 }

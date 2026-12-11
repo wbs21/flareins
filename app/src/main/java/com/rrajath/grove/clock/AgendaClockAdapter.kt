@@ -1,10 +1,10 @@
 package com.rrajath.grove.clock
 
 import com.rrajath.grove.agendafeature.host.AgendaClock
-import com.rrajath.grove.coremodel.clock.ClockFix
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.ClockResult
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.ClockFix
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.ClockResult
+import com.rrajath.grove.coreorg.clock.RunningClock
 
 /**
  * Narrows [ClockService] to the surface `:feature-agenda`'s view model uses.

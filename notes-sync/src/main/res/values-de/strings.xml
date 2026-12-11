@@ -26,4 +26,5 @@
     <string name="sync_error_sync_failed">Die Synchronisierung ist fehlgeschlagen</string>
     <string name="sync_error_encryption">Die Verschlüsselung ist fehlgeschlagen</string>
     <string name="sync_error_truncated">Abgeschnittener Rahmen</string>
+    <string name="sync_error_initial_confirmation">Prüfe die erste Synchronisierung, bevor sie beginnt</string>
 </resources>

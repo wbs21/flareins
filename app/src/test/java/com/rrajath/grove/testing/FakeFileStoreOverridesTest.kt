@@ -33,7 +33,13 @@ class FakeFileStoreOverridesTest {
         assertTrue("found no FileStore members; the filter is wrong", members.size > 10)
 
         val missing = members.filterNot { name ->
-            Regex("""override\s+(suspend\s+)?fun\s+$name\s*\(""").containsMatchIn(source)
+            val asFunction = Regex("""override\s+(suspend\s+)?fun\s+$name\s*\(""").containsMatchIn(source)
+            // A Kotlin `val` override compiles to `getFoo`, which is still an
+            // explicit override in source even though it isn't written as `fun`.
+            val property = name.removePrefix("get").replaceFirstChar { it.lowercase() }
+            val asProperty = name.startsWith("get") &&
+                Regex("""override\s+val\s+$property\b""").containsMatchIn(source)
+            asFunction || asProperty
         }
 
         assertTrue(

@@ -4,9 +4,20 @@ import com.rrajath.grove.coreorg.vault.FileStore
 import java.time.LocalDate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.flareins.record.AccountOrg
+import com.flareins.record.AccountRecord
 
-/** File-backed expenses: one `account.org` in the account store. */
-class AccountRepository(private val store: FileStore) {
+/**
+ * File-backed expenses: one `account.org` in the account store.
+ *
+ * [mutex] defaults to the store's vault-wide write gate when the host shares
+ * one (so accounting cannot race LAN sync or Bloom's task writes), falling back
+ * to the process-wide per-feature lock for standalone stores.
+ */
+class AccountRepository(
+    private val store: FileStore,
+    private val mutex: Mutex = store.writeMutex ?: sharedMutex,
+) {
 
     suspend fun load(): List<AccountRecord> = mutex.withLock { loadUnlocked() }
 
@@ -78,7 +89,7 @@ class AccountRepository(private val store: FileStore) {
     }
 
     private companion object {
-        /** Shared across the home and dialog repositories so edits serialize. */
-        val mutex = Mutex()
+        /** Shared across standalone repositories so their edits serialize. */
+        val sharedMutex = Mutex()
     }
 }

@@ -7,10 +7,20 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import com.rrajath.grove.testing.TestGroveApplication
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
+@RunWith(RobolectricTestRunner::class)
+@Config(application = TestGroveApplication::class, sdk = [34])
 class SafBackupWriterTest {
 
     private val tree = "content://tree/backup"
@@ -100,6 +110,152 @@ class SafBackupWriterTest {
         assertEquals("doc1", writer.find(tree))
     }
 
+    @Test
+    fun `versioned writes create timestamped files`() = runTest {
+        assertTrue(writer.writeVersioned(tree, bytes("one"), 1_700_000_000_000L).isSuccess)
+        assertTrue(docs.names.values.single().matches(Regex("^bloom-debug-full-\\d{8}-\\d{6}\\.zip$")))
+        assertEquals("one", docs.texts().values.single())
+    }
+
+    @Test
+    fun `prune keeps only the newest matching backups`() = runTest {
+        docs.add("legacy", "bloom-debug-backup-20250101-000000.zip", "legacy", 50)
+        docs.add("old", "bloom-debug-full-20260101-000000.zip", "old", 100)
+        docs.add("mid", "bloom-debug-full-20260102-000000.zip", "mid", 200)
+        docs.add("new", "bloom-debug-full-20260103-000000.zip", "new", 300)
+        docs.add("other", "notes.zip", "other", 400)
+
+        assertEquals(1, writer.pruneFull(tree, keep = 2))
+        assertEquals(setOf("legacy", "mid", "new", "other"), docs.names.keys)
+        assertEquals(
+            setOf(
+                "bloom-debug-backup-20250101-000000.zip",
+                "bloom-debug-full-20260102-000000.zip",
+                "bloom-debug-full-20260103-000000.zip",
+                "notes.zip",
+            ),
+            docs.names.values.toSet(),
+        )
+    }
+
+    @Test
+    fun `incremental writes a manifest and shared objects`() = runTest {
+        val zip = zipOf("tasks/inbox.org" to "one", "notes/a.md" to "two")
+        val result = writer.writeIncremental(tree, zip, 1_700_000_000_000L)
+        assertTrue(result.exceptionOrNull().toString(), result.isSuccess)
+        val points = writer.points(tree)
+        assertEquals(1, points.size)
+        assertEquals(BackupPointKind.INCREMENTAL, points.single().kind)
+        val readBack = writer.readPoint(tree, points.single())!!
+        val entries = unzip(readBack)
+        assertEquals("one", entries["tasks/inbox.org"])
+        assertEquals("two", entries["notes/a.md"])
+        assertEquals(2, docs.names.keys.count { docs.names[it]!!.startsWith("flareins-obj-") })
+    }
+
+    @Test
+    fun `incremental reuses unchanged objects and prunes unreferenced ones`() = runTest {
+        val first = zipOf("notes/a.md" to "same", "notes/b.md" to "old")
+        assertTrue(writer.writeIncremental(tree, first, 1_700_000_000_000L).isSuccess)
+        val objectCount = docs.names.values.count { it.startsWith("flareins-obj-") }
+        assertEquals(2, objectCount)
+
+        val second = zipOf("notes/a.md" to "same", "notes/b.md" to "new")
+        assertTrue(writer.writeIncremental(tree, second, 1_700_000_100_000L).isSuccess)
+        assertEquals(3, docs.names.values.count { it.startsWith("flareins-obj-") })
+
+        writer.pruneIncremental(tree, keep = 1)
+        val remaining = writer.points(tree)
+        assertEquals(1, remaining.size)
+        val entries = unzip(writer.readPoint(tree, remaining.single())!!)
+        assertEquals("new", entries["notes/b.md"])
+        assertEquals(2, docs.names.values.count { it.startsWith("flareins-obj-") })
+    }
+
+    @Test
+    fun `exists accepts a versioned backup`() = runTest {
+        assertFalse(writer.exists(tree))
+        docs.add("v", "bloom-debug-backup-20260101-000000.zip", "x", 100)
+        assertTrue(writer.exists(tree))
+    }
+
+
+
+    @Test
+    fun `streamed full writes go through the destination stream`() = runTest {
+        val zip = zipOf("tasks/inbox.org" to "streamed")
+        val result = writer.writeVersionedStreamed(tree, 1_700_000_000_000L) { output ->
+            output.write(zip)
+            true
+        }
+        assertTrue(result.isSuccess)
+        assertEquals(mapOf("tasks/inbox.org" to "streamed"), unzip(docs.content.values.single()))
+    }
+
+
+
+    @Test
+    fun `a failed manifest removes objects created by that attempt`() = runTest {
+        docs.failManifestCreate = true
+        val result = writer.writeIncremental(tree, zipOf("notes/a.md" to "one"), 1_700_000_000_000L)
+        assertTrue(result.isFailure)
+        assertEquals(0, docs.names.values.count { it.startsWith("flareins-obj-") })
+        assertEquals(0, docs.names.values.count { it.startsWith("flareins-manifest-") })
+    }
+
+    @Test
+    fun `streamed incremental writes objects and manifest without a zip`() = runTest {
+        val result = writer.writeIncrementalStreamed(tree, 1_700_000_000_000L) { visit ->
+            visit("tasks/inbox.org", bytes("one"))
+            visit("notes/a.md", bytes("two"))
+            true
+        }
+        assertTrue(result!!.isSuccess)
+        val point = writer.points(tree).single()
+        val entries = unzip(writer.readPoint(tree, point)!!)
+        assertEquals(mapOf("tasks/inbox.org" to "one", "notes/a.md" to "two"), entries)
+    }
+
+    @Test
+    fun `health reports full and incremental points and missing objects`() = runTest {
+        assertTrue(writer.writeVersioned(tree, zipOf("notes/a.md" to "one"), 1_700_000_000_000L).isSuccess)
+        assertTrue(writer.writeIncremental(tree, zipOf("notes/a.md" to "two"), 1_700_000_100_000L).isSuccess)
+        val points = writer.points(tree)
+        assertEquals(
+            points.associate { it.id to BackupPointHealth.AVAILABLE },
+            writer.health(tree, points),
+        )
+
+        val objectId = docs.names.entries.first { it.value.startsWith("flareins-obj-") }.key
+        docs.names.remove(objectId)
+        docs.content.remove(objectId)
+        val incremental = points.first { it.kind == BackupPointKind.INCREMENTAL }
+        assertEquals(BackupPointHealth.MISSING, writer.health(tree, listOf(incremental))[incremental.id])
+    }
+
+    private fun zipOf(vararg entries: Pair<String, String>): ByteArray {
+        val output = ByteArrayOutputStream()
+        ZipOutputStream(output).use { zip ->
+            entries.forEach { (path, text) ->
+                zip.putNextEntry(ZipEntry(path))
+                zip.write(text.toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+            }
+        }
+        return output.toByteArray()
+    }
+
+    private fun unzip(bytes: ByteArray): Map<String, String> {
+        val result = mutableMapOf<String, String>()
+        ZipInputStream(bytes.inputStream()).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                result[entry.name] = zip.readBytes().toString(Charsets.UTF_8)
+            }
+        }
+        return result
+    }
+
     private companion object {
         const val NAME = "bloom-debug-backup.zip"
     }
@@ -127,6 +283,7 @@ class SafBackupWriterTest {
     private class FakeDocs : BackupDocuments {
         val names = linkedMapOf<String, String>()
         val content = linkedMapOf<String, ByteArray>()
+        val modified = linkedMapOf<String, Long>()
         val modes = mutableListOf<String>()
         var finds = 0
         var creates = 0
@@ -135,10 +292,12 @@ class SafBackupWriterTest {
         var rejectTruncate = false
         var removeSupported = true
         var createSupported = true
+        var failManifestCreate = false
 
-        fun add(id: String, name: String, text: String) {
+        fun add(id: String, name: String, text: String, lastModified: Long = 0L) {
             names[id] = name
             content[id] = text.toByteArray(Charsets.UTF_8)
+            modified[id] = lastModified
         }
 
         fun texts(): Map<String, String> = content.mapValues { it.value.toString(Charsets.UTF_8) }
@@ -150,6 +309,7 @@ class SafBackupWriterTest {
         private fun forget(id: String) {
             names -= id
             content -= id
+            modified -= id
         }
 
         override suspend fun find(treeUri: String, name: String): String? {
@@ -157,12 +317,14 @@ class SafBackupWriterTest {
             return names.entries.firstOrNull { it.value == name }?.key
         }
 
-        override suspend fun create(treeUri: String, name: String): String? {
+        override suspend fun create(treeUri: String, name: String, mime: String): String? {
             if (!createSupported) return null
+            if (failManifestCreate && name.startsWith("flareins-manifest-")) return null
             creates++
             val id = "new${next++}"
-            names[id] = createName
+            names[id] = if (createName == NAME) name else createName
             content[id] = ByteArray(0)
+            modified[id] = next.toLong()
             return id
         }
 
@@ -180,6 +342,17 @@ class SafBackupWriterTest {
                 }
             }
         }
+
+        override suspend fun list(treeUri: String): List<SafBackupWriter.Companion.Entry> =
+            names.map { (id, name) -> SafBackupWriter.Companion.Entry(id, name, modified[id] ?: 0L) }
+
+        override suspend fun documentUri(treeUri: String, id: String): String = id
+
+        override suspend fun openInput(docUri: String): java.io.InputStream =
+            ByteArrayInputStream(content[docUri] ?: throw FileNotFoundException(docUri))
+
+        override suspend fun read(docUri: String): ByteArray =
+            content[docUri] ?: throw FileNotFoundException(docUri)
 
         override suspend fun remove(docUri: String): Boolean {
             if (!removeSupported) return false

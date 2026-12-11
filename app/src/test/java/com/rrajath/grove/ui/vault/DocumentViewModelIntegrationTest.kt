@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.vault
 
+import com.rrajath.grove.ui.RoomTaskEditorIndex
 import kotlinx.coroutines.test.advanceTimeBy
 import com.rrajath.grove.coremodel.ui.util.UiText
 import com.rrajath.grove.taskeditor.R as TaskEditorR
@@ -60,6 +61,7 @@ import com.rrajath.grove.orgeditorui.ui.vault.headlineAtLine
 import com.rrajath.grove.orgeditorui.ui.vault.refileExcludedRanges
 import com.rrajath.grove.taskeditor.ui.vault.DocumentUiState
 import com.rrajath.grove.taskeditor.ui.vault.DocumentViewModel
+import com.rrajath.grove.taskeditor.ui.vault.*
 import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import com.rrajath.grove.taskeditor.ui.vault.PendingEdit
 
@@ -121,7 +123,7 @@ class DocumentViewModelIntegrationTest {
             vaultFlow = vaultFlow,
             keywordsFlow = keywords,
             sync = sync,
-            database = db,
+            index = RoomTaskEditorIndex(db),
             settings = settingsRepository,
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,

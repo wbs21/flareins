@@ -39,7 +39,7 @@ class AttachmentIntentsTest {
         override suspend fun rename(oldName: String, newName: String) = false
         override suspend fun delete(name: String) = false
         override suspend fun exists(name: String) = false
-        override suspend fun contentUri(name: String): Uri? = uri.takeIf { name == "data/3F/X/a.pdf" }
+        override suspend fun contentUri(name: String): String? = uri.takeIf { name == "data/3F/X/a.pdf" }?.toString()
     }
 
     @Before

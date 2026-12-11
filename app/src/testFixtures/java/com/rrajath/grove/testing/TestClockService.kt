@@ -2,7 +2,7 @@ package com.rrajath.grove.testing
 
 import android.annotation.SuppressLint
 import com.rrajath.grove.clock.ClockService
-import com.rrajath.grove.coremodel.clock.ClockStartSeconds
+import com.rrajath.grove.coreorg.clock.ClockStartSeconds
 import com.rrajath.grove.coredata.data.GroveDatabase
 import com.rrajath.grove.coredata.data.RoomNoteIndex
 import com.rrajath.grove.coreorg.org.OrgKeywords

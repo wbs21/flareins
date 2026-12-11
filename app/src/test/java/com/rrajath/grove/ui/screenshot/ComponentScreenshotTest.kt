@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.sp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.rrajath.grove.attachlib.attach.AttachmentBase
 import com.rrajath.grove.attachlib.attach.LocalAttachment
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.coremodel.settings.ThemePreference
 import com.rrajath.grove.testing.TestGroveApplication

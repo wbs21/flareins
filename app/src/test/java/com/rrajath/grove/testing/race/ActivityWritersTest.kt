@@ -15,7 +15,7 @@ import com.rrajath.grove.testing.support.raceWrites
 import com.rrajath.grove.ui.reminders.reschedulePlanningInFile
 import com.rrajath.grove.coreorg.vault.Vault
 import com.rrajath.grove.widgetfeature.widget.QuickAddTarget
-import com.rrajath.grove.widgetfeature.widget.markLedgerRowDone
+import com.rrajath.grove.ui.markLedgerRowDone
 import com.rrajath.grove.widgetfeature.widget.quickAddToFile
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch

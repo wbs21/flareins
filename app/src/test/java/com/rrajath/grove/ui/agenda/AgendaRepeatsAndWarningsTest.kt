@@ -1,6 +1,7 @@
 package com.rrajath.grove.ui.agenda
 
-import com.rrajath.grove.agendafeature.ui.agenda.*
+import com.rrajath.grove.coreagenda.*
+import com.rrajath.grove.coreagenda.AgendaRows.row
 
 import com.rrajath.grove.testing.support.english
 
@@ -203,7 +204,7 @@ class AgendaRepeatsAndWarningsTest {
     @Test
     fun `a due soon row says when the deadline falls and how far off`() {
         val m = note("D1", deadline = "<2026-11-09 Mon 17:00>")
-        val row = AgendaViewModel.row(m, today, showDate = false, p = GroveSettings(), placement = RowPlacement.DueSoon)
+        val row = AgendaRows.row(m, today, showDate = false, p = GroveSettings(), placement = RowPlacement.DueSoon)
         assertEquals(listOf("⚑ Nov 9 · in 5d", "17:00"), row.meta.map { it.text.english() })
         assertEquals(AgendaMetaTone.DANGER, row.meta.first().tone)
     }
@@ -212,7 +213,7 @@ class AgendaRepeatsAndWarningsTest {
     fun `a deadline preview row reads as due and acts on the deadline`() {
         val m = note("D7", keyword = null, deadline = "<2026-10-28 Wed +1w>")
         val projected = OrgTimestamp.parse("<2026-11-11 Wed +1w>")!!
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             m, today, showDate = false, p = GroveSettings(),
             placement = RowPlacement.Repeat(PlanningKind.DEADLINE, projected),
         )
@@ -226,7 +227,7 @@ class AgendaRepeatsAndWarningsTest {
     fun `a scheduled preview row keeps its time and repeater`() {
         val m = note("S5", scheduled = "<2026-10-21 Wed 09:00 +1w>")
         val projected = OrgTimestamp.parse("<2026-11-11 Wed 09:00 +1w>")!!
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             m, today, showDate = false, p = GroveSettings(),
             placement = RowPlacement.Repeat(PlanningKind.SCHEDULED, projected),
         )

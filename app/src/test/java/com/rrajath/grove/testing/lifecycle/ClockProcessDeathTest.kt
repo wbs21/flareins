@@ -2,8 +2,9 @@ package com.rrajath.grove.testing.lifecycle
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.ClockStartSeconds
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.ClockStartSeconds
+import com.rrajath.grove.clock.PrefsClockStartStore
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,9 +30,9 @@ class ClockProcessDeathTest {
     @Test
     fun `a new process counts a running clock from its exact second`() {
         val id = ClockId("work/projects.org", stamp)
-        ClockStartSeconds(ClockStartSeconds.PrefsStore(context)).record(id, exact)
+        ClockStartSeconds(PrefsClockStartStore(context)).record(id, exact)
 
-        val revived = ClockStartSeconds(ClockStartSeconds.PrefsStore(context))
+        val revived = ClockStartSeconds(PrefsClockStartStore(context))
 
         assertEquals(exact, revived.displayStart(stamp, "work/projects.org"))
     }
@@ -39,13 +40,13 @@ class ClockProcessDeathTest {
     @Test
     fun `a cold start's first prune, before the index has rows, keeps today's clock`() {
         val id = ClockId("inbox.org", stamp)
-        ClockStartSeconds(ClockStartSeconds.PrefsStore(context)).record(id, exact)
+        ClockStartSeconds(PrefsClockStartStore(context)).record(id, exact)
 
         // After a schema bump the index starts empty, so the first running-rows
         // emission names no clocks at all.
-        val revived = ClockStartSeconds(ClockStartSeconds.PrefsStore(context))
+        val revived = ClockStartSeconds(PrefsClockStartStore(context))
         revived.prune(running = emptyList(), now = stamp.plusHours(3))
 
-        assertEquals(exact, ClockStartSeconds(ClockStartSeconds.PrefsStore(context)).displayStart(stamp, "inbox.org"))
+        assertEquals(exact, ClockStartSeconds(PrefsClockStartStore(context)).displayStart(stamp, "inbox.org"))
     }
 }

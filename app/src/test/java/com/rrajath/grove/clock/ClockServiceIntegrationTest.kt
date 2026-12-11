@@ -35,10 +35,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDateTime
-import com.rrajath.grove.coremodel.clock.ClockFix
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.ClockResult
-import com.rrajath.grove.coremodel.clock.ClockStartSeconds
+import com.rrajath.grove.coreorg.clock.ClockFix
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.ClockResult
+import com.rrajath.grove.coreorg.clock.ClockStartSeconds
 
 /**
  * [ClockService] against a real in-memory index and a fake vault: one running

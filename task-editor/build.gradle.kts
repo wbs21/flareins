@@ -1,30 +1,9 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose)
+    id("flareins.android.compose.library")
 }
 
 android {
     namespace = "com.rrajath.grove.taskeditor"
-    compileSdk {
-        version = release(36)
-    }
-
-    defaultConfig {
-        minSdk = 23
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-        // The editor writes and displays java.time-derived timestamps.
-        isCoreLibraryDesugaringEnabled = true
-    }
-
-    buildFeatures {
-        compose = true
-    }
-
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -34,7 +13,6 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core-org"))
     implementation(project(":core-model"))
-    implementation(project(":core-data"))
     implementation(project(":core-ui"))
     implementation(project(":attach"))
     implementation(project(":attach-ui"))
@@ -56,7 +34,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.collections.immutable)
-    implementation(libs.androidx.room.runtime)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

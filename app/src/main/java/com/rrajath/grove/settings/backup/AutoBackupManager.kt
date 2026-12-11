@@ -13,16 +13,16 @@ import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 
 /**
- * Keeps `<app name>-backup.zip` in the user's chosen folder on a user-set
- * cadence measured in days/weeks. The zip is the same full backup the manual
- * "Everything" action writes: tasks, check-ins, accounting and notes.
+ * Writes timestamped full backups into the user's chosen folder on a user-set
+ * cadence measured in days/weeks: tasks, check-ins, accounting and notes. Older
+ * versions are pruned to the user's retention limit.
  *
  * This is a backup, not editor auto-save: a change does not trigger a write.
  * [start] checks once at process start and then hourly while the app is alive;
- * [backupIfDue] is also called when the app returns to the foreground. A write
- * is skipped when the zip bytes are unchanged, and a successful no-op check
- * still advances [com.rrajath.grove.coremodel.settings.GroveSettings.autoBackupLastSuccessAt]
- * so the next interval is measured from it.
+ * [backupIfDue] is also called when the app returns to the foreground. Incremental
+ * writes are skipped when the file-content signature is unchanged; a successful
+ * no-op check still advances the incremental interval. Full zips are written on
+ * their own schedule even when the content is unchanged.
  */
 class AutoBackupManager(
     private val scope: CoroutineScope,
@@ -33,8 +33,8 @@ class AutoBackupManager(
     private val dispatchers: AppDispatchers,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** What would be written, and where. */
-    private data class Snapshot(val treeUri: String, val bytes: ByteArray)
+    /** What would be written, where, and the stable content signature. */
+    private data class Snapshot(val treeUri: String, val signature: String)
 
     /** Serializes writes so a due check and a manual flush never interleave. */
     private val writeMutex = Mutex()
@@ -54,9 +54,14 @@ class AutoBackupManager(
     suspend fun backupIfDue() {
         val s = settings.current()
         if (!s.autoBackupEnabled) return
-        val intervalMs = s.autoBackupIntervalDays.coerceAtLeast(1) * DAY_MS
-        val last = s.autoBackupLastSuccessAt
-        if (last != null && clock() - last < intervalMs) return
+        val now = clock()
+        val incrementalDue = s.autoBackupLastSuccessAt?.let {
+            now - it >= s.autoBackupIntervalDays.coerceAtLeast(1) * DAY_MS
+        } ?: true
+        val fullDue = s.autoBackupLastFullAt?.let {
+            now - it >= s.autoBackupFullIntervalDays.coerceAtLeast(1) * DAY_MS
+        } ?: true
+        if (!incrementalDue && !fullDue) return
         writeIfChanged(force = false)
     }
 
@@ -83,25 +88,53 @@ class AutoBackupManager(
     private suspend fun currentSnapshot(): Snapshot? {
         val s = settings.current()
         val treeUri = s.autoBackupTreeUri?.takeIf { s.autoBackupEnabled } ?: return null
-        val bytes = content.encode() ?: return null
-        return Snapshot(treeUri, bytes)
+        val signature = content.signature() ?: return null
+        return Snapshot(treeUri, signature)
     }
 
     private suspend fun writeIfChanged(force: Boolean) = writeMutex.withLock {
         val snapshot = currentSnapshot() ?: return@withLock
         val current = settings.current()
         if (!current.autoBackupEnabled || current.autoBackupTreeUri != snapshot.treeUri) return@withLock
-        val hash = sha256(snapshot.bytes)
-        if (!force && hash == current.autoBackupLastHash) {
+        val signature = snapshot.signature
+        val now = clock()
+        val lastFullAt = current.autoBackupLastFullAt
+        val fullDue = lastFullAt == null ||
+            now - lastFullAt >= current.autoBackupFullIntervalDays * DAY_MS
+        if (fullDue) {
+            val result = withContext(dispatchers.io) {
+                runCatching {
+                    writer.writeVersionedStreamed(snapshot.treeUri, now) { output ->
+                        content.writeTo(output)
+                    }.getOrThrow()
+                    runCatching { writer.pruneFull(snapshot.treeUri, current.autoBackupFullRetentionCount) }
+                }
+            }
+            if (result.isSuccess) status.recordAutoBackupFullSuccess(snapshot.treeUri, now, signature)
+            else status.recordAutoBackupFailure(snapshot.treeUri, result.exceptionOrNull()?.message)
+            return@withLock
+        }
+        if (!force && signature == current.autoBackupLastHash) {
             // A successful no-op check still starts the next interval.
-            status.recordAutoBackupSuccess(snapshot.treeUri, clock(), hash)
+            status.recordAutoBackupSuccess(snapshot.treeUri, now, signature)
             return@withLock
         }
         val result = withContext(dispatchers.io) {
-            runCatching { writer.write(snapshot.treeUri, snapshot.bytes).getOrThrow() }
+            runCatching {
+                val streamed = writer.writeIncrementalStreamed(snapshot.treeUri, now) { visit ->
+                    content.streamEntries(visit)
+                }
+                if (streamed != null) {
+                    streamed.getOrThrow()
+                } else {
+                    val file = content.encode() ?: throw IllegalStateException("backup content unavailable")
+                    writer.writeIncremental(snapshot.treeUri, file.bytes, now).getOrThrow()
+                }
+                runCatching { writer.pruneIncremental(snapshot.treeUri, current.autoBackupRetentionCount) }
+            }
         }
-        if (result.isSuccess) status.recordAutoBackupSuccess(snapshot.treeUri, clock(), hash)
-        else status.recordAutoBackupFailure(snapshot.treeUri)
+        if (result.isSuccess) status.recordAutoBackupSuccess(snapshot.treeUri, now, signature)
+        else status.recordAutoBackupFailure(snapshot.treeUri, result.exceptionOrNull()?.message)
     }
 
     companion object {

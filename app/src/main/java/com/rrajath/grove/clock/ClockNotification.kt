@@ -24,7 +24,7 @@ import com.rrajath.grove.taskeditor.ui.vault.NoteRef
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.RunningClock
 
 /** What the clock notification says, apart from the notification plumbing. */
 internal data class ClockNotificationContent(val title: String, val text: String, val chronometerBase: Long)

@@ -219,10 +219,10 @@ controller、LAN 或设置存储。新增共享 UI 应放到 `flareViewBase.ts`�
 
 以下内容属于对外行为，重构不得随意改变：
 
-- `manifest.json` 中的插件 id、版本、`isDesktopOnly`；
+- `manifest.json` 中的插件 id（`flareins-companion`）、版本、`isDesktopOnly`；
 - LAN `PROTOCOL_VERSION`、能力字符串、frame framing 和 AAD/replay 语义；
 - QR URL 格式、配对码 TTL、设备白名单字段；
-- `flareins-vault-1.3.1.zip` 的构建产物布局；
+- `flareins-companion-1.3.1.zip` 的构建产物布局；
 - `flareData.ts`、`flareViews.ts`、`settings.ts` 的既有公共导出；
 - Notice 文案与设置字段的持久化形状；
 - Android 与插件共享的 record merge 合同。

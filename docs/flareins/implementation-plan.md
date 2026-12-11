@@ -1,6 +1,6 @@
 # FlareIns 实现清单
 
-基于已确认的 Bloom 原生 UI 交互稿。目标：**不改视觉体系，只简化操作逻辑**；任务与笔记彻底分离，LAN 同步只覆盖 `notes/`。
+基于已确认的 Bloom 原生 UI 交互稿。目标：**不改视觉体系，只简化操作逻辑**；任务与笔记在 UI 上分离，但同步范围后来扩展为**整个 Vault**（见下文 P4 与 [architecture.md](architecture.md)）。
 
 ## P1 状态（已落地）
 
@@ -36,15 +36,16 @@
 - [ ] frontmatter 属性面板（单独编辑 title/tags）。
 - [ ] 可展开的反链列表（目前只显示计数）。
 
-## P4 状态（已落地）
+## P4 状态（已落地，范围已扩展）
 
 - [x] 新增 `:notes-sync` 模块，原样复用 FlareIns-and 的 LAN 协议、向量时钟、墓碑、冲突与恢复。
-- [x] 同步引擎只接收 `notesEngine`，根固定为 `notes/`；任务库不参与。
+- [x] 同步引擎接收 `notesEngine`，但引擎根是整个 Vault：`.md`、`.org`、`.json` 与附件统一同步；`FlareIns/tasks`、`checkins`、`account` 先经 `FlareRecordMerger` 做记录级合并。
+- [x] 仅同步 `notes/` 的旧方案已废弃；当前 manifest 由 `VaultPathPolicy` 决定，Android 与 Obsidian 插件共用同一规则。
 - [x] Bloom 风格「Notes sync」页：连接码、设备发现、连接、立即同步、断开、自动重连、后台、附件、历史、冲突解决。
 - [x] 冲突保留本地 / 保留远端 / 都保留，并广播解决后的支配版本。
 - [x] 后台同步 WorkManager（默认关闭）。
 - [x] 端口 FlareIns-and 的 34 个协议/双向同步/冲突/附件测试，全部通过。
-- [x] 边界测试：同步 manifest 永不包含 `tasks/` 或 `.org`。
+- [x] 边界测试：同步 manifest 遵守 `VaultPathPolicy`（排除 `.obsidian`、临时文件等），记录级合并覆盖 `FlareIns/` 下的任务/打卡/记账文件。
 - [ ] 尚未在真实 Wi-Fi 上用 Obsidian Companion 做设备配对实测（协议与同步引擎已单测覆盖）。
 
 ---
@@ -54,9 +55,9 @@
 | 项 | 决定 |
 |---|---|
 | UI | Bloom 原生：`GroveTopBar`、`SegmentedControl`、`AgendaScreen`、列表行、底部弹层、20 套主题、IBM Plex |
-| 任务 | 本地 `.org`，只扫描 `tasks/`；议程、提醒、完成、日期、归档 |
-| 笔记 | Obsidian 兼容 `.md` + frontmatter，只扫描 `notes/` |
-| 同步 | 采用 FlareIns-and 的 LAN 方案，仅同步 `notes/`；`tasks/` 永不进入 manifest |
+| 任务 | 本地 `.org`，任务 Vault 根指向 `FlareIns/tasks/`；议程、提醒、完成、日期、归档 |
+| 笔记 | Obsidian 兼容 `.md` + frontmatter；引擎可浏览整个 Vault，新建笔记默认落在 `FlareIns/notes/` |
+| 同步 | 采用 FlareIns-and 的 LAN 方案，同步整个 Vault；`FlareIns/` 下的 `.org` 走记录级合并，其余文件走文件级冲突 |
 | 导航 | 顶部「任务 / 笔记」，启动落在任务议程 |
 | 一键触达 | 添加任务、新建笔记、打开笔记、切模块、搜索、设置均 1 次点击 |
 | 旧 UI | 先隐藏入口，稳定后删除代码 |
@@ -67,17 +68,20 @@
 
 - 以 Bloom `:app` 为底座。
 - 引入 FlareIns-and 的 `:notes-engine`（Markdown / frontmatter / 双链 / 索引）。
-- 引入 FlareIns-and 的 LAN 同步实现，限定 notes 根。
+- 引入 FlareIns-and 的 LAN 同步实现，同步根为整个 Vault。
 - 任务继续用 Bloom `org/` 引擎。
-- 两份数据根：
+- 当前数据根：
 
 ```
-filesDir/flareins/vault/
-├── tasks/        ← Bloom Vault + JvmFileStore
-└── notes/        ← FlareIns notes Engine
+filesDir/flareins/vault/        ← Obsidian Vault（也是 notes Engine 根）
+└── FlareIns/
+    ├── tasks/                  ← Bloom Vault + JvmFileStore
+    ├── checkins/               ← 打卡记录
+    ├── account/                ← 记账记录
+    └── notes/                  ← FlareIns notes Engine 新建笔记默认目录
 ```
 
-任务 vault 根直接指向 `tasks/`，因此 Bloom 现有 `Vault`、`OrgDocument`、`AgendaBuckets`、`Reminders` 看到的只有任务文件。
+任务 vault 根指向 `FlareIns/tasks/`，因此 Bloom 现有 `Vault`、`OrgDocument`、`AgendaBuckets`、`Reminders` 只看到任务文件；LAN 同步则面对整个 Vault。
 
 ---
 
@@ -89,7 +93,7 @@ filesDir/flareins/vault/
 ├── 笔记 UI：notes list / reader / editor（新增，使用 Bloom 组件）
 ├── 同步 UI：notes sync / conflicts（新增，Bloom 样式）
 ├── :notes-engine   ← 从 FlareIns-and 复制
-└── :notes-sync     ← 从 FlareIns-and 复制（仅 notes）
+└── :notes-sync     ← 从 FlareIns-and 复制（全 Vault）
 ```
 
 依赖约束：
@@ -176,13 +180,13 @@ filesDir/flareins/vault/
 
 ---
 
-## 7. 第四批（P4）：仅笔记 LAN 同步
+## 7. 第四批（P4）：LAN 同步（当前为全 Vault）
 
 | 项 | 实现 |
 |---|---|
 | 协议 | 复制 FlareIns-and `lan/`：mDNS/UDP、HKDF、AES-GCM、pair-key、capability |
 | 冲突 | 向量时钟 + 墓碑 + `.json` 冲突副本 + 恢复/历史 |
-| 范围 | 同步根 = `notes/`；manifest 只含 `.md` + `attachments/` |
+| 范围 | 同步根 = 整个 Vault；manifest 由 `VaultPathPolicy` 过滤 |
 | 设置 | 「笔记同步」页：设备、连接码、自动/后台、附件、冲突 |
 | 状态 | 笔记 tab 顶部同步图标；任务 tab 无同步 UI |
 | 后台 | WorkManager 周期任务，默认关闭 |
@@ -212,7 +216,7 @@ filesDir/flareins/vault/
 | 隔离 | 任务 store 不访问 notes；notes engine 不访问 tasks；源码 import 架构测试 |
 | 任务 | 快速添加写入 tasks.org；议程只含 tasks；提醒调度；完成/重复/归档 |
 | 笔记 | frontmatter 往返；标题解析；双链/反链；标签；外部改动重载 |
-| 同步 | manifest 仅 notes；冲突/墓碑；任务目录不出现 |
+| 同步 | manifest 遵守 `VaultPathPolicy`；冲突/墓碑；`FlareIns/` 记录级合并 |
 | UI | 一键路径：启动→任务；添加任务；新建笔记；打开笔记；切模块；搜索；设置 |
 | 回归 | `:app:compileDebugKotlin`、`:app:testDebugUnitTest`、notes engine 测试 |
 

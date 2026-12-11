@@ -1,9 +1,7 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose)
+    id("flareins.feature")
 }
 
-apply(from = rootProject.file("gradle/feature-module.gradle"))
 
 android {
     namespace = "com.rrajath.grove.notesfeature"
@@ -12,13 +10,6 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
-            all {
-                // Same pinned locale as the :app suite, so any date formatting in
-                // the notes tests is stable on every developer machine.
-                it.systemProperty("user.language", "en")
-                it.systemProperty("user.country", "US")
-                it.systemProperty("user.script", "Latn")
-            }
         }
     }
 }

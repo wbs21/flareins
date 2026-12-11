@@ -14,6 +14,8 @@ import com.rrajath.grove.coremodel.settings.GroveSettings
 import com.rrajath.grove.taskeditor.ui.editor.EditIntroScreen
 import com.rrajath.grove.taskeditor.ui.editor.EditNoteScreen
 import com.rrajath.grove.taskeditor.ui.editor.EditorViewModel
+import com.rrajath.grove.taskeditor.ui.editor.deleteSubtree
+import com.rrajath.grove.taskeditor.ui.editor.save
 import com.rrajath.grove.ui.nav.DeepLinks
 import com.rrajath.grove.ui.nav.Routes
 import com.rrajath.grove.ui.nav.screen

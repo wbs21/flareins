@@ -71,6 +71,8 @@ class WritePathRegistryTest {
         val repoRoot = appModuleDir.canonicalFile.parentFile
         val testClasses = listOf(
             File(appModuleDir, "src/test/java"),
+            File(repoRoot, "attach/src/test/java"),
+            File(repoRoot, "task-editor/src/test/java"),
             File(repoRoot, "feature-checkin/src/test/java"),
             File(repoRoot, "feature-account/src/test/java"),
             File(repoRoot, "feature-widget/src/test/java"),

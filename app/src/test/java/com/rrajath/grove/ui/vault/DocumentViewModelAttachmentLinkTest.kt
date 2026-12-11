@@ -1,5 +1,6 @@
 package com.rrajath.grove.ui.vault
 
+import com.rrajath.grove.ui.RoomTaskEditorIndex
 import com.rrajath.grove.testing.support.english
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -72,8 +73,8 @@ class DocumentViewModelAttachmentLinkTest {
     private val store: FileStore by lazy {
         val jvm = JvmFileStore(vaultDir, skipAttachShards = true)
         object : FileStore by jvm {
-            override suspend fun contentUri(name: String): Uri? =
-                File(vaultDir, name).takeIf { it.isFile }?.let { Uri.fromFile(it) }
+            override suspend fun contentUri(name: String): String? =
+                File(vaultDir, name).takeIf { it.isFile }?.let { Uri.fromFile(it).toString() }
         }
     }
     private val db: GroveDatabase by lazy {
@@ -131,7 +132,7 @@ class DocumentViewModelAttachmentLinkTest {
             vaultFlow = vaultFlow,
             keywordsFlow = MutableStateFlow(OrgKeywords.DEFAULT),
             sync = FakeSyncTrigger(),
-            database = db,
+            index = RoomTaskEditorIndex(db),
             settings = settingsRepository,
             dispatchers = mainDispatcherRule.appDispatchers,
             app = app,

@@ -1,10 +1,10 @@
 package com.rrajath.grove.settings.backup
 
 import com.flareins.engine.Engine
-import com.rrajath.grove.accountfeature.account.AccountOrg
-import com.rrajath.grove.accountfeature.account.AccountRecord
-import com.rrajath.grove.checkinfeature.checkin.CheckinOrg
-import com.rrajath.grove.checkinfeature.checkin.CheckinProject
+import com.flareins.record.AccountOrg
+import com.flareins.record.AccountRecord
+import com.flareins.record.CheckinOrg
+import com.flareins.record.CheckinProject
 import com.rrajath.grove.coreorg.vault.FileStore
 import com.rrajath.grove.coreorg.vault.JvmFileStore
 import com.rrajath.grove.testing.TestGroveApplication
@@ -15,6 +15,7 @@ import java.util.zip.ZipInputStream
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,7 +64,8 @@ class VaultAutoBackupContentTest {
                 account = MutableStateFlow<FileStore?>(account),
                 notes = { engine },
             )
-            val bytes = content.encode()!!
+            val encoded = content.encode()!!
+            val bytes = encoded.bytes
 
             val entries = mutableMapOf<String, String>()
             ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
@@ -77,6 +79,23 @@ class VaultAutoBackupContentTest {
             assertTrue(entries.containsKey("account/account.org"))
             assertEquals("# Hello\nbody", entries["notes/hello.md"])
             assertTrue(entries.getValue("backup-manifest.json").contains("flareins-vault-backup"))
+
+            val streamed = mutableMapOf<String, String>()
+            assertTrue(content.streamEntries { path, entryBytes ->
+                streamed[path] = entryBytes.toString(Charsets.UTF_8)
+            })
+            assertEquals(
+                entries.filterKeys { it != "backup-manifest.json" },
+                streamed,
+            )
+
+            Thread.sleep(5)
+            val second = content.encode()!!
+            assertEquals("manifest timestamp must not change the signature", encoded.signature, second.signature)
+
+            File(tasksRoot, "later.org").writeText("* TODO later\n")
+            val changed = content.encode()!!
+            assertNotEquals(encoded.signature, changed.signature)
         } finally {
             engine.close()
             root.deleteRecursively()

@@ -15,6 +15,13 @@ lives in the Bloom source tree, not here.
 
 ## [Unreleased]
 
+### Changed
+- Restored the Obsidian plugin identity to `flareins-companion` / **FlareIns Companion**.
+- Renamed the distribution bundle to `flareins-companion-<version>.zip` and moved diagnostics to the companion plugin folder.
+
+### Removed
+- The `flareins-vault` plugin identity and its installation path. No settings, keys or device data are migrated.
+
 ## [1.3.1] - 2026-12-11
 
 ### Added

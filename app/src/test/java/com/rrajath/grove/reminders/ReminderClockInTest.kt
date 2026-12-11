@@ -1,7 +1,7 @@
 package com.rrajath.grove.reminders
 
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coredata.data.ReminderEntity
 import org.junit.Assert.assertEquals
 import org.junit.Test

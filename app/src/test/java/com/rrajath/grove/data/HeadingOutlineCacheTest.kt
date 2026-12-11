@@ -50,7 +50,8 @@ class HeadingOutlineCacheTest {
         val second = db.headingOutlines.snapshot()
 
         assertSame(first, second)
-        assertSame(first.linkSearchIndex(), second.linkSearchIndex())
+        assertSame(first.outline, second.outline)
+        assertSame(first.outline.linkSearchIndex(), second.outline.linkSearchIndex())
         assertEquals(listOf("Projects", "Acme"), first.titles())
     }
 
@@ -67,7 +68,7 @@ class HeadingOutlineCacheTest {
 
         assertNotSame(before, after)
         assertEquals(listOf("Projects", "Acme", "Globex"), after.titles())
-        assertEquals(4, after.linkSearchIndex().size) // one file hit + three heading hits
+        assertEquals(4, after.outline.linkSearchIndex().size) // one file hit + three heading hits
     }
 
     @Test

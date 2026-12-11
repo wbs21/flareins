@@ -1,5 +1,8 @@
 package com.rrajath.grove.ui.editor
 
+import com.rrajath.grove.taskeditor.ui.editor.*
+
+import com.rrajath.grove.ui.RoomTaskEditorIndex
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.coredata.data.GroveDatabase
@@ -72,7 +75,7 @@ class EditorClockIntegrationTest {
     private fun editor() = EditorViewModel(
         vaultFlow = vaultFlow,
         sync = FakeSyncTrigger(),
-        database = db,
+        index = RoomTaskEditorIndex(db),
         settings = settings,
         keywords = MutableStateFlow(keywords),
         dispatchers = mainDispatcherRule.appDispatchers,

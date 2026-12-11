@@ -1,6 +1,7 @@
 package com.rrajath.grove.ui.settings
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -101,6 +102,7 @@ fun NotesSyncSettingsScreen(
     var batchChoice by remember { mutableStateOf<ConflictChoice?>(null) }
     var previewRecord by remember { mutableStateOf<SyncConflictRecord?>(null) }
     var previewSides by remember { mutableStateOf<RecoveryManager.ConflictSides?>(null) }
+    var diagnostics by remember { mutableStateOf<String?>(null) }
     val scanPrompt = stringResource(R.string.note_sync_scan_prompt)
     val scanOptions = remember(scanPrompt) {
         ScanOptions().apply {
@@ -410,6 +412,18 @@ fun NotesSyncSettingsScreen(
                     }
                 }
             }
+            SectionLabel(stringResource(R.string.note_sync_diagnostics))
+            SettingsGroup {
+                SettingsRow(
+                    label = stringResource(R.string.note_sync_diagnostics_title),
+                    description = stringResource(R.string.note_sync_diagnostics_desc),
+                    trailing = {
+                        TextButton(onClick = { diagnostics = service.diagnostics() }) {
+                            Text(stringResource(R.string.note_sync_diagnostics_open), color = c.accent)
+                        }
+                    },
+                )
+            }
             SettingsGroup {
                 if (conflictRecords.isEmpty()) {
                     SettingsRow(
@@ -451,6 +465,40 @@ fun NotesSyncSettingsScreen(
     LaunchedEffect(previewRecord) {
         previewSides = null
         previewRecord?.let { record -> previewSides = conflicts.conflictSides(record) }
+    }
+
+    diagnostics?.let { text ->
+        AlertDialog(
+            onDismissRequest = { diagnostics = null },
+            title = { Text(stringResource(R.string.note_sync_diagnostics_title)) },
+            text = {
+                Text(
+                    text,
+                    fontFamily = PlexMono,
+                    fontSize = 11.sp,
+                    modifier = Modifier
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val share = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, resources.getString(R.string.app_name))
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    context.startActivity(Intent.createChooser(share, null))
+                }) {
+                    Text(stringResource(R.string.note_sync_diagnostics_share))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { diagnostics = null }) {
+                    Text(stringResource(R.string.note_sync_initial_cancel))
+                }
+            },
+        )
     }
 
     batchChoice?.let { choice ->

@@ -26,8 +26,12 @@ class LanFileOps(
         val binary: Boolean,
     )
 
+    private data class CachedHash(val mtime: Long, val size: Long, val hash: String)
+
     private val appContext = context.applicationContext
     private val engine: Engine get() = engineProvider()
+    private val hashCache = mutableMapOf<String, CachedHash>()
+    private val cacheLock = Any()
 
     fun stateRoot(): File = SyncStateDirs.root(engine, appContext.filesDir)
 
@@ -45,14 +49,31 @@ class LanFileOps(
             ) {
                 continue
             }
-            val bytes = runCatching { engine.vault.readBytes(relative) }.getOrNull() ?: continue
+            val cached = synchronized(cacheLock) { hashCache[relative] }
+            // Do not trust a signature that just changed: filesystems can
+            // recycle the same millisecond for a quick same-size edit.
+            val hash = if (cached != null &&
+                cached.mtime == file.lastModified &&
+                cached.size == file.size &&
+                System.currentTimeMillis() - file.lastModified > 1_000L
+            ) {
+                cached.hash
+            } else {
+                val bytes = runCatching { engine.vault.readBytes(relative) }.getOrNull() ?: continue
+                sha256Hex(bytes).also { fresh ->
+                    synchronized(cacheLock) {
+                        hashCache[relative] = CachedHash(file.lastModified, file.size, fresh)
+                    }
+                }
+            }
             result[relative] = Entry(
                 path = relative,
-                hash = sha256Hex(bytes),
+                hash = hash,
                 mtime = file.lastModified,
                 binary = !isText,
             )
         }
+        synchronized(cacheLock) { hashCache.keys.retainAll(result.keys) }
         return result
     }
 

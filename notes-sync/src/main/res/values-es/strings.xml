@@ -26,4 +26,5 @@
     <string name="sync_error_sync_failed">Error de sincronización</string>
     <string name="sync_error_encryption">Error de cifrado</string>
     <string name="sync_error_truncated">marco truncado</string>
+    <string name="sync_error_initial_confirmation">Revisa la primera sincronización antes de que comience</string>
 </resources>

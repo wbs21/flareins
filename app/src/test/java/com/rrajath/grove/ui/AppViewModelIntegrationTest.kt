@@ -4,8 +4,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.rrajath.grove.GroveApplication
 import com.rrajath.grove.taskeditor.R as TaskEditorR
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coremodel.ui.util.UiText
 import java.time.LocalDateTime
 import com.rrajath.grove.coredata.data.NoteEntity

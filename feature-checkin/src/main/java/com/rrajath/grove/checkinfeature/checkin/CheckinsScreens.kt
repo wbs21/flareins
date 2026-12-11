@@ -76,6 +76,7 @@ import java.time.format.TextStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.flareins.record.CheckinProject
 
 @Composable
 fun CheckinsHomeScreen(

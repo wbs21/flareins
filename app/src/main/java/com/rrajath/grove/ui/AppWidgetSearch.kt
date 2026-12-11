@@ -1,7 +1,7 @@
 package com.rrajath.grove.ui
 
 import android.util.Log
-import com.rrajath.grove.GroveApplication
+import com.rrajath.grove.di.AppGraph
 import com.rrajath.grove.coredata.data.toNoteMeta
 import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.search.FilenameMatcher
@@ -37,7 +37,7 @@ private const val TAG = "GroveWidget" // i18n: log tag
  * ranked headings through its `WidgetSearch` port.
  */
 internal suspend fun widgetSearchResults(
-    app: GroveApplication,
+    app: AppGraph,
     rawQuery: String,
     defaultPriority: Char?,
 ): List<NoteMeta> {
@@ -70,7 +70,7 @@ internal suspend fun widgetSearchResults(
  * placeholder.
  */
 private suspend fun widgetSearchResultsSafely(
-    app: GroveApplication,
+    app: AppGraph,
     rawQuery: String,
     defaultPriority: Char?,
 ): List<NoteMeta> =
@@ -90,7 +90,7 @@ private suspend fun widgetSearchResultsSafely(
  * default priority (which change what the query means) change.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun widgetSearchFlow(app: GroveApplication, rawQuery: String): Flow<List<NoteMeta>> =
+internal fun widgetSearchFlow(app: AppGraph, rawQuery: String): Flow<List<NoteMeta>> =
     combine(
         widgetIndexChanges(app),
         app.keywords,
@@ -107,7 +107,7 @@ internal fun widgetSearchFlow(app: GroveApplication, rawQuery: String): Flow<Lis
  * passes straight through, so a session's first results aren't delayed.
  */
 @OptIn(FlowPreview::class)
-private fun widgetIndexChanges(app: GroveApplication): Flow<Int> = flow {
+private fun widgetIndexChanges(app: AppGraph): Flow<Int> = flow {
     var first = true
     emitAll(
         app.database.indexDao().notesChanged().debounce {

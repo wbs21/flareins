@@ -78,8 +78,17 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rrajath.grove.agendafeature.R
+import com.rrajath.grove.coreagenda.AgendaMeta
+import com.rrajath.grove.coreagenda.AgendaMetaIcon
+import com.rrajath.grove.coreagenda.AgendaMetaTone
+import com.rrajath.grove.coreagenda.AgendaRow
+import com.rrajath.grove.coreagenda.agendaPriorityColor
+import com.rrajath.grove.coreagenda.hasDoneAffordance
+import com.rrajath.grove.coreagenda.isEvent
+import com.rrajath.grove.coreagenda.metaColor
+import com.rrajath.grove.coreagenda.repeaterKind
 import com.rrajath.grove.taskeditor.R as TaskEditorR
-import com.rrajath.grove.coredata.data.NoteKey
+import com.rrajath.grove.coremodel.search.NoteKey
 import com.rrajath.grove.coreorg.org.OrgClock
 import com.rrajath.grove.coreorg.org.OrgTimestamp
 import com.rrajath.grove.coreorg.org.PlanningKind
@@ -1026,21 +1035,6 @@ private fun StateChip(keyword: String, isDone: Boolean, modifier: Modifier = Mod
  * shared `GroveColors.priorityColor`, which paints C green; that reads as
  * "done" next to this screen's green checkboxes.
  */
-fun GroveColors.agendaPriorityColor(priority: String): Color = when (priority.uppercase()) {
-    "A" -> red
-    "B" -> amber
-    "C" -> blue
-    else -> ink3
-}
-
-fun GroveColors.metaColor(tone: AgendaMetaTone): Color = when (tone) {
-    AgendaMetaTone.NORMAL -> ink2
-    AgendaMetaTone.MUTED -> ink3
-    AgendaMetaTone.DANGER -> red
-    AgendaMetaTone.TAG -> synTag
-    AgendaMetaTone.EVENT -> violet
-}
-
 /**
  * The (primary, secondary) swipe actions for one direction, given its configured
  * [AgendaSwipeAction].

@@ -1,24 +1,9 @@
 plugins {
-    alias(libs.plugins.android.library)
+    id("flareins.android.library")
 }
 
 android {
     namespace = "com.rrajath.grove.coremodel"
-    compileSdk {
-        version = release(36)
-    }
-
-    defaultConfig {
-        minSdk = 23
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-        // java.time (clock start stamps, week starts) is below its API 26 floor
-        // when minSdk is 23; backport it so the library's own lint is clean.
-        isCoreLibraryDesugaringEnabled = true
-    }
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -27,9 +12,15 @@ android {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
-    // NoteMeta exposes OrgTimestamp in its public API.
+    // The org/vault domain primitives (OrgTimestamp, OrgTags, ClockOutPolicy,
+    // VaultGate) live in the pure-Kotlin :core-org module. Settings expose
+    // them, so :core-model builds on top of that module rather than the other
+    // way around.
     api(project(":core-org"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.collections.immutable)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

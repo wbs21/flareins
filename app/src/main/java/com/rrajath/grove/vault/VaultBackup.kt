@@ -4,8 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.content.edit
 import com.flareins.engine.Engine
-import com.rrajath.grove.accountfeature.account.AccountOrg
-import com.rrajath.grove.checkinfeature.checkin.CheckinOrg
+import com.flareins.record.AccountOrg
+import com.flareins.record.CheckinOrg
 import com.rrajath.grove.coreorg.org.TaskRecordMerge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,6 +14,8 @@ import java.io.ByteArrayInputStream
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.InputStream
+import java.nio.ByteBuffer
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.util.Date
@@ -35,14 +37,9 @@ object VaultBackup {
         val tasks: Int,
         val checkins: Int = 0,
         val account: Int = 0,
+        /** Stable hash of the backed-up paths and bytes; excludes the manifest timestamp. */
+        val contentHash: String = "",
     )
-
-    private const val PREFS = "flareins_backup"
-    /** Reject oversized single entries / archives instead of loading them into memory. */
-    private const val MAX_BACKUP_ENTRY_BYTES = 64L * 1024 * 1024
-    private const val MAX_BACKUP_TOTAL_BYTES = 512L * 1024 * 1024
-    private const val KEY_LAST = "last_export_at"
-    private const val KEY_CONFLICT_BATCH = "merge_conflict_batch"
 
     suspend fun export(
         context: Context,
@@ -60,9 +57,7 @@ object VaultBackup {
         } finally {
             runCatching { output.close() }
         }
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
-            putLong(KEY_LAST, System.currentTimeMillis())
-        }
+        VaultBackupPrefs.markExport(context)
         result
     }
 
@@ -75,56 +70,26 @@ object VaultBackup {
         account: FileStore? = null,
         notesDir: String = "",
     ): Result {
+        val digest = MessageDigest.getInstance("SHA-256")
         var taskCount = 0
         var checkinCount = 0
         var accountCount = 0
         var noteCount = 0
-        val notesPrefix = directoryPrefix(notesDir)
         ZipOutputStream(BufferedOutputStream(output)).use { zip ->
-            if (tasks != null) {
-                for (entry in tasks.list()) {
-                    if (entry.name.startsWith(".") || entry.name.contains("/.")) continue
-                    val bytes = runCatching {
-                        tasks.openInput(entry.name).use { it.readBytes() }
-                    }.getOrElse {
-                        tasks.read(entry.name).toByteArray(Charsets.UTF_8)
-                    }
-                    zip.putNextEntry(ZipEntry("tasks/${entry.name}"))
-                    zip.write(bytes)
-                    zip.closeEntry()
-                    taskCount++
+            forEachContentEntry(tasks, notes, checkins, account, notesDir) { name, bytes ->
+                includeInDigest(digest, name, bytes)
+                when {
+                    name.startsWith("tasks/") -> taskCount++
+                    name.startsWith("checkins/") -> checkinCount++
+                    name.startsWith("account/") -> accountCount++
+                    name.startsWith("notes/") -> noteCount++
                 }
-            }
-            if (checkins != null) {
-                for (entry in checkins.list()) {
-                    if (!entry.name.endsWith(".org", ignoreCase = true)) continue
-                    val bytes = readFile(checkins, entry.name)
-                    zip.putNextEntry(ZipEntry("checkins/${entry.name}"))
-                    zip.write(bytes)
-                    zip.closeEntry()
-                    checkinCount++
-                }
-            }
-            if (account != null) {
-                for (entry in account.list()) {
-                    if (entry.name != AccountOrg.FILE_NAME) continue
-                    val bytes = readFile(account, entry.name)
-                    zip.putNextEntry(ZipEntry("account/${entry.name}"))
-                    zip.write(bytes)
-                    zip.closeEntry()
-                    accountCount++
-                }
-            }
-            for (entry in notes.vault.listFiles()) {
-                val relative = entry.path.removePrefix(notesPrefix)
-                if (notesPrefix.isNotEmpty() && relative == entry.path) continue
-                val bytes = notes.vault.readBytes(entry.path)
-                zip.putNextEntry(ZipEntry("notes/$relative"))
+                zip.putNextEntry(ZipEntry(name))
                 zip.write(bytes)
                 zip.closeEntry()
-                noteCount++
             }
             val manifest = JSONObject()
+                .put("schema", 1)
                 .put("format", "flareins-vault-backup")
                 .put("createdAt", Instant.now().toString())
                 .put("tasks", taskCount)
@@ -141,7 +106,74 @@ object VaultBackup {
             tasks = taskCount,
             checkins = checkinCount,
             account = accountCount,
+            contentHash = digest.digest().joinToString("") { "%02x".format(it) },
         )
+    }
+
+    /** The same stable content hash as [writeZip], without building a zip in memory. */
+    suspend fun contentHash(
+        tasks: FileStore?,
+        notes: Engine,
+        checkins: FileStore? = null,
+        account: FileStore? = null,
+        notesDir: String = "",
+    ): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        forEachContentEntry(tasks, notes, checkins, account, notesDir) { name, bytes ->
+            includeInDigest(digest, name, bytes)
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Walk the backed-up content once, in the same order as [writeZip]. */
+    suspend fun forEachContentEntry(
+        tasks: FileStore?,
+        notes: Engine,
+        checkins: FileStore?,
+        account: FileStore?,
+        notesDir: String,
+        visit: suspend (String, ByteArray) -> Unit,
+    ) {
+        val notesPrefix = directoryPrefix(notesDir)
+        if (tasks != null) {
+            for (entry in tasks.list()) {
+                if (entry.name.startsWith(".") || entry.name.contains("/.")) continue
+                val bytes = runCatching {
+                    tasks.openInput(entry.name).use { it.readBytes() }
+                }.getOrElse {
+                    tasks.read(entry.name).toByteArray(Charsets.UTF_8)
+                }
+                visit("tasks/${entry.name}", bytes)
+            }
+        }
+        if (checkins != null) {
+            for (entry in checkins.list()) {
+                if (!entry.name.endsWith(".org", ignoreCase = true)) continue
+                visit("checkins/${entry.name}", readFile(checkins, entry.name))
+            }
+        }
+        if (account != null) {
+            for (entry in account.list()) {
+                if (entry.name != AccountOrg.FILE_NAME) continue
+                visit("account/${entry.name}", readFile(account, entry.name))
+            }
+        }
+        for (entry in notes.vault.listFiles()) {
+            val relative = entry.path.removePrefix(notesPrefix)
+            if (notesPrefix.isNotEmpty() && relative == entry.path) continue
+            visit("notes/$relative", notes.vault.readBytes(entry.path))
+        }
+    }
+
+    /** `""` for the vault root, otherwise a trailing slash so `removePrefix` is segment-safe. */
+    private fun directoryPrefix(directory: String): String =
+        directory.trim('/').let { if (it.isEmpty()) "" else "$it/" }
+
+    private fun includeInDigest(digest: MessageDigest, name: String, bytes: ByteArray) {
+        digest.update(name.toByteArray(Charsets.UTF_8))
+        digest.update(0)
+        digest.update(ByteBuffer.allocate(4).putInt(bytes.size).array())
+        digest.update(bytes)
     }
 
     suspend fun exportTasks(
@@ -158,9 +190,7 @@ object VaultBackup {
         } finally {
             runCatching { output.close() }
         }
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
-            putLong(KEY_LAST, System.currentTimeMillis())
-        }
+        VaultBackupPrefs.markExport(context)
         count
     }
 
@@ -203,6 +233,7 @@ object VaultBackup {
                 }
             }
             val manifest = JSONObject()
+                .put("schema", 1)
                 .put("format", "flareins-tasks-backup")
                 .put("createdAt", Instant.now().toString())
                 .put("tasks", taskCount)
@@ -254,7 +285,7 @@ object VaultBackup {
         checkins: FileStore? = null,
         account: FileStore? = null,
     ): RestoreResult {
-        val entries = readBackupEntries(input)
+        val entries = BackupArchive.readEntries(input)
         if (entries.tasks.isEmpty() && entries.checkins.isEmpty() && entries.account.isEmpty()) {
             error("Backup has no tasks/, checkins/ or account/ files")
         }
@@ -335,63 +366,9 @@ object VaultBackup {
         val conflictBatch: File? = null,
     )
 
-    private data class BackupEntries(
-        val tasks: List<Pair<String, ByteArray>>,
-        val checkins: List<Pair<String, ByteArray>>,
-        val account: List<Pair<String, ByteArray>>,
-    )
-
     private suspend fun readFile(store: FileStore, name: String): ByteArray =
         runCatching { store.openInput(name).use { it.readBytes() } }
             .getOrElse { store.read(name).toByteArray(Charsets.UTF_8) }
-
-    private fun readBackupEntries(input: InputStream): BackupEntries {
-        val tasks = mutableListOf<Pair<String, ByteArray>>()
-        val checkins = mutableListOf<Pair<String, ByteArray>>()
-        val account = mutableListOf<Pair<String, ByteArray>>()
-        var totalBytes = 0L
-        ZipInputStream(input).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
-                if (entry.isDirectory) continue
-                val name = entry.name
-                val prefix = when {
-                    name.startsWith("tasks/") -> "tasks/"
-                    name.startsWith("checkins/") -> "checkins/"
-                    name.startsWith("account/") -> "account/"
-                    else -> continue
-                }
-                val relative = name.removePrefix(prefix)
-                if (relative.isBlank() || relative.split('/').any { it == ".." || it.isBlank() }) continue
-                val bytes = zip.readLimited(MAX_BACKUP_ENTRY_BYTES)
-                totalBytes += bytes.size
-                if (totalBytes > MAX_BACKUP_TOTAL_BYTES) {
-                    error("Backup is too large")
-                }
-                val target = when (prefix) {
-                    "tasks/" -> tasks
-                    "checkins/" -> checkins
-                    else -> account
-                }
-                target += relative to bytes
-            }
-        }
-        return BackupEntries(tasks = tasks, checkins = checkins, account = account)
-    }
-
-    private fun ZipInputStream.readLimited(maxBytes: Long): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        val buffer = ByteArray(16 * 1024)
-        var total = 0L
-        while (true) {
-            val read = read(buffer)
-            if (read < 0) break
-            total += read
-            if (total > maxBytes) error("Backup entry is too large")
-            out.write(buffer, 0, read)
-        }
-        return out.toByteArray()
-    }
 
     /** Keep the newest few pre-restore safety copies; older ones are only disk clutter. */
     private fun pruneSafetyBackups(directory: File, prefix: String, keep: Int = 5) {
@@ -435,127 +412,18 @@ object VaultBackup {
         source: Uri,
         notes: Engine,
         notesDir: String = "",
-    ): NotesRestoreResult =
-        withContext(Dispatchers.IO) {
-            val input = context.contentResolver.openInputStream(source)
-                ?: error("Cannot open backup")
-            val directory = File(context.filesDir, "flareins/backups").apply { mkdirs() }
-            val safety = File(
-                directory,
-                // i18n: safety file name, not UI copy
-                "notes-before-restore-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.zip",
-            ).also { file ->
-                file.outputStream().use { writeNotesZip(it, notes, notesDir) }
-            }
-            pruneSafetyBackups(directory, "notes-before-restore-")
-            input.use { restoreNotesZip(it, notes, notesDir) }.copy(safetyBackup = safety)
-        }
+    ): NotesRestoreResult = VaultNotesRestore.restore(context, source, notes, notesDir)
 
     /** Testable notes-only zip writer, also used for the pre-restore safety copy. */
-    suspend fun writeNotesZip(output: java.io.OutputStream, notes: Engine, notesDir: String = ""): Int {
-        var count = 0
-        val notesPrefix = directoryPrefix(notesDir)
-        ZipOutputStream(BufferedOutputStream(output)).use { zip ->
-            for (entry in notes.vault.listFiles()) {
-                val relative = entry.path.removePrefix(notesPrefix)
-                if (notesPrefix.isNotEmpty() && relative == entry.path) continue
-                val bytes = notes.vault.readBytes(entry.path)
-                zip.putNextEntry(ZipEntry("notes/$relative"))
-                zip.write(bytes)
-                zip.closeEntry()
-                count++
-            }
-        }
-        return count
-    }
+    suspend fun writeNotesZip(output: java.io.OutputStream, notes: Engine, notesDir: String = ""): Int =
+        VaultNotesRestore.writeZip(output, notes, notesDir)
 
     /** Testable core of [restoreNotes]; note paths are validated before writing. */
     suspend fun restoreNotesZip(
         input: InputStream,
         notes: Engine,
         notesDir: String = "",
-    ): NotesRestoreResult {
-        var added = 0
-        var copied = 0
-        var unchanged = 0
-        var skipped = 0
-        val skippedPaths = mutableListOf<String>()
-        val stamp = SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date())
-        val notesPrefix = directoryPrefix(notesDir)
-        ZipInputStream(input).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
-                if (entry.isDirectory) continue
-                if (!entry.name.startsWith("notes/")) continue
-                val backupPath = entry.name.removePrefix("notes/")
-                if (!isSafeRestorePath(backupPath)) {
-                    skipped++
-                    if (skippedPaths.size < 20) skippedPaths += backupPath
-                    continue
-                }
-                val relative = notesPrefix + backupPath
-                val bytes = runCatching { zip.readLimited(MAX_BACKUP_ENTRY_BYTES) }
-                    .getOrElse {
-                        skipped++
-                        if (skippedPaths.size < 20) skippedPaths += backupPath
-                        continue
-                    }
-                runCatching {
-                    when {
-                        !notes.vault.exists(relative) -> {
-                            writeRestoredFile(notes, relative, bytes)
-                            added++
-                        }
-                        notes.vault.readBytes(relative).contentEquals(bytes) -> unchanged++
-                        else -> {
-                            writeRestoredFile(notes, restoredCopyPath(notes, relative, stamp), bytes)
-                            copied++
-                        }
-                    }
-                }.onFailure {
-                    skipped++
-                    if (skippedPaths.size < 20) skippedPaths += backupPath
-                }
-            }
-        }
-        notes.reconcile()
-        return NotesRestoreResult(added, copied, unchanged, skipped, skippedPaths)
-    }
-
-    /** `""` for the vault root, otherwise a trailing slash so `removePrefix` is segment-safe. */
-    private fun directoryPrefix(directory: String): String =
-        directory.trim('/').let { if (it.isEmpty()) "" else "$it/" }
-
-    private fun isSafeRestorePath(path: String): Boolean {
-        if (path.isBlank() || path.startsWith("/") || path.contains('\\') || path.contains(':')) {
-            return false
-        }
-        return path.split('/').none { it.isEmpty() || it == "." || it == ".." }
-    }
-
-    private fun writeRestoredFile(notes: Engine, path: String, bytes: ByteArray) {
-        if (path.endsWith(".md", ignoreCase = true)) {
-            notes.createNote(path, bytes.toString(Charsets.UTF_8))
-        } else {
-            notes.vault.writeBytes(ByteArrayInputStream(bytes), path)
-        }
-    }
-
-    private fun restoredCopyPath(notes: Engine, path: String, stamp: String): String {
-        val slash = path.lastIndexOf('/')
-        val directory = if (slash >= 0) path.substring(0, slash + 1) else ""
-        val name = path.substringAfterLast('/')
-        val dot = name.lastIndexOf('.')
-        val stem = if (dot > 0) name.substring(0, dot) else name
-        val extension = if (dot > 0) name.substring(dot) else ""
-        var candidate = "$directory$stem (restored $stamp)$extension"
-        var suffix = 2
-        while (notes.vault.exists(candidate)) {
-            candidate = "$directory$stem (restored $stamp $suffix)$extension"
-            suffix++
-        }
-        return candidate
-    }
+    ): NotesRestoreResult = VaultNotesRestore.restoreZip(input, notes, notesDir)
 
     /** Restores the pre-merge versions preserved by the last merge. */
     suspend fun restoreConflicts(context: Context, tasks: FileStore): Int =
@@ -570,28 +438,18 @@ object VaultBackup {
             }
             tasks.dropRawSnapshots()
             batch.deleteRecursively()
-            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit { remove(KEY_CONFLICT_BATCH) }
+            VaultBackupPrefs.clearConflictBatch(context)
             restored
         }
 
     fun discardConflicts(context: Context) {
         lastConflictBatch(context)?.deleteRecursively()
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit { remove(KEY_CONFLICT_BATCH) }
+        VaultBackupPrefs.clearConflictBatch(context)
     }
 
-    fun lastConflictBatch(context: Context): File? {
-        val path = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_CONFLICT_BATCH, null) ?: return null
-        val file = File(path)
-        return file.takeIf { it.isDirectory && File(it, "tasks").walkTopDown().any { f -> f.isFile } }
-    }
+    fun lastConflictBatch(context: Context): File? = VaultBackupPrefs.lastConflictBatch(context)
 
-    fun conflictCount(batch: File?): Int =
-        batch?.let { File(it, "tasks").walkTopDown().count { f -> f.isFile } } ?: 0
+    fun conflictCount(batch: File?): Int = VaultBackupPrefs.conflictCount(batch)
 
-    fun lastExportAt(context: Context): Long =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getLong(KEY_LAST, 0L)
+    fun lastExportAt(context: Context): Long = VaultBackupPrefs.lastExportAt(context)
 }

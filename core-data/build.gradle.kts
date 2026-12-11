@@ -1,27 +1,11 @@
 plugins {
-    alias(libs.plugins.android.library)
+    id("flareins.android.library")
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "com.rrajath.grove.coredata"
-    compileSdk {
-        version = release(36)
-    }
-
-    defaultConfig {
-        minSdk = 23
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-        // Index columns carry java.time-derived strings; keep desugaring
-        // consistent with the app module that consumes this library.
-        isCoreLibraryDesugaringEnabled = true
-    }
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -31,7 +15,8 @@ android {
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
-    // Public API exposes NoteMeta/NoteIndex.
+    // Public API exposes NoteMeta/NoteIndex and org types in DAO signatures, so
+    // these stay `api`: changing them to `implementation` would break consumers.
     api(project(":core-org"))
     api(project(":core-model"))
 
@@ -44,4 +29,6 @@ dependencies {
     // Bundled SQLite ships FTS5 (NotesFts) and BundledSQLiteDriver.
     implementation(libs.androidx.sqlite.bundled)
     ksp(libs.androidx.room.compiler)
+
+    testImplementation(libs.junit)
 }

@@ -44,6 +44,22 @@ class RecordBaseStore(private val file: File) {
         if (file.exists()) file.delete()
     }
 
+    /** Snapshot for a sync transaction rollback. */
+    fun snapshot(): Map<String, String> = synchronized(lock) {
+        val json = read()
+        buildMap {
+            json.keys().forEach { path ->
+                json.optString(path).takeIf { it.isNotEmpty() }?.let { put(path, it) }
+            }
+        }
+    }
+
+    fun restore(snapshot: Map<String, String>) = synchronized(lock) {
+        val json = JSONObject()
+        snapshot.toSortedMap().forEach { (path, text) -> json.put(path, text) }
+        write(json)
+    }
+
     private fun read(): JSONObject =
         if (!file.isFile) JSONObject()
         else runCatching { JSONObject(file.readText(Charsets.UTF_8)) }.getOrDefault(JSONObject())

@@ -1,26 +1,11 @@
 plugins {
-    alias(libs.plugins.android.library)
+    id("flareins.android.library")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
     namespace = "com.rrajath.grove.orgeditorui"
-    compileSdk {
-        version = release(36)
-    }
-
-    defaultConfig {
-        minSdk = 23
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-        // The planning-date pickers use java.time below its API 26 floor.
-        isCoreLibraryDesugaringEnabled = true
-    }
 
     buildFeatures {
         compose = true
@@ -35,7 +20,6 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core-org"))
     implementation(project(":core-model"))
-    implementation(project(":core-data"))
     implementation(project(":core-ui"))
     implementation(project(":attach"))
     implementation(project(":attach-ui"))

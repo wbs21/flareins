@@ -1,26 +1,10 @@
 plugins {
-    alias(libs.plugins.android.library)
+    id("flareins.android.library")
     alias(libs.plugins.kotlin.compose)
 }
 
 android {
     namespace = "com.rrajath.grove.attachui"
-    compileSdk {
-        version = release(36)
-    }
-
-    defaultConfig {
-        minSdk = 23
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-        // The attachment viewer and inline images share the app's java.time-free
-        // UI stack, but consumers desugar core modules; keep this consistent.
-        isCoreLibraryDesugaringEnabled = true
-    }
 
     buildFeatures {
         compose = true

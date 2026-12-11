@@ -15,7 +15,7 @@ internal fun editorViewModelFactory(): ViewModelProvider.Factory = factory { app
     EditorViewModel(
         app.vault,
         app.syncManager,
-        app.database,
+        RoomTaskEditorIndex(app.database),
         app.settingsRepository,
         app.keywords,
         app.dispatchers,
@@ -33,7 +33,7 @@ internal fun documentViewModelFactory(): ViewModelProvider.Factory = factory { a
         vaultFlow = app.vault,
         keywordsFlow = app.keywords,
         sync = app.syncManager,
-        database = app.database,
+        index = RoomTaskEditorIndex(app.database),
         settings = app.settingsRepository,
         dispatchers = app.dispatchers,
         app = app,

@@ -18,7 +18,7 @@ import com.rrajath.grove.attachlib.attach.AttachScope
 import com.rrajath.grove.attachlib.attach.AttachmentCopyManager
 import com.rrajath.grove.attachlib.attach.ScopedAttachment
 import com.rrajath.grove.attachlib.attach.scopesFor
-import com.rrajath.grove.coredata.data.IndexedAttachOwner
+import com.rrajath.grove.coreorg.attach.IndexedAttachOwner
 import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.testing.TestGroveApplication
 import com.rrajath.grove.coreui.ui.theme.GroveTheme

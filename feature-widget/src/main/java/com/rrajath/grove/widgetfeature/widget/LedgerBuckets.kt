@@ -5,12 +5,12 @@ import com.rrajath.grove.coreorg.org.OrgTimestamp
 import com.rrajath.grove.coreorg.org.PlanningKind
 import com.rrajath.grove.coremodel.search.NoteMeta
 import com.rrajath.grove.coremodel.settings.GroveSettings
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaBuckets
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaMeta
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaMetaTone
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaRow
-import com.rrajath.grove.agendafeature.ui.agenda.AgendaViewModel
-import com.rrajath.grove.agendafeature.ui.agenda.RowPlacement
+import com.rrajath.grove.coreagenda.AgendaBuckets
+import com.rrajath.grove.coreagenda.AgendaMeta
+import com.rrajath.grove.coreagenda.AgendaMetaTone
+import com.rrajath.grove.coreagenda.AgendaRow
+import com.rrajath.grove.coreagenda.AgendaRows
+import com.rrajath.grove.coreagenda.RowPlacement
 import com.rrajath.grove.coremodel.ui.util.UiText
 import kotlinx.collections.immutable.toImmutableList
 import java.time.LocalDate
@@ -154,7 +154,7 @@ object LedgerBuckets {
             agendaShowFile = false,
             agendaShowTimestamps = false,
         )
-        val row = AgendaViewModel.row(
+        val row = AgendaRows.row(
             m, today, showDate, p = rowSettings, activeTs = activeTs, eventDay = eventDay, placement = placement,
         )
         val meta = if (settings.agendaWidgetShowFileName) {

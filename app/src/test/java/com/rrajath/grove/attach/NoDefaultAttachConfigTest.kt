@@ -23,8 +23,8 @@ class NoDefaultAttachConfigTest {
 
     /** Files allowed to name a config, keyed by path under `src/main/java/com/rrajath/grove/`. */
     private val allowed = mapOf(
-        "attach/AttachConfig.kt" to "defines it",
-        "attach/AttachConfigSource.kt" to "the stand-in before settings load",
+        "attachlib/attach/AttachConfig.kt" to "defines it",
+        "attachlib/attach/AttachConfigSource.kt" to "the stand-in before settings load",
         "ui/editor/AttachControllerApp.kt" to "fallback with no app (previews), where no store resolves anything",
     )
 

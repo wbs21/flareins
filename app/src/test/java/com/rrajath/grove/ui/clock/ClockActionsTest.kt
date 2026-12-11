@@ -1,10 +1,10 @@
 package com.rrajath.grove.ui.clock
 
 import com.rrajath.grove.taskeditor.R as TaskEditorR
-import com.rrajath.grove.coremodel.clock.ClockFix
-import com.rrajath.grove.coremodel.clock.ClockId
-import com.rrajath.grove.coremodel.clock.ClockResult
-import com.rrajath.grove.coremodel.clock.RunningClock
+import com.rrajath.grove.coreorg.clock.ClockFix
+import com.rrajath.grove.coreorg.clock.ClockId
+import com.rrajath.grove.coreorg.clock.ClockResult
+import com.rrajath.grove.coreorg.clock.RunningClock
 import com.rrajath.grove.coreorg.org.OrgKeywords
 import com.rrajath.grove.coreorg.org.OrgParser
 import com.rrajath.grove.coremodel.ui.util.UiText

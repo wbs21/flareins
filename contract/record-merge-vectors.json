@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "canonical": [
+    {
+      "name": "crlf-trailing-space",
+      "input": "a \r\nb\n\n",
+      "sha256": "911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5aa59a2"
+    }
+  ],
+  "tasks": [
+    {
+      "name": "newer-deadline-wins",
+      "path": "FlareIns/tasks/inbox.org",
+      "base": null,
+      "a": "* TODO Buy milk\nDEADLINE: <2026-01-10 Sat>\nold\n",
+      "b": "* TODO Buy milk\nDEADLINE: <2026-02-10 Tue>\nnew\n",
+      "deletedIds": [],
+      "expected": "* TODO Buy milk\nDEADLINE: <2026-02-10 Tue>\nnew\n"
+    },
+    {
+      "name": "baselined-record-deleted",
+      "path": "FlareIns/tasks/inbox.org",
+      "base": "* TODO Buy milk\n:PROPERTIES:\n:ID: task-1\n:END:\n",
+      "a": "",
+      "b": "* TODO Buy milk\n:PROPERTIES:\n:ID: task-1\n:END:\n",
+      "deletedIds": [],
+      "expected": ""
+    },
+    {
+      "name": "tombstoned-record-filtered",
+      "path": "FlareIns/tasks/inbox.org",
+      "base": "* TODO Old task\n:PROPERTIES:\n:ID: task-1\n:END:\n",
+      "a": "* TODO Old task\n:PROPERTIES:\n:ID: task-1\n:END:\n",
+      "b": "* TODO Old task\n:PROPERTIES:\n:ID: task-1\n:END:\n",
+      "deletedIds": [
+        "task-1"
+      ],
+      "expected": ""
+    }
+  ],
+  "checkins": [
+    {
+      "name": "more-checkins-wins",
+      "path": "FlareIns/checkins/reading.org",
+      "base": null,
+      "a": "#+TITLE: Reading\n* 2026-12\n- [2026-12-08]\n",
+      "b": "#+TITLE: Reading\n* 2026-12\n- [2026-12-08]\n- [2026-12-07]\n",
+      "deletedIds": [],
+      "expected": "#+TITLE: Reading\n* 2026-12\n- [2026-12-08]\n- [2026-12-07]\n"
+    }
+  ],
+  "account": [
+    {
+      "name": "record-union",
+      "path": "FlareIns/account/account.org",
+      "base": null,
+      "a": "* 2026-12\n** [a1b2c3d4] 2026-12-08 :早餐:\n:PROPERTIES:\n:AMOUNT: 12.50\n:END:\n",
+      "b": "* 2026-12\n** [e5f6g7h8] 2026-12-09 :交通:\n:PROPERTIES:\n:AMOUNT: 8.00\n:END:\n",
+      "deletedIds": [],
+      "expected": "#+TITLE: Account\n#+TYPE: flareins-account\n#+VERSION: 1\n\n* 2026-12\n** [e5f6g7h8] 2026-12-09 :交通:\n:PROPERTIES:\n:AMOUNT: 8.00\n:END:\n** [a1b2c3d4] 2026-12-08 :早餐:\n:PROPERTIES:\n:AMOUNT: 12.50\n:END:\n"
+    },
+    {
+      "name": "baselined-record-deleted",
+      "path": "FlareIns/account/account.org",
+      "base": "* 2026-12\n** [a1b2c3d4] 2026-12-08 :早餐:\n:PROPERTIES:\n:AMOUNT: 12.50\n:END:\n",
+      "a": "",
+      "b": "* 2026-12\n** [a1b2c3d4] 2026-12-08 :早餐:\n:PROPERTIES:\n:AMOUNT: 12.50\n:END:\n",
+      "deletedIds": [],
+      "expected": "#+TITLE: Account\n#+TYPE: flareins-account\n#+VERSION: 1\n"
+    }
+  ]
+}

@@ -1,9 +1,7 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose)
+    id("flareins.feature")
 }
 
-apply(from = rootProject.file("gradle/feature-module.gradle"))
 
 android {
     namespace = "com.rrajath.grove.checkinfeature"
@@ -17,6 +15,7 @@ android {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
+    implementation(project(":flare-record"))
     implementation(project(":core-org"))
     implementation(project(":core-ui"))
 
