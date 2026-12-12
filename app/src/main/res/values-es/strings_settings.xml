@@ -38,4 +38,11 @@
     <string name="settings_reminders_access_exact">Momento exacto</string>
     <string name="settings_reminders_access_exact_hint">Permite que los recordatorios se activen en el minuto exacto. Sin él, Android puede retrasarlos hasta una hora.</string>
     <string name="settings_reminders_access_allow">Permitir</string>
+    <string name="settings_about_bloom">Bloom de código abierto</string>
+    <string name="settings_about_bloom_desc">FlareIns se basa en el proyecto de código abierto Bloom.</string>
+    <string name="settings_about_licenses">Licencias de código abierto</string>
+    <string name="settings_about_licenses_desc">Licencia Apache 2.0, avisos y licencia de fuentes</string>
+    <string name="settings_licenses_close">Cerrar</string>
+    <string name="settings_licenses_unavailable">El texto de la licencia no está disponible.</string>
+    <string name="settings_licenses_view_github">Ver la última versión en GitHub</string>
 </resources>

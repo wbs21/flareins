@@ -36,4 +36,11 @@
     <string name="settings_reminders_access_allow">允许</string>
     <string name="settings_appearance_date_language">日期语言</string>
     <string name="settings_appearance_date_language_hint">应用中日期显示的语言，例如日程标题、日历和阅读模式。</string>
+    <string name="settings_about_bloom">开源项目 Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns 基于开源项目 Bloom 构建。</string>
+    <string name="settings_about_licenses">开源许可</string>
+    <string name="settings_about_licenses_desc">Apache License 2.0、声明和字体许可</string>
+    <string name="settings_licenses_close">关闭</string>
+    <string name="settings_licenses_unavailable">许可文本不可用。</string>
+    <string name="settings_licenses_view_github">在 GitHub 查看最新版本</string>
 </resources>

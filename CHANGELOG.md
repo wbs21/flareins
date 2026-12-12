@@ -15,6 +15,12 @@ lives in the upstream source tree, not here.
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-12
+
+### Changed
+- Restored the upstream Bloom attribution row in Settings > About.
+- Bundled the license, notice, third-party and font-license files in the APK, and added an Open-source licenses viewer with a link to the unified GitHub page.
+
 ## [1.4.1] - 2026-12-12
 
 ### Changed

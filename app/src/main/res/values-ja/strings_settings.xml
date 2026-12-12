@@ -36,4 +36,11 @@
     <string name="settings_reminders_access_exact">正確なタイミング</string>
     <string name="settings_reminders_access_exact_hint">正確な分にリマインダーを起動させます。これがないと、Android は最大 1 時間遅れる可能性があります。</string>
     <string name="settings_reminders_access_allow">許可する</string>
+    <string name="settings_about_bloom">オープンソース Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns はオープンソースプロジェクト Bloom を基にしています。</string>
+    <string name="settings_about_licenses">オープンソースライセンス</string>
+    <string name="settings_about_licenses_desc">Apache License 2.0、通知、フォントライセンス</string>
+    <string name="settings_licenses_close">閉じる</string>
+    <string name="settings_licenses_unavailable">ライセンス本文を表示できません。</string>
+    <string name="settings_licenses_view_github">GitHub で最新版を表示</string>
 </resources>

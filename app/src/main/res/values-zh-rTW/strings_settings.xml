@@ -36,4 +36,11 @@
     <string name="settings_reminders_access_exact">準確的時間</string>
     <string name="settings_reminders_access_exact_hint">讓提醒在準確的時刻觸發。如果沒有它，Android 可能會延遲長達一個小時。</string>
     <string name="settings_reminders_access_allow">允許</string>
+    <string name="settings_about_bloom">開源專案 Bloom</string>
+    <string name="settings_about_bloom_desc">FlareIns 基於開源專案 Bloom 建構。</string>
+    <string name="settings_about_licenses">開源授權</string>
+    <string name="settings_about_licenses_desc">Apache License 2.0、聲明與字型授權</string>
+    <string name="settings_licenses_close">關閉</string>
+    <string name="settings_licenses_unavailable">授權文字無法顯示。</string>
+    <string name="settings_licenses_view_github">在 GitHub 查看最新版本</string>
 </resources>

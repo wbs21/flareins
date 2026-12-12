@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.flareins.app.data.NotesSyncSettings
 import com.rrajath.grove.BuildConfig
 import com.rrajath.grove.GroveApplication
@@ -79,6 +80,7 @@ fun FlareInsSettingsScreen(
     var vaultWorking by remember { mutableStateOf(false) }
     var restartRequired by remember { mutableStateOf(false) }
     var confirmVaultChange by remember { mutableStateOf(false) }
+    var showLicenses by remember { mutableStateOf(false) }
 
     val currentVaultLabel = (vaultLocation.root?.let(SafVault::displayPath) ?: "")
         .ifBlank { stringResource(R.string.settings_vault_app_storage) }
@@ -218,6 +220,29 @@ fun FlareInsSettingsScreen(
                     label = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME),
                     trailing = {},
                 )
+                RowDivider()
+                SettingsRow(
+                    label = stringResource(R.string.settings_about_bloom),
+                    description = stringResource(R.string.settings_about_bloom_desc),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_VIEW,
+                                    "https://github.com/rrajath/bloom".toUri(),
+                                ),
+                            )
+                        }
+                    },
+                    trailing = { Chevron() },
+                )
+                RowDivider()
+                SettingsRow(
+                    label = stringResource(R.string.settings_about_licenses),
+                    description = stringResource(R.string.settings_about_licenses_desc),
+                    onClick = { showLicenses = true },
+                    trailing = { Chevron() },
+                )
             }
 
             // Rare, destructive storage change: keep it at the very bottom, and
@@ -336,6 +361,10 @@ fun FlareInsSettingsScreen(
                 }
             },
         )
+    }
+
+    if (showLicenses) {
+        OpenSourceLicensesDialog(onDismiss = { showLicenses = false })
     }
 }
 
