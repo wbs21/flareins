@@ -21,8 +21,8 @@ class AppIconManagerTest {
         assertEquals(".IconDark", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.DARK))
         assertEquals(".IconTokyoNight", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.TOKYONIGHT))
         assertEquals(".IconCatppuccin", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.CATPPUCCIN))
-        assertEquals(".IconBloomLight", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.BLOOMLIGHT))
-        assertEquals(".IconBloomDark", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.BLOOMDARK))
+        assertEquals(".IconFlareInsLight", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.FLAREINSLIGHT))
+        assertEquals(".IconFlareInsDark", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.FLAREINSDARK))
         assertEquals(".IconModusOperandi", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.MODUSOPERANDI))
         assertEquals(".IconModusOperandiTinted", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.MODUSOPERANDITINTED))
         assertEquals(".IconModusVivendi", AppIconManager.targetAlias(enabled = true, theme = ThemePreference.MODUSVIVENDI))
@@ -44,7 +44,7 @@ class AppIconManagerTest {
     fun `every theme has a mark color so no theme silently falls back`() {
         for (theme in ThemePreference.entries) {
             val themed = AppIconManager.markColor(enabled = true, theme = theme)
-            if (theme != ThemePreference.BLOOMLIGHT && theme != ThemePreference.BLOOMDARK) {
+            if (theme != ThemePreference.FLAREINSLIGHT && theme != ThemePreference.FLAREINSDARK) {
                 // The light variant shares the old default mark; the dark one is the new
                 // default. Every other theme must define its own, so a missing
                 // entry can't hide here.

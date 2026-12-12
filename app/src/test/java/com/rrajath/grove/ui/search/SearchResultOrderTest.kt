@@ -102,6 +102,6 @@ class SearchResultOrderTest {
 
     @Test
     fun `search deep link carries the encoded query`() {
-        assertEquals("bloom://search?q=t.work%20s.7d", DeepLinks.search("t.work s.7d"))
+        assertEquals("flareins://search?q=t.work%20s.7d", DeepLinks.search("t.work s.7d"))
     }
 }

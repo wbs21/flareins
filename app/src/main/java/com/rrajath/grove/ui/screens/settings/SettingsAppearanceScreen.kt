@@ -208,7 +208,7 @@ private fun SyncAppIconRow(
     val previewColors = if (checked) {
         com.rrajath.grove.coreui.ui.theme.groveColorsFor(theme)
     } else {
-        com.rrajath.grove.coreui.ui.theme.groveColorsFor(ThemePreference.BLOOMDARK)
+        com.rrajath.grove.coreui.ui.theme.groveColorsFor(ThemePreference.FLAREINSDARK)
     }
     Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
         Row(

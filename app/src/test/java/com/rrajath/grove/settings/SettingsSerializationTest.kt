@@ -457,7 +457,7 @@ class SettingsSerializationTest {
     fun `a pre-mode export maps its single theme onto the matching mode and slot`() {
         val restored = SettingsSerialization.import("""{ "version": 10, "theme": "lantern" }""", GroveSettings())
         assertEquals(
-            ThemeSelection(ThemeMode.DARK, ThemePreference.BLOOMLIGHT, ThemePreference.LANTERN),
+            ThemeSelection(ThemeMode.DARK, ThemePreference.FLAREINSLIGHT, ThemePreference.LANTERN),
             restored.themeSelection,
         )
     }

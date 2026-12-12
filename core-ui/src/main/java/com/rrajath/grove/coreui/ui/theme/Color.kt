@@ -681,7 +681,7 @@ val GroveLighthouseColors = GroveColors(
 
 // FlareIns Light / FlareIns Dark: the "Rosewater" pair (rosew-l / rosew-d) from
 // the FlareIns design. `violet` maps from the design's --plum token.
-val GroveBloomLightColors = GroveColors(
+val GroveFlareInsLightColors = GroveColors(
     bg = Color(0xFFF8F3EE),
     surface = Color(0xFFFCF8F4),
     surface2 = Color(0xFFF0E9E3),
@@ -717,7 +717,7 @@ val GroveBloomLightColors = GroveColors(
 )
 
 
-val GroveBloomDarkColors = GroveColors(
+val GroveFlareInsDarkColors = GroveColors(
     bg = Color(0xFF25223A),
     surface = Color(0xFF2B2842),
     surface2 = Color(0xFF322E4B),

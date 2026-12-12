@@ -113,7 +113,7 @@ open class WidgetViewPickerActivity : ComponentActivity() {
          */
         fun intent(context: Context, appWidgetId: Int): Intent =
             Intent(context, WidgetViewPickerActivity::class.java)
-                .setData(Uri.fromParts("bloom-widget", "view-picker", appWidgetId.toString()))
+                .setData(Uri.fromParts("flareins-widget", "view-picker", appWidgetId.toString()))
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
     }
 }

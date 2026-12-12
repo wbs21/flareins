@@ -68,8 +68,8 @@ fun groveColorsFor(theme: ThemePreference): GroveColors = when (theme) {
     ThemePreference.LIGHTHOUSE -> GroveLighthouseColors
     ThemePreference.MOSS -> GroveMossColors
     ThemePreference.WISTERIA -> GroveWisteriaColors
-    ThemePreference.BLOOMLIGHT -> GroveBloomLightColors
-    ThemePreference.BLOOMDARK -> GroveBloomDarkColors
+    ThemePreference.FLAREINSLIGHT -> GroveFlareInsLightColors
+    ThemePreference.FLAREINSDARK -> GroveFlareInsDarkColors
     ThemePreference.MODUSOPERANDI -> GroveModusOperandiColors
     ThemePreference.MODUSOPERANDITINTED -> GroveModusOperandiTintedColors
     ThemePreference.MODUSVIVENDI -> GroveModusVivendiColors

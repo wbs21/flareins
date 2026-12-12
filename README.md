@@ -7,7 +7,7 @@ FlareIns 是一个以 **Bloom: Org-mode Notes & Tasks** 为底座二次开发的
 - **笔记**：Obsidian 兼容 `.md` + frontmatter，阅读/编辑、Wiki 双链、标签、搜索。
 - **同步**：局域网同步整个 Vault，手机与 Obsidian 共用 `Vault/FlareIns/{tasks,checkins,account,notes}` 布局。
 - **备份**：自动增量备份 + 定期完整备份，支持选择时间点恢复。
-- **设计**：沿用 Bloom 的原生组件与 IBM Plex 字体，不引入新的设计系统。
+- **设计**：沿用原生组件与 IBM Plex 字体，不引入新的设计系统。
 
 ## 原始项目与许可
 
@@ -33,7 +33,7 @@ FlareIns 是一个以 **Bloom: Org-mode Notes & Tasks** 为底座二次开发的
 | `core-model/` | 跨模块共享的数据模型与设置类型 |
 | `core-org/` | Org 解析、变更与时间戳（纯 Kotlin/JVM，无 Android/UI） |
 | `core-data/` | Room 实体/DAO/数据库与笔记索引（只由 `app` 装配使用） |
-| `core-ui/` | Bloom 主题、设计令牌与共享 Compose 组件 |
+| `core-ui/` | 主题、设计令牌与共享 Compose 组件 |
 | `core-agenda/` | 议程模型、分桶与任务索引接口 |
 | `attach/` | 附件领域逻辑 |
 | `attach-ui/` | 附件相关 Compose UI |

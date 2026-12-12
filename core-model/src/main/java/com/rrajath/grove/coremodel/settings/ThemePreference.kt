@@ -24,8 +24,8 @@ enum class ThemePreference(val storageKey: String, val isDark: Boolean) {
     LIGHTHOUSE("lighthouse", true),
     MOSS("moss", true),
     WISTERIA("wisteria", true),
-    BLOOMLIGHT("bloomlight", false),
-    BLOOMDARK("bloomdark", true),
+    FLAREINSLIGHT("flareinslight", false),
+    FLAREINSDARK("flareinsdark", true),
     MODUSOPERANDI("modusoperandi", false),
     MODUSOPERANDITINTED("modusoperanditinted", false),
     MODUSVIVENDI("modusvivendi", true),
@@ -63,8 +63,8 @@ enum class ThemeMode(val storageKey: String) {
  */
 data class ThemeSelection(
     val mode: ThemeMode = ThemeMode.SYSTEM,
-    val light: ThemePreference = ThemePreference.BLOOMLIGHT,
-    val dark: ThemePreference = ThemePreference.BLOOMDARK,
+    val light: ThemePreference = ThemePreference.FLAREINSLIGHT,
+    val dark: ThemePreference = ThemePreference.FLAREINSDARK,
 ) {
     /**
      * Before Android 10 there is no system-wide dark theme, so the System option
@@ -83,8 +83,8 @@ data class ThemeSelection(
 
     /** Replace a slot holding the wrong family with that family's default. */
     fun sanitized(): ThemeSelection = copy(
-        light = if (light.isDark) ThemePreference.BLOOMLIGHT else light,
-        dark = if (dark.isDark) dark else ThemePreference.BLOOMDARK,
+        light = if (light.isDark) ThemePreference.FLAREINSLIGHT else light,
+        dark = if (dark.isDark) dark else ThemePreference.FLAREINSDARK,
     )
 
     companion object {

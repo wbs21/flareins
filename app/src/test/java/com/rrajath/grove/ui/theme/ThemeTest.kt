@@ -7,8 +7,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.rrajath.grove.coreui.ui.theme.GroveAshRoseColors
-import com.rrajath.grove.coreui.ui.theme.GroveBloomDarkColors
-import com.rrajath.grove.coreui.ui.theme.GroveBloomLightColors
+import com.rrajath.grove.coreui.ui.theme.GroveFlareInsDarkColors
+import com.rrajath.grove.coreui.ui.theme.GroveFlareInsLightColors
 import com.rrajath.grove.coreui.ui.theme.GroveCatppuccinColors
 import com.rrajath.grove.coreui.ui.theme.GroveCatppuccinLatteColors
 import com.rrajath.grove.coreui.ui.theme.GroveChalkColors
@@ -55,8 +55,8 @@ class ThemeTest {
         assertEquals(GroveLighthouseColors, groveColorsFor(ThemePreference.LIGHTHOUSE))
         assertEquals(GroveMossColors, groveColorsFor(ThemePreference.MOSS))
         assertEquals(GroveWisteriaColors, groveColorsFor(ThemePreference.WISTERIA))
-        assertEquals(GroveBloomLightColors, groveColorsFor(ThemePreference.BLOOMLIGHT))
-        assertEquals(GroveBloomDarkColors, groveColorsFor(ThemePreference.BLOOMDARK))
+        assertEquals(GroveFlareInsLightColors, groveColorsFor(ThemePreference.FLAREINSLIGHT))
+        assertEquals(GroveFlareInsDarkColors, groveColorsFor(ThemePreference.FLAREINSDARK))
         assertEquals(GroveModusOperandiColors, groveColorsFor(ThemePreference.MODUSOPERANDI))
         assertEquals(GroveModusOperandiTintedColors, groveColorsFor(ThemePreference.MODUSOPERANDITINTED))
         assertEquals(GroveModusVivendiColors, groveColorsFor(ThemePreference.MODUSVIVENDI))

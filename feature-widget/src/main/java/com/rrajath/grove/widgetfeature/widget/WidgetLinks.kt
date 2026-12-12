@@ -9,7 +9,7 @@ import java.net.URLEncoder
  * `file@line` id), so the app's NavHost handles these unchanged.
  */
 object WidgetLinks {
-    private const val SCHEME = "bloom"
+    private const val SCHEME = "flareins"
 
     fun agenda(): String = "$SCHEME://agenda"
 

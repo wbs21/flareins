@@ -40,7 +40,7 @@ class DeepLinksTest {
     @Test
     fun `emitted links use the app scheme and resolve to their destination`() {
         emitted.forEach { (uri, route) ->
-            assertTrue(uri, uri.startsWith("bloom://"))
+            assertTrue(uri, uri.startsWith("flareins://"))
             assertEquals(uri, listOf(route), matching(uri))
         }
     }
@@ -48,7 +48,7 @@ class DeepLinksTest {
     @Test
     fun `the same links under grove scheme still resolve`() {
         emitted.forEach { (uri, route) ->
-            val legacy = "grove://" + uri.removePrefix("bloom://")
+            val legacy = "grove://" + uri.removePrefix("flareins://")
             assertEquals(legacy, listOf(route), matching(legacy))
         }
     }
@@ -56,14 +56,14 @@ class DeepLinksTest {
     @Test
     fun `other schemes do not resolve`() {
         emitted.forEach { (uri, _) ->
-            val other = "https://" + uri.removePrefix("bloom://")
+            val other = "https://" + uri.removePrefix("flareins://")
             assertEquals(other, emptyList<String>(), matching(other))
         }
     }
 
     @Test
     fun `isAppScheme accepts both schemes only`() {
-        assertTrue(DeepLinks.isAppScheme("bloom"))
+        assertTrue(DeepLinks.isAppScheme("flareins"))
         assertTrue(DeepLinks.isAppScheme("grove"))
         assertFalse(DeepLinks.isAppScheme("content"))
         assertFalse(DeepLinks.isAppScheme("file"))
@@ -74,14 +74,14 @@ class DeepLinksTest {
     fun `link formats are unchanged apart from the scheme`() {
         // The same shapes the pre-rename code built by hand, so existing NavHost
         // argument parsing (and old pinned shortcuts) behave exactly as before.
-        assertEquals("bloom://agenda", DeepLinks.agenda())
-        assertEquals("bloom://note/abc?mode=read&isNew=false", DeepLinks.note("abc", "read", false))
+        assertEquals("flareins://agenda", DeepLinks.agenda())
+        assertEquals("flareins://note/abc?mode=read&isNew=false", DeepLinks.note("abc", "read", false))
         assertEquals(
-            "bloom://reminder/my%20notes.org?headingPath=Top%2FSub&level=2",
+            "flareins://reminder/my%20notes.org?headingPath=Top%2FSub&level=2",
             DeepLinks.reminder("my notes.org", "Top/Sub", 2),
         )
         assertEquals(
-            "bloom://reminder/my%20notes.org?headingPath=Top%2FSub&level=2&clockIn=true",
+            "flareins://reminder/my%20notes.org?headingPath=Top%2FSub&level=2&clockIn=true",
             DeepLinks.reminder("my notes.org", "Top/Sub", 2, clockIn = true),
         )
     }
@@ -89,7 +89,7 @@ class DeepLinksTest {
     @Test
     fun `no app-scheme URI is spelled out outside DeepLinks`() {
         val appDir = File("app").takeIf { File(it, "src/main").isDirectory } ?: File(".")
-        val literal = Regex(""""[^"\n]*\b(grove|bloom)://""")
+        val literal = Regex(""""[^"\n]*\b(grove|flareins)://""")
         val hits = File(appDir, "src/main/java").walkTopDown()
             .filter { it.isFile && it.extension == "kt" && it.name != "DeepLinks.kt" }
             .flatMap { file ->

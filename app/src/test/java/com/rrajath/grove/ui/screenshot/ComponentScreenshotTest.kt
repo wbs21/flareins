@@ -83,9 +83,9 @@ class ComponentScreenshotTest(
         val theme: ThemePreference,
         val direction: LayoutDirection,
     ) {
-        BLOOM_LIGHT("bloom_light", ThemePreference.BLOOMLIGHT, LayoutDirection.Ltr),
-        BLOOM_DARK("bloom_dark", ThemePreference.BLOOMDARK, LayoutDirection.Ltr),
-        BLOOM_LIGHT_RTL("bloom_light_rtl", ThemePreference.BLOOMLIGHT, LayoutDirection.Rtl),
+        FLAREINS_LIGHT("flareins_light", ThemePreference.FLAREINSLIGHT, LayoutDirection.Ltr),
+        FLAREINS_DARK("flareins_dark", ThemePreference.FLAREINSDARK, LayoutDirection.Ltr),
+        FLAREINS_LIGHT_RTL("flareins_light_rtl", ThemePreference.FLAREINSLIGHT, LayoutDirection.Rtl),
     }
 
     companion object {

@@ -30,11 +30,11 @@ class PreferencesTest {
     @Test
     fun `unset theme follows the phone with the FlareIns pair for fresh installs and stays Grove Light for onboarded ones`() {
         assertEquals(
-            ThemeSelection(ThemeMode.SYSTEM, ThemePreference.BLOOMLIGHT, ThemePreference.BLOOMDARK),
+            ThemeSelection(ThemeMode.SYSTEM, ThemePreference.FLAREINSLIGHT, ThemePreference.FLAREINSDARK),
             ThemeSelection.defaultFor(onboardingDone = false),
         )
         assertEquals(
-            ThemeSelection(ThemeMode.LIGHT, ThemePreference.LIGHT, ThemePreference.BLOOMDARK),
+            ThemeSelection(ThemeMode.LIGHT, ThemePreference.LIGHT, ThemePreference.FLAREINSDARK),
             ThemeSelection.defaultFor(onboardingDone = true),
         )
     }
@@ -62,11 +62,11 @@ class PreferencesTest {
     @Test
     fun `a legacy single theme keeps its look`() {
         assertEquals(
-            ThemeSelection(ThemeMode.DARK, ThemePreference.BLOOMLIGHT, ThemePreference.TOKYONIGHT),
+            ThemeSelection(ThemeMode.DARK, ThemePreference.FLAREINSLIGHT, ThemePreference.TOKYONIGHT),
             ThemeSelection.fromLegacy(ThemePreference.TOKYONIGHT),
         )
         assertEquals(
-            ThemeSelection(ThemeMode.LIGHT, ThemePreference.CHALK, ThemePreference.BLOOMDARK),
+            ThemeSelection(ThemeMode.LIGHT, ThemePreference.CHALK, ThemePreference.FLAREINSDARK),
             ThemeSelection.fromLegacy(ThemePreference.CHALK),
         )
     }
@@ -92,12 +92,12 @@ class PreferencesTest {
             ThemeSelection.fromStorage("system", "sage", "moss"),
         )
         assertEquals(
-            ThemeSelection(ThemeMode.DARK, ThemePreference.BLOOMLIGHT, ThemePreference.BLOOMDARK),
+            ThemeSelection(ThemeMode.DARK, ThemePreference.FLAREINSLIGHT, ThemePreference.FLAREINSDARK),
             ThemeSelection.fromStorage("dark", "sepia", null),
         )
         // A dark theme in the light slot (and vice versa) is replaced, not kept.
         assertEquals(
-            ThemeSelection(ThemeMode.LIGHT, ThemePreference.BLOOMLIGHT, ThemePreference.BLOOMDARK),
+            ThemeSelection(ThemeMode.LIGHT, ThemePreference.FLAREINSLIGHT, ThemePreference.FLAREINSDARK),
             ThemeSelection.fromStorage("light", "moss", "sage"),
         )
     }

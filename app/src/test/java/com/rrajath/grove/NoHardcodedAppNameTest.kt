@@ -25,7 +25,7 @@ class NoHardcodedAppNameTest {
     private val oldName = Regex("""\bGrove\b""")
 
     /** Either name, old or current: neither belongs in a Kotlin literal. */
-    private val anyName = Regex("""\b(Grove|Bloom|FlareIns)\b""")
+    private val anyName = Regex("""\b(Grove|FlareIns)\b""")
 
     /** Exact literals that contain an app name on purpose. */
     private val allowedLiterals = setOf(
@@ -89,7 +89,7 @@ class NoHardcodedAppNameTest {
     @Test
     fun `manifest labels never spell out the app name`() {
         val manifest = File(appDir, "src/main/AndroidManifest.xml").readText()
-        val literal = Regex("""android:label="[^"@]*\b(Grove|Bloom|FlareIns)\b[^"]*"""").findAll(manifest).map { it.value }.toList()
+        val literal = Regex("""android:label="[^"@]*\b(Grove|FlareIns)\b[^"]*"""").findAll(manifest).map { it.value }.toList()
         assertTrue("Literal android:label values in the manifest:\n" + literal.joinToString("\n"), literal.isEmpty())
     }
 

@@ -188,7 +188,7 @@ val NEW_FEATURES: List<NewFeature> = listOf(
         // Settings § Look and Feel's theme picker gained FlareIns Light and FlareIns Dark.
         // `since` is the versionCode of the release that ships it: bump it to
         // match `gradle.properties` versionName when cutting the release.
-        id = "bloom-themes",
+        id = "flareins-themes",
         since = 10000,
         anchors = setOf(
             NewAnchors.TOPBAR_MENU,

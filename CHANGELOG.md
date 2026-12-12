@@ -16,7 +16,8 @@ lives in the upstream source tree, not here.
 ## [Unreleased]
 
 ### Changed
-- The default light/dark themes are now shown as **FlareIns Light** and **FlareIns Dark**. Theme storage keys and launcher-icon aliases are unchanged for compatibility.
+- The default light/dark themes are now shown as **FlareIns Light** and **FlareIns Dark**.
+- Renamed the remaining internal theme, launcher-icon, deep-link and feature identifiers to FlareIns. Existing theme selections fall back to the FlareIns defaults, old deep links are no longer accepted, and the launcher icon is repaired on app update.
 
 ## [1.4.0] - 2026-12-11
 

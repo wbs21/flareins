@@ -59,7 +59,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="bloom" />
+                <data android:scheme="flareins" />
                 <data android:scheme="grove" />
             </intent-filter>
         </activity>
@@ -379,11 +379,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconBloomLight"
+            android:name=".IconFlareInsLight"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_bloomlight"
-            android:roundIcon="@mipmap/ic_launcher_bloomlight_round"
+            android:icon="@mipmap/ic_launcher_flareinslight"
+            android:roundIcon="@mipmap/ic_launcher_flareinslight_round"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -393,11 +393,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconBloomDark"
+            android:name=".IconFlareInsDark"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_bloomdark"
-            android:roundIcon="@mipmap/ic_launcher_bloomdark_round"
+            android:icon="@mipmap/ic_launcher_flareinsdark"
+            android:roundIcon="@mipmap/ic_launcher_flareinsdark_round"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -461,6 +461,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
+        <!-- Re-applies the theme icon after an update: renamed activity-alias
+             components lose their PackageManager enabled state. -->
+        <receiver
+            android:name=".icon.AppIconMigrationReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!--
           Widget components keep their pre-:feature-widget class names here.

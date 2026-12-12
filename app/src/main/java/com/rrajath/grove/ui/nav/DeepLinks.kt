@@ -12,7 +12,7 @@ import androidx.navigation.navDeepLink
  * here rather than spelling out a scheme.
  */
 object DeepLinks {
-    const val SCHEME = "bloom"
+    const val SCHEME = "flareins"
     const val LEGACY_SCHEME = "grove"
     val SCHEMES = listOf(SCHEME, LEGACY_SCHEME)
 
