@@ -15,6 +15,11 @@ lives in the upstream source tree, not here.
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-13
+
+### Changed
+- The Bloom attribution in Settings > About now shows the upstream project address as plain text instead of opening a browser.
+
 ## [1.4.2] - 2026-12-12
 
 ### Changed
