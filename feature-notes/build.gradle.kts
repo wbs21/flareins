@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidsvg)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

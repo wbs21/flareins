@@ -13,6 +13,7 @@
     <string name="note_backlinks">反向链接</string>
     <string name="note_refs">%1$d 个链接 · %2$d 个反向链接</string>
     <string name="note_empty_body">这篇笔记是空的。</string>
+    <string name="note_excalidraw_preview_missing">尚未生成 Excalidraw 预览。在 Obsidian 中生成后即可在这里看到草图。</string>
     <string name="note_new">新建笔记</string>
     <string name="note_edit">编辑笔记</string>
     <string name="note_link_create_title">创建缺失的笔记？</string>

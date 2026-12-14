@@ -13,6 +13,7 @@
     <string name="note_backlinks">Backlinks</string>
     <string name="note_refs">%1$d Links · %2$d Backlinks</string>
     <string name="note_empty_body">Diese Notiz ist leer.</string>
+    <string name="note_excalidraw_preview_missing">Noch keine Excalidraw-Vorschau. Erzeuge sie in Obsidian, um die Skizze hier zu sehen.</string>
     <string name="note_new">Neue Notiz</string>
     <string name="note_edit">Notiz bearbeiten</string>
     <string name="note_link_create_title">Fehlende Notiz erstellen?</string>

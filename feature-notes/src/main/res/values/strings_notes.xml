@@ -13,6 +13,7 @@
     <string name="note_backlinks">Backlinks</string>
     <string name="note_refs" tools:ignore="PluralsCandidate">%1$d links · %2$d backlinks</string>
     <string name="note_empty_body">This note is empty.</string>
+    <string name="note_excalidraw_preview_missing">No Excalidraw preview yet. Generate it in Obsidian to see the sketch here.</string>
     <string name="note_new">New note</string>
     <string name="note_edit">Edit note</string>
     <string name="note_link_create_title">Create missing note?</string>

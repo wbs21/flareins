@@ -57,6 +57,9 @@ import com.flareins.engine.Engine
 import com.flareins.engine.NoteSummary
 import com.rrajath.grove.coremodel.AppDispatchers
 import com.rrajath.grove.notesfeature.R
+import com.rrajath.grove.notesfeature.ui.notes.decodeSvgImage
+import com.rrajath.grove.notesfeature.ui.notes.excalidrawPreviewPath
+import com.rrajath.grove.notesfeature.ui.notes.isSvgDocument
 import com.rrajath.grove.notesfeature.ui.notes.resolveAttachmentPath
 import com.rrajath.grove.coreui.ui.theme.PlexMono
 import com.rrajath.grove.coreui.ui.theme.PlexSans
@@ -113,7 +116,7 @@ fun NotesHomeScreen(
                 val end = (lastVisible + THUMBNAIL_PREFETCH_ROWS).coerceAtMost(notes.lastIndex)
                 for (index in (lastVisible + 1)..end) {
                     val note = notes[index]
-                    val target = note.firstImage ?: continue
+                    val target = thumbnailTarget(note) ?: continue
                     if (NoteThumbnailCache.get("${note.path}|$target") != null) continue
                     withContext(Dispatchers.IO) {
                         loadNoteThumbnail(noteEngine, note.path, target)
@@ -221,13 +224,18 @@ private fun NoteRow(
     }
     // The engine's preview is the first two readable body lines, which includes
     // the H1 we already render as the title. Drop that line so the row doesn't
-    // repeat itself.
-    val preview = remember(note.preview, title) {
-        note.preview.lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && it != title }
-            .take(2)
-            .joinToString("\n")
+    // repeat itself. Excalidraw notes would only show drawing data, so their
+    // thumbnail carries the meaning instead.
+    val preview = remember(note.preview, title, note.isExcalidraw) {
+        if (note.isExcalidraw) {
+            ""
+        } else {
+            note.preview.lineSequence()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && it != title }
+                .take(2)
+                .joinToString("\n")
+        }
     }
 
     Row(
@@ -280,7 +288,7 @@ private fun NoteRow(
                 }
             }
         }
-        note.firstImage?.let { target ->
+        thumbnailTarget(note)?.let { target ->
             NoteThumbnail(
                 engine = engine,
                 notePath = note.path,
@@ -299,6 +307,10 @@ private fun NoteRow(
         )
     }
 }
+
+/** Image shown beside a note: its first embed, or the Excalidraw sketch preview. */
+private fun thumbnailTarget(note: NoteSummary): String? =
+    note.firstImage ?: if (note.isExcalidraw) excalidrawPreviewPath(note.path) else null
 
 /** Loads or re-decodes one list thumbnail. Call on the IO dispatcher. */
 private fun loadNoteThumbnail(engine: Engine, notePath: String, target: String): ImageBitmap? {
@@ -389,6 +401,7 @@ private object NoteThumbnailCache : LruCache<String, CachedThumbnail>(
 
 /** Small, sampled decode so a full-resolution camera photo never lands in the list. */
 private fun decodeThumbnail(bytes: ByteArray, maxPx: Int): ImageBitmap? {
+    if (isSvgDocument(bytes)) return decodeSvgImage(bytes, maxPx)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null

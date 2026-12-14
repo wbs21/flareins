@@ -13,6 +13,7 @@
     <string name="note_backlinks">バックリンク</string>
     <string name="note_refs">%1$d 個のリンク · %2$d 個のバックリンク</string>
     <string name="note_empty_body">このメモは空です。</string>
+    <string name="note_excalidraw_preview_missing">Excalidraw のプレビューがまだありません。Obsidian で生成するとここにスケッチが表示されます。</string>
     <string name="note_new">新規ノート</string>
     <string name="note_edit">ノートを編集</string>
     <string name="note_link_create_title">不足しているノートを作成しますか？</string>

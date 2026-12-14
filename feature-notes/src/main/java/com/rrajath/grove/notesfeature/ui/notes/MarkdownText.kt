@@ -236,6 +236,7 @@ private object ReaderImageCache : LruCache<String, ImageBitmap>(
 
 /** Decode an inline note image on IO, sampled so a full-resolution photo cannot OOM the reader. */
 private fun decodeReaderImage(bytes: ByteArray, maxPx: Int = 2048): ImageBitmap? {
+    if (isSvgDocument(bytes)) return decodeSvgImage(bytes, maxPx)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
@@ -539,7 +540,11 @@ private fun inline(
 }
 
 @Composable
-private fun NoteImage(target: String, load: suspend (String) -> MarkdownImage?) {
+internal fun NoteImage(
+    target: String,
+    load: suspend (String) -> MarkdownImage?,
+    missingText: String? = null,
+) {
     var bitmap by remember(target) { mutableStateOf<ImageBitmap?>(null) }
     var loaded by remember(target) { mutableStateOf(false) }
     LaunchedEffect(target) {
@@ -563,7 +568,7 @@ private fun NoteImage(target: String, load: suspend (String) -> MarkdownImage?) 
         )
     } else if (loaded) {
         Text(
-            stringResource(R.string.note_image_missing, target),
+            missingText ?: stringResource(R.string.note_image_missing, target),
             fontFamily = PlexMono,
             fontSize = 11.sp,
             color = MaterialTheme.grove.ink3,

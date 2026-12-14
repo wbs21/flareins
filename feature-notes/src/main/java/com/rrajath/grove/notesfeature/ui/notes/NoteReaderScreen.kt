@@ -127,6 +127,22 @@ fun NoteReaderScreen(
     val properties = parsed?.frontmatter?.lines
         ?.mapNotNull { it.substringBefore(':').trim().takeIf { key -> key.isNotEmpty() } }
         .orEmpty()
+    val isExcalidraw = remember(path) { path.endsWith(".excalidraw.md", ignoreCase = true) }
+    val excalidrawPreview = remember(path) { excalidrawPreviewPath(path) }
+    val imageLoader: suspend (String) -> MarkdownImage? = { target ->
+        withContext(Dispatchers.IO) {
+            val resolved = runCatching {
+                resolveAttachmentPath(engine, target, path)
+            }.getOrNull() ?: return@withContext null
+            val signature = runCatching {
+                engine.vault.signature(resolved)
+            }.getOrNull()
+            val cacheKey = signature?.let { "$resolved|${it.text}" } ?: resolved
+            MarkdownImage(cacheKey) {
+                runCatching { engine.vault.readBytes(resolved) }.getOrNull()
+            }
+        }
+    }
 
     LaunchedEffect(path, body) { headingAnchors.clear() }
 
@@ -223,7 +239,15 @@ fun NoteReaderScreen(
                     color = c.ink3,
                     modifier = Modifier.padding(bottom = 14.dp),
                 )
-                if (body.isNotBlank()) {
+                if (isExcalidraw && excalidrawPreview != null) {
+                    // The companion plugin caches a rendered SVG beside the note;
+                    // show the sketch instead of the compressed-json source block.
+                    NoteImage(
+                        target = excalidrawPreview,
+                        load = imageLoader,
+                        missingText = stringResource(R.string.note_excalidraw_preview_missing),
+                    )
+                } else if (body.isNotBlank()) {
                     MarkdownBody(
                         body,
                         onWikiClick = { raw ->
@@ -248,20 +272,7 @@ fun NoteReaderScreen(
                             }
                         },
                         danglingLinks = danglingLinks,
-                        imageLoader = { target ->
-                            withContext(Dispatchers.IO) {
-                                val resolved = runCatching {
-                                    resolveAttachmentPath(engine, target, path)
-                                }.getOrNull() ?: return@withContext null
-                                val signature = runCatching {
-                                    engine.vault.signature(resolved)
-                                }.getOrNull()
-                                val cacheKey = signature?.let { "$resolved|${it.text}" } ?: resolved
-                                MarkdownImage(cacheKey) {
-                                    runCatching { engine.vault.readBytes(resolved) }.getOrNull()
-                                }
-                            }
-                        },
+                        imageLoader = imageLoader,
                         onHeadingLayout = { headingTitle, level, offset ->
                             if (headingAnchors.none {
                                     it.title == headingTitle && abs(it.offset - offset) < 0.5f
