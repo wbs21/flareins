@@ -62,6 +62,7 @@ object MarkdownParser {
     private val WIKI_IMAGE_REGEX = Regex("""!\[\[([^\]|#]+)(?:[|#][^\]]*)?]]""")
     private val MD_IMAGE_REGEX = Regex("""!\[[^\]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)""")
     private val IMAGE_EXTENSION_REGEX = Regex("""\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$""", RegexOption.IGNORE_CASE)
+    private val INLINE_CODE_REGEX = Regex("(`+)[^\\n]*?\\1")
 
     fun parse(text: String, path: String): ParsedNote {
         val split = Frontmatter.split(text)
@@ -262,8 +263,10 @@ object MarkdownParser {
     }
 
     private fun firstImage(body: String): String? {
-        val raw = WIKI_IMAGE_REGEX.find(body)?.groupValues?.get(1)
-            ?: MD_IMAGE_REGEX.find(body)?.groupValues?.get(1)
+        // Code samples often mention ![[image.png]] without embedding anything.
+        val prose = stripCode(body)
+        val raw = WIKI_IMAGE_REGEX.find(prose)?.groupValues?.get(1)
+            ?: MD_IMAGE_REGEX.find(prose)?.groupValues?.get(1)
             ?: return null
         val target = raw.trim().substringBefore('|').substringBefore('#').trim()
         if (target.isEmpty()) return null
@@ -272,6 +275,31 @@ object MarkdownParser {
         ) return null
         if (!IMAGE_EXTENSION_REGEX.containsMatchIn(target)) return null
         return target
+    }
+
+    /** Body with fenced blocks and inline code spans blanked out. */
+    private fun stripCode(body: String): String {
+        val prose = StringBuilder()
+        var fence: String? = null
+        for (line in body.split("\n")) {
+            val trimmed = line.trim()
+            val open = fence
+            if (open != null) {
+                if (trimmed.length >= open.length &&
+                    trimmed.startsWith(open) &&
+                    trimmed.all { it == open.first() }
+                ) {
+                    fence = null
+                }
+                continue
+            }
+            if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+                fence = trimmed.take(3)
+                continue
+            }
+            prose.append(line).append('\n')
+        }
+        return INLINE_CODE_REGEX.replace(prose.toString(), " ")
     }
 
     private fun indentWidth(prefix: String): Int =

@@ -143,6 +143,35 @@ class EngineTest {
     }
 
     @Test
+    fun firstImageIgnoresImageSyntaxInsideCode() {
+        val text = """
+            # 两种模式怎么定义
+
+            - 编辑器里只显示占位标记：`![[photo.png]]` 变成可点击的附件卡片；
+
+            ```markdown
+            ![[fenced.png]]
+            ![alt](fenced-2.png)
+            ```
+
+            Real embed: ![[attachments/real.png]]
+        """.trimIndent()
+        val parsed = MarkdownParser.parse(text, "pages/modes.md")
+
+        assertEquals("attachments/real.png", parsed.firstImage)
+    }
+
+    @Test
+    fun firstImageIsNullWhenImagesOnlyAppearInCode() {
+        val parsed = MarkdownParser.parse(
+            "# Docs\n\nUse `![[photo.png]]` to embed.\n\n```md\n![[example.png]]\n```\n",
+            "pages/docs.md",
+        )
+
+        assertNull(parsed.firstImage)
+    }
+
+    @Test
     fun parsesLogseqTaskMarkers() {
         val text = """
             - TODO 待办
